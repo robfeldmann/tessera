@@ -93,10 +93,11 @@ final class WeatherDemo: Demo {
         settings(.short, spacing: 2)
       }
       if isAiry { Text("") }
-      TabBar(
-        selection: bind(\.form),
-        items: Form.allCases.map { form in TabBarItem(form.rawValue, value: form) }
-      )
+      TabBar(selection: bind(\.form)) {
+        for form in Form.allCases {
+          Text(form.rawValue).tag(form)
+        }
+      }
       .keys(.digits)
       Spacer()
       chart.padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
@@ -124,10 +125,11 @@ final class WeatherDemo: Demo {
     let isSmall = isShort && !isWide
     let sky = HStack(spacing: 1) {
       key("w")
-      Picker(
-        "Sky", selection: bind(\.sky),
-        options: Sky.allCases.map { PickerOption($0.rawValue, value: $0) }
-      )
+      Picker("Sky", selection: bind(\.sky)) {
+        for sky in Sky.allCases {
+          Text(sky.rawValue).tag(sky)
+        }
+      }
       .pickerStyle(isSmall ? .quietMenu : .segmented)
       .focused(bind(\.focus), equals: "Sky")
       .tabStopName("sky")
@@ -135,10 +137,11 @@ final class WeatherDemo: Demo {
     }
     let style = HStack(spacing: 1) {
       key("s")
-      Picker(
-        "Gauges", selection: bind(\.gauges),
-        options: Gauged.allCases.map { PickerOption($0.rawValue, value: $0) }
-      )
+      Picker("Gauges", selection: bind(\.gauges)) {
+        for gauged in Gauged.allCases {
+          Text(gauged.rawValue).tag(gauged)
+        }
+      }
       .pickerStyle(isSmall ? .quietMenu : .segmented)
       .focused(bind(\.focus), equals: "Gauges")
       .tabStopName("gauges")

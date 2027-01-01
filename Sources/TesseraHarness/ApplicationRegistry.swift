@@ -89,8 +89,7 @@ public struct ApplicationRegistry {
   ///
   /// The other parameters are those of ``register(_:minimum:viewports:make:)``. A viewport
   /// whose height follows the content takes the height the application has at zero.
-  @_spi(Kinds)
-  public mutating func register<App: Application>(
+  package mutating func register<App: Application>(
     _ name: String,
     at instant: Duration,
     minimum: TerminalSize? = nil,

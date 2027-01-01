@@ -22,17 +22,17 @@ package enum ShimmerVariant: NamedOption {
 
 /// The three colors of a shimmer's sweep, each a span token that names a color; a `low`
 /// left out is the theme's secondary color, and a `mid` or `high` left out its text color.
-@_spi(Kinds) public struct ShimmerPalette: Hashable, PropValue, Sendable {
+package struct ShimmerPalette: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["high", "low", "mid"] }
 
   /// The color outside the band.
-  public var low: SpanToken?
+  package var low: SpanToken?
   /// The color at the band's edges.
-  public var mid: SpanToken?
+  package var mid: SpanToken?
   /// The color at the band's middle.
-  public var high: SpanToken?
+  package var high: SpanToken?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [:]
@@ -43,7 +43,7 @@ package enum ShimmerVariant: NamedOption {
   }
 
   /// A sweep from `low` through `mid` to `high`.
-  public init(low: SpanToken? = nil, mid: SpanToken? = nil, high: SpanToken? = nil) {
+  package init(low: SpanToken? = nil, mid: SpanToken? = nil, high: SpanToken? = nil) {
     self.low = low
     self.mid = mid
     self.high = high
@@ -123,7 +123,7 @@ public struct GaugeMark: Hashable, PropValue, Sendable {
   }
 
   /// A tick with `help` as the tooltip a host shows for it.
-  @_spi(Kinds) public init(
+  package init(
     at: Double, tone: Tone? = nil, help: String?, icon: IconName? = nil
   ) {
     self.init(at: at, tone: tone, icon: icon)

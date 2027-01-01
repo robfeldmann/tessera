@@ -26,11 +26,11 @@ public struct MarkdownView: KindView, StatefulView, StyledView {
   @TaskLocal package static var onLayout: (@Sendable () -> Void)?
 
   /// The Markdown source.
-  @_spi(Kinds) public var text: String
+  package var text: String
   /// Whether the source is still arriving.
-  @_spi(Kinds) public var isStreaming = false
+  package var isStreaming = false
   /// Styled text that replaces each appearance of its plain characters in running prose.
-  @_spi(Kinds) public var marks: Spans?
+  package var marks: Spans?
   /// The source read and ready to draw.
   package var viewState: MarkdownPage?
   /// The words of the environment the view sits in.

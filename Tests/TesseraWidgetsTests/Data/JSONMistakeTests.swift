@@ -1,12 +1,12 @@
 import CustomDump
 import Foundation
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A text with a comma missing after its third line.
 private let tide = """

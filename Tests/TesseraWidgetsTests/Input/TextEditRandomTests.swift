@@ -3,7 +3,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Long runs of random commands, held against a model that edits an array of characters and
 /// works everything out from the whole text each time.

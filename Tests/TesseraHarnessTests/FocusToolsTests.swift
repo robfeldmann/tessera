@@ -8,7 +8,7 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness

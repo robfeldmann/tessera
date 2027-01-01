@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalInput
 
 /// Something a person presses to make something happen: a label, an icon, a keycap for the
@@ -144,7 +144,7 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
 
   /// This button's size. A button has a small and a standard one: `.xs` is the small one and
   /// `.lg` the standard one.
-  @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
+  package func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size.cappedAtStandard)
   }
 

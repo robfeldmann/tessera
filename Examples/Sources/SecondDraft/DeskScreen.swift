@@ -1,4 +1,4 @@
-@_spi(Kinds) import Tessera
+import Tessera
 import TesseraWidgets
 
 typealias Words = Text
@@ -11,36 +11,28 @@ extension SecondDraftApp {
 
   /// The rows of the legend and its line, or of the confirm, which has one more for what
   /// stays behind.
-  private var dockRows: Int {
+  private var footerRows: Int {
     guard desk.isConfirming, let student = desk.choices.last?.place.student else {
       return 2
     }
     return unsent(for: student) == nil ? 2 : 3
   }
 
-  /// The rows between the menu bar and the dock.
-  var bodyRows: Int { max(rows - menuRows - dockRows, 1) }
+  /// The rows between the menu bar and the legend.
+  var bodyRows: Int { max(rows - menuRows - footerRows, 1) }
 
   /// The rows of a page that fills the screen under its tabs.
   var pageRows: Int { max(bodyRows - (isWide ? 2 : 3), 1) }
 
-  /// The menus over the page over the dock.
+  /// The menus over the page, whose bottom inset is the legend or the confirm.
   ///
   /// The menu bar comes last, so that the legend lists the keys of the page before F10, and
   /// an open menu is drawn over the page.
   func screen(at now: Duration) -> some View {
     let place = desk.place(at: now)
-    let clearRows = dockRows + footRows(place, at: now)
     let layers = ZStack(alignment: .topLeading) {
-      // A toast stays above the dock, and so above the messages too.
-      VStack { EmptyView() }
-        .frame(width: columns, height: clearRows)
-        .dock()
-        .padding(
-          EdgeInsets(top: max(rows - clearRows, 0), leading: 0, bottom: 0, trailing: 0))
-      VStack(spacing: Spacing.none) {
-        content(place, at: now)
-        VStack(spacing: Spacing.none) {
+      content(place, at: now)
+        .safeAreaInset(edge: .bottom) {
           if desk.isConfirming, let student = place.student {
             unsentLine(for: student)
           }
@@ -51,8 +43,7 @@ extension SecondDraftApp {
             confirm(student, at: now)
           }
         }
-      }
-      .padding(EdgeInsets(top: menuRows, leading: 0, bottom: 0, trailing: 0))
+        .padding(EdgeInsets(top: menuRows, leading: 0, bottom: 0, trailing: 0))
       if isWide || openMenu != nil {
         menus(place, at: now)
       }
@@ -88,7 +79,7 @@ extension SecondDraftApp {
     return [hasMessages(place, at: now) ? bodyRows - 4 : 1: .right]
   }
 
-  /// The page between the menu bar and the dock.
+  /// The page between the menu bar and the legend.
   ///
   /// The reports, the Data pages, Mark and return and the message field have one place in it
   /// whatever shows around them and at both widths, so that each keeps what its view holds:
@@ -118,8 +109,9 @@ extension SecondDraftApp {
           if !isDesk, let student = place.student {
             page(student, place, at: now)
           }
-          foot(place, at: now)
         }
+        // It stands on the inset under the page, so a toast stays above both.
+        .safeAreaInset(edge: .bottom, alignment: .leading) { foot(place, at: now) }
         .frame(minHeight: .lines(partRows), maxHeight: .lines(partRows))
       }
       .frame(width: isDesk ? columns - 24 : columns, height: bodyRows)
@@ -164,13 +156,12 @@ extension SecondDraftApp {
   }
 
   func tabs(_ student: Student, _ place: Place, at now: Duration) -> some View {
-    TabBar(
-      selection: place.page == .pile ? Page.report.id : place.page.id,
-      items: desk.pages(for: student, at: now).map {
-        TabBarItem(
-          $0.words(status: desk.status(of: $0, for: student, at: now)), value: $0.id)
+    TabBar(selection: place.page == .pile ? Page.report.id : place.page.id) {
+      for page in desk.pages(for: student, at: now) {
+        Text(page.words(status: desk.status(of: page, for: student, at: now)))
+          .tag(page.id)
       }
-    )
+    }
     .onSelect { id in
       if let page = Page(id: id) {
         self.open(page, at: now)

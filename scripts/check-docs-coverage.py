@@ -14,7 +14,7 @@ It fails when:
   the gallery does not list the view;
 - a sample in `Snippets/`, or one of its slices, is quoted by no page.
 
-What is public comes from the symbol graphs DocC reads, so views behind `@_spi` do not count.
+What is public comes from the symbol graphs DocC reads, so `package` views do not count.
 What a view's page links and quotes comes from the page DocC made of it. `mise run docs:targets`
 leaves both under `.build`. `docs-coverage-exceptions.txt` lists what may be so. A line there
 that is no longer needed fails too.

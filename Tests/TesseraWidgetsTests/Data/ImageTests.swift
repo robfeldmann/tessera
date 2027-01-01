@@ -9,8 +9,8 @@ import TesseraTerminalRendering
 import TesseraTerminalSnapshotSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// The harbour of the image page at half its pixels: `#` for its teal lines and `~` for the
 /// water.

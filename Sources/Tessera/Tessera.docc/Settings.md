@@ -15,7 +15,7 @@ Where settings disagree:
 1. For colour, the person wins: `NO_COLOR` and `TERM=dumb` beat anything the program asks for.
 2. A value the program sets in its configuration beats what Tessera detects about the terminal.
 3. For motion, the program wins: `reducesMotion(_:)` on a view beats `TESSERA_REDUCE_MOTION`, both ways.
-4. On views, the modifier nearest to a view wins.
+4. On views, the modifier nearest to a view wins, except where its section says otherwise.
 
 ## Set by the person running the program
 
@@ -198,7 +198,7 @@ This is the low-level form of the settings above: the exact set of terminal mode
 
 ## Set by the program on a view
 
-A modifier applies to a view and everything inside it. When the same setting is applied twice, the one nearest to a view wins. `environment(_:_:)` sets the matching value of `EnvironmentValues` directly.
+A modifier applies to a view and everything inside it. When the same setting is applied twice, the one nearest to a view wins, unless its section says otherwise. `environment(_:_:)` sets the matching value of `EnvironmentValues` directly.
 
 ### foreground(_:), bold(_:), italic(_:), underline(_:), and style(_:)
 
@@ -234,6 +234,13 @@ A modifier applies to a view and everything inside it. When the same setting is 
 - **Default:** what `TESSERA_REDUCE_MOTION` says, which leaves motion on when unset.
 - **Changes:** whether the view and the views in it move for looks alone, as `TESSERA_REDUCE_MOTION` describes.
 - **Conflicts:** beats the variable, so `reducesMotion(false)` keeps a view moving for a person who turned motion off. A terminal that draws a view itself, from its description, animates it its own way and ignores the setting.
+
+### hoverEffectDisabled(_:)
+
+- **Values:** a `Bool`, `true` when none is given.
+- **Default:** `false`: a view that a press acts on shows the pointer resting on it.
+- **Changes:** whether the views inside show the pointer resting on them. With the effect disabled for the whole page, the terminal reports presses, drags, and the wheel, and no other movement of the pointer.
+- **Conflicts:** the outer one wins, so `hoverEffectDisabled(false)` inside a view that disables the effect does nothing.
 
 ### scrollIndicators(_:)
 

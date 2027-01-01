@@ -4,7 +4,7 @@ import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A graph of a view that reads what a test holds, and the input that reaches it.
 @MainActor

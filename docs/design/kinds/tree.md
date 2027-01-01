@@ -20,7 +20,7 @@ TSP reference: `elements/data.md#tree`.
 
 ## Public view
 
-`Tree` is the public view, over the program's own values: `Tree(files, children: \.children, selection: $path) { file in TreeItem(file.name) }`, with `.expanded($open)`, `.onSelect`, `.onActivate`, and `.empty`. It draws as the `tree` kind and keeps its wire; the string-keyed `TreeControl` over `TreeNode` stays behind `@_spi(Kinds)`. What differs from the rest of this page:
+`Tree` is the public view, over the program's own values: `Tree(files, children: \.children, selection: $path) { file in TreeItem(file.name) }`, with `.expanded($open)`, `.onSelect`, `.onActivate`, and `.empty`. It draws as the `tree` kind and keeps its wire; the string-keyed `TreeControl` over `TreeNode` stays `package`. What differs from the rest of this page:
 
 - **Selection.** The public view calls the cursor its selection and follows `List`: a `Value?`, a `Binding<Value>`, a `Binding<Value?>`, or none, when the tree keeps it itself. Over a `.constant` binding it does not move and no leaf activates, while branches still fold.
 - **A row that goes.** When the data no longer holds the selected row, the next row that is not under it is selected, else the one before it.
@@ -494,7 +494,7 @@ Only a focused tree hears its keys; it takes focus as a single stop. One view ha
 | wheel-down, wheel-up | Rows    | the rows overflow the frame, a row further that way     | the rows scroll three rows that way, clamped; the cursor stays                                                                                                                     | yes      |
 | wheel-down, wheel-up | Rows    | the rows fit the frame, or the rows already at that end | none; the wheel goes on to the view behind the tree                                                                                                                                | no       |
 
-The cursor row keeps its selection fill under the pointer. [`rowHover(false)`](../tokens.md#fill-roles) on the tree or a view around it turns the look off, and with it the request for the pointer's movements.
+The cursor row keeps its selection fill under the pointer. [`hoverEffectDisabled(_:)`](../tokens.md#fill-roles) on the tree or a view around it turns the look off, and with it the request for the pointer's movements.
 
 ## Colour
 

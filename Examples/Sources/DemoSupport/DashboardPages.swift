@@ -211,15 +211,12 @@ extension DashboardDemo {
   }
 
   private var tabs: some View {
-    TabBar(
-      selection: tab,
-      items: [
-        TabBarItem("Deploys", value: "deploys").count(deploys.count),
-        TabBarItem("Pods", value: "pods").count(12),
-        TabBarItem("Activity", value: "activity"),
-        TabBarItem("Config", value: "config"),
-      ]
-    )
+    TabBar(selection: tab) {
+      Text("Deploys").tag("deploys").count(deploys.count)
+      Text("Pods").tag("pods").count(12)
+      Text("Activity").tag("activity")
+      Text("Config").tag("config")
+    }
     .onSelect { id in self.chooseTab(id) }
     .tabBarStyle(.underlined)
   }
@@ -631,20 +628,17 @@ extension DashboardDemo {
         }
       }
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
-      TabBar(
-        selection: section.id,
-        items: [
-          TabBarItem("General", value: "general").icon(.eye),
-          TabBarItem("Environments", value: "environments")
-            .menu(
-              (ConfigSection.groups["environments"] ?? []).map {
-                TabBarMenuItem(ConfigSection.section($0).title, value: $0)
-              }),
-          TabBarItem("Hooks", value: "hooks"),
-          TabBarItem("Secrets", value: "secrets").count(2),
-          TabBarItem("Access", value: "access"),
-        ]
-      )
+      TabBar(selection: section.id) {
+        Text("General").tag("general").icon(.eye)
+        Text("Environments").tag("environments").menu {
+          for name in ConfigSection.groups["environments"] ?? [] {
+            Text(ConfigSection.section(name).title).tag(name)
+          }
+        }
+        Text("Hooks").tag("hooks")
+        Text("Secrets").tag("secrets").count(2)
+        Text("Access").tag("access")
+      }
       .keys(.digits)
       .onSelect { id in self.chooseSection(ConfigSection.section(forItem: id).id) }
       .tabBarStyle(.filled)

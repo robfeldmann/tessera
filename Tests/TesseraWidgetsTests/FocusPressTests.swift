@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A program with a focus value and the offset of its page.
 private final class Page {

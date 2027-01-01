@@ -4,8 +4,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// A state of the page: the wireframe that draws it, the sheet, and where the terminal's
 /// cursor stands.

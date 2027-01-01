@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -132,12 +132,12 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
   }
 
   /// This code with the active cell at `cell`, counted from 0.
-  @_spi(Kinds) public func cursor(_ cell: Int) -> Self {
+  package func cursor(_ cell: Int) -> Self {
     setting(\.cursor, .cell(cell))
   }
 
   /// This code with no active cell.
-  @_spi(Kinds) public func withoutCursor() -> Self {
+  package func withoutCursor() -> Self {
     setting(\.cursor, .absent)
   }
 

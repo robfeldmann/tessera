@@ -1,21 +1,29 @@
-# Deploys are frozen until a day chosen in a calendar, and let go again with a key.
+# Deploys are frozen until a day typed into a text field, which says when it cannot read the day,
+# and let go again with a key.
 app settings
 size 80x24
 term colors=true theme=dark
 
 key Shift+Tab
 key Shift+Tab
-expect focused type=DateView
-expect text "No freeze"
-key Enter
-key ArrowDown
-shot calendar
-key Enter
-expect text "Oct 28, 2026"
-expect text "1 unsaved change"
-expect focused type=DateView
+expect focused type=Input nth=4
+expect text "No freeze (YYYY-MM-DD)"
+type "2026-02-30"
+key Ctrl+S
+expect text "Enter a date like 2026-10-28"
+expect focused type=Input nth=4
+shot unreadable
 key Ctrl+L
-expect text "No freeze"
+expect text "No freeze (YYYY-MM-DD)"
+type "2026-10-01"
+key Ctrl+S
+expect text "Pick 2026-10-21 or a later day"
+key Ctrl+L
+type "2026-10-28"
+expect text "2026-10-28"
+expect text "1 unsaved change"
+key Ctrl+L
+expect text "No freeze (YYYY-MM-DD)"
 expect text "All changes saved"
-expect focused type=DateView
+expect focused type=Input nth=4
 check

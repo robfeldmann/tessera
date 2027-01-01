@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The lines `line 1` to `line count`.
 private func source(_ count: Int) -> String {

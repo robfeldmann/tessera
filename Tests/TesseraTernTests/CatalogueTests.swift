@@ -7,12 +7,12 @@ import TesseraTern
 import Testing
 import _KindCatalogue
 
-@_spi(Kinds) import struct TesseraWidgets.Icon
-@_spi(Kinds) import struct TesseraWidgets.JSON
-@_spi(Kinds) import struct TesseraWidgets.MenuBar
-@_spi(Kinds) import struct TesseraWidgets.MenuBarMenu
-@_spi(Kinds) import struct TesseraWidgets.MenuItem
-@_spi(Kinds) import struct TesseraWidgets.OneTimeCodeField
+import struct TesseraWidgets.Icon
+import struct TesseraWidgets.JSON
+import struct TesseraWidgets.MenuBar
+import struct TesseraWidgets.MenuBarMenu
+import struct TesseraWidgets.MenuItem
+import struct TesseraWidgets.OneTimeCodeField
 
 /// The wire's JSON, which the view layer has a value of the same name for.
 private typealias JSONValue = TernWire.JSONValue

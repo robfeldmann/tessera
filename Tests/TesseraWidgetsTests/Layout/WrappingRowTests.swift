@@ -4,7 +4,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Two cards side by side where a line holds both, each at least 36 columns wide.
 @MainActor

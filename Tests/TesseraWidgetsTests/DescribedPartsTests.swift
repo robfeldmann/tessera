@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Each part of `view` as `role label column,row WxH`, then the cell the harness presses for
 /// it (`@-` when no cell is its own) and the event the view sends for a press there, or `-`
@@ -65,7 +65,7 @@ struct DescribedPartsTests {
   @Test
   func `a tab and More are parts, and a press on More opens what it holds`() {
     let strip = tabBarControl(
-      [TabBarItem("Files", value: "files"), TabBarItem("Commits", value: "commits")],
+      [Text("Files").tag("files"), Text("Commits").tag("commits")],
       selection: "files", keys: .brackets)
     assertInlineSnapshot(of: parts(of: strip, widths: [40, 14], rows: 2), as: .lines) {
       """
@@ -239,12 +239,11 @@ struct DescribedPartsTests {
   func `an entry and the rows of the open group are parts`() throws {
     let nav = tabBarControl(
       [
-        TabBarItem("Overview", value: "overview"),
-        TabBarItem("Deploys", value: "deploys")
-          .menu([
-            TabBarMenuItem("Production", value: "production"),
-            TabBarMenuItem("History", value: "history"),
-          ]),
+        Text("Overview").tag("overview"),
+        Text("Deploys").tag("deploys").menu {
+          Text("Production").tag("production")
+          Text("History").tag("history")
+        },
       ], selection: "overview", open: "deploys")
     assertInlineSnapshot(of: parts(of: nav, widths: [60, 24], rows: 8), as: .lines) {
       """

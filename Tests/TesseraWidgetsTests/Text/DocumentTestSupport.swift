@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// The fields a description sets, for tests whose program keeps what it hears itself.
 extension DocumentView {

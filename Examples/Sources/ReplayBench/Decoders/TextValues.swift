@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension CodeMark: WireDecodable {
   init(wire: WireValue) throws(WireFault) {

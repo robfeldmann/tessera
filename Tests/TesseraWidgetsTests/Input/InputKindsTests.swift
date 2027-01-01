@@ -2,7 +2,7 @@ import InlineSnapshotTesting
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Input page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
@@ -360,10 +360,12 @@ private var samples: [any View] {
       .withoutCursor()
       .mask(.dot)
       .disabled(reason: "locked"),
-    Picker(
-      "Model", selection: "fast",
-      options: ["fast", PickerOption("Slow", value: "slow").hint("200k").group("Old")]
-    )
+    Picker("Model", selection: "fast") {
+      Text("fast").tag("fast")
+      Section("Old") {
+        Text("Slow").tag("slow").hint("200k")
+      }
+    }
     .placeholder("Pick one")
     .controlSize(.sm)
     .disabled(reason: "no models")

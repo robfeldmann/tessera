@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The states of `diff` that its design page draws: Noor's first `draw.py` against her
 // second, which fades each lamp over more steps and allows for a harbour with no lamp.

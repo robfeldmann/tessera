@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The value the program gives its rate.
 private final class Model {

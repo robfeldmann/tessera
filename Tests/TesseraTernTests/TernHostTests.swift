@@ -8,7 +8,7 @@ import TesseraTern
 import Testing
 
 import struct TesseraWidgets.KeyLegend
-@_spi(Kinds) import class TesseraWidgets.Toasts
+import class TesseraWidgets.Toasts
 
 /// An application whose one view is the fixture list.
 final class ChoicesApp: Application {

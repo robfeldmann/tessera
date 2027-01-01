@@ -3,7 +3,7 @@ import TernWire
 import Tessera
 import TesseraRuntime
 import TesseraTern
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @testable import TesseraCore

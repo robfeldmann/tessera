@@ -6,8 +6,8 @@ import TesseraTerminalInput
 import TesseraTerminalSnapshotSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// One toggle, the program holding its state and every state it was asked for.
 @MainActor

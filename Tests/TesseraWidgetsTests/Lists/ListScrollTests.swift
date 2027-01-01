@@ -3,7 +3,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A list in fewer rows than it has scrolls them itself.
 @MainActor

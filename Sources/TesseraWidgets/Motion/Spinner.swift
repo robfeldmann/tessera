@@ -9,7 +9,7 @@ import TesseraTerminalCore
 /// ``TesseraCore/View/spinnerStyle(_:)`` sets, one blank cell before the label. A spinner
 /// takes its content's size in every frame, the label wrapping under itself; the glyph
 /// never gives way to it.
-@_spi(Kinds) public struct Spinner: KindView, StyledView {
+package struct Spinner: KindView, StyledView {
   package static var role: String { "spinner" }
 
   package static var cells: KindCells { .drawn }
@@ -22,7 +22,7 @@ import TesseraTerminalCore
   }
 
   /// The text after the indicator.
-  public var label: Spans?
+  package var label: Spans?
   private var style = SpinnerStyle.automatic
 
   /// The look the spinner is sent as, `nil` under no style.
@@ -36,7 +36,7 @@ import TesseraTerminalCore
     }
   }
 
-  public var body: some View {
+  package var body: some View {
     EnvironmentReader { environment in
       let glyph = _SpinnerLeaf(
         frames: style.frames,
@@ -53,7 +53,7 @@ import TesseraTerminalCore
   }
 
   /// A spinner followed by `label`.
-  public init(_ label: (any SpansConvertible)? = nil) {
+  package init(_ label: (any SpansConvertible)? = nil) {
     self.label = label?.spans
   }
 

@@ -153,6 +153,7 @@ View  func layoutValue<Key>(key: Key.Type, value: Key.Value) -> some View where 
 View  func overlay<Layer>(alignment: Alignment = .topLeading, @ViewBuilder _ overlay: () -> Layer) -> some View where Layer : View
 View  func padding(_ all: Int = 1) -> some View
 View  func padding(_ insets: EdgeInsets) -> some View
+View  func safeAreaInset<Inset>(edge: VerticalEdge, alignment: HorizontalAlignment = .center, spacing: Spacing? = nil, @ViewBuilder content: () -> Inset) -> some View where Inset : View
 ViewThatFits  : View
 ViewThatFits  init(in axes: Axis.Set = .all, @ViewBuilder content: () -> Content)
 ViewThatFits  struct ViewThatFits<Content> where Content : View

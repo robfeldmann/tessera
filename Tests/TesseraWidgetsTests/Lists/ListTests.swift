@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The page's `default` state: five files filtered by `log`, capped at four rows, and under
 /// them, when `showsEmpty`, a list with no rows that says why. The program owns the

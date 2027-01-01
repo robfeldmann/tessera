@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -16,7 +16,7 @@ import TesseraTerminalInput
 /// fit scrolls with the wheel and the page keys, and there `↑` and `↓` also scroll, so
 /// that every step can be read. A ``ChecklistMode/reminder`` row discloses the open
 /// steps. `h`, `j`, `k` and `l` act as `←`, `↓`, `↑` and `→` wherever those do.
-@_spi(Kinds) public struct ChecklistControl: KindView, StyledView {
+package struct ChecklistControl: KindView, StyledView {
   package static var role: String { "checklist" }
 
   package static var cells: KindCells { .drawn }
@@ -30,13 +30,13 @@ import TesseraTerminalInput
   }
 
   /// The phases, in order.
-  public var phases: [ChecklistControlPhase] = []
+  package var phases: [ChecklistControlPhase] = []
 
   /// How the checklist presents itself.
-  public var mode: ChecklistMode?
+  package var mode: ChecklistMode?
 
   /// Text after the count of a reminder.
-  public var note: Spans?
+  package var note: Spans?
 
   private var onActivate: ((String) -> Void)?
   /// Whether the folds are the ones the phases say, so that the checklist keeps none.
@@ -50,7 +50,7 @@ import TesseraTerminalInput
   /// The words of the environment the view sits in.
   var wording = Wording()
 
-  public var body: some View {
+  package var body: some View {
     EnvironmentReader { environment in
       let state = settled
       ChecklistLeaf(phases: phases, note: note, state: state)
@@ -67,19 +67,19 @@ import TesseraTerminalInput
   }
 
   /// A checklist of `phases` in `mode`.
-  public init(mode: ChecklistMode? = nil, phases: [ChecklistControlPhase] = []) {
+  package init(mode: ChecklistMode? = nil, phases: [ChecklistControlPhase] = []) {
     self.mode = mode
     self.phases = phases
   }
 
   /// This checklist with `note` after the count of a reminder.
-  public func note(_ note: some SpansConvertible) -> Self {
+  package func note(_ note: some SpansConvertible) -> Self {
     setting(\.note, note.spans)
   }
 
   /// This checklist calling `action` when a reader opens or closes the popover of the
   /// ``ChecklistMode/hud`` capsule, with the item `hud`. Folding a phase reports nothing.
-  public func onActivate(_ action: @escaping (_ item: String) -> Void) -> Self {
+  package func onActivate(_ action: @escaping (_ item: String) -> Void) -> Self {
     setting(\.onActivate, action)
   }
 

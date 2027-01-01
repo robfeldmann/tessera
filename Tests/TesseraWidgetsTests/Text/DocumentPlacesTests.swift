@@ -3,7 +3,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraCore
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func comment(at place: Int?, id: String = "a", quote: String = "tide")
   -> DocumentComment

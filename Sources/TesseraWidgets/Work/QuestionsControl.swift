@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -7,8 +7,7 @@ import TesseraTerminalInput
 /// Puts multiple-choice questions to the user, a single one or several (`questions`).
 /// Depending on its look they come one card per step, as chips among the text, or all in a
 /// list. The only children it takes are the inputs for answers typed in words.
-@_spi(Kinds)
-public struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
+package struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
   StyledView
 {
   package static var role: String { "questions" }
@@ -27,15 +26,15 @@ public struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
   }
 
   /// The questions, in order.
-  public var items: [QuestionsControlItem] = []
+  package var items: [QuestionsControlItem] = []
   /// The index of the current question.
-  public var step: Int?
+  package var step: Int?
   /// The answers so far, by question, in the order of the question ids.
-  public var answers: [QuestionsControlResponse] = []
+  package var answers: [QuestionsControlResponse] = []
   /// The inline look's hint line.
-  public var hint: String?
+  package var hint: String?
   /// The last step's submit label.
-  public var submit: String?
+  package var submit: String?
   private var style = QuestionsStyle.automatic
   /// The words of the environment the view sits in.
   var wording = Wording()
@@ -60,7 +59,7 @@ public struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
     style.variant ?? .steps
   }
 
-  public var body: some View {
+  package var body: some View {
     EnvironmentReader { environment in
       let inputs = writtenInputs(in: environment)
       let sheet = sheet(
@@ -83,7 +82,7 @@ public struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
 
   /// A questionnaire of `items` at question `step`, with `answers` by question id, a
   /// `hint` line and a `submit` label, holding the input views `content`.
-  public init(
+  package init(
     items: [QuestionsControlItem] = [],
     step: Int? = nil,
     answers: [String: QuestionsControlAnswer] = [:],
@@ -107,7 +106,9 @@ public struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
 
   /// This questionnaire calling `action` when a reader uses Next, Back or Skip, with that
   /// act (`next`, `back` or `skip`) and the id of the question they left.
-  public func onAction(_ action: @escaping (_ action: ActionName, _ item: String) -> Void)
+  package func onAction(
+    _ action: @escaping (_ action: ActionName, _ item: String) -> Void
+  )
     -> Self
   {
     setting(\.onAction, action)
@@ -117,7 +118,7 @@ public struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
   /// reader picks a choice, ticks or clears one, or takes the only pick back. The answer
   /// is `nil` when that leaves none. What a reader writes in a line is told by that line's
   /// `Input`, through its own `onChange`.
-  public func onChange(
+  package func onChange(
     _ action: @escaping (_ item: String, _ value: QuestionsControlAnswer?) -> Void
   ) -> Self {
     setting(\.onChange, action)
@@ -125,14 +126,14 @@ public struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
 
   /// This questionnaire calling `action` with the id of the question a reader opens in the
   /// list look.
-  public func onSelect(_ action: @escaping (_ item: String) -> Void) -> Self {
+  package func onSelect(_ action: @escaping (_ item: String) -> Void) -> Self {
     setting(\.onSelect, action)
   }
 
   /// This questionnaire calling `action` when a reader sends it with every required question
   /// answered, with every answer there is by its question's id. It is the `action` event's
   /// `submit` act, which carries the answers where the others carry a question.
-  public func onSubmit(
+  package func onSubmit(
     _ action: @escaping (_ value: [String: QuestionsControlAnswer]) -> Void
   ) -> Self {
     setting(\.onSubmit, action)
@@ -211,7 +212,7 @@ public struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
 extension QuestionsControl where Content == EmptyView {
   /// A questionnaire of `items` at question `step`, with `answers` by question id, a
   /// `hint` line and a `submit` label, holding no input views.
-  @_spi(Kinds) public init(
+  package init(
     items: [QuestionsControlItem] = [],
     step: Int? = nil,
     answers: [String: QuestionsControlAnswer] = [:],

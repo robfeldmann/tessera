@@ -59,6 +59,18 @@ A ``Spacer`` or a scroll view that scrolls up and down needs no frame, because i
 
 Growing gives a child rows; whether it fills them is up to the child. A `VStack` does, and a `Box` does when what it holds does. A text, a `Card`, or an ``HStack`` stays as tall as its content, at the top of its rows, and so does a border around it. To draw the border around all the rows, give what is inside it the height, as in `.frame(minHeight: .fraction(1)).border().grow()`. `grow(_:)` comes last, because a border hides it from the column.
 
+### Keep a footer in sight
+
+![A list of animals to count, cut off after four of them, over a last line that says 0 of 6 counted.](vstack-footer)
+
+To hold a line of keys, a message field, or a title in place while a list scrolls, add it to the list with `safeAreaInset(edge:alignment:spacing:content:)`. The inset stands on the last rows, or on the first with an `edge` of `.top`, and the list ends where it begins:
+
+@Snippet(path: "tessera/Snippets/TesseraLayout/StackViews", slice: "columnFooter")
+
+An inset that reaches the edge of the terminal window also keeps toasts and windows that open at that edge off its rows. A line that is only the last child of a column does not.
+
+The view and its inset are together no taller than they need. A list or a scroll view that scrolls up and down fills the window, so its inset is on the last row. Give any other view a `maxHeight` of ``FrameLimit/infinity`` before the inset.
+
 ## Topics
 
 ### Creating a column
@@ -66,6 +78,10 @@ Growing gives a child rows; whether it fills them is up to the child. A `VStack`
 - ``init(alignment:content:)``
 - ``init(alignment:spacing:content:)``
 - ``HorizontalAlignment``
+
+### Holding a view at an edge
+
+- ``TesseraCore/View/safeAreaInset(edge:alignment:spacing:content:)``
 
 ### Related modifiers
 

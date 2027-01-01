@@ -1,7 +1,7 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func scale(
   _ bounds: ClosedRange<Double>, step: Double? = nil

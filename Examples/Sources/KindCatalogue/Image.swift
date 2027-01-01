@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension DataPage {
   /// Three pictures of harbors by name: the chosen one is shown under the list, and

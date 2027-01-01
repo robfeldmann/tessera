@@ -2,7 +2,7 @@ import Foundation
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Where the text of a page stands in the source it was read from.
 @Suite

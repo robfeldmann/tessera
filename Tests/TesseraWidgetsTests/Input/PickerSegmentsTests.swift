@@ -5,8 +5,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 private let up = listKey(.up)
 private let down = listKey(.down)
@@ -16,24 +16,28 @@ private let enter = listKey(.enter)
 private let space = listKey(" ")
 private let tab = listKey(.tab)
 
-private let themes: [PickerOption<String>] = ["Light", "Dark", "System"]
+private let themes = ["Light", "Dark", "System"].map { Text($0).tag($0) }
 /// Options of which the first, the third and the last are ruled out.
-private let holed: [PickerOption<String>] = [
-  PickerOption("A", value: "A").disabled(), "B", PickerOption("C", value: "C").disabled(),
-  "D", PickerOption("E", value: "E").disabled(),
+private let holed: [Choice<String>] = [
+  Text("A").tag("A").disabled(), Text("B").tag("B"), Text("C").tag("C").disabled(),
+  Text("D").tag("D"), Text("E").tag("E").disabled(),
 ]
 
 private func segments(
   _ label: String? = nil, _ choice: String?,
-  _ options: [PickerOption<String>] = themes
+  _ options: [Choice<String>] = themes
 ) -> Picker<String> {
-  Picker(label, selection: choice, options: options)
+  Picker(label, selection: choice) {
+    for option in options {
+      option
+    }
+  }
 }
 
 /// Segments with the label `Theme`, whose choice the program holds.
 @MainActor
 private func segmentsApp(
-  _ choice: String?, options: [PickerOption<String>] = themes
+  _ choice: String?, options: [Choice<String>] = themes
 ) -> PickerChoiceApp {
   PickerChoiceApp(choice, style: .segmented, options: options)
 }
@@ -42,12 +46,16 @@ private func segmentsApp(
 @MainActor
 private func underInput(
   _ choice: String?, label: String? = "Theme",
-  options: [PickerOption<String>] = themes, disabled: Bool = false
+  options: [Choice<String>] = themes, disabled: Bool = false
 ) -> PickerChoiceApp {
   PickerChoiceApp(choice, style: .segmented) { app in
     VStack(alignment: .leading, spacing: 0) {
       Input(text: "")
-      Picker(label, selection: app.binding, options: options).disabled(disabled)
+      Picker(label, selection: app.binding) {
+        for option in options {
+          option
+        }
+      }.disabled(disabled)
     }
   }
 }
@@ -83,7 +91,10 @@ private func states() throws -> [State] {
       VStack(alignment: .leading, spacing: 1) {
         segments(
           "Theme", nil,
-          ["Light", "Dark", PickerOption("System", value: "System").disabled()]
+          [
+            Text("Light").tag("Light"), Text("Dark").tag("Dark"),
+            Text("System").tag("System").disabled(),
+          ]
         ).inert()
         segments("Theme", "Dark").disabled(reason: "Set by your team")
       }
@@ -220,9 +231,15 @@ struct `Segments keys` {
 
   @Test
   func `a key brings its segment into sight in a row that scrolls sideways`() {
-    let options = (1...6).map { PickerOption("Option \($0)", value: "\($0)") }
+    let options = (1...6).map { Text("Option \($0)").tag("\($0)") }
     let app = PickerChoiceApp("1", style: .segmented) { app in
-      ScrollView(.horizontal) { Picker(selection: app.binding, options: options) }
+      ScrollView(.horizontal) {
+        Picker(selection: app.binding) {
+          for option in options {
+            option
+          }
+        }
+      }
     }
     let graph = app.makeGraph(columns: 20, rows: 3)
     func expectInSight(_ option: Int) {
@@ -276,7 +293,11 @@ struct `Segments keys` {
   func `tab visits the segments once`() {
     let app = PickerChoiceApp("Dark", style: .segmented) { app in
       VStack {
-        Picker("Theme", selection: app.binding, options: themes)
+        Picker("Theme", selection: app.binding) {
+          for option in themes {
+            option
+          }
+        }
         Input(text: "")
       }
     }
@@ -293,7 +314,7 @@ struct `Segments keys` {
   @Test(arguments: [40, 6])
   func `segments with no enabled option take no focus, nor does their menu`(columns: Int)
   {
-    let none = segmentsApp("One", options: [PickerOption("One", value: "One").disabled()])
+    let none = segmentsApp("One", options: [Text("One").tag("One").disabled()])
 
     #expect(none.makeGraph(columns: columns).focusedIdentity == nil)
     #expect(segmentsApp(nil, options: []).makeGraph().focusedIdentity == nil)
@@ -333,7 +354,10 @@ struct `Segments pointer` {
   func `a click between, on a disabled segment or on disabled segments goes on`(
     column: Int, isDisabled: Bool
   ) {
-    let options = ["Light", "Dark", PickerOption("System", value: "System").disabled()]
+    let options = [
+      Text("Light").tag("Light"), Text("Dark").tag("Dark"),
+      Text("System").tag("System").disabled(),
+    ]
     let app = underInput("Light", options: options, disabled: isDisabled)
     let graph = app.makeGraph(rows: 12)
     let before = graph.focusedIdentity
@@ -372,7 +396,13 @@ struct `Segments pointer` {
     let app = PickerChoiceApp(nil, style: .segmented) { app in
       VStack {
         Input(text: "")
-        Field("Look") { Picker(selection: app.binding, options: themes) }
+        Field("Look") {
+          Picker(selection: app.binding) {
+            for option in themes {
+              option
+            }
+          }
+        }
       }
     }
     let graph = app.makeGraph(rows: 12)
@@ -417,7 +447,13 @@ struct `Segments drawn as the menu` {
   @Test
   func `a press on the field's label opens the list`() {
     let app = PickerChoiceApp("Light", style: .segmented) { app in
-      Field("Look") { Picker(selection: app.binding, options: themes) }
+      Field("Look") {
+        Picker(selection: app.binding) {
+          for option in themes {
+            option
+          }
+        }
+      }
     }
     let graph = app.makeGraph(columns: 16)
 

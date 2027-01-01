@@ -1,12 +1,12 @@
 import InlineSnapshotTesting
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 @Suite
@@ -92,23 +92,27 @@ struct `Toast drawing` {
         == drawnText(Toast("Saved"), columns: 40, rows: 5))
   }
 
-  @Test(arguments: [(rows: 4, dock: true), (rows: 3, dock: true), (rows: 3, dock: false)])
-  func `in a short window the notice stands without its ring directly above the dock`(
-    rows: Int, dock: Bool
+  @Test(arguments: [
+    (rows: 4, footer: true), (rows: 3, footer: true), (rows: 3, footer: false),
+  ])
+  func `in a short window the notice stands without its ring above the footer`(
+    rows: Int, footer: Bool
   ) {
     let lines = drawnText(
       VStack(alignment: .leading, spacing: 0) {
         Spacer()
-        if dock {
-          TextRows("dock").dock()
-        }
         Toast("Saved")
+      }
+      .safeAreaInset(edge: .bottom) {
+        if footer {
+          TextRows("foot")
+        }
       }, columns: 20, rows: rows
     )
     .split(separator: "\n", omittingEmptySubsequences: false)
 
-    // The row above the dock, or the window's last.
-    #expect(lines[rows - (dock ? 2 : 1)].contains("✔ Saved"))
+    // The row above the footer, or the window's last.
+    #expect(lines[rows - (footer ? 2 : 1)].contains("✔ Saved"))
     #expect(!lines.contains { $0.contains("╭") })
   }
 

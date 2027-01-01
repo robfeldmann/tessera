@@ -21,7 +21,8 @@ and Escape closes it. A key held down chooses once, so it does not open the menu
 
 ![The same picker open, with a menu of Dusk, ticked, Moonlight, and Starlight under it.](picker-open)
 
-A string literal stands for a ``PickerOption`` whose value and label are that string.
+Each ``Choice`` is a `Text` with a tag, the value it stands for. The tags have the type of the
+selection. Of two options with the same tag, the picker offers the first.
 
 ### Answer a choice yourself
 
@@ -66,9 +67,14 @@ picker shows while its `Binding` to an optional value holds `nil`:
 
 ![An open menu with Owl and Nightjar under Birds, Owl hinting Awake late, and Bat, dimmed and Asleep, and Aye-aye under Others.](picker-options)
 
-A ``PickerOption`` can have an icon, a hint, and a group, and can be disabled with a reason:
+A ``Choice`` can have an icon and a hint, and can be disabled with a reason. A ``Section``
+puts a heading over its options in the menu:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/PickerViews", slice: "options")
+
+Options are built as the views of a stack are, with `if`, `switch`, `for`, and `ForEach`. A
+picker whose value no option is tagged with shows none chosen, and the value stays as it is
+until a person chooses.
 
 ### Fit it in a line
 
@@ -96,7 +102,8 @@ A picker over a constant binding shows its choice and takes no input either.
 - ``init(_:selection:options:)-(_,Value?,_)``
 - ``init(_:selection:options:)-(_,Binding<Value>,_)``
 - ``init(_:selection:options:)-(_,Binding<Value?>,_)``
-- ``PickerOption``
+- ``Choice``
+- ``ChoiceBuilder``
 
 ### Its words and its state
 

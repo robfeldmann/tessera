@@ -38,10 +38,15 @@ A program keeps its own state and hands a view a ``Binding`` where the view has 
 - ``EnvironmentKey``
 - ``ColorScheme``
 - ``EdgeInsets``
+- ``VerticalEdge``
 
 ### Keys
 
 - ``KeyLegendPriority``
+
+### The pointer
+
+- ``View/hoverEffectDisabled(_:)``
 
 ### The library's own words
 

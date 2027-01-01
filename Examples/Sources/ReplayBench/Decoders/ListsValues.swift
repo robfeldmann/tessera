@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension BreadcrumbID: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
@@ -172,12 +172,15 @@ extension MenuBarMenu: WireDecodable {
   }
 }
 
-extension TabBarItem: WireDecodable where Value == String {
+/// An item of a `nav`.
+struct NavItem: WireDecodable {
+  let choice: Choice<String>
+
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     let id: String = try f.required("id")
     let label: String? = try f.optional("label")
-    var v = Self(label ?? id, value: id)
+    var v = Text(label ?? id).tag(id)
     if let icon = f.icon() {
       v = v.icon(icon)
     }
@@ -186,11 +189,15 @@ extension TabBarItem: WireDecodable where Value == String {
     case .text(let count): v = v.count(count)
     case nil: break
     }
-    if let rows: [TabBarMenuItem<String>] = try f.optional("items") {
-      v = v.menu(rows)
+    if let rows: [NavMenuItem] = try f.optional("items") {
+      v = v.menu {
+        for row in rows {
+          row.choice
+        }
+      }
     }
     try f.finish()
-    self = v
+    choice = v
   }
 }
 
@@ -369,21 +376,24 @@ struct WireTab: WireDecodable {
   }
 }
 
-extension TabBarMenuItem: WireDecodable where Value == String {
+/// A row of the menu of a `nav` item.
+struct NavMenuItem: WireDecodable {
+  let choice: Choice<String>
+
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     let id: String = try f.required("id")
     let label: String? = try f.optional("label")
-    var v = Self(label ?? id, value: id)
+    var v = Text(label ?? id).tag(id)
     switch try f.optional("detail") as TextOrNumber? {
-    case .number(let detail): v = v.detail(detail)
-    case .text(let detail): v = v.detail(detail)
+    case .number(let detail): v = v.count(detail)
+    case .text(let detail): v = v.hint(detail)
     case nil: break
     }
     if let icon = f.icon() {
       v = v.icon(icon)
     }
     try f.finish()
-    self = v
+    choice = v
   }
 }

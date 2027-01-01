@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A control that draws Ctrl-Z as a key, in a state that changes which keys its view
 /// declares.

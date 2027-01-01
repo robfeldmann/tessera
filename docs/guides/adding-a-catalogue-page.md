@@ -25,7 +25,7 @@ A page file is an extension of its page's enum:
 
 ```swift
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension LayoutPage {
   public static var states: [KindState] {

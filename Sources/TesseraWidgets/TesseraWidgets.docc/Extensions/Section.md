@@ -44,10 +44,14 @@ Views in a folded section keep their state. The chevron is there in every sectio
 
 ### Creating a section
 
-- ``init(_:content:)``
+- ``init(_:content:)-(_,()->Content)``
 - ``init(content:header:)``
 
 ### Folding it
 
 - ``collapsible(_:)``
 - ``collapsed(_:)``
+
+### Grouping choices
+
+- ``init(_:content:)-94551``

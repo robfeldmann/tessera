@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -74,7 +74,7 @@ public struct Elapsed: KindView, StatefulView {
   }
 
   /// A timer as a host describes one, in milliseconds: a negative `age` counts down to zero.
-  @_spi(Kinds) public init(age: Int?, stopped: Int?) {
+  package init(age: Int?, stopped: Int?) {
     self.age = age
     self.stopped = stopped
   }

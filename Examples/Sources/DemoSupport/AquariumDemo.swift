@@ -140,21 +140,25 @@ final class AquariumDemo: Demo {
 
   private var scales: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Picker(
-        "Light", selection: bind(\.light),
-        options: Light.allCases.map { PickerOption($0.rawValue, value: $0) }
-      )
+      Picker("Light", selection: bind(\.light)) {
+        for light in Light.allCases {
+          Text(light.rawValue).tag(light)
+        }
+      }
       .axis(.horizontal).disabled(!hasLamp).focused(bind(\.focus), equals: "Light")
       .tabStopName("light")
       .pickerStyle(pickerStyle)
-      Picker(
-        "Species", selection: bind(\.species),
-        options: Species.all.map { one in
-          let option = PickerOption(one.name, value: one.name).group(one.group)
-          return one.shape.isEmpty
-            ? option.disabled(reason: "too big") : option.hint("\(one.length) cm")
+      Picker("Species", selection: bind(\.species)) {
+        for one in Species.all {
+          Section(one.group) {
+            if one.shape.isEmpty {
+              Text(one.name).tag(one.name).disabled(reason: "too big")
+            } else {
+              Text(one.name).tag(one.name).hint("\(one.length) cm")
+            }
+          }
         }
-      )
+      }
       .searchable()
       .focused(bind(\.focus), equals: "Species")
       .tabStopName("species")

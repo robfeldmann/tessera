@@ -13,7 +13,7 @@ This page has the names, the styles, and everything about the radio group and th
 
 ## Prior art
 
-- **SwiftUI.** [`Picker`](https://developer.apple.com/documentation/swiftui/picker) is one control with styles, set by [`pickerStyle(_:)`](https://developer.apple.com/documentation/swiftui/view/pickerstyle%28_:%29) for one picker or a whole screen. Copy the name, the modifier and the styles `.menu`, `.radioGroup` and `.segmented`. The options come as a list, not as tagged views, because a menu, its search and a terminal that draws its own controls need them as data. [`.radioGroup`](https://developer.apple.com/documentation/swiftui/pickerstyle/radiogroup) is meant for two to five options, and `horizontalRadioGroupLayout()` puts them in a row; copy the range and both layouts. [`.inline`](https://developer.apple.com/documentation/swiftui/pickerstyle/inline) sets the options among the views around the picker; reject it, since a group here is one stop for Tab. The [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/toggles) call a mixed radio button rarely useful; there is none here.
+- **SwiftUI.** [`Picker`](https://developer.apple.com/documentation/swiftui/picker) is one control with styles, set by [`pickerStyle(_:)`](https://developer.apple.com/documentation/swiftui/view/pickerstyle%28_:%29) for one picker or a whole screen. Copy the name, the modifier and the styles `.menu`, `.radioGroup` and `.segmented`. The options are tagged texts, as there, but the builder makes `Choice` values of them, not views, because a menu, its search and a terminal that draws its own controls need them as data. A tag of another type than the selection's does not compile; SwiftUI leaves such an option unselectable. [`.radioGroup`](https://developer.apple.com/documentation/swiftui/pickerstyle/radiogroup) is meant for two to five options, and `horizontalRadioGroupLayout()` puts them in a row; copy the range and both layouts. [`.inline`](https://developer.apple.com/documentation/swiftui/pickerstyle/inline) sets the options among the views around the picker; reject it, since a group here is one stop for Tab. The [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/toggles) call a mixed radio button rarely useful; there is none here.
 - **W3C.** In the [radio group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) Tab enters and leaves the group once, an arrow moves to the next option and chooses it, past the last to the first, and Space chooses the focused option. Copy it whole.
 - **Textual.** [`RadioSet`](https://github.com/Textualize/textual/blob/main/src/textual/widgets/_radio_set.py) takes the focus as one view, and its arrows go round. Copy that. Its arrows move only a cursor, and Enter or Space chooses; reject that, since a person who presses ↓ and Tab would leave without having chosen, and the cursor needs a mark of its own.
 - **Terminal.Gui.** [`OptionSelector`](https://github.com/gui-cs/Terminal.Gui/blob/main/Terminal.Gui/Views/Selectors/OptionSelector.cs) chooses with Space, and with Enter chooses and accepts. Copy the idea that Enter goes on to the form.
@@ -23,33 +23,45 @@ This page has the names, the styles, and everything about the radio group and th
 ## API direction
 
 ```swift
-Picker("Theme", selection: $settings.theme, options: [
-    PickerOption("Light", value: .light),
-    PickerOption("Dark", value: .dark),
-    PickerOption("Same as the terminal", value: .terminal),
-])
+Picker("Theme", selection: $settings.theme) {
+    Text("Light").tag(.light)
+    Text("Dark").tag(.dark)
+    Text("Same as the terminal").tag(.terminal)
+}
 
 Field("Keep logs") {
-    Picker(selection: settings.retention, options: [
-        PickerOption("For a week", value: .week).hint("Enough to look into a failure"),
-        PickerOption("For ever", value: .forever)
-            .disabled(reason: "Your plan keeps logs for 30 days"),
-    ])
+    Picker(selection: settings.retention) {
+        Text("For a week").tag(.week).hint("Enough to look into a failure")
+        Text("For ever").tag(.forever).disabled(reason: "Your plan keeps logs for 30 days")
+    }
     .onChange { retention in model.setRetention(retention) }
     .pickerStyle(.radioGroup)
 }
 .required()
 
-Picker("Region", selection: $region, options: ["Oregon", "Virginia"])
-    .placeholder("Pick a region")
-    .searchable()
+Picker("Region", selection: $region) {
+    Section("West") {
+        Text("Oregon").tag("us-west-2")
+    }
+    Section("East") {
+        ForEach(eastern) { region in Text(region.name).tag(region.id) }
+    }
+}
+.placeholder("Pick a region")
+.searchable()
 ```
 
 ```swift
 public struct Picker<Value: Hashable>: View {
-    public init(_ label: String? = nil, selection: Value?, options: [PickerOption<Value>])
-    public init(_ label: String? = nil, selection: Binding<Value>, options: [PickerOption<Value>])
-    public init(_ label: String? = nil, selection: Binding<Value?>, options: [PickerOption<Value>])
+    public init(
+        _ label: String? = nil, selection: Value?,
+        @ChoiceBuilder<Value> options: () -> ChoiceGroup<Value>)
+    public init(
+        _ label: String? = nil, selection: Binding<Value>,
+        @ChoiceBuilder<Value> options: () -> ChoiceGroup<Value>)
+    public init(
+        _ label: String? = nil, selection: Binding<Value?>,
+        @ChoiceBuilder<Value> options: () -> ChoiceGroup<Value>)
 
     public func placeholder(_ text: String) -> Self
     public func disabled(_ disabled: Bool = true) -> Self
@@ -62,31 +74,26 @@ public struct Picker<Value: Hashable>: View {
     // Menu
     public func controlSize(_ size: ControlSize) -> Self
     public func searchable(_ searchable: Bool = true) -> Self
-    @_spi(Kinds) public func query(_ query: String) -> Self
-    @_spi(Kinds) public func cursor(_ offset: Int) -> Self
-    @_spi(Kinds) public func total(_ total: Int) -> Self
-    @_spi(Kinds) public func emptyText(_ text: String) -> Self
-    @_spi(Kinds) public func active(_ value: Value?) -> Self
-    @_spi(Kinds) public func open(_ open: Bool = true) -> Self
-    @_spi(Kinds) public func onToggle(_ perform: @escaping (Bool) -> Void) -> Self
-    @_spi(Kinds) public func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self
+    package func query(_ query: String) -> Self
+    package func cursor(_ offset: Int) -> Self
+    package func total(_ total: Int) -> Self
+    package func emptyText(_ text: String) -> Self
+    package func active(_ value: Value?) -> Self
+    package func open(_ open: Bool = true) -> Self
+    package func onToggle(_ perform: @escaping (Bool) -> Void) -> Self
+    package func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self
 }
 
-public struct PickerOption<Value: Hashable> {
-    public init(_ label: String, value: Value)
-    @_spi(Kinds) public init(_ label: String, value: Value, id: String)
+extension Text {
+    public func tag<Value: Hashable>(_ value: Value) -> Choice<Value>
+}
 
+public struct Choice<Value: Hashable> {  // shared with TabBar and Question
+    public func id(_ id: String) -> Self
     public func icon(_ icon: IconName) -> Self
     public func hint(_ hint: String) -> Self
-    public func group(_ group: String) -> Self
     public func disabled(_ disabled: Bool = true) -> Self
     public func disabled(reason: String) -> Self
-}
-
-extension PickerOption: ExpressibleByStringLiteral, ExpressibleByUnicodeScalarLiteral,
-    ExpressibleByExtendedGraphemeClusterLiteral
-where Value == String {
-    public init(stringLiteral value: String)
 }
 
 public struct PickerStyle: Hashable, Sendable {  // no public initializer
@@ -103,9 +110,9 @@ extension View {
 ```
 
 - The choice comes in as a value with `onChange`, or as a `Binding`. With both, the binding is written first. An optional one can start as `nil`, for a question that must be answered; nothing in the picker sets it back to `nil`.
-- A value can be of any `Hashable` type. A string literal is an option whose label is its value; for a list of the program's own, write `themes.map { PickerOption($0.name, value: $0) }`.
+- A value can be of any `Hashable` type. An option is a `Text` tagged with its value. `ChoiceBuilder` takes `if`, `switch`, `for`, `ForEach` and `Section`, whose heading only a menu draws; a text with no tag does not compile. Of two options with one value, the first is offered.
 - A value that no option has is left as it is. The radio group and the segments then show nothing chosen. The menu shows a `String` as it is written and the `placeholder` for any other type.
-- Options may show the same label: their values tell them apart, and the menu's cursor and a press stay on the option they were on when the list changes. The kinds can name an option [on the wire](#on-the-wire) with an `id`; a program needs none.
+- Options may show the same label: their values tell them apart, and the menu's cursor and a press stay on the option they were on when the list changes. `id(_:)` names an option [on the wire](#on-the-wire); only one whose label changes on screen, and whose value is no text, needs it.
 - Modifiers for one style do nothing in the others, so a screen can change its style and keep its pickers as they are. The picker with the focus keeps it, and an open menu closes when the new style has none.
 - A picker holds one value. An answer that is not in the list belongs in an [`Input`](../kinds/input.md) beside it.
 - `pickerStyle` works on any view, so it comes after the modifiers that belong to `Picker`.
@@ -166,10 +173,10 @@ A [`SearchPanel`](../kinds/picker.md) is not a style of `Picker`: it sends the k
 
 | `Select`                                                          | `Picker`                                                                                                |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `Select(options, selection: value)`                               | `Picker(selection: value, options: options)`                                                            |
+| `Select(options, selection: value)`                               | `Picker(selection: value) { … }`                                                                        |
 | `label("Theme")`                                                  | the first argument, `Picker("Theme", …)`                                                                |
-| `SelectOption("eu", …)`, or a string literal                      | `PickerOption("Europe", value: "eu")`, or the same                                                      |
-| an option's `icon`, `group`                                       | `icon(_:)`, `group(_:)` on the option                                                                   |
+| `SelectOption("eu", …)`, or a string literal                      | `Text("Europe").tag("eu")`                                                                              |
+| an option's `icon`, `group`                                       | `icon(_:)` on the option, `Section(_:)` around it                                                       |
 | an option's `detail`                                              | `hint(_:)` on the option                                                                                |
 | an option's `disabled`                                            | `disabled()`, or now with a reason                                                                      |
 | `variant(.field)`, `variant(.quiet)`                              | `pickerStyle(.menu)`, `pickerStyle(.quietMenu)`                                                         |

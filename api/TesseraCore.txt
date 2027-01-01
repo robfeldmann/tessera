@@ -213,12 +213,20 @@ TruncationMode  enum TruncationMode
 TupleView  : View
 TupleView  struct TupleView<each Content> where repeat each Content : View
 TupleView  typealias Body = Never
+VerticalEdge  : CaseIterable
+VerticalEdge  : Equatable
+VerticalEdge  : Hashable
+VerticalEdge  : Sendable
+VerticalEdge  case bottom
+VerticalEdge  case top
+VerticalEdge  enum VerticalEdge
 View  func bold(_ isOn: Bool = true) -> some View
 View  func environment<Value>(_ keyPath: WritableKeyPath<EnvironmentValues, Value>, _ value: Value) -> some View
 View  func equatable() -> EquatableView<Self> where Self: Equatable
 View  func focusGroup() -> some View
 View  func focused<Value>(_ focus: Binding<Value?>, equals value: Value) -> some View where Value : Hashable
 View  func foreground(_ color: Color) -> some View
+View  func hoverEffectDisabled(_ disabled: Bool = true) -> some View
 View  func id<ID>(_ id: ID) -> some View where ID : Hashable
 View  func inert(_ isInert: Bool = true) -> some View
 View  func italic(_ isOn: Bool = true) -> some View

@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let trail = ["home", "infra", "clusters", "k8s", "prod"].map {
   BreadcrumbItem($0, id: .string($0))

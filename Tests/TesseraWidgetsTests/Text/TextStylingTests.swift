@@ -5,7 +5,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Text kind, which the core text view of the same name would hide.
 

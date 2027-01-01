@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension TextPage {
   /// A build of ``WaterProgram`` and its tests that prints for ten seconds, above the run

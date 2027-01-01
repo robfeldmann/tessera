@@ -1,5 +1,5 @@
 import TesseraCore
-@_spi(Kinds) import TesseraLayout
+import TesseraLayout
 
 /// Shows a keyboard shortcut, drawing every key of it as a cap of its own.
 ///

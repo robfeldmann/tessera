@@ -5,8 +5,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// A value that is no text.
 private enum Theme: Hashable {
@@ -73,8 +73,8 @@ private final class StyleApp: @MainActor Application {
 }
 
 private let themes = [
-  PickerOption("Light", value: Theme.light),
-  PickerOption("Dark", value: Theme.dark),
+  Text("Light").tag(Theme.light),
+  Text("Dark").tag(Theme.dark),
 ]
 private let menuStyles = [PickerStyle.automatic, .menu, .quietMenu]
 /// The styles that keep every option in sight.
@@ -117,10 +117,20 @@ struct `Picker styles` {
   func `a style reaches every picker under it, and the nearest one wins`() {
     let app = StyleApp { _ in
       VStack {
-        Picker(selection: "main", options: ["main"])
-        VStack { Picker(selection: "main", options: ["main"]) }
-        Picker(selection: "main", options: ["main"]).pickerStyle(.menu)
-        Picker(selection: "main", options: ["main"]).pickerStyle(.automatic)
+        Picker(selection: "main") {
+          Text("main").tag("main")
+        }
+        VStack {
+          Picker(selection: "main") {
+            Text("main").tag("main")
+          }
+        }
+        Picker(selection: "main") {
+          Text("main").tag("main")
+        }.pickerStyle(.menu)
+        Picker(selection: "main") {
+          Text("main").tag("main")
+        }.pickerStyle(.automatic)
       }
       .pickerStyle(.quietMenu)
     }
@@ -135,9 +145,21 @@ struct `Picker styles` {
   func `a change of style keeps the focus`(from: PickerStyle, to style: PickerStyle) {
     let app = StyleApp { app in
       VStack {
-        Picker(selection: Theme.light, options: themes)
-        Picker(selection: app.binding, options: themes)
-        Picker(selection: Theme.light, options: themes)
+        Picker(selection: Theme.light) {
+          for option in themes {
+            option
+          }
+        }
+        Picker(selection: app.binding) {
+          for option in themes {
+            option
+          }
+        }
+        Picker(selection: Theme.light) {
+          for option in themes {
+            option
+          }
+        }
       }
       .pickerStyle(app.style)
     }
@@ -164,7 +186,11 @@ struct `Picker styles` {
   @Test(arguments: optionStyles)
   func `an open menu closes with its style, and stays closed`(style: PickerStyle) {
     let app = StyleApp { app in
-      Picker(selection: app.binding, options: themes).pickerStyle(app.style)
+      Picker(selection: app.binding) {
+        for option in themes {
+          option
+        }
+      }.pickerStyle(app.style)
     }
     let graph = app.makeGraph()
     /// The options but the chosen one show only in the open menu.
@@ -187,14 +213,18 @@ struct `Picker styles` {
 
   /// A searched picker whose program holds the query, in the style `app` has.
   private func searched(_ app: StyleApp) -> some View {
-    Picker(selection: app.binding, options: themes)
-      .searchable().query(app.query)
-      .onToggle { app.told.append("open \($0)") }
-      .onEdit { query, _ in
-        app.told.append("edit '\(query)'")
-        app.query = query
+    Picker(selection: app.binding) {
+      for option in themes {
+        option
       }
-      .pickerStyle(app.style)
+    }
+    .searchable().query(app.query)
+    .onToggle { app.told.append("open \($0)") }
+    .onEdit { query, _ in
+      app.told.append("edit '\(query)'")
+      app.query = query
+    }
+    .pickerStyle(app.style)
   }
 
   /// Gives the picker of `app` another style.
@@ -257,7 +287,11 @@ struct `Picker styles` {
   @Test
   func `a menu with no search reports no query gone`() {
     let app = StyleApp { app in
-      Picker(selection: app.binding, options: themes).query("d")
+      Picker(selection: app.binding) {
+        for option in themes {
+          option
+        }
+      }.query("d")
         .onToggle { app.told.append("open \($0)") }
         .onEdit { query, _ in app.told.append("edit '\(query)'") }
     }
@@ -275,24 +309,26 @@ struct `Picker styles` {
 
   @Test
   func `an option is sent as the text of its value`() {
-    #expect(PickerOption("Main", value: "main").text == "main")
-    #expect(PickerOption("Bell", value: Sound.bell).text == "bell")
+    #expect(OfferedChoice(Text("Main").tag("main")).text == "main")
+    #expect(OfferedChoice(Text("Bell").tag(Sound.bell)).text == "bell")
   }
 
   @Test
   func `an option whose value has no text is sent as its label`() {
-    #expect(PickerOption("Dark", value: Theme.dark).text == "Dark")
-    #expect(PickerOption("Three", value: 3).text == "Three")
+    #expect(OfferedChoice(Text("Dark").tag(Theme.dark)).text == "Dark")
+    #expect(OfferedChoice(Text("Three").tag(3)).text == "Three")
   }
 
   @Test
   func `a reason stands in place of an option's hint`() throws {
-    let dark = PickerOption("Dark", value: "dark").hint("At night")
-    let dim = PickerOption("Dim", value: "dim").hint("At night")
+    let dark = Text("Dark").tag("dark").hint("At night")
+    let dim = Text("Dim").tag("dim").hint("At night")
     let described = try describedRoot(
-      Picker(
-        selection: "light",
-        options: [dark.disabled(reason: "Not yet"), dim.disabled(reason: "")]))
+      Picker(selection: "light") {
+        for option in [dark.disabled(reason: "Not yet"), dim.disabled(reason: "")] {
+          option
+        }
+      })
 
     func record(_ label: String, _ detail: String) -> DescriptionValue {
       .record([
@@ -311,12 +347,10 @@ struct `Picker styles` {
     throws
   {
     let app = StyleApp { app in
-      Picker(
-        "Theme", selection: app.binding,
-        options: [
-          PickerOption("Light", value: .light),
-          PickerOption("Dark", value: .dark),
-        ])
+      Picker("Theme", selection: app.binding) {
+        Text("Light").tag(.light)
+        Text("Dark").tag(.dark)
+      }
     }
     let graph = app.makeGraph()
     let description = try #require(selects(graph).first)
@@ -338,8 +372,16 @@ struct `Picker styles` {
 
   @Test
   func `a choice no option has shows as text, or as nothing chosen`() throws {
-    let text = try describedRoot(Picker(selection: "gone", options: ["main"]))
-    let value = try describedRoot(Picker(selection: Theme.dark, options: [themes[0]]))
+    let text = try describedRoot(
+      Picker(selection: "gone") {
+        Text("main").tag("main")
+      })
+    let value = try describedRoot(
+      Picker(selection: Theme.dark) {
+        for option in [themes[0]] {
+          option
+        }
+      })
 
     #expect(text.viewDescription?.props["selection"] == .string("gone"))
     #expect(value.viewDescription?.props["selection"] == nil)
@@ -350,9 +392,13 @@ struct `Picker styles` {
   @Test(arguments: menuStyles)
   func `a choice writes the binding, then does the action`(style: PickerStyle) {
     let app = StyleApp { app in
-      Picker("Theme", selection: app.binding, options: themes)
-        .onChange { app.told.append("told \($0), holds \(app.theme)") }
-        .pickerStyle(style)
+      Picker("Theme", selection: app.binding) {
+        for option in themes {
+          option
+        }
+      }
+      .onChange { app.told.append("told \($0), holds \(app.theme)") }
+      .pickerStyle(style)
     }
     let graph = app.makeGraph()
 
@@ -367,9 +413,13 @@ struct `Picker styles` {
   func `a constant binding takes no focus, key or click`(style: PickerStyle) throws {
     let app = StyleApp { app in
       Field("Theme") {
-        Picker(selection: .constant(Theme.light), options: themes)
-          .onChange { app.told.append("told \($0)") }
-          .onToggle { app.told.append("open \($0)") }
+        Picker(selection: .constant(Theme.light)) {
+          for option in themes {
+            option
+          }
+        }
+        .onChange { app.told.append("told \($0)") }
+        .onToggle { app.told.append("open \($0)") }
       }
       .pickerStyle(style)
     }
@@ -389,9 +439,13 @@ struct `Picker styles` {
   @Test
   func `a constant binding refuses a host's answer, and its menu stays shut`() throws {
     let app = StyleApp { app in
-      Picker(selection: .constant(Theme.light), options: themes)
-        .onChange { app.told.append("told \($0)") }
-        .open()
+      Picker(selection: .constant(Theme.light)) {
+        for option in themes {
+          option
+        }
+      }
+      .onChange { app.told.append("told \($0)") }
+      .open()
     }
     let graph = app.makeGraph()
     let picker = try #require(
@@ -410,8 +464,12 @@ struct `Picker styles` {
   func `a press on a field's label opens the menu`(style: PickerStyle) {
     let app = StyleApp { app in
       Field("Theme") {
-        Picker(selection: app.binding, options: themes)
-          .onToggle { app.told.append("open \($0)") }
+        Picker(selection: app.binding) {
+          for option in themes {
+            option
+          }
+        }
+        .onToggle { app.told.append("open \($0)") }
       }
       .pickerStyle(style)
     }
@@ -426,7 +484,11 @@ struct `Picker styles` {
   func `a picker over a constant stays its field's control`(style: PickerStyle) {
     let app = StyleApp { app in
       Field("Theme") {
-        Picker(selection: .constant(Theme.light), options: themes)
+        Picker(selection: .constant(Theme.light)) {
+          for option in themes {
+            option
+          }
+        }
         Toggle(isOn: false).onChange { app.told.append("flipped \($0)") }
       }
       .pickerStyle(style)
@@ -442,8 +504,14 @@ struct `Picker styles` {
   @Test(arguments: menuStyles + optionStyles)
   func `a picker over a constant takes its field's name`(style: PickerStyle) {
     let app = StyleApp { _ in
-      Field("Theme") { Picker(selection: .constant(Theme.light), options: themes) }
-        .pickerStyle(style)
+      Field("Theme") {
+        Picker(selection: .constant(Theme.light)) {
+          for option in themes {
+            option
+          }
+        }
+      }
+      .pickerStyle(style)
     }
 
     #expect(names(in: app.makeGraph()) == [.string("Theme")])

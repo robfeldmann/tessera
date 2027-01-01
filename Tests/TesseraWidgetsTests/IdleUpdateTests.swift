@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTestSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private final class WorkspaceModel {
   var offset = TerminalPosition(column: 0, row: 0)

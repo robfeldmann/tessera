@@ -13,7 +13,7 @@ Multiple-choice questions for a person to answer, one at a time or all in a list
 
 Use `Questions` when a program needs a few decisions from a person. Each ``Question`` has a
 prompt, its choices, and the binding its answer goes to. A choice is a `Text` with a
-`tag(_:)`, and `help(_:)` puts a line about it beside it:
+`tag(_:)`, and `hint(_:)` puts a line about it beside it:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/QuestionViews", slice: "plan")
 
@@ -45,7 +45,7 @@ Choices are built as the views of a stack are, with `if`, `switch` and `for`:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/QuestionViews", slice: "choices")
 
-`help(_:)` adds a line about a choice. The default style draws it; ``QuestionsStyle/list``
+`hint(_:)` adds a line about a choice. The default style draws it; ``QuestionsStyle/list``
 and ``QuestionsStyle/inline`` leave it out.
 
 Questions are built the same way, and with `ForEach`. A question is known by where it is

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The states of `code` that its design page draws: `draw.py`, which draws the harbours of a
 // map and stops at line 23.

@@ -3,7 +3,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor private var facts: KeyValueView {
   KeyValueView([KeyValueItem("branch", "main"), KeyValueItem("ahead", "2")])

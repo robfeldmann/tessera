@@ -13,10 +13,11 @@ private final class Supper: Application {
         "Owl fed", isOn: Binding(get: { self.isOwlFed }, set: { self.isOwlFed = $0 })
       )
       .tabStopName("owl")
-      Picker(
-        "Supper", selection: Binding(get: { self.food }, set: { self.food = $0 }),
-        options: ["Mice", "Plums"]
-      )
+      Picker("Supper", selection: Binding(get: { self.food }, set: { self.food = $0 })) {
+        for name in ["Mice", "Plums"] {
+          Text(name).tag(name)
+        }
+      }
       .tabStopName("supper")
       Spacer()
       KeyLegend()

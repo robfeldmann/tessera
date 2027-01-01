@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 /// What holds the `Refresh` button (key `r`) that the legend below it reads.
 enum RefreshHolder: CaseIterable {

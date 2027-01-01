@@ -78,15 +78,13 @@ extension HStack {
 
   /// This row, whose children a host lines up on the text of their first lines. In cells
   /// they start at its top.
-  @_spi(Kinds)
-  public func alignedToBaseline() -> Self {
+  package func alignedToBaseline() -> Self {
     Self(options: options.alignedToBaseline(), content: content)
   }
 
   /// This row, which offers each child its whole height, however little the child takes:
   /// the `stretch` a host lines children up by.
-  @_spi(Kinds)
-  public func stretchingChildren() -> Self {
+  package func stretchingChildren() -> Self {
     Self(options: options.stretchingChildren(), content: content)
   }
 }
@@ -116,15 +114,13 @@ extension VStack {
 
   /// This column, whose children a host lines up on the text of their first lines. In cells
   /// they start at its leading edge.
-  @_spi(Kinds)
-  public func alignedToBaseline() -> Self {
+  package func alignedToBaseline() -> Self {
     Self(options: options.alignedToBaseline(), content: content)
   }
 
   /// This column, which offers each child its whole width, however little the child takes:
   /// the `stretch` a host lines children up by.
-  @_spi(Kinds)
-  public func stretchingChildren() -> Self {
+  package func stretchingChildren() -> Self {
     Self(options: options.stretchingChildren(), content: content)
   }
 }

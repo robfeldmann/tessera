@@ -3,7 +3,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A glyph set a shape draws in: `NO_COLOR` keeps the Unicode glyphs.
 private struct Glyphs: CustomTestStringConvertible, Sendable {

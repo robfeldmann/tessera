@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -41,33 +41,33 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
     ]
   }
 
-  @_spi(Kinds) public var text: String
+  package var text: String
   /// The grammar that highlights the code, by language name or extension.
-  @_spi(Kinds) public var language: String?
+  package var language: String?
   /// The file the code is of.
-  @_spi(Kinds) public var path: String?
-  @_spi(Kinds) public var showsNumbers = false
+  package var path: String?
+  package var showsNumbers = false
   /// The number of the first line.
-  @_spi(Kinds) public var start: Int?
+  package var start: Int?
   /// The number of each line, in place of counting from the first.
-  @_spi(Kinds) public var nums: [Int] = []
-  @_spi(Kinds) public var marks: [CodeMark] = []
+  package var nums: [Int] = []
+  package var marks: [CodeMark] = []
   /// Whether long lines wrap instead of leaving the edge.
-  @_spi(Kinds) public var wraps = false
+  package var wraps = false
   /// The lines shown before the rest is folded behind a button.
-  @_spi(Kinds) public var preview: TextPreview?
-  @_spi(Kinds) public var folds: [CodeFold] = []
+  package var preview: TextPreview?
+  package var folds: [CodeFold] = []
   /// Whether the marks of the whole source show on the scroll mark of a block that has less
   /// height than rows.
-  @_spi(Kinds) public var showsOverview = false
+  package var showsOverview = false
   // swiftlint:disable discouraged_optional_boolean
   /// Whether lines too long for the width scroll sideways, as they do without a value;
   /// `false` cuts them at the edge.
-  @_spi(Kinds) public var scrollsSideways: Bool?
+  package var scrollsSideways: Bool?
   // swiftlint:enable discouraged_optional_boolean
-  @_spi(Kinds) public var isCopyable = false
+  package var isCopyable = false
   /// The number of the first line in view, as the program holds it.
-  @_spi(Kinds) public var top: Int?
+  package var top: Int?
 
   /// What the block keeps for itself between events: what is open and how far it is
   /// scrolled. The graph holds it for the node and writes it before anything reads the

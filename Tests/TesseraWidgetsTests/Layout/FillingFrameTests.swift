@@ -3,7 +3,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The row of `view`, drawn 12 columns by 9 rows, that starts with `text`.
 @MainActor

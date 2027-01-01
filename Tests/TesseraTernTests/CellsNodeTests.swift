@@ -6,6 +6,9 @@ import TesseraCore
 import TesseraTern
 import Testing
 
+/// The wire's JSON, which the view layer has a value of the same name for.
+private typealias JSONValue = TernWire.JSONValue
+
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct CellsNodeTests {

@@ -25,7 +25,7 @@ Deploys from  main       [Change  ⌃ p] █
               An email on each failed  █
               deploy                   │
                                        │
-Freeze until   No freeze            ▾  │
+Freeze until   No freeze (YYYY-MM-DD)  │
               No deploys before this   │
 ────────────────────────────────────────
  esc  close
@@ -56,7 +56,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..............AA.AAAAA.AA.AAAA.AAAAAA..A
 ..............AAAAAA...................A
 .......................................A
-AAAAAA.AAAAA...AA.AAAAAA............A..A
+AAAAAA.AAAAA...AA.AAAAAA.AAAAAAAAAAAA..A
 ..............AA.AAAAAAA.AAAAAA.AAAA...A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .AAA..AAAAA

@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor private var theirs: some View {
   Message("Noor", time: "15:04", side: .leading) {

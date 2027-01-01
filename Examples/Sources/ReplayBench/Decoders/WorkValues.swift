@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// The look of a `stacktrace`, a style of the view that draws it.
 enum StacktraceVariant: WireCases {

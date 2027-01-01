@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalInput
 
@@ -158,7 +158,7 @@ public struct Menu: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This menu's trigger size: `.xs` is the small one and `.lg` the standard one.
-  @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
+  package func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size.cappedAtStandard)
   }
 
@@ -192,7 +192,7 @@ public struct Menu: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This menu with the row whose id is `active` highlighted.
-  @_spi(Kinds) public func active(_ active: String?) -> Self {
+  package func active(_ active: String?) -> Self {
     setting(\.active, active)
   }
 
@@ -218,8 +218,7 @@ public struct Menu: Disablable, InteractiveKind, SizeAwareView, StyledView {
   // swiftlint:disable discouraged_optional_boolean
   /// This menu calling `perform` when a person chooses a row, with the row's id and, for a
   /// check or a radio row, whether it is now on.
-  @_spi(Kinds)
-  public func onAction(_ perform: @escaping (String, Bool?) -> Void) -> Self {
+  package func onAction(_ perform: @escaping (String, Bool?) -> Void) -> Self {
     var copy = self
     copy.acted = perform
     return copy

@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// How the button at the foot of the shelf's scroll view stands.
 private enum ZapState {
@@ -569,16 +569,16 @@ struct `Keys of what holds buttons scrolled out of sight` {
     let app = PageApp {
       MenuBar([MenuBarMenu("File", id: "file", items: [MenuItem(act: "quit")])])
         .onAction { tally.count($0) }
-      TabBar(
-        selection: "home",
-        items: [TabBarItem("Home", value: "home"), TabBarItem("Logs", value: "logs")]
-      )
+      TabBar(selection: "home") {
+        Text("Home").tag("home")
+        Text("Logs").tag("logs")
+      }
       .keys(.digits)
       .onSelect { tally.count($0) }
-      TabBar(
-        selection: "one",
-        items: [TabBarItem("One", value: "one"), TabBarItem("Two", value: "two")]
-      )
+      TabBar(selection: "one") {
+        Text("One").tag("one")
+        Text("Two").tag("two")
+      }
       .onSelect { tally.count($0) }
     }
     let graph = makePageGraph(for: app)

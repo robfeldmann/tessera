@@ -3,15 +3,15 @@ import TesseraCore
 /// How a ``TableControl`` shows its picks and its sort, set with
 /// ``TesseraCore/View/tableStyle(_:)``. The two looks draw alike in cells and differ on
 /// a surface that draws pixels.
-@_spi(Kinds) public struct TableStyle: Equatable, Sendable {
+package struct TableStyle: Equatable, Sendable {
   // swiftformat:sort:begin
   /// ``check``, sent without a look.
-  public static let automatic = Self(variant: nil)
+  package static let automatic = Self(variant: nil)
   /// Picked rows in the accent color and no boxes, the sorted column's header in a pill,
   /// for tables the keyboard drives.
-  public static let bar = Self(variant: .bar)
+  package static let bar = Self(variant: .bar)
   /// A box to tick on every row, and one in the header that can show a partial choice.
-  public static let check = Self(variant: .check)
+  package static let check = Self(variant: .check)
   // swiftformat:sort:end
 
   /// What a table in this style is sent as, `nil` for nothing.
@@ -42,8 +42,7 @@ extension View {
   ///   .multi()
   ///   .tableStyle(.bar)
   /// ```
-  @_spi(Kinds)
-  public func tableStyle(_ style: TableStyle) -> some View {
+  package func tableStyle(_ style: TableStyle) -> some View {
     environment(\.tableStyle, style)
   }
 }

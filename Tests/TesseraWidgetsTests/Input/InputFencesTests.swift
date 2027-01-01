@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// One field of a wireframe that stacks several, drawn on a screen of its own, since a
 /// screen has one focused view and a page draws several.

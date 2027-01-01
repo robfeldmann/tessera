@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor private let entries: [MenuItem] = [
   MenuItem(act: "a", label: "Alpha").detail("first"),

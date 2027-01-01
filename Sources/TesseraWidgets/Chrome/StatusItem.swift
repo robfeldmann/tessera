@@ -31,9 +31,9 @@ public struct StatusItem<Content: View>: KindView {
   }
 
   /// The segment's text.
-  @_spi(Kinds) public var text: Spans?
+  package var text: Spans?
   /// The segment's icon.
-  @_spi(Kinds) public var icon: IconName?
+  package var icon: IconName?
   /// The tone written on the segment itself, over any from the views around it.
   private var ownTone: Tone?
   /// Whether text that does not fit one row takes more, rather than being cut.

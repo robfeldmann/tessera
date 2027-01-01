@@ -1,11 +1,11 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// An arrow, Home or End with the letter that stands for it.
 struct LetterKey: Sendable, CustomTestStringConvertible {
@@ -128,19 +128,31 @@ struct LetterView: Sendable, CustomTestStringConvertible {
         .toggleStyle(.segmented)
     },
     Self("segments", leading: [[]]) { heard in
-      Picker(selection: "b", options: choices)
-        .onChange { heard.append($0) }
-        .pickerStyle(.segmented)
+      Picker(selection: "b") {
+        for option in choices {
+          option
+        }
+      }
+      .onChange { heard.append($0) }
+      .pickerStyle(.segmented)
     },
     Self("segments at the first", leading: [[]]) { heard in
-      Picker(selection: "a", options: choices)
-        .onChange { heard.append($0) }
-        .pickerStyle(.segmented)
+      Picker(selection: "a") {
+        for option in choices {
+          option
+        }
+      }
+      .onChange { heard.append($0) }
+      .pickerStyle(.segmented)
     },
     Self("radio buttons", leading: [[]]) { heard in
-      Picker(selection: "b", options: choices)
-        .onChange { heard.append($0) }
-        .pickerStyle(.radioGroup)
+      Picker(selection: "b") {
+        for option in choices {
+          option
+        }
+      }
+      .onChange { heard.append($0) }
+      .pickerStyle(.radioGroup)
     },
     Self("divider between columns", leading: [[.tab]]) { heard in
       split(.horizontal, heard)
@@ -151,8 +163,8 @@ struct LetterView: Sendable, CustomTestStringConvertible {
   ]
 
   private static let choices = [
-    PickerOption("Ada", value: "a"), PickerOption("Bel", value: "b"),
-    PickerOption("Cy", value: "c"),
+    Text("Ada").tag("a"), Text("Bel").tag("b"),
+    Text("Cy").tag("c"),
   ]
 
   private static let wide = String(repeating: "wide ", count: 20)
@@ -291,19 +303,21 @@ struct `Letter keys` {
   func `a letter that picks a row in an open menu does not scroll`(key: LetterKey) {
     let view = LetterView("menu", leading: []) { heard in
       ScrollView {
-        Picker(
-          selection: "x",
-          options: ["x", "g row", "G row", "h row", "j row", "k row", "l row"]
-        )
+        Picker(selection: "x") {
+          for name in ["x", "g row", "G row", "h row", "j row", "k row", "l row"] {
+            Text(name).tag(name)
+          }
+        }
         .onChange { heard.append($0) }
         ForEach(1...30, id: \.self) { Text("line \($0)") }
       }
     }
     let alone = LetterView("menu alone", leading: []) { heard in
-      Picker(
-        selection: "x",
-        options: ["x", "g row", "G row", "h row", "j row", "k row", "l row"]
-      )
+      Picker(selection: "x") {
+        for name in ["x", "g row", "G row", "h row", "j row", "k row", "l row"] {
+          Text(name).tag(name)
+        }
+      }
       .onChange { heard.append($0) }
     }
     let keys: [KeyCode] = [.enter, .character(key.letter), .enter]

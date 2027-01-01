@@ -29,13 +29,13 @@ public struct Avatars: KindView {
   }
 
   /// The avatars, front first.
-  @_spi(Kinds) public var items: [AvatarsItem]
+  package var items: [AvatarsItem]
   /// How many avatars show before the count of the rest.
-  @_spi(Kinds) public var max: Int?
+  package var max: Int?
   /// Every avatar's size, `nil` for the standard one.
-  @_spi(Kinds) public var controlSize: ControlSize?
+  package var controlSize: ControlSize?
   /// The caption after the tiles, which also names the group.
-  @_spi(Kinds) public var label: String?
+  package var label: String?
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -61,7 +61,7 @@ public struct Avatars: KindView {
   }
 
   /// A stack of what a host is sent for each avatar, its tooltip included.
-  @_spi(Kinds) public init(items: [AvatarsItem], max: Int? = nil, label: String? = nil) {
+  package init(items: [AvatarsItem], max: Int? = nil, label: String? = nil) {
     self.items = items
     self.max = max
     self.label = label

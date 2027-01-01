@@ -8,7 +8,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)

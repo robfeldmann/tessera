@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension WorkPage {
   /// A release a script carries out, a step every two seconds, and the page that follows
@@ -77,9 +77,13 @@ extension WorkPage {
     private func card(done: Int) -> some View {
       FillingCard("The script releases 1.4") {
         VStack(alignment: .leading, spacing: 0) {
-          TabBar(selection: form, items: ReleaseForm.all.map(\.tab))
-            .onSelect { self.form = $0 }
-            .tabBarStyle(.underlined)
+          TabBar(selection: form) {
+            for form in ReleaseForm.all {
+              Text(form.rawValue.capitalized).tag(form)
+            }
+          }
+          .onSelect { self.form = $0 }
+          .tabBarStyle(.underlined)
           // A blank row sets the form's line apart from its list.
           Text([TextSpan(form.use, tokens: [.muted])])
             .padding(EdgeInsets(top: 0, leading: 1, bottom: 1, trailing: 1))
@@ -142,8 +146,6 @@ private enum ReleaseForm: String {
   case steps
 
   static let all = [Self.steps, .reminder, .capsule]
-
-  var tab: TabBarItem<Self> { TabBarItem(rawValue.capitalized, value: self) }
 
   /// When a program would use the form.
   var use: String {

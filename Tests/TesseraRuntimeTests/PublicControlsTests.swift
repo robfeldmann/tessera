@@ -222,22 +222,33 @@ struct PublicChoiceControlsTests {
   private enum Theme { case light, dark }
 
   @Test
-  func `every form of a picker and a slider is written without SPI`() {
+  func `every form of a picker and a slider is written publicly`() {
     var theme = Theme.light
     var chosen: Theme?
     let binding = Binding(get: { theme }, set: { theme = $0 })
-    let options = [
-      PickerOption("Light", value: Theme.light),
-      PickerOption("Dark", value: Theme.dark).icon(.plus).hint("For night").group("Night")
-        .disabled(false).disabled(reason: "Not yet"),
-    ]
-    let picker = Picker("Theme", selection: binding, options: options)
-      .placeholder("Pick one").searchable().controlSize(.sm).axis(.horizontal)
-      .disabled().disabled(reason: "Log in first").onChange { _ in }
-    _ = Picker(selection: theme, options: options)
-    _ = Picker(
-      selection: Binding(get: { chosen }, set: { chosen = $0 }), options: options)
-    _ = Picker("Fruit", selection: "apple", options: ["apple", "pear"])
+    @ChoiceBuilder<Theme> var options: ChoiceGroup<Theme> {
+      Text("Light").tag(.light)
+      Section("Night") {
+        Text("Dark").tag(.dark).icon(.plus).hint("For night").disabled(false)
+          .disabled(reason: "Not yet")
+      }
+    }
+    let picker = Picker("Theme", selection: binding) {
+      options
+    }
+    .placeholder("Pick one").searchable().controlSize(.sm).axis(.horizontal)
+    .disabled().disabled(reason: "Log in first").onChange { _ in }
+    _ = Picker(selection: theme) {
+      options
+    }
+    _ = Picker(selection: Binding(get: { chosen }, set: { chosen = $0 })) {
+      options
+    }
+    _ = Picker("Fruit", selection: "apple") {
+      for name in ["apple", "pear"] {
+        Text(name).tag(name)
+      }
+    }
     _ = picker.pickerStyle(.automatic).pickerStyle(.menu).pickerStyle(.quietMenu)
       .pickerStyle(.radioGroup).pickerStyle(.segmented)
 
@@ -299,7 +310,7 @@ struct PublicChoiceControlsTests {
 @MainActor
 struct PublicTextEntryTests {
   @Test
-  func `a command palette, a file finder and a recipe picker are written without SPI`() {
+  func `a command palette, a file finder and a recipe picker are written publicly`() {
     enum Command: Hashable { case open, reload, quit }
     struct File: Hashable { var path: String }
     var (command, file, query) = (Command.open, File?.none, "")
@@ -357,7 +368,7 @@ struct PublicTextEntryTests {
   }
 
   @Test
-  func `a sign-in form is written without SPI`() {
+  func `a sign-in form is written publicly`() {
     var email = ""
     var password = ""
     var code = ""
@@ -415,7 +426,7 @@ struct PublicTextEntryTests {
   }
 
   @Test
-  func `a note editor with a Send button is written without SPI`() {
+  func `a note editor with a Send button is written publicly`() {
     var draft = ""
     let isSending = false
     let editor = Editor(text: Binding(get: { draft }, set: { draft = $0 }))
@@ -438,7 +449,7 @@ struct PublicTextEntryTests {
   }
 
   @Test
-  func `a reply is explored as JSON without SPI`() {
+  func `a reply is explored as JSON publicly`() {
     let reply = JSON(text: #"{"animal": "owl"}"#).expanded(depth: 2)
     _ = reply.partial().partial(false)
 
@@ -452,7 +463,7 @@ struct PublicTextEntryTests {
   }
 
   @Test
-  func `the views a program waits with are written without SPI`() {
+  func `the views a program waits with are written publicly`() {
     let progress: [ProgressView] = [
       ProgressView(),
       ProgressView("Looking for otters"),
@@ -487,8 +498,7 @@ struct PublicTextEntryTests {
   }
 
   @Test
-  func `a table that is chosen from, picked in, sorted, and read is written without SPI`()
-  {
+  func `a table that is chosen from, picked in, sorted, and read is written publicly`() {
     enum Trait { case name, weight }
     struct Animal: Identifiable {
       var id: Int

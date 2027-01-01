@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalInput
 
 /// A key of an editable field and what it does to the text.

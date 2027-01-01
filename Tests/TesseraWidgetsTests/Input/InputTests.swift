@@ -8,7 +8,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A field over a button on `q`, with a second field to move focus to.
 @MainActor

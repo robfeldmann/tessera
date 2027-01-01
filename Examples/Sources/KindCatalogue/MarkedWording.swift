@@ -1,4 +1,4 @@
-@_spi(Kinds) import Tessera
+import Tessera
 
 extension Wording {
   /// Every word of the library in letters that are not English: `Running` is `Сдююъюф`.

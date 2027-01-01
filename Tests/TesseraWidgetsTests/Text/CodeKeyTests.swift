@@ -1,5 +1,5 @@
 import Observation
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Twenty lines, `v1 = 0` to `v20 = 0`, the first long enough that no words are cut.
 private let source = (["v1 = 0  # of twenty"] + (2...20).map { "v\($0) = 0" })

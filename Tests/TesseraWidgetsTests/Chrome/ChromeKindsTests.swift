@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 /// The Chrome page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.

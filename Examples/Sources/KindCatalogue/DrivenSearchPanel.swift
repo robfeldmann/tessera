@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension ListsPage {
   /// A page whose buttons open a sheet of models and one of sessions, with the program

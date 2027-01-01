@@ -27,8 +27,7 @@ type "x"
 key Tab
 key Space
 key Tab
-key Enter
-key Enter
+type "2026-10-21"
 key Tab
 type "x"
 expect text "[10 unsaved]"

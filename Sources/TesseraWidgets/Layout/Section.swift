@@ -1,5 +1,5 @@
 import TesseraCore
-@_spi(Kinds) import TesseraLayout
+import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -24,7 +24,7 @@ public struct Section<Content: View, Head: View>: KindView {
   /// Whether the section starts folded.
   package var isCollapsed = false
 
-  private let content: Content
+  let content: Content
   private let header: Head
 
   // A folded section keeps its body and gives it no room, so the body's state lasts.

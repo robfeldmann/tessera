@@ -36,7 +36,7 @@ private struct Layer {
   /// What the view that opens the layer says of it, apart from its content.
   struct Options: Equatable {
     var avoidsFocus: Bool
-    var clearsDock: Bool
+    var clearsSafeArea: Bool
     var coversAnchorWhenShort: Bool
     var dimsPage: Bool
     var margin: EdgeInsets
@@ -51,7 +51,7 @@ private struct Layer {
 
     init(_ view: any _LayerView) {
       avoidsFocus = view.avoidsFocus
-      clearsDock = view.clearsDock
+      clearsSafeArea = view.clearsSafeArea
       coversAnchorWhenShort = view.coversAnchorWhenShort
       dimsPage = view.dimsPage
       margin = view.margin
@@ -946,37 +946,86 @@ extension ViewGraph {
   }
 
   /// The cells `layer` may cover. A layer on the screen gives up its margin and, when it
-  /// clears the dock, the rows from the window's dock down; any other has the surface.
+  /// stays in the safe area, the window's insets; any other has the surface.
   ///
   /// Margins that would leave no row or column give way, the bottom and trailing ones
-  /// first. A dock over the whole surface is no dock to stay clear of.
+  /// first.
   private func room(for layer: Layer) -> Rect {
     let options = layer.options
     guard case .screen = options.placement,
-      options.clearsDock || options.margin != .zero
+      options.clearsSafeArea || options.margin != .zero
     else {
       return surface
     }
-    var end = surface.maxRow
-    if options.clearsDock {
-      for mark in layerMarks
-      where mark.view is any _DockView && mark.clip.maxRow == surface.maxRow
-        && surfaceRoot(of: mark) !== layer.root && mark.clip.origin.row > 0
-      {
-        end = min(end, mark.clip.origin.row)
-      }
-    }
+    let insets = options.clearsSafeArea ? safeAreaInsets(for: layer) : .zero
+    let columns = size.columns - insets.leading - insets.trailing
+    let rows = size.rows - insets.top - insets.bottom
     let hasRoom =
       size.columns >= options.marginMinimumColumns
       && size.rows >= options.marginMinimumRows
     let margin = hasRoom ? options.margin : .zero
-    let top = min(margin.top, max(end - 1, 0))
-    let bottom = min(margin.bottom, max(end - top - 1, 0))
-    let leading = min(margin.leading, max(size.columns - 1, 0))
-    let trailing = min(margin.trailing, max(size.columns - leading - 1, 0))
+    let top = min(margin.top, max(rows - 1, 0))
+    let bottom = min(margin.bottom, max(rows - top - 1, 0))
+    let leading = min(margin.leading, max(columns - 1, 0))
+    let trailing = min(margin.trailing, max(columns - leading - 1, 0))
     return Rect(
-      column: leading, row: top, columns: size.columns - leading - trailing,
-      rows: end - top - bottom)
+      column: insets.leading + leading, row: insets.top + top,
+      columns: columns - leading - trailing, rows: rows - top - bottom)
+  }
+
+  /// The cells along each edge of the window that insets hold, which `layer` stays off.
+  ///
+  /// An inset counts when it reaches the window's edge, or one that counts and has columns
+  /// in common with it. One in the layer itself does not count, nor one that scrolls, nor
+  /// one that would leave no row free.
+  private func safeAreaInsets(for layer: Layer) -> EdgeInsets {
+    let marks = layerMarks.filter {
+      $0.view is any _SafeAreaInsetView && $0.isVisible
+        && surfaceRoot(of: $0) !== layer.root && !scrolls($0)
+    }
+    func cells(on edge: VerticalEdge) -> [Rect] {
+      marks.filter { ($0.view as? any _SafeAreaInsetView)?._isInset(on: edge) == true }
+        .map(\.clip)
+    }
+
+    var end = surface.maxRow
+    var held: [Rect] = []
+    for rect in cells(on: .bottom).sorted(by: { $0.maxRow > $1.maxRow })
+    where rect.origin.row > surface.origin.row
+      && (rect.maxRow == surface.maxRow
+        || held.contains { $0.origin.row == rect.maxRow && $0.sharesColumns(with: rect) })
+    {
+      held.append(rect)
+      end = min(end, rect.origin.row)
+    }
+
+    var top = surface.origin.row
+    held.removeAll()
+    for rect in cells(on: .top).sorted(by: { $0.origin.row < $1.origin.row })
+    where rect.maxRow < end
+      && (rect.origin.row == surface.origin.row
+        || held.contains { $0.maxRow == rect.origin.row && $0.sharesColumns(with: rect) })
+    {
+      held.append(rect)
+      top = max(top, rect.maxRow)
+    }
+    return EdgeInsets(
+      top: top - surface.origin.row, leading: 0, bottom: surface.maxRow - end, trailing: 0
+    )
+  }
+
+  /// Whether `node` is in the content of a scroll view that can move it.
+  private func scrolls(_ node: RuntimeNode) -> Bool {
+    var ancestor = node.parent
+    while let next = ancestor {
+      if next.holdsScrollPort,
+        (next.view as? any _ScrollPortView)?.port?.overflows == true
+      {
+        return true
+      }
+      ancestor = next.parent
+    }
+    return false
   }
 
   /// Whether focus moved since `layer`, which stays clear of the focused view, was placed.
@@ -4739,5 +4788,12 @@ extension Rect {
       columns: max(maxColumn, other.maxColumn) - column,
       rows: max(maxRow, other.maxRow) - row
     )
+  }
+}
+
+extension Rect {
+  /// Whether a column holds cells of both.
+  fileprivate func sharesColumns(with other: Rect) -> Bool {
+    origin.column < other.maxColumn && other.origin.column < maxColumn
   }
 }

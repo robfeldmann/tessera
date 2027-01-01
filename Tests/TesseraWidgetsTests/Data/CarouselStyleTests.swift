@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor private var carousel: CarouselControl<some View> {
   CarouselControl {

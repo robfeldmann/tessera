@@ -2,7 +2,7 @@ import InlineSnapshotTesting
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Text page's kinds as the reference lists them, in its order, then `doc`, which the
 /// reference does not list, each prop under its wire name beside the kind's.

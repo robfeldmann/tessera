@@ -14,13 +14,11 @@ final class Records: Application {
 
   var body: some View {
     VStack(spacing: 1) {
-      TabBar(
-        selection: Binding(get: { self.place }, set: { self.place = $0 }),
-        items: [
-          TabBarItem("Animals", value: .animals).count(48),
-          TabBarItem("Feeding", value: .feeding),
-          TabBarItem("Vet", value: .vet).count("new"),
-        ])
+      TabBar(selection: Binding(get: { self.place }, set: { self.place = $0 })) {
+        Text("Animals").tag(.animals).count(48)
+        Text("Feeding").tag(.feeding)
+        Text("Vet").tag(.vet).count("new")
+      }
       Text("The \(place.rawValue) page")
     }
   }
@@ -34,17 +32,14 @@ final class Grounds: Application {
   var place = "Aviary"
 
   var body: some View {
-    TabBar(
-      selection: Binding(get: { self.place }, set: { self.place = $0 }),
-      items: [
-        TabBarItem("Aviary", value: "Aviary").icon(.wave),
-        TabBarItem("Burrows", value: "Burrows").icon(.layers),
-        TabBarItem("Stores", value: "Stores").menu([
-          TabBarMenuItem("Feed", value: "Feed").detail(12),
-          TabBarMenuItem("Straw", value: "Straw").detail("low"),
-        ]),
-      ]
-    )
+    TabBar(selection: Binding(get: { self.place }, set: { self.place = $0 })) {
+      Text("Aviary").tag("Aviary").icon(.wave)
+      Text("Burrows").tag("Burrows").icon(.layers)
+      Text("Stores").tag("Stores").menu {
+        Text("Feed").tag("Feed").count(12)
+        Text("Straw").tag("Straw").hint("low")
+      }
+    }
     .tabBarStyle(.filled)
   }
 
@@ -55,12 +50,11 @@ final class Grounds: Application {
 // snippet.folded
 struct Wings: View {
   var body: some View {
-    TabBar(
-      selection: .constant("Reptiles"),
-      items: ["Mammals", "Birds", "Reptiles", "Insects", "Fish"].map {
-        TabBarItem($0, value: $0)
+    TabBar(selection: .constant("Reptiles")) {
+      for name in ["Mammals", "Birds", "Reptiles", "Insects", "Fish"] {
+        Text(name).tag(name)
       }
-    )
+    }
     .keys(.digits)
   }
 }
@@ -245,9 +239,11 @@ use("tabbar-filled", 40, 1, after: []) { Grounds() }
 use("tabbar-menu", 40, 5, after: ["click label=Stores"]) { Grounds() }
 picture("tabbar-folded", 34, 1) { Wings() }
 card("tabbar-card", 34) {
-  TabBar(
-    selection: "Birds",
-    items: ["Mammals", "Birds", "Fish"].map { TabBarItem($0, value: $0) })
+  TabBar(selection: "Birds") {
+    for name in ["Mammals", "Birds", "Fish"] {
+      Text(name).tag(name)
+    }
+  }
 }
 
 use("breadcrumb-path", 36, 3, after: []) { Finder() }

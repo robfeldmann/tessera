@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 
 /// What a node of ``ANSIText`` keeps: the output as read, how far it is scrolled, and whether

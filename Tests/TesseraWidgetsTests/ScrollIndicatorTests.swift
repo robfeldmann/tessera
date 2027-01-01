@@ -8,7 +8,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal with Nerd Font glyphs that tells every role apart.
 private let nerdFontProbe = TerminalProfile(

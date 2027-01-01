@@ -3,7 +3,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func insert(_ text: String) -> DescribedEvent {
   TextEntryEvent.edit(.insert(text)).described(isSecret: false)

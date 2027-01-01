@@ -3,7 +3,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraCore
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Rows 0, 2 and 3 have words, and row 0 takes two rows of ten cells as a source.
 private let report = """

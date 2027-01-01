@@ -1,6 +1,6 @@
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The kinds that still draw the fallback box. A kind that gains a drawing of its own lowers
 /// it, and the page counts with it.

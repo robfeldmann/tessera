@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// How a row or a column lines its children up across it.
 private enum StackAlignment: WireCases {

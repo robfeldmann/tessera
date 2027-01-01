@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The status page's `default` state: a line of text, then the strip the reference builds.
 @MainActor
@@ -1019,7 +1019,8 @@ private struct Toasting<Strip: View>: DescribedView {
     }
     .layer(
       isOpen: true, policy: .passive, placement: .screen(.bottom),
-      margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0), clearsDock: true,
+      margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0),
+      clearsSafeArea: true,
       closeEvent: { _ in DescribedEvent(name: "close") },
       content: { TextRows("Saved") })
   }

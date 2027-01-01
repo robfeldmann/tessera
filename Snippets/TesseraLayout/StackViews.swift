@@ -300,6 +300,23 @@ struct NightLog: View {
 }
 // snippet.end
 
+// snippet.columnFooter
+struct HeadCount: View {
+  let animals = ["owl", "hare", "octopus", "honeybee", "nautilus", "starfish"]
+
+  var body: some View {
+    ScrollView {
+      ForEach(animals, id: \.self) { animal in
+        Text("[ ] Count the \(animal)")
+      }
+    }
+    .safeAreaInset(edge: .bottom, alignment: .leading) {
+      Text("0 of \(animals.count) counted").bold()
+    }
+  }
+}
+// snippet.end
+
 // snippet.fixed
 struct Teams: View {
   var body: some View {
@@ -362,6 +379,7 @@ picture("hstack-grow", 44, 3) { Enclosure() }
 picture("hstack-weights", 44, 3) { Tanks() }
 picture("hstack-wrap", 30, 5) { RollCall() }
 picture("vstack-justify", 22, 4) { NightLog() }
+picture("vstack-footer", 28, 5) { HeadCount() }
 picture("spacer-fixed", 32, 1) { Teams() }
 picture("spacer-push", 34, 4) { Schedule() }
 picture("spacer-share", 44, 1) { Doorway() }

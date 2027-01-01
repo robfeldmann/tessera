@@ -4,7 +4,7 @@ import TesseraCore
 import TesseraTern
 import Testing
 
-@_spi(Kinds) import enum TesseraWidgets.Spacing
+import enum TesseraWidgets.Spacing
 
 /// The gap a surface's node named `id` was sent with, read back through the kinds' own
 /// table along `axis`.

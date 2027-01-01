@@ -35,7 +35,7 @@ dock         key legend; an open confirm covers it
 - **Tabs** come in past two panels: one [`TabBar`](kinds/tab-bar.md) below the figures, a tab to a view, named for it and counted where the number tells something. Only the chosen view is drawn, across the whole width. Two panels may just sit one above the other.
 - **A view** puts its data straight onto the page: a [`Table`](kinds/table.md) as wide as the page, unframed. A toolbar row may go above it, saying quietly at one end what the table holds and offering a segmented [`Picker`](widgets/picker.md) or buttons at the other. The selected item's card sits next to the table. Only a list and its detail share a row like this; panels that have nothing to do with each other are stacked or tabbed.
 - **A card** is one thing: the detail of what is selected, an error, one of several alike. Do not use a [`Card`](kinds/card.md) as a border round a table, the figures or another card.
-- **The dock** is for what must not scroll away: the key legend or a status bar. An open [`Confirm`](widgets/confirm.md) covers them. It tints the rows holding its question and its buttons with its tone, moves a question too long to sit beside the buttons onto rows above them, and holds the keyboard until someone answers.
+- **The dock** is for what must not scroll away: the key legend or a status bar. Add it to the page with `safeAreaInset(edge: .bottom)`, which leaves the page the rows above it and keeps toasts and drawers off it. An open [`Confirm`](widgets/confirm.md) covers them. It tints the rows holding its question and its buttons with its tone, moves a question too long to sit beside the buttons onto rows above them, and holds the keyboard until someone answers.
 
 A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of [the viewports](tokens.md#viewports), reads everywhere, so a master and its detail card stack when the width cannot hold both, and the table drops its least important columns first.
 
@@ -211,7 +211,7 @@ ContentView().wording(.german)
 ```
 
 - Replace every word your screens show, since a word left alone stays English beside your own. Tessera ships no translations.
-- The words only kinds draw are `@_spi(Kinds)`, as the kinds are, and are set the same way: `words.card.running` for the `Running` on a card.
+- A kind's words are set the same way: `words.card.running` for the `Running` on a card. The words of a view that is not public yet are `package`, as the view is.
 - A sentence with a count in it is a function of the count, so the plural and the order of the words are your language's: `words.lines.more = { $0 == 1 ? "1 weitere Zeile" : "\($0) weitere Zeilen" }`.
 - Hold the wording in a `static let`, as here. One built in a `body` counts as a change each time the body runs, and every view that draws a word is drawn again.
 - A kind makes room for the words it is given. Longer ones still leave less for the rest of the row, so look at the screen at 40 columns again.

@@ -11,13 +11,12 @@ final class Habitat: Application {
 
   var body: some View {
     Picker(
-      "Lighting",
-      selection: Binding(get: { self.lighting }, set: { self.lighting = $0 }),
-      options: [
-        PickerOption("Dusk", value: Lighting.dusk),
-        PickerOption("Moonlight", value: Lighting.moonlight),
-        PickerOption("Starlight", value: Lighting.starlight),
-      ])
+      "Lighting", selection: Binding(get: { self.lighting }, set: { self.lighting = $0 })
+    ) {
+      Text("Dusk").tag(.dusk)
+      Text("Moonlight").tag(.moonlight)
+      Text("Starlight").tag(.starlight)
+    }
   }
 
   func apply(_ event: InputEvent) {}
@@ -31,12 +30,16 @@ final class Rounds: Application {
 
   var body: some View {
     VStack(spacing: 1) {
-      Picker("Keeper", selection: keeper, options: ["Ada", "Bram", "Cleo"])
-        .onChange { name in
-          self.keeper = name
-          self.note = "\(name) has the night rounds."
+      Picker("Keeper", selection: keeper) {
+        for name in ["Ada", "Bram", "Cleo"] {
+          Text(name).tag(name)
         }
-        .pickerStyle(.radioGroup)
+      }
+      .onChange { name in
+        self.keeper = name
+        self.note = "\(name) has the night rounds."
+      }
+      .pickerStyle(.radioGroup)
       Text(note)
     }
   }
@@ -48,8 +51,12 @@ final class Rounds: Application {
 // snippet.segments
 struct Doors: View {
   var body: some View {
-    Picker("Doors", selection: "Shut", options: ["Shut", "Ajar", "Open"])
-      .pickerStyle(.segmented)
+    Picker("Doors", selection: "Shut") {
+      for name in ["Shut", "Ajar", "Open"] {
+        Text(name).tag(name)
+      }
+    }
+    .pickerStyle(.segmented)
   }
 }
 // snippet.end
@@ -59,11 +66,11 @@ final class Kitchen: Application {
   var food: String?
 
   var body: some View {
-    Picker(
-      "Supper",
-      selection: Binding(get: { self.food }, set: { self.food = $0 }),
-      options: ["Beetles", "Crickets", "Mealworms", "Mice", "Plums"]
-    )
+    Picker("Supper", selection: Binding(get: { self.food }, set: { self.food = $0 })) {
+      for name in ["Beetles", "Crickets", "Mealworms", "Mice", "Plums"] {
+        Text(name).tag(name)
+      }
+    }
     .placeholder("Choose a food")
     .searchable()
   }
@@ -75,15 +82,16 @@ final class Kitchen: Application {
 // snippet.options
 final class Residents: Application {
   var body: some View {
-    Picker(
-      "Visit",
-      selection: "owl",
-      options: [
-        PickerOption("Owl", value: "owl").group("Birds").hint("Awake late"),
-        PickerOption("Nightjar", value: "nightjar").group("Birds"),
-        PickerOption("Bat", value: "bat").group("Others").disabled(reason: "Asleep"),
-        PickerOption("Aye-aye", value: "aye-aye").group("Others"),
-      ])
+    Picker("Visit", selection: "owl") {
+      Section("Birds") {
+        Text("Owl").tag("owl").hint("Awake late")
+        Text("Nightjar").tag("nightjar")
+      }
+      Section("Others") {
+        Text("Bat").tag("bat").disabled(reason: "Asleep")
+        Text("Aye-aye").tag("aye-aye")
+      }
+    }
   }
 
   func apply(_ event: InputEvent) {}
@@ -96,13 +104,21 @@ struct Sorting: View {
     VStack {
       HStack(spacing: 1) {
         Text("Sorted by")
-        Picker(selection: "Name", options: ["Name", "Age"])
-          .controlSize(.sm)
+        Picker(selection: "Name") {
+          for name in ["Name", "Age"] {
+            Text(name).tag(name)
+          }
+        }
+        .controlSize(.sm)
       }
       HStack(spacing: 1) {
         Text("Grouped by")
-        Picker(selection: "Habitat", options: ["Habitat", "Diet"])
-          .pickerStyle(.quietMenu)
+        Picker(selection: "Habitat") {
+          for name in ["Habitat", "Diet"] {
+            Text(name).tag(name)
+          }
+        }
+        .pickerStyle(.quietMenu)
       }
     }
   }
@@ -112,8 +128,12 @@ struct Sorting: View {
 // snippet.disabled
 struct Moat: View {
   var body: some View {
-    Picker("Moat", selection: "Full", options: ["Full", "Drained"])
-      .disabled(reason: "The hippo is in it")
+    Picker("Moat", selection: "Full") {
+      for name in ["Full", "Drained"] {
+        Text(name).tag(name)
+      }
+    }
+    .disabled(reason: "The hippo is in it")
   }
 }
 // snippet.end
@@ -171,7 +191,11 @@ use("picker-options", 30, 9, after: ["key Enter"]) { Residents() }
 picture("picker-small", 30, 2) { Sorting() }
 picture("picker-disabled", 30, 2) { Moat() }
 card("picker-card", 24) {
-  Picker("Doors", selection: "Ajar", options: ["Shut", "Ajar", "Open"])
-    .pickerStyle(.radioGroup)
+  Picker("Doors", selection: "Ajar") {
+    for name in ["Shut", "Ajar", "Open"] {
+      Text(name).tag(name)
+    }
+  }
+  .pickerStyle(.radioGroup)
 }
 await HarnessCLI.main(registry: pages)

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalInput
 import Testing
@@ -144,7 +144,7 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   let policy: LayerPolicy
   var placement = LayerPlacement.besideOwner(.below)
   var margin = EdgeInsets.zero
-  var clearsDock = false
+  var clearsSafeArea = false
   var marginMinimumColumns = 0
   var marginMinimumRows = 0
   var avoidsFocus = true
@@ -181,7 +181,7 @@ private struct Host<Page: View, Layered: View>: DescribedView {
       isOpen: told.open.contains(name), policy: policy, placement: placement,
       avoidsFocus: avoidsFocus && placement == .screen(.bottom), margin: margin,
       marginMinimumColumns: marginMinimumColumns, marginMinimumRows: marginMinimumRows,
-      clearsDock: clearsDock,
+      clearsSafeArea: clearsSafeArea,
       closeEvent: { DescribedEvent(name: "close \($0)") }, content: layered)
   }
 
@@ -1388,32 +1388,31 @@ struct LayerPolicyTests {
     #expect(shown.map { $0.filter { $0 != " " } } == ["toast", "card.", "toast"])
   }
 
-  // MARK: Dock
+  // MARK: Safe area
 
   /// The row of a layer on the bottom edge, one row high, over a page of `rows` rows. The
-  /// last `dockHeight` of them hold a view that is `docked` or not.
+  /// last `footerRows` of them hold a view that is an inset or not.
   private func layerRow(
-    rows: Int, docked: Bool, dockHeight: Int = 1, policy: LayerPolicy = .passive,
-    margin: EdgeInsets = belowTheFirstRow, clearsDock: Bool = true
+    rows: Int, isInset: Bool, footerRows: Int = 1, policy: LayerPolicy = .passive,
+    margin: EdgeInsets = belowTheFirstRow, clearsSafeArea: Bool = true
   ) -> Int? {
     let told = Told()
     told.open = ["toast"]
     let stage = Stage(told, rows: rows) {
       Host(
         name: "toast", told: told, policy: policy, placement: .screen(.bottom),
-        margin: margin, clearsDock: clearsDock, avoidsFocus: policy == .passive
+        margin: margin, clearsSafeArea: clearsSafeArea, avoidsFocus: policy == .passive
       ) {
-        VStack(alignment: .leading, spacing: 0) {
-          if rows > dockHeight {
-            TextRows(
-              Array(repeating: "page", count: rows - dockHeight).joined(separator: "\n"))
-          }
-          let strip = TextRows(
-            Array(repeating: "dock", count: dockHeight).joined(separator: "\n"))
-          if docked {
-            strip.dock()
-          } else {
-            strip
+        let page = TextRows(
+          Array(repeating: "page", count: rows - footerRows).joined(separator: "\n"))
+        let footer = TextRows(
+          Array(repeating: "foot", count: footerRows).joined(separator: "\n"))
+        if isInset {
+          page.safeAreaInset(edge: .bottom, alignment: .leading) { footer }
+        } else {
+          VStack(alignment: .leading, spacing: 0) {
+            page
+            footer
           }
         }
       } layered: {
@@ -1424,33 +1423,34 @@ struct LayerPolicyTests {
   }
 
   @Test
-  func `a layer that clears the dock is on the row above it, else on the last`() {
-    #expect(layerRow(rows: 6, docked: true) == 4)
-    #expect(layerRow(rows: 6, docked: true, dockHeight: 3) == 2)
-    #expect(layerRow(rows: 6, docked: false) == 5)
+  func `a layer that clears the insets is on the row above them, else on the last`() {
+    #expect(layerRow(rows: 6, isInset: true) == 4)
+    #expect(layerRow(rows: 6, isInset: true, footerRows: 3) == 2)
+    #expect(layerRow(rows: 6, isInset: false) == 5)
   }
 
   @Test
   func
-    `a dock that leaves no row above it, or one, gives a layer that clears it that row`()
+    `an inset is cleared where it leaves a row free, and covered where it leaves none`()
   {
-    #expect(layerRow(rows: 3, docked: true, dockHeight: 2) == 0)
-    #expect(layerRow(rows: 3, docked: true, dockHeight: 3) == 2)
+    #expect(layerRow(rows: 3, isInset: true, footerRows: 2) == 0)
+    #expect(layerRow(rows: 3, isInset: true, footerRows: 3) == 2)
   }
 
   @Test
-  func `a layer covers the dock unless it clears it, whatever its policy`() {
-    #expect(layerRow(rows: 6, docked: true, clearsDock: false) == 5)
-    #expect(layerRow(rows: 6, docked: true, policy: .exclusive) == 4)
-    #expect(layerRow(rows: 6, docked: true, policy: .exclusive, clearsDock: false) == 5)
+  func `a layer covers the insets unless it clears them, whatever its policy`() {
+    #expect(layerRow(rows: 6, isInset: true, clearsSafeArea: false) == 5)
+    #expect(layerRow(rows: 6, isInset: true, policy: .exclusive) == 4)
+    #expect(
+      layerRow(rows: 6, isInset: true, policy: .exclusive, clearsSafeArea: false) == 5)
   }
 
   @Test
-  func `the bottom margin counts from the dock a layer clears, else from the edge`() {
+  func `the bottom margin counts from the inset a layer clears, else from the edge`() {
     let margin = EdgeInsets(top: 0, leading: 0, bottom: 1, trailing: 0)
-    #expect(layerRow(rows: 6, docked: true, margin: margin) == 3)
-    #expect(layerRow(rows: 6, docked: true, margin: margin, clearsDock: false) == 4)
-    #expect(layerRow(rows: 6, docked: false, margin: margin) == 4)
+    #expect(layerRow(rows: 6, isInset: true, margin: margin) == 3)
+    #expect(layerRow(rows: 6, isInset: true, margin: margin, clearsSafeArea: false) == 4)
+    #expect(layerRow(rows: 6, isInset: false, margin: margin) == 4)
   }
 
   @Test
@@ -1460,12 +1460,10 @@ struct LayerPolicyTests {
     let stage = Stage(told, columns: 61, rows: 4) {
       Host(
         name: "sheet", told: told, policy: .exclusive, placement: .screen(.bottom),
-        margin: EdgeInsets(1), clearsDock: true, marginMinimumColumns: 61
+        margin: EdgeInsets(1), clearsSafeArea: true, marginMinimumColumns: 61
       ) {
-        VStack(alignment: .leading, spacing: 0) {
-          TextRows("page\npage\npage")
-          TextRows("dock").dock()
-        }
+        TextRows("page\npage\npage")
+          .safeAreaInset(edge: .bottom) { TextRows("foot") }
       } layered: {
         TextRows("saved")
       }
@@ -1565,37 +1563,39 @@ struct LayerPolicyTests {
   }
 
   @Test
-  func `a layer beside a control has no margin and no dock to clear`() {
+  func `a layer beside a control has no margin and no inset to clear`() {
     let told = Told()
     told.open = ["menu"]
     let stage = Stage(told, rows: 2) {
       VStack(alignment: .leading, spacing: 0) {
         Host(
           name: "menu", told: told, policy: .shared, margin: EdgeInsets(1),
-          clearsDock: true
+          clearsSafeArea: true
         ) {
           TextRows("page")
         } layered: {
           TextRows("item")
         }
-        TextRows("dock").dock()
       }
+      .safeAreaInset(edge: .bottom) { TextRows("foot") }
     }
     #expect(
       stage.graph.openLayers.first?.frame == Rect(column: 0, row: 1, columns: 4, rows: 1))
   }
 
   @Test
-  func `a passive layer that holds a dock does not stay clear of it`() {
+  func `a passive layer that holds an inset does not stay clear of it`() {
     let told = Told()
     let stage = Stage(told, rows: 4) {
       Host(
         name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
-        clearsDock: true
+        clearsSafeArea: true
       ) {
         TextRows("page")
       } layered: {
-        TextRows(told.isChanged ? "later" : "saved").dock()
+        EmptyView().safeAreaInset(edge: .bottom) {
+          TextRows(told.isChanged ? "later" : "saved")
+        }
       }
     }
     stage.change { told.open = ["toast"] }
@@ -1605,29 +1605,29 @@ struct LayerPolicyTests {
   }
 
   @Test
-  func `a view marked as a dock is one only on the last row`() {
+  func `a bottom inset is cleared only while it is on the last row`() {
     let told = Told()
     told.open = ["toast"]
     let stage = Stage(told, rows: 5) {
       Host(
         name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
-        margin: belowTheFirstRow, clearsDock: true
+        margin: belowTheFirstRow, clearsSafeArea: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
           TextRows("page")
           if !told.hidden.contains("rows") {
             TextRows("2\n3\n4")
           }
-          TextRows("dock").dock()
         }
+        .safeAreaInset(edge: .bottom, alignment: .leading) { TextRows("foot") }
       } layered: {
         TextRows("saved")
       }
     }
-    #expect(stage.picture() == ["page", "2", "3", "4saved", "dock"])
+    #expect(stage.picture() == ["page", "2", "3", "4saved", "foot"])
 
     stage.change { told.hidden = ["rows"] }
-    #expect(stage.picture() == ["page", "dock", "", "", " saved"])
+    #expect(stage.picture() == ["page", "foot", "", "", " saved"])
   }
 
   @Test
@@ -1636,29 +1636,29 @@ struct LayerPolicyTests {
     let stage = Stage(told, rows: 6) {
       Host(
         name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
-        margin: belowTheFirstRow, clearsDock: true
+        margin: belowTheFirstRow, clearsSafeArea: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
           Pad(name: "p1", told: told, width: 8)
           Pad(name: "p2", told: told, width: 8)
           TextRows("3\n4")
           Pad(name: "p5", told: told, width: 8)
-          TextRows("dock").dock()
         }
+        .safeAreaInset(edge: .bottom, alignment: .leading) { TextRows("foot") }
       } layered: {
         TextRows("saved in")
       }
     }
     stage.change { told.open = ["toast"] }
-    #expect(stage.picture() == ["p1******", "p2......", "3", "4", "saved in", "dock"])
+    #expect(stage.picture() == ["p1******", "p2......", "3", "4", "saved in", "foot"])
 
     stage.send(backTab)
     #expect(stage.focused == "p5")
-    #expect(stage.picture() == ["p1......", "saved in", "3", "4", "p5******", "dock"])
+    #expect(stage.picture() == ["p1......", "saved in", "3", "4", "p5******", "foot"])
 
     stage.send(backTab)
     #expect(stage.focused == "p2")
-    #expect(stage.picture() == ["p1......", "saved in", "3", "4", "p5......", "dock"])
+    #expect(stage.picture() == ["p1......", "saved in", "3", "4", "p5......", "foot"])
   }
 
   @Test
@@ -1668,7 +1668,7 @@ struct LayerPolicyTests {
       Host(
         name: "toast", told: told, policy: .passive,
         placement: .screen(told.isChanged ? .center : .bottom),
-        margin: belowTheFirstRow, clearsDock: true
+        margin: belowTheFirstRow, clearsSafeArea: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
           TextRows("1\n2\n3\n4")

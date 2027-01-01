@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -62,15 +62,15 @@ public struct List<Value: Hashable, Content: View>: InteractiveKind,
   package static var windowRows: Int { 24 }
 
   /// The query the rows are filtered by.
-  @_spi(Kinds) public var filter: String?
+  package var filter: String?
   /// The text shown while no row is left.
-  @_spi(Kinds) public var empty: Spans?
+  package var empty: Spans?
   /// The tallest the list grows before it scrolls.
-  @_spi(Kinds) public var max: ListMax?
+  package var max: ListMax?
   /// Whether only the rows in view are drawn: a list capped by ``max`` builds and draws only
   /// the rows in view whether or not this is set, so a row's own state is rebuilt when it
   /// scrolls back into view.
-  @_spi(Kinds) public var isVirtual = false
+  package var isVirtual = false
 
   /// What the list holds for its node: how far it is scrolled. The graph replaces this
   /// placeholder with the node's state before anything reads the list.
@@ -139,7 +139,7 @@ public struct List<Value: Hashable, Content: View>: InteractiveKind,
 
   /// This list with the first match of `query` marked in each label. The program passes the
   /// rows already filtered.
-  @_spi(Kinds) public func filter(_ query: String?) -> Self {
+  package func filter(_ query: String?) -> Self {
     setting(\.filter, query)
   }
 
@@ -156,12 +156,12 @@ public struct List<Value: Hashable, Content: View>: InteractiveKind,
 
   /// This list growing at most to `height`, then scrolling. A fraction is of a window of 24
   /// rows.
-  @_spi(Kinds) public func max(_ height: ListMax?) -> Self {
+  package func max(_ height: ListMax?) -> Self {
     setting(\.max, height)
   }
 
   /// This list naming that it draws only the rows in view, as a capped list does.
-  @_spi(Kinds) public func virtual(_ virtual: Bool = true) -> Self {
+  package func virtual(_ virtual: Bool = true) -> Self {
     setting(\.isVirtual, virtual)
   }
 

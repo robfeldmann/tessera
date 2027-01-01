@@ -1,7 +1,7 @@
 import InlineSnapshotTesting
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let voyage = """
   {

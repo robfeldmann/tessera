@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -37,18 +37,18 @@ public struct Image: InteractiveKind {
 
   private var picture: Picture?
   /// The blob id of the picture: the SHA-256 the surface's blob reply returns.
-  @_spi(Kinds) public var blob: String?
+  package var blob: String?
   /// The picture the surface ships, drawn instead of a blob.
-  @_spi(Kinds) public var builtin: BuiltinImage?
+  package var builtin: BuiltinImage?
   /// What the picture shows, in words: read aloud, standing in while there is no image to
   /// show, and used to title the viewer.
-  @_spi(Kinds) public var alt: String?
+  package var alt: String?
   /// The picture's natural width in pixels, where the decoded one is wrong or unknown.
-  @_spi(Kinds) public var width: Int?
+  package var width: Int?
   /// The picture's natural height in pixels, where the decoded one is wrong or unknown.
-  @_spi(Kinds) public var height: Int?
+  package var height: Int?
   /// The file the zoom viewer may offer to open.
-  @_spi(Kinds) public var path: String?
+  package var path: String?
 
   private var clickAction: (() -> Void)?
 
@@ -91,7 +91,7 @@ public struct Image: InteractiveKind {
 
   /// The picture the blob id `blob` names, with `alt` as its accessible name, and
   /// `content` drawn over it.
-  @_spi(Kinds) public init<Content: View>(
+  package init<Content: View>(
     blob: String, alt: String? = nil, @ViewBuilder content: () -> Content
   ) {
     self.blob = blob
@@ -101,7 +101,7 @@ public struct Image: InteractiveKind {
 
   /// The picture the surface ships, `builtin`, with `alt` as its accessible name, and
   /// `content` drawn over it.
-  @_spi(Kinds) public init<Content: View>(
+  package init<Content: View>(
     builtin: BuiltinImage, alt: String? = nil, @ViewBuilder content: () -> Content
   ) {
     self.builtin = builtin
@@ -111,17 +111,17 @@ public struct Image: InteractiveKind {
 
   /// This image with its natural size in pixels, where the decoded size is wrong or
   /// unknown.
-  @_spi(Kinds) public func naturalSize(width: Int? = nil, height: Int? = nil) -> Self {
+  package func naturalSize(width: Int? = nil, height: Int? = nil) -> Self {
     setting(\.width, width).setting(\.height, height)
   }
 
   /// This image with the file `path` the zoom viewer may offer to open.
-  @_spi(Kinds) public func path(_ path: String?) -> Self {
+  package func path(_ path: String?) -> Self {
     setting(\.path, path)
   }
 
   /// This image calling `action` when a reader clicks it.
-  @_spi(Kinds) public func onClick(_ action: @escaping () -> Void) -> Self {
+  package func onClick(_ action: @escaping () -> Void) -> Self {
     setting(\.clickAction, action)
   }
 
@@ -193,14 +193,14 @@ extension Image {
   }
 
   /// The picture the blob id `blob` names, with `alt` as its accessible name.
-  @_spi(Kinds) public init(blob: String, alt: String? = nil) {
+  package init(blob: String, alt: String? = nil) {
     self.blob = blob
     self.alt = alt
     content = nil
   }
 
   /// The picture the surface ships, `builtin`, with `alt` as its accessible name.
-  @_spi(Kinds) public init(builtin: BuiltinImage, alt: String? = nil) {
+  package init(builtin: BuiltinImage, alt: String? = nil) {
     self.builtin = builtin
     self.alt = alt
     content = nil

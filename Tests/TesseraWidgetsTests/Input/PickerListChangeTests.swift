@@ -21,10 +21,11 @@ private final class AccountsApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Picker(
-        selection: selection,
-        options: accounts.map { PickerOption($0.name, value: $0.id) }
-      )
+      Picker(selection: selection) {
+        for value in accounts {
+          Text(value.name).tag(value.id)
+        }
+      }
       .searchable(isSearchable)
       .onChange {
         self.asked.append($0)

@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -34,7 +34,7 @@ import TesseraTerminalInput
 /// that removes or folds away the cursor's row states the next one in the same update. A
 /// program that draws anything from the cursor owns it. A fold that lands the cursor on
 /// its row, such as a click on a chevron, sends the cursor first and the toggle after.
-@_spi(Kinds) public struct TreeControl: InteractiveKind, SizeAwareView, StyledView {
+package struct TreeControl: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "tree" }
 
   package static var cells: KindCells { .drawn }
@@ -47,7 +47,7 @@ import TesseraTerminalInput
 
   /// The top-level items. A ``Tree`` makes them from its data when they are asked for,
   /// which only a described surface does.
-  public var nodes: [TreeNode] {
+  package var nodes: [TreeNode] {
     get {
       program?.nodes(program?.expanded ?? viewState.open) ?? ownNodes
     }
@@ -295,7 +295,7 @@ import TesseraTerminalInput
   }
   // swiftlint:enable type_contents_order
 
-  public var body: some View {
+  package var body: some View {
     EnvironmentReader { environment in
       if let text = program?.empty, rows.shaped(viewState, model: model).rows.isEmpty {
         ListEmptyLine(spans: text, look: environment.kindLooks.listEmpty)
@@ -308,7 +308,7 @@ import TesseraTerminalInput
   }
 
   /// A tree of the top-level items `nodes`.
-  public init(_ nodes: [TreeNode]) {
+  package init(_ nodes: [TreeNode]) {
     ownNodes = nodes
     rows = TreeRows(nodes)
   }
@@ -332,7 +332,7 @@ import TesseraTerminalInput
 
   /// This tree calling `action` with an item's id and whether it is now collapsed when a
   /// reader opens or closes it.
-  public func onToggle(_ action: @escaping (_ id: String, _ collapsed: Bool) -> Void)
+  package func onToggle(_ action: @escaping (_ id: String, _ collapsed: Bool) -> Void)
     -> Self
   {
     var copy = self
@@ -346,7 +346,7 @@ import TesseraTerminalInput
   /// that asks for another row calls ``onCursor(_:)``, and the bar follows once the
   /// program states that row. An item that is not in the tree, or `nil`, draws no bar; an
   /// item that a closed parent hides draws it on the nearest parent that shows.
-  public func cursor(_ id: String?) -> Self {
+  package func cursor(_ id: String?) -> Self {
     var copy = self
     copy.cursor = id.map { ValueKey(value: $0) }
     copy.ownsCursor = true
@@ -360,7 +360,7 @@ import TesseraTerminalInput
   /// A tree whose cursor the program does not own sends nothing. The keys that move the
   /// cursor are declared only where this is set; the keys that open and close a parent
   /// are declared either way.
-  public func onCursor(_ action: @escaping (_ id: String) -> Void) -> Self {
+  package func onCursor(_ action: @escaping (_ id: String) -> Void) -> Self {
     var copy = self
     copy.cursorMoved = { action(TreeRow.text(of: $0)) }
     return copy
@@ -375,7 +375,7 @@ import TesseraTerminalInput
   /// ``onCursor(_:)`` before `action` when it states another row. An item with children
   /// never activates: the same presses fold or unfold it. `Enter` on an item without
   /// children is declared only where this is set.
-  public func onActivate(_ action: @escaping (_ id: String) -> Void) -> Self {
+  package func onActivate(_ action: @escaping (_ id: String) -> Void) -> Self {
     var copy = self
     copy.activateAction = { action(TreeRow.text(of: $0)) }
     return copy
@@ -485,10 +485,6 @@ import TesseraTerminalInput
       return activation.described
     }
     return TreeEvent.cursor(name).described
-  }
-
-  package func drawsHover(in environment: EnvironmentValues) -> Bool {
-    environment.rowHover
   }
 
   /// The index of the row under the pointer, outside the scroll mark's column.

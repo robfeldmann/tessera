@@ -26,7 +26,7 @@ TSP reference: `elements/data.md#json`.
 ```swift
 JSON(text: reply).expanded(depth: 1)
 
-JSON(harbours).expanded(depth: 1)  // a `JSONValue`, for a host (`@_spi(Kinds)`)
+JSON(harbours).expanded(depth: 1)  // a `JSONValue`, for a host (`package`)
 ```
 
 | Prop      | Value                       | Meaning                                                                                                        |

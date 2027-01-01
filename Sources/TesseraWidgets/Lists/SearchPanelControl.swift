@@ -7,8 +7,7 @@ import TesseraCore
 /// when the program answers ``onSelect(_:)`` with a new one.
 ///
 /// The `preview` slot holds the preview pane's content.
-@_spi(Kinds)
-public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwareView,
+package struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwareView,
   StyledView
 {
   package static var role: String { "picker" }
@@ -51,69 +50,69 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
   }
 
   /// The sheet's size.
-  public var size: SearchPanelSize?
+  package var size: SearchPanelSize?
   /// The rows' template.
-  public var layout: SearchPanelControlLayout?
+  package var layout: SearchPanelControlLayout?
   /// Where the preview pane sits.
-  public var previewPlacement: SearchPanelPreview?
+  package var previewPlacement: SearchPanelPreview?
   /// The sheet's title.
-  public var title: Spans?
+  package var title: Spans?
   /// The text under its title.
-  public var subtitle: Spans?
+  package var subtitle: Spans?
   /// The icon before its title.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The text in its search field.
-  public var query: String?
+  package var query: String?
   /// The search caret's position in the query, in UTF-16 code units; the query's end when
   /// `nil`.
-  public var cursor: Int?
+  package var cursor: Int?
   /// The search field's hint while it is empty.
-  public var placeholder: String?
+  package var placeholder: String?
   /// What the rows are called, such as "models".
-  public var noun: String?
+  package var noun: String?
   /// The part the program's keys drive.
-  public var focus: SearchPanelFocus?
+  package var focus: SearchPanelFocus?
   /// What the sheet shows.
-  public var state: SearchPanelState?
+  package var state: SearchPanelState?
   /// The text of the alert card of the error state.
-  public var message: Spans?
+  package var message: Spans?
   /// The text shown while no row is left.
-  public var empty: Spans?
+  package var empty: Spans?
   /// The number of rows in all, when more than the rows sent.
-  public var total: Int?
+  package var total: Int?
   // swiftlint:disable discouraged_optional_collection
   /// The rows of the catalog; `nil` leaves the catalog the sheet already holds.
-  public var items: [SearchPanelRow]?
+  package var items: [SearchPanelRow]?
   // swiftlint:enable discouraged_optional_collection
   /// Rows added to the catalog, each replacing the row with its id if the catalog holds
   /// one.
-  public var itemsAdd: [SearchPanelRow] = []
+  package var itemsAdd: [SearchPanelRow] = []
   /// The ids of the rows removed from the catalog.
-  public var itemsDel: [String] = []
+  package var itemsDel: [String] = []
   /// The rows' ids and the group headers, in the order shown.
-  public var order: [SearchPanelOrder] = []
+  package var order: [SearchPanelOrder] = []
   /// The id of the selected row.
-  public var selection: String?
+  package var selection: String?
   /// The ids of the current rows, marked as in use.
-  public var current: [String] = []
+  package var current: [String] = []
   /// The ranges of each row's label a search matched, by row id.
-  public var hits: [SearchPanelRowHits] = []
+  package var hits: [SearchPanelRowHits] = []
   /// The fact columns.
-  public var columns: [SearchPanelColumnRecord] = []
+  package var columns: [SearchPanelColumnRecord] = []
   /// The strip that asks to confirm over the selected row.
-  public var confirm: SearchPanelConfirm?
+  package var confirm: SearchPanelConfirm?
   /// The entries of the scope column.
-  public var scopes: [SearchPanelScopeRecord] = []
+  package var scopes: [SearchPanelScopeRecord] = []
   /// The id of the scope chosen.
-  public var scope: String?
+  package var scope: String?
   /// The tabs over the rows.
-  public var tabs: [SearchPanelTabRecord] = []
+  package var tabs: [SearchPanelTabRecord] = []
   /// The id of the tab chosen.
-  public var tab: String?
+  package var tab: String?
   /// On/off chips laid out in a line over the buttons at the bottom.
-  public var strip: SearchPanelStrip?
+  package var strip: SearchPanelStrip?
   /// The buttons of the action bar.
-  public var actions: [SearchPanelButton] = []
+  package var actions: [SearchPanelButton] = []
 
   private(set) var edited: ((String, Int) -> Void)?
   private(set) var selected: ((String) -> Void)?
@@ -156,7 +155,7 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
   private var isDrawnInPlace = false
   private let previewContent: Preview
 
-  public var body: some View {
+  package var body: some View {
     if isDrawnInPlace {
       sheet
     } else {
@@ -193,7 +192,7 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
 
   /// A picker of the catalog `items`, the row whose id is `selection` selected, with
   /// `preview` in its preview pane.
-  public init(
+  package init(
     items: [SearchPanelRow],
     selection: String? = nil,
     @ViewBuilder preview: () -> Preview
@@ -204,115 +203,115 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
 
   /// A picker over the catalog it already holds, the row whose id is `selection`
   /// selected, with `preview` in its preview pane.
-  public init(selection: String? = nil, @ViewBuilder preview: () -> Preview) {
+  package init(selection: String? = nil, @ViewBuilder preview: () -> Preview) {
     self.selection = selection
     self.previewContent = preview()
   }
 
   /// This picker's sheet drawn where it stands in the page rather than over it, as a
   /// preview of the sheet: it takes the room it is offered.
-  public func inPlace(_ inPlace: Bool = true) -> Self {
+  package func inPlace(_ inPlace: Bool = true) -> Self {
     setting(\.isDrawnInPlace, inPlace)
   }
 
   /// This picker's size.
-  public func size(_ size: SearchPanelSize) -> Self {
+  package func size(_ size: SearchPanelSize) -> Self {
     setting(\.size, size)
   }
 
   /// This picker's row template.
-  public func layout(_ layout: SearchPanelControlLayout) -> Self {
+  package func layout(_ layout: SearchPanelControlLayout) -> Self {
     setting(\.layout, layout)
   }
 
   /// This picker's preview pane placed at `preview`.
-  public func preview(_ preview: SearchPanelPreview) -> Self {
+  package func preview(_ preview: SearchPanelPreview) -> Self {
     setting(\.previewPlacement, preview)
   }
 
   /// This picker titled `title`.
-  public func title(_ title: some SpansConvertible) -> Self {
+  package func title(_ title: some SpansConvertible) -> Self {
     setting(\.title, title.spans)
   }
 
   /// This picker with `subtitle` under its title.
-  public func subtitle(_ subtitle: some SpansConvertible) -> Self {
+  package func subtitle(_ subtitle: some SpansConvertible) -> Self {
     setting(\.subtitle, subtitle.spans)
   }
 
   /// This picker with `icon` before its title.
-  public func icon(_ icon: IconName) -> Self {
+  package func icon(_ icon: IconName) -> Self {
     setting(\.icon, icon)
   }
 
   /// This picker with `query` in its search field.
-  public func query(_ query: String?) -> Self {
+  package func query(_ query: String?) -> Self {
     setting(\.query, query)
   }
 
   /// This picker with its search caret `cursor` UTF-16 code units into the query.
-  public func cursor(_ cursor: Int) -> Self {
+  package func cursor(_ cursor: Int) -> Self {
     setting(\.cursor, cursor)
   }
 
   /// This picker hinting `text` in its empty search field.
-  public func placeholder(_ text: String) -> Self {
+  package func placeholder(_ text: String) -> Self {
     setting(\.placeholder, text)
   }
 
   /// This picker calling its rows `noun`.
-  public func noun(_ noun: String) -> Self {
+  package func noun(_ noun: String) -> Self {
     setting(\.noun, noun)
   }
 
   /// This picker with the program's keys driving `focus`.
-  public func focus(_ focus: SearchPanelFocus) -> Self {
+  package func focus(_ focus: SearchPanelFocus) -> Self {
     setting(\.focus, focus)
   }
 
   /// This picker showing `state`.
-  public func state(_ state: SearchPanelState) -> Self {
+  package func state(_ state: SearchPanelState) -> Self {
     setting(\.state, state)
   }
 
   /// This picker with `message` in the alert card of its error state.
-  public func message(_ message: some SpansConvertible) -> Self {
+  package func message(_ message: some SpansConvertible) -> Self {
     setting(\.message, message.spans)
   }
 
   /// This picker showing `text` while no row is left.
-  public func empty(_ text: some SpansConvertible) -> Self {
+  package func empty(_ text: some SpansConvertible) -> Self {
     setting(\.empty, text.spans)
   }
 
   /// This picker counting `total` rows in all.
-  public func total(_ total: Int) -> Self {
+  package func total(_ total: Int) -> Self {
     setting(\.total, total)
   }
 
   /// This picker with `items` added to its catalog, each replacing the row with its id if
   /// the catalog holds one.
-  public func itemsAdd(_ items: [SearchPanelRow]) -> Self {
+  package func itemsAdd(_ items: [SearchPanelRow]) -> Self {
     setting(\.itemsAdd, items)
   }
 
   /// This picker with the rows whose ids are `ids` removed from its catalog.
-  public func itemsDel(_ ids: [String]) -> Self {
+  package func itemsDel(_ ids: [String]) -> Self {
     setting(\.itemsDel, ids)
   }
 
   /// This picker showing its rows and group headers in `order`.
-  public func order(_ order: [SearchPanelOrder]) -> Self {
+  package func order(_ order: [SearchPanelOrder]) -> Self {
     setting(\.order, order)
   }
 
   /// This picker marking the rows whose ids are `ids` as current.
-  public func current(_ ids: [String]) -> Self {
+  package func current(_ ids: [String]) -> Self {
     setting(\.current, ids)
   }
 
   /// This picker drawing the matched ranges `hits` of each row's label, by row id.
-  public func hits(_ hits: [String: [SearchPanelHit]]) -> Self {
+  package func hits(_ hits: [String: [SearchPanelHit]]) -> Self {
     setting(
       \.hits,
       hits.sorted { $0.key < $1.key }.map {
@@ -321,43 +320,43 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
   }
 
   /// This picker with the fact `columns`.
-  public func columns(_ columns: [SearchPanelColumnRecord]) -> Self {
+  package func columns(_ columns: [SearchPanelColumnRecord]) -> Self {
     setting(\.columns, columns)
   }
 
   /// This picker asking `confirm` over the selected row.
-  public func confirm(_ confirm: SearchPanelConfirm?) -> Self {
+  package func confirm(_ confirm: SearchPanelConfirm?) -> Self {
     setting(\.confirm, confirm)
   }
 
   /// This picker with the scope column `scopes`.
-  public func scopes(_ scopes: [SearchPanelScopeRecord]) -> Self {
+  package func scopes(_ scopes: [SearchPanelScopeRecord]) -> Self {
     setting(\.scopes, scopes)
   }
 
   /// This picker with the scope whose id is `id` chosen.
-  public func scope(_ id: String?) -> Self {
+  package func scope(_ id: String?) -> Self {
     setting(\.scope, id)
   }
 
   /// This picker with the tabs `tabs` over its rows.
-  public func tabs(_ tabs: [SearchPanelTabRecord]) -> Self {
+  package func tabs(_ tabs: [SearchPanelTabRecord]) -> Self {
     setting(\.tabs, tabs)
   }
 
   /// This picker with the tab whose id is `id` chosen.
-  public func tab(_ id: String?) -> Self {
+  package func tab(_ id: String?) -> Self {
     setting(\.tab, id)
   }
 
   /// This picker with the switch chips `strip` above its action bar.
-  public func strip(_ strip: SearchPanelStrip?) -> Self {
+  package func strip(_ strip: SearchPanelStrip?) -> Self {
     setting(\.strip, strip)
   }
 
   /// Calls `perform` with the query's text and its caret, in characters, when a person
   /// changes the query.
-  public func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self {
+  package func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self {
     var copy = self
     copy.edited = perform
     return copy
@@ -365,7 +364,7 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
 
   /// Calls `perform` with the id of the row a person moves the selection to, and of the row
   /// that takes the place of one that went.
-  public func onSelect(_ perform: @escaping (String) -> Void) -> Self {
+  package func onSelect(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.selected = perform
     return copy
@@ -373,7 +372,7 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
 
   /// Calls `perform` with the id of the row a person chooses, by Enter or a press. An
   /// action bound to Enter is reported in its place.
-  public func onActivate(_ perform: @escaping (String) -> Void) -> Self {
+  package func onActivate(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.activated = perform
     return copy
@@ -386,21 +385,21 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
   /// after ``onSelect(_:)`` with that row, and `cancel` comes too when the row goes or
   /// another is selected. Leave the question up when that row is selected again, or the
   /// `ok` finds none to answer.
-  public func onAction(_ perform: @escaping (String) -> Void) -> Self {
+  package func onAction(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.acted = perform
     return copy
   }
 
   /// Calls `perform` with the id of the scope a person chooses.
-  public func onScope(_ perform: @escaping (String) -> Void) -> Self {
+  package func onScope(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.scoped = perform
     return copy
   }
 
   /// Calls `perform` with the id of the tab a person chooses.
-  public func onTab(_ perform: @escaping (String) -> Void) -> Self {
+  package func onTab(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.tabbed = perform
     return copy
@@ -409,7 +408,7 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
   /// Calls `perform` with the id of the chip of the strip a person turns on or off, or of
   /// the folder a person opens or closes. A folder follows the person at once; a chip
   /// changes when the program says so.
-  public func onToggle(_ perform: @escaping (String) -> Void) -> Self {
+  package func onToggle(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.toggled = perform
     return copy
@@ -420,14 +419,14 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
   ///
   /// The sheet stops drawing at once and stays closed for as long as it is in the tree, so
   /// take it out of the tree here.
-  public func onClose(_ perform: @escaping () -> Void) -> Self {
+  package func onClose(_ perform: @escaping () -> Void) -> Self {
     var copy = self
     copy.closed = perform
     return copy
   }
 
   /// This picker with the action bar buttons `actions`.
-  public func actions(_ actions: [SearchPanelButton]) -> Self {
+  package func actions(_ actions: [SearchPanelButton]) -> Self {
     setting(\.actions, actions)
   }
 
@@ -438,13 +437,13 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
 
 extension SearchPanelControl where Preview == EmptyView {
   /// A picker of the catalog `items`, the row whose id is `selection` selected.
-  @_spi(Kinds) public init(items: [SearchPanelRow], selection: String? = nil) {
+  package init(items: [SearchPanelRow], selection: String? = nil) {
     self.init(items: items, selection: selection) {}
   }
 
   /// A picker over the catalog it already holds, the row whose id is `selection`
   /// selected.
-  @_spi(Kinds) public init(selection: String? = nil) {
+  package init(selection: String? = nil) {
     self.init(selection: selection) {}
   }
 }

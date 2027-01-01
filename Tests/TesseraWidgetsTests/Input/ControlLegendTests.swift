@@ -58,8 +58,12 @@ struct `The legend of a focused control` {
 
   @Test
   func `a closed picker with a search says that a letter opens it`() async throws {
-    let picker = Picker("Supper", selection: "Mice", options: ["Mice", "Plums"])
-      .onChange { _ in }
+    let picker = Picker("Supper", selection: "Mice") {
+      for name in ["Mice", "Plums"] {
+        Text(name).tag(name)
+      }
+    }
+    .onChange { _ in }
 
     let plain = try await legend(of: picker, columns: 60)
     #expect(plain.contains("⏎ open ·"), "\(plain)")

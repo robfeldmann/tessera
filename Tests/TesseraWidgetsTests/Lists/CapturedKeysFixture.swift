@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalInput
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A list-like kind that takes focus and moves its selection on the arrow keys, for the
 /// tests of a menu that captures the keys while it is open.

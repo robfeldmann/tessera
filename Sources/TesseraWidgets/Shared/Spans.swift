@@ -109,6 +109,9 @@ extension Array where Element == TextSpan {
   /// one, or none when there were none, and the name is trimmed at both ends. A name that
   /// is empty is no name.
   package var labelText: String? {
+    if count == 1, !self[0].isLeftOutOfNames {
+      return self[0].content.isEmpty ? nil : self[0].content
+    }
     var name = ""
     if contains(where: \.isLeftOutOfNames) {
       var gap = false
@@ -390,7 +393,7 @@ private struct SpanTokenStyle {
 }
 
 /// How a styled range of text moves.
-@_spi(Kinds) public enum SpanEffect: NamedOption {
+package enum SpanEffect: NamedOption {
   /// No effect.
   case none
   /// The range fades in and out.

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The props each kind page lists against the rows of its kind's table.
 ///

@@ -8,7 +8,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The bar's glyphs in each profile: `NO_COLOR` keeps the Unicode glyphs, which are what
 /// tell the fill from the track there.

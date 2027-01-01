@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 
 /// A setting or an answer that is on or off, with its label beside it.

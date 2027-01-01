@@ -2,7 +2,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 
 @testable import TesseraCore
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 extension DocumentState {
   /// The text of the word at the reading position.

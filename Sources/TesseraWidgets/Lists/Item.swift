@@ -31,17 +31,17 @@ public struct Item: InteractiveKind {
   }
 
   /// The row's text.
-  @_spi(Kinds) public var label: Spans
+  package var label: Spans
   /// The text after its label.
-  @_spi(Kinds) public var detail: Spans?
+  package var detail: Spans?
   /// The value at its end.
-  @_spi(Kinds) public var value: Spans?
+  package var value: Spans?
   /// The icon before its label.
-  @_spi(Kinds) public var icon: IconName?
+  package var icon: IconName?
   /// The keys shown at its end, display only.
-  @_spi(Kinds) public var hint: [String] = []
+  package var hint: [String] = []
   /// Whether it is dimmed and cannot be chosen.
-  @_spi(Kinds) public var isDisabled = false
+  package var isDisabled = false
 
   /// What a click on a row outside a list does.
   private var selectAction: (() -> Void)?
@@ -140,15 +140,14 @@ extension Item {
     pointer.kind == .press(.left) ? DescribedEvent(name: "select") : nil
   }
 
-  /// A row draws the pointer over it where a press on it acts: in an enabled row of a list
-  /// that shows its rows' hover, and outside a list with an action of its own. The row and
-  /// not the list asks, so a move from one row to another evaluates those two rows and no
-  /// other.
+  /// A row draws the pointer over it where a press on it acts: in an enabled row of a
+  /// list, and outside a list with an action of its own. The row and not the list asks, so a
+  /// move from one row to another evaluates those two rows and no other.
   package func drawsHover(in environment: EnvironmentValues) -> Bool {
     guard let row = environment.listRow else {
       return selectAction != nil
     }
-    return row.isEnabled && environment.rowHover
+    return row.isEnabled
   }
 
   /// The whole row is one part.

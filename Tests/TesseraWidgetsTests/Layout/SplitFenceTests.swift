@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The page of Lua the sample panes show.
 private let source = "print(\"hello\")"  // swiftlint:disable:this no_print

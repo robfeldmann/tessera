@@ -3,7 +3,7 @@ import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A list is a stop for the focus while there is something its keys do.
 @MainActor

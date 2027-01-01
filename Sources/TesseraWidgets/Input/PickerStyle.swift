@@ -61,10 +61,16 @@ extension View {
   ///
   /// ```swift
   /// HStack {
-  ///   Picker("Branch", selection: $branch, options: ["main", "next"])
-  ///   Picker("Sort", selection: $order, options: ["Name", "Date"])
-  ///     .controlSize(.sm)
-  ///     .pickerStyle(.menu)
+  ///   Picker("Branch", selection: $branch) {
+  ///     Text("main").tag("main")
+  ///     Text("next").tag("next")
+  ///   }
+  ///   Picker("Sort", selection: $order) {
+  ///     Text("Name").tag(.name)
+  ///     Text("Date").tag(.date)
+  ///   }
+  ///   .controlSize(.sm)
+  ///   .pickerStyle(.menu)
   /// }
   /// .pickerStyle(.quietMenu)
   /// ```

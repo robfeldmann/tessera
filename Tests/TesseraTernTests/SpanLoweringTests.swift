@@ -1,7 +1,7 @@
 import TernWire
 import TesseraCore
 import TesseraTern
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @Suite(.timeLimit(.minutes(1)))

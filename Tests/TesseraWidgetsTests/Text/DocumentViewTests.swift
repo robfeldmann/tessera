@@ -1,5 +1,5 @@
 import Synchronization
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraHarness
 import TesseraLayout
 import TesseraTerminalBuffer
@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let report = """
   It reads the list of harbours and paints each one at night: sky, lamp, then water. My \

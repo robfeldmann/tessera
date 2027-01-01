@@ -46,12 +46,12 @@ public struct MenuItem {
 
   /// A row that runs `act`, sent as the act alone and labeled from its name: `zoom-in` is
   /// `Zoom in`.
-  @_spi(Kinds) public init(act: ActionName) {
+  package init(act: ActionName) {
     entry = .action(act)
   }
 
   /// A row that runs `act`, labeled `label` (from the act when `nil`) after `icon`.
-  @_spi(Kinds) public init(act: ActionName, label: String?, icon: IconName? = nil) {
+  package init(act: ActionName, label: String?, icon: IconName? = nil) {
     entry = .row(MenuEntryRow(action: act, label: label, icon: icon))
   }
 
@@ -136,7 +136,7 @@ public struct MenuItem {
   }
 
   /// This row as one of the radio rows of `group`, of which one is ``checked(_:)``.
-  @_spi(Kinds) public func radio(_ group: String) -> Self {
+  package func radio(_ group: String) -> Self {
     changing { $0.radio = group }
   }
 

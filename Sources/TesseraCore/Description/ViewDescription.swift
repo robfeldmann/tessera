@@ -345,7 +345,7 @@ package protocol DescribedView: View {
 
   /// Whether a view that asks for ``PointerInterest/hover`` draws it in `environment`, its
   /// own; where it does not, the graph takes it as not asking. `true` unless the view says
-  /// otherwise, as a table does where the program turned its rows' hover off.
+  /// otherwise, as a table does whose rows take no press.
   func drawsHover(in environment: EnvironmentValues) -> Bool
 
   /// When the view's body is to be evaluated again as time passes, in `environment`, its
@@ -503,9 +503,16 @@ extension DescribedView {
     .none
   }
 
-  /// The pointer input the view asks for in `environment`, its own.
+  /// The pointer input the view asks for in `environment`, its own: nothing of the
+  /// pointer's movements inside ``View/hoverEffectDisabled(_:)``.
+  ///
+  /// What asks the terminal for movements, finds what the pointer rests on, or offers a
+  /// movement reads this and not ``pointerInterest``, so no view checks for itself.
   package func pointerInterest(in environment: EnvironmentValues) -> PointerInterest {
     var interest = pointerInterest
+    if environment.isHoverEffectDisabled {
+      interest.subtract([.hover, .hoverWithin, .motion])
+    }
     if interest.contains(.hover), !drawsHover(in: environment) {
       interest.remove(.hover)
     }

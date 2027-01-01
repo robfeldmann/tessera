@@ -7,8 +7,8 @@ import TesseraTern
 import Testing
 
 import struct TesseraWidgets.Button
-@_spi(Kinds) import struct TesseraWidgets.Input
-@_spi(Kinds) import struct TesseraWidgets.Toast
+import struct TesseraWidgets.Input
+import struct TesseraWidgets.Toast
 import class TesseraWidgets.ToastTime
 
 private struct Mark: DescribedView {

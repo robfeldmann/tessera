@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Work page's states, with the sample data of the reference's `work` elements module and
 // the Work previews of its preview catalogue.

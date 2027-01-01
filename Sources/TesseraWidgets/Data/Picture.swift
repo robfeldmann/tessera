@@ -71,8 +71,7 @@ extension View {
   /// Image(blob: harbour.id, alt: "Gull Quay at high tide")
   ///   .pictures([harbour.id: harbour.picture])
   /// ```
-  @_spi(Kinds)
-  public func pictures(_ pictures: [String: Picture]) -> some View {
+  package func pictures(_ pictures: [String: Picture]) -> some View {
     environment(\.pictures, pictures)
   }
 }

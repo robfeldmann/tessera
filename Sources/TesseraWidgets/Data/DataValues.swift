@@ -89,7 +89,7 @@ package enum AvatarVariant: NamedOption {
 }
 
 /// The picture an image shows when it is not a blob.
-@_spi(Kinds) public enum BuiltinImage: NamedOption {
+package enum BuiltinImage: NamedOption {
   /// The animated gradient mark the surface ships.
   case omp
 }
@@ -106,7 +106,7 @@ package enum CarouselVariant: NamedOption {
 }
 
 /// The direction a table is sorted in.
-@_spi(Kinds) public enum TableControlSortDirection: NamedOption {
+package enum TableControlSortDirection: NamedOption {
   /// Smallest first, the arrow pointing up.
   case ascending
   /// Largest first, the arrow pointing down.
@@ -132,7 +132,7 @@ package enum KeyValueViewVariant: NamedOption {
 }
 
 /// The height of a carousel's slides.
-@_spi(Kinds) public enum CarouselHeight: Hashable, PropValue, Sendable {
+package enum CarouselHeight: Hashable, PropValue, Sendable {
   /// This many character cells.
   case characters(Int)
   /// This many lines of text.
@@ -237,7 +237,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
 }
 
 /// One avatar of a stack: the props of an avatar but its size.
-@_spi(Kinds) public struct AvatarsItem: Equatable, PropValue, Sendable {
+package struct AvatarsItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -245,20 +245,20 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   }
 
   /// Whose or what avatar it is.
-  public var text: String?
+  package var text: String?
   /// The stable id it stands for; it draws nothing, since every tile has the same fill.
-  public var seed: String?
+  package var seed: String?
   /// A symbol or a provider's mark that replaces the initials.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The blob id of its picture.
-  public var blob: String?
+  package var blob: String?
   /// Whether it stands for a bot, an organization or a repository, rather than a person
   /// or a model vendor.
-  public var isSquare = false
+  package var isSquare = false
   /// The tone of its status dot, which a stack does not draw.
-  public var status: Tone?
+  package var status: Tone?
   /// Its tooltip and accessible name.
-  public var help: String?
+  package var help: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [:]
@@ -276,7 +276,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   /// organization or a repository as in ``Avatar/square(_:)``, and `help` is both the
   /// tooltip and the name read aloud. `seed`, `blob` and `status` change nothing a stack
   /// draws.
-  public init(
+  package init(
     _ text: String? = nil,
     seed: String? = nil,
     icon: IconName? = nil,
@@ -296,7 +296,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
 }
 
 /// An item of a tree, with the items nested under it.
-@_spi(Kinds) public struct TreeNode: Equatable, PropValue, Sendable {
+package struct TreeNode: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -304,15 +304,15 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   }
 
   /// The item's identity, which a fold names.
-  public let id: String
+  package let id: String
   /// The row's text.
-  public let label: Spans
+  package let label: Spans
   /// A symbol that leads the label.
-  public let icon: IconName?
+  package let icon: IconName?
   /// The tone of the icon, or of the label when there is no icon to draw.
-  public let tone: Tone?
+  package let tone: Tone?
   /// The items nested under it.
-  public let children: [Self]
+  package let children: [Self]
 
   /// Whether `children` is described even when it is empty.
   private let sendsChildren: Bool
@@ -340,7 +340,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   /// `tone` colours the icon; an item with no icon to draw, because it has none or the
   /// charset has no glyph for it, shows its label in `tone` instead. The label's own
   /// colours are never changed.
-  public init(
+  package init(
     _ label: some SpansConvertible, id: String, icon: IconName? = nil, tone: Tone? = nil
   ) {
     self.id = id
@@ -354,7 +354,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   /// An item labeled `label` whose id is `id`, drawn after `icon`, with the items
   /// `children` nested under it, even an empty list, though only a non-empty one makes it a
   /// branch. `tone` colours the icon or the label as in ``init(_:id:icon:tone:)``.
-  public init(
+  package init(
     _ label: some SpansConvertible,
     id: String,
     icon: IconName? = nil,
@@ -371,7 +371,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
 
   /// This item showing its children when `open` is true, and folded when it is false; by
   /// default a parent shows them folded.
-  public func open(_ open: Bool = true) -> Self {
+  package func open(_ open: Bool = true) -> Self {
     var copy = self
     copy.isOpen = open
     return copy
@@ -379,29 +379,29 @@ public struct StatsItem: Equatable, PropValue, Sendable {
 }
 
 /// The column a table is sorted by, and the direction.
-@_spi(Kinds) public struct TableControlSort: Equatable, PropValue, Sendable {
+package struct TableControlSort: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["column", "direction"] }
 
   /// The column's id.
-  public var column: String
+  package var column: String
   /// The direction.
-  public var direction: TableControlSortDirection
+  package var direction: TableControlSortDirection
 
   package var descriptionValue: DescriptionValue {
     .record(["column": .string(column), "direction": direction.descriptionValue])
   }
 
   /// The sort by the column whose id is `column`, in `direction`.
-  public init(_ column: String, _ direction: TableControlSortDirection = .ascending) {
+  package init(_ column: String, _ direction: TableControlSortDirection = .ascending) {
     self.column = column
     self.direction = direction
   }
 }
 
 /// A column of a table.
-@_spi(Kinds) public struct TableControlColumn: Equatable, PropValue, Sendable {
+package struct TableControlColumn: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -412,21 +412,21 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   }
 
   /// Names the column: a row's cell for it is stored under this key.
-  public var id: String
+  package var id: String
   /// The header text.
-  public var head: Spans?
+  package var head: Spans?
   /// Where the heading and the cells sit across the column.
-  public var alignment: HorizontalAlignment?
+  package var alignment: HorizontalAlignment?
   /// Which part of a cell too wide for the column is left out.
-  public var truncation: TruncationMode?
+  package var truncation: TruncationMode?
   /// Which columns a cramped table gives up first: the ones with the smallest numbers.
-  public var priority: Int?
+  package var priority: Int?
   /// How large a part of any leftover width it takes.
-  public var grow: Double?
+  package var grow: Double?
   /// Whether the column's content is set in fixed-width type.
-  public var monospaced: Bool
+  package var monospaced: Bool
   /// Whether its header sorts.
-  public var sortable: Bool
+  package var sortable: Bool
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["id": .string(id)]
@@ -452,7 +452,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   /// `grow` is positive divide up any leftover width in proportion to it. `monospaced`
   /// suits identifiers, hashes and byte counts. With `sortable`, a click on the heading
   /// asks for the table to be sorted by this column.
-  public init(
+  package init(
     _ id: String,
     head: (any SpansConvertible)? = nil,
     alignment: HorizontalAlignment? = nil,
@@ -474,7 +474,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
 }
 
 /// A small button of a table: a button cell, or an action of its selection bar.
-@_spi(Kinds) public struct TableControlButton: Equatable, PropValue, Sendable {
+package struct TableControlButton: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -482,24 +482,24 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   }
 
   /// The label.
-  public var text: String?
+  package var text: String?
   /// The act a click runs.
-  public var action: ActionName?
+  package var action: ActionName?
   /// A symbol that leads the label.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The keycaps after the label.
-  public var keys: [String]
+  package var keys: [String]
   /// Whether ``keys`` are those of one chord, as a ``Button``'s are, and not keys that each
   /// press the button.
   private(set) var isChord = false
   /// What the button is for, which decides its look whatever its style.
-  public var role: ButtonRole?
+  package var role: ButtonRole?
   /// The button's style, or `nil` for the one around the table.
-  public var style: ButtonStyle?
+  package var style: ButtonStyle?
   /// Whether it is dimmed and inert.
-  public var disabled = false
+  package var disabled = false
   /// The tooltip: read in the selection bar, not in a cell.
-  public var help: String?
+  package var help: String?
 
   package var descriptionValue: DescriptionValue {
     .record(described)
@@ -526,7 +526,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   /// A button for `role` labeled `text` after `icon`, whose click runs `action` (`click`
   /// without one). A bar action may leave out `text`. Without a `style` it takes the one
   /// ``TesseraCore/View/buttonStyle(_:)`` sets around the table.
-  public init(
+  package init(
     _ text: String? = nil, action: ActionName? = nil, icon: IconName? = nil,
     role: ButtonRole? = nil, style: ButtonStyle? = nil
   ) {
@@ -566,31 +566,31 @@ public struct StatsItem: Equatable, PropValue, Sendable {
 
   /// This button showing `key` as a keycap after its label. The table binds
   /// it while the button can be pressed.
-  public func keyboardShortcut(_ key: String) -> Self {
+  package func keyboardShortcut(_ key: String) -> Self {
     changing { $0.keys = [key] }
   }
 
   /// This button showing `keys` as keycaps after its label. The table
   /// binds each while the button can be pressed.
-  public func keyboardShortcut(_ keys: [String]) -> Self {
+  package func keyboardShortcut(_ keys: [String]) -> Self {
     changing { $0.keys = keys }
   }
 
   /// This button showing the keys `first`, `second` and `more` as keycaps after its
   /// label. The table binds each while the button can be pressed.
-  public func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
+  package func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
     -> Self
   {
     changing { $0.keys = [first, second] + more }
   }
 
   /// This button dimmed and inert, running nothing, when `disabled` is true.
-  public func disabled(_ disabled: Bool = true) -> Self {
+  package func disabled(_ disabled: Bool = true) -> Self {
     changing { $0.disabled = disabled }
   }
 
   /// This button with `text` as its tooltip. A button in a cell has none.
-  public func help(_ text: String) -> Self {
+  package func help(_ text: String) -> Self {
     changing { $0.help = text }
   }
 
@@ -723,7 +723,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   }
 
   /// A cell of `text`, with `help` as its tooltip.
-  @_spi(Kinds) public static func text(
+  package static func text(
     _ text: some SpansConvertible, dot: Tone? = nil, icon: IconName? = nil,
     tone: Tone? = nil, help: String?
   ) -> Self {
@@ -736,7 +736,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   }
 
   /// A cell with a badge that has `help` as its tooltip.
-  @_spi(Kinds) public static func badge(
+  package static func badge(
     _ text: String, tone: Tone? = nil, help: String?
   ) -> Self {
     Self(content: .badge(text, tone: tone, help: help))
@@ -755,7 +755,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
 
   /// A cell holding the small button `button`; its click runs its act with the row, and
   /// does not select the row. Its tooltip is not read.
-  @_spi(Kinds) public static func button(_ button: TableControlButton) -> Self {
+  package static func button(_ button: TableControlButton) -> Self {
     Self(content: .button(button))
   }
 
@@ -771,7 +771,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   }
 
   /// A cell with a small chart that has `help` as its tooltip.
-  @_spi(Kinds) public static func spark(
+  package static func spark(
     _ values: [Double], tone: Tone? = nil, min: Double? = nil, max: Double? = nil,
     help: String?
   ) -> Self {
@@ -809,7 +809,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   /// what `parts` add up to; given parts, they are drawn one after another. `tone` colors
   /// it; without one, `thresholds` do once the level reaches them. `help` is the tooltip.
   /// Without a value and without parts, the cell shows that the level is not known.
-  @_spi(Kinds) public static func meter(
+  package static func meter(
     _ value: Double? = nil,
     parts: [GaugePart] = [],
     tone: Tone? = nil,
@@ -834,22 +834,22 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
 }
 
 /// A row of a table.
-@_spi(Kinds) public struct TableControlRow: Equatable, PropValue, Sendable {
+package struct TableControlRow: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["cells", "disabled", "help", "id", "menu"] }
 
   /// The row's identity, which its events name.
-  public let id: String
+  package let id: String
   /// One cell per column id.
-  public internal(set) var cells: [String: TableCell]
+  package internal(set) var cells: [String: TableCell]
   /// The row's tooltip.
-  public let help: String?
+  package let help: String?
   /// The right-click actions.
-  public let menu: [ActionName]
+  package let menu: [ActionName]
   /// Whether the row is dimmed and inert, and why; a reason shows as its tooltip in place
   /// of `help`.
-  public private(set) var disabled: Disabling?
+  package private(set) var disabled: Disabling?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["id": .string(id)]
@@ -868,7 +868,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   /// of its column (a column with no cell is empty; a key that matches no column is
   /// ignored). `help` is its tooltip, and `menu` its right-click actions, which Copy row
   /// follows. A key given twice keeps its last cell.
-  public init(
+  package init(
     _ id: String,
     cells: KeyValuePairs<String, TableCell> = [:],
     help: String? = nil,
@@ -880,7 +880,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   /// A row as `init(_:cells:help:menu:)` builds it, with its cells as an array of pairs,
   /// for a caller whose number of cells is known only when it runs. A key given twice keeps
   /// its last cell.
-  @_spi(Kinds) public init(
+  package init(
     _ id: String,
     cellPairs: [(key: String, value: TableCell)],
     help: String? = nil,
@@ -894,14 +894,14 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
 
   /// This row dimmed to the faintest color, running nothing and offering no menu, when
   /// `disabled` is true.
-  public func disabled(_ disabled: Bool = true) -> Self {
+  package func disabled(_ disabled: Bool = true) -> Self {
     var copy = self
     copy.disabled = disabled ? .yes : nil
     return copy
   }
 
   /// This row disabled, with `reason` as its tooltip in place of its `help`.
-  public func disabled(reason: String) -> Self {
+  package func disabled(reason: String) -> Self {
     var copy = self
     copy.disabled = .reason(reason)
     return copy

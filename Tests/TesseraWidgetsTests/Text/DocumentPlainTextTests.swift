@@ -4,7 +4,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraCore
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The text of each row a document of `source` in plain text draws in `columns` cells.
 @MainActor
