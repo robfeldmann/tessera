@@ -3,14 +3,16 @@ import TesseraTerminalCore
 /// Parses raw terminal input bytes into semantic terminal events.
 public struct InputParser: Sendable {
   private enum State: Sendable {
-    case apc(accumulated: [UInt8])
+    /// `isEscapeIdle` says that input went idle after the ESC that `accumulated` ends in.
+    case apc(accumulated: [UInt8], isEscapeIdle: Bool = false)
     case bracketedPaste(matchedEndMarkerBytes: Int)
     /// The bytes so far are in `csiBuffer`.
     case csi
     case escape
     case ground
-    case osc(accumulated: [UInt8])
+    case osc(accumulated: [UInt8], isEscapeIdle: Bool = false)
     case ss3(accumulated: [UInt8])
+    /// The bytes so far of a character, after the ESC of Alt if it had one.
     case utf8(expectedCount: Int, accumulated: [UInt8])
   }
 
@@ -101,6 +103,7 @@ public struct InputParser: Sendable {
   private var state: State = .ground
   private var bracketedPasteBuffer: [UInt8] = []
   private var csiBuffer: [UInt8] = []
+  private var pasteStall = PasteStall()
 
   /// Whether the parser is waiting to disambiguate a bare Escape byte, or an Escape
   /// followed by `]` or `_`, which is either that key with Alt or the start of a reply.
@@ -108,9 +111,9 @@ public struct InputParser: Sendable {
     switch state {
     case .escape:
       true
-    case .osc(let accumulated):
+    case .osc(let accumulated, _):
       accumulated == Self.oscIntroducer
-    case .apc(let accumulated):
+    case .apc(let accumulated, _):
       accumulated == Self.apcIntroducer
     case .bracketedPaste, .csi, .ground, .ss3, .utf8:
       false
@@ -129,8 +132,8 @@ public struct InputParser: Sendable {
   /// Feeds one byte into the parser.
   public mutating func feed(_ byte: UInt8) -> [InputEvent] {
     switch state {
-    case .apc(let accumulated):
-      return parseAPC(byte, accumulated: accumulated)
+    case .apc(let accumulated, let isEscapeIdle):
+      return parseAPC(byte, accumulated: accumulated, isEscapeIdle: isEscapeIdle)
 
     case .bracketedPaste(let matchedEndMarkerBytes):
       guard
@@ -146,8 +149,8 @@ public struct InputParser: Sendable {
     case .csi:
       return parseCSI(byte)
 
-    case .osc(let accumulated):
-      return parseOSC(byte, accumulated: accumulated)
+    case .osc(let accumulated, let isEscapeIdle):
+      return parseOSC(byte, accumulated: accumulated, isEscapeIdle: isEscapeIdle)
 
     case .escape:
       return parseEscape(byte)
@@ -160,14 +163,7 @@ public struct InputParser: Sendable {
 
     case .utf8(let expectedCount, var accumulated):
       guard byte.isUTF8Continuation else {
-        guard byte != 0x1B else {
-          return restartAtEscape(abandoning: accumulated)
-        }
-        guard !byte.isControlKey else {
-          return restartAtControl(byte, abandoning: accumulated)
-        }
-        state = .ground
-        return [.unknown(accumulated + [byte])]
+        return restart(at: byte, abandoning: accumulated)
       }
 
       accumulated.append(byte)
@@ -177,14 +173,16 @@ public struct InputParser: Sendable {
       }
 
       state = .ground
+      let hasAlt = accumulated.first == 0x1B
       guard
-        let string = String(validating: accumulated, as: UTF8.self),
+        let string = String(
+          validating: accumulated.dropFirst(hasAlt ? 1 : 0), as: UTF8.self),
         let character = string.first
       else {
         return [.unknown(accumulated)]
       }
 
-      return [.key(Key(code: .character(character)))]
+      return [.key(Key(code: .character(character), modifiers: hasAlt ? .alt : []))]
     }
   }
 
@@ -218,25 +216,39 @@ public struct InputParser: Sendable {
   }
 
   /// Flushes a pending bare Escape byte, or a pending Escape and `]` or `_`, if present.
+  ///
+  /// An Escape within a reply may be half of the `ESC \` that ends it, so there the next
+  /// byte decides: any other one makes the Escape a key of its own.
+  ///
+  /// A paste goes on past idle input. After a second of it, which takes one call for every
+  /// 25 ms of idle input, Ctrl-C that arrives on its own between two calls ends the paste:
+  /// the second call returns the paste's bytes as unknown input, and the key. Ctrl-C within
+  /// that second does not start it over; any other input does.
   package mutating func flushPendingEscape() -> [InputEvent] {
-    guard isWaitingForEscape else {
+    switch state {
+    case .bracketedPaste(let matchedEndMarkerBytes):
+      guard let interrupt = pasteStall.idle() else {
+        return []
+      }
+      let bytes = abandonPaste(matchedEndMarkerBytes: matchedEndMarkerBytes)
+      return [.unknown(Array(bytes.dropLast(interrupt.byteCount)))] + interrupt.events
+    case .apc(let accumulated, _) where accumulated.last == 0x1B:
+      state = .apc(accumulated: accumulated, isEscapeIdle: true)
       return []
+    case .osc(let accumulated, _) where accumulated.last == 0x1B:
+      state = .osc(accumulated: accumulated, isEscapeIdle: true)
+      return []
+    default:
+      return isWaitingForEscape ? flush() : []
     }
-
-    return flush()
   }
 
   /// Flushes any pending partial input.
   public mutating func flush() -> [InputEvent] {
     switch state {
     case .bracketedPaste(let matchedEndMarkerBytes):
-      state = .ground
-      let bytes =
-        Self.bracketedPasteStartMarker + bracketedPasteBuffer
-        + Self.bracketedPasteEndMarker.prefix(matchedEndMarkerBytes)
-      bracketedPasteBuffer.removeAll(keepingCapacity: true)
-      return [.unknown(Array(bytes))]
-    case .apc(let accumulated):
+      return [.unknown(abandonPaste(matchedEndMarkerBytes: matchedEndMarkerBytes))]
+    case .apc(let accumulated, _):
       state = .ground
       guard accumulated == Self.apcIntroducer else {
         return [.unknown(accumulated)]
@@ -251,7 +263,7 @@ public struct InputParser: Sendable {
       state = .ground
       return [.unknown(accumulated)]
 
-    case .osc(let accumulated):
+    case .osc(let accumulated, _):
       state = .ground
       guard accumulated == Self.oscIntroducer else {
         return [.unknown(accumulated)]
@@ -271,10 +283,21 @@ public struct InputParser: Sendable {
     }
   }
 
+  /// Leaves a paste without its end, and returns the bytes it took in.
+  private mutating func abandonPaste(matchedEndMarkerBytes: Int) -> [UInt8] {
+    state = .ground
+    let bytes =
+      Self.bracketedPasteStartMarker + bracketedPasteBuffer
+      + Self.bracketedPasteEndMarker.prefix(matchedEndMarkerBytes)
+    bracketedPasteBuffer.removeAll(keepingCapacity: true)
+    return bytes
+  }
+
   private mutating func parseBracketedPaste(
     _ byte: UInt8,
     matchedEndMarkerBytes: Int
   ) -> InputEvent? {
+    pasteStall.receive(byte)
     let endMarker = Self.bracketedPasteEndMarker
     var matchedEndMarkerBytes = matchedEndMarkerBytes
 
@@ -316,7 +339,9 @@ public struct InputParser: Sendable {
   /// a control key other than BS, Tab, LF, VT, FF, and CR, abandons it as `.unknown` and
   /// is parsed again too; those six may stand inside a command string (ECMA-48) and stay
   /// part of the response.
-  private mutating func parseAPC(_ byte: UInt8, accumulated: [UInt8]) -> [InputEvent] {
+  private mutating func parseAPC(
+    _ byte: UInt8, accumulated: [UInt8], isEscapeIdle: Bool
+  ) -> [InputEvent] {
     if accumulated == Self.apcIntroducer {
       guard byte == 0x47 else {
         state = .ground
@@ -324,7 +349,8 @@ public struct InputParser: Sendable {
       }
     } else if accumulated.last == 0x1B {
       guard byte == 0x5C else {
-        return restartAtEscape(abandoning: Array(accumulated.dropLast())) + feed(byte)
+        return cutReplyShort(
+          at: byte, accumulated: accumulated, isEscapeIdle: isEscapeIdle)
       }
       state = .ground
       return [decodeAPC(accumulated + [byte])]
@@ -336,20 +362,33 @@ public struct InputParser: Sendable {
       return [.unknown(accumulated)]
 
     case 0x00...0x07, 0x0E...0x19, 0x1C...0x1F:
-      return restartAtControl(byte, abandoning: accumulated)
+      return restart(at: byte, abandoning: accumulated)
 
     default:
       break
     }
 
+    // An ESC is kept past the limit: it ends the response or starts a key.
     let sequence = accumulated + [byte]
-    guard sequence.count < Self.apcByteCap else {
+    guard byte == 0x1B || sequence.count < Self.apcByteCap else {
       state = .ground
       return [.unknown(sequence)]
     }
 
     state = .apc(accumulated: sequence)
     return []
+  }
+
+  /// Gives up a reply whose last byte is an ESC that `byte` does not make the end of it.
+  private mutating func cutReplyShort(
+    at byte: UInt8, accumulated: [UInt8], isEscapeIdle: Bool
+  ) -> [InputEvent] {
+    let reply = Array(accumulated.dropLast())
+    guard isEscapeIdle else {
+      return restart(at: 0x1B, abandoning: reply) + feed(byte)
+    }
+    state = .ground
+    return [.unknown(reply), .key(Key(code: .escape))] + feed(byte)
   }
 
   /// Decodes a terminated Kitty graphics response; `sequence` is the whole response,
@@ -368,20 +407,20 @@ public struct InputParser: Sendable {
   /// never ends, so the parser buffers only what a color reply can contain: a digit
   /// first, then digits, `;`, `:`, `/`, hex digits, and the letters of `rgb` and `rgba`.
   /// Any other byte abandons the reply as `.unknown` and is parsed again from ground.
-  private mutating func parseOSC(_ byte: UInt8, accumulated: [UInt8]) -> [InputEvent] {
+  private mutating func parseOSC(
+    _ byte: UInt8, accumulated: [UInt8], isEscapeIdle: Bool
+  ) -> [InputEvent] {
     if accumulated == Self.oscIntroducer {
       guard byte.isASCIIDigit else {
         state = .ground
         return [Self.altRightBracketKey] + feed(byte)
       }
     } else if accumulated.last == 0x1B {
-      state = .ground
       guard byte == 0x5C else {
-        var events: [InputEvent] = [.unknown(Array(accumulated.dropLast()))]
-        events.append(contentsOf: feed(0x1B))
-        events.append(contentsOf: feed(byte))
-        return events
+        return cutReplyShort(
+          at: byte, accumulated: accumulated, isEscapeIdle: isEscapeIdle)
       }
+      state = .ground
       return [decodeOSC(accumulated + [byte])]
     }
 
@@ -604,12 +643,6 @@ public struct InputParser: Sendable {
       }
       return []
 
-    case 0x1B:
-      return restartAtEscape(abandoning: csiBuffer)
-
-    case _ where byte.isControlKey:
-      return restartAtControl(byte, abandoning: csiBuffer)
-
     case 0x40...0x7E:
       state = .ground
       csiBuffer.append(byte)
@@ -620,6 +653,7 @@ public struct InputParser: Sendable {
       }
       if byte == 0x7E, params == "200" {
         bracketedPasteBuffer.removeAll(keepingCapacity: true)
+        pasteStall = PasteStall()
         state = .bracketedPaste(matchedEndMarkerBytes: 0)
         return []
       }
@@ -655,22 +689,20 @@ public struct InputParser: Sendable {
       }
       return [.key(code)]
 
-    default:
+    case 0x7F:
       state = .ground
       csiBuffer.append(byte)
       return [.unknown(csiBuffer)]
+
+    default:
+      return restart(at: byte, abandoning: csiBuffer)
     }
   }
 
-  /// Gives up the unfinished sequence that an ESC cut short and waits on that ESC.
-  private mutating func restartAtEscape(abandoning sequence: [UInt8]) -> [InputEvent] {
-    state = .escape
-    return [.unknown(sequence)]
-  }
-
-  /// Gives up the unfinished sequence that a control key cut short and reads that key.
-  private mutating func restartAtControl(
-    _ byte: UInt8, abandoning sequence: [UInt8]
+  /// Gives up the unfinished sequence that `byte` is no part of, and reads the byte as the
+  /// start of what comes next: a control key, a character, or an ESC.
+  private mutating func restart(
+    at byte: UInt8, abandoning sequence: [UInt8]
   ) -> [InputEvent] {
     state = .ground
     return [.unknown(sequence)] + parseGround(byte)
@@ -720,6 +752,11 @@ public struct InputParser: Sendable {
       state = .ground
       return [.key(Key(code: .backspace, modifiers: .alt))]
 
+    case _ where byte.utf8SequenceLength > 1:
+      state = .utf8(
+        expectedCount: 1 + byte.utf8SequenceLength, accumulated: [0x1B, byte])
+      return []
+
     default:
       state = .ground
       return [.unknown([0x1B, byte])]
@@ -765,16 +802,8 @@ public struct InputParser: Sendable {
     case 0x7F:
       return [.key(Key(code: .backspace))]
 
-    case 0xC2...0xDF:
-      state = .utf8(expectedCount: 2, accumulated: [byte])
-      return []
-
-    case 0xE0...0xEF:
-      state = .utf8(expectedCount: 3, accumulated: [byte])
-      return []
-
-    case 0xF0...0xF4:
-      state = .utf8(expectedCount: 4, accumulated: [byte])
+    case _ where byte.utf8SequenceLength > 1:
+      state = .utf8(expectedCount: byte.utf8SequenceLength, accumulated: [byte])
       return []
 
     default:
@@ -784,11 +813,8 @@ public struct InputParser: Sendable {
   // swiftlint:enable cyclomatic_complexity
 
   private mutating func parseSS3(_ byte: UInt8, accumulated: [UInt8]) -> [InputEvent] {
-    guard byte != 0x1B else {
-      return restartAtEscape(abandoning: accumulated)
-    }
-    guard !byte.isControlKey else {
-      return restartAtControl(byte, abandoning: accumulated)
+    guard (0x20...0x7F).contains(byte) else {
+      return restart(at: byte, abandoning: accumulated)
     }
     state = .ground
     let sequence = accumulated + [byte]
@@ -1278,6 +1304,17 @@ extension UInt8 {
   /// Tab and Enter among them. ESC, 0x1B, is none of them: it starts a sequence.
   fileprivate var isControlKey: Bool {
     self <= 0x1F && self != 0x1B
+  }
+
+  /// How many bytes the UTF-8 character that starts with this byte has, or 0 when none does.
+  fileprivate var utf8SequenceLength: Int {
+    switch self {
+    case 0x00...0x7F: 1
+    case 0xC2...0xDF: 2
+    case 0xE0...0xEF: 3
+    case 0xF0...0xF4: 4
+    default: 0
+    }
   }
 
   fileprivate var isASCIIDigit: Bool {

@@ -443,6 +443,24 @@ func `parser maps escape followed by printable character to alt key`() {
   #expect(parser.feed(0x61) == [.key(Key(code: .character("a"), modifiers: .alt))])
 }
 
+@Test(arguments: ["é" as Character, "ß", "ж", "你", "🙂"])
+func `parser maps escape followed by a character beyond ASCII to alt key`(
+  character: Character
+) {
+  let bytes = [0x1B] + Array(character.utf8)
+  let key = InputEvent.key(Key(code: .character(character), modifiers: .alt))
+  for cut in 1...bytes.count {
+    var parser = InputParser()
+    let events =
+      parser.feed(contentsOf: bytes[..<cut]) + parser.feed(contentsOf: bytes[cut...])
+    #expect(events == [key], "cut at \(cut)")
+  }
+
+  var parser = InputParser()
+  #expect(parser.feed(contentsOf: bytes.dropLast()).isEmpty)
+  #expect(parser.flush() == [.unknown(bytes.dropLast())])
+}
+
 @Test
 func `parser maps escape followed by enter or backspace to alt key`() {
   var parser = InputParser()
@@ -526,6 +544,7 @@ struct RestartCase: Sendable {
 private let escapeKey = InputEvent.key(Key(code: .escape))
 private let controlC = InputEvent.key(Key(code: .character("c"), modifiers: .control))
 private let controlSpace = InputEvent.key(Key(code: .character(" "), modifiers: .control))
+private let eAcute = InputEvent.key(Key(code: .character("é")))
 private let altUnderscore = InputEvent.key(Key(code: .character("_"), modifiers: .alt))
 private let controlUnderscore = InputEvent.key(
   Key(code: .character("_"), modifiers: .control))
@@ -563,6 +582,13 @@ private let restartCases: [RestartCase] = [
   RestartCase([0xE2, 0x1F], [.unknown([0xE2]), controlUnderscore]),
   RestartCase(
     [0x1B, 0x5F, 0x47, 0x1F], [.unknown([0x1B, 0x5F, 0x47]), controlUnderscore]),
+  // Characters, whole and cut off, after a character, SS3, or CSI cut short.
+  RestartCase([0xC3, 0xC3, 0xA9], [.unknown([0xC3]), eAcute]),
+  RestartCase([0xF0, 0x9F, 0xC3, 0xA9], [.unknown([0xF0, 0x9F]), eAcute]),
+  RestartCase([0xC3, 0xFF], [.unknown([0xC3]), .unknown([0xFF])]),
+  RestartCase([0x1B, 0xE4, 0xBD, 0xC3, 0xA9], [.unknown([0x1B, 0xE4, 0xBD]), eAcute]),
+  RestartCase([0x1B, 0x4F, 0xC3, 0xA9], [.unknown([0x1B, 0x4F]), eAcute]),
+  RestartCase([0x1B, 0x5B, 0x31, 0xC3, 0xA9], [.unknown([0x1B, 0x5B, 0x31]), eAcute]),
   // Alt+`_` and what is typed after it, which starts as a Kitty graphics response does.
   RestartCase([0x1B, 0x5F], [], flushed: [altUnderscore]),
   RestartCase([0x1B, 0x5F, 0x03], [altUnderscore, controlC]),
@@ -600,6 +626,38 @@ func `parser loses no key that cuts short what came before it`(_ testCase: Resta
     expectNoDifference(events, testCase.events, "cut at \(cut)")
     expectNoDifference(parser.flushPendingEscape(), testCase.flushed, "cut at \(cut)")
   }
+}
+
+/// Replies cut short, whole ones, and whole ones that Tessera does not decode, each
+/// without the `\` that ends it and the ESC before that.
+@Test(arguments: [
+  "\u{1B}]11;rgb:ff", "\u{1B}]11;rgb:ff/00/80", "\u{1B}]12;rgb:ffff/0000/8080",
+  "\u{1B}_Gi=31", "\u{1B}_Gi=31;OK", "\u{1B}_Gfoo",
+])
+func `parser waits past idle input for what follows a reply's escape`(reply: String) {
+  let bytes = Array((reply + "\u{1B}").utf8)
+  var whole = InputParser()
+  let expected = whole.feed(contentsOf: bytes + [0x5C])
+
+  var ended = InputParser()
+  #expect(ended.feed(contentsOf: bytes).isEmpty)
+  #expect(ended.flushPendingEscape().isEmpty)
+  #expect(ended.feed(0x5C) == expected)
+
+  // Another key says that the escape was one too, and not Alt with that key.
+  var cut = InputParser()
+  _ = cut.feed(contentsOf: bytes)
+  _ = cut.flushPendingEscape()
+  #expect(
+    cut.feed(0x78) == [
+      .unknown(bytes.dropLast()), escapeKey, .key(Key(code: .character("x"))),
+    ])
+  // The next reply starts afresh.
+  _ = cut.feed(contentsOf: bytes)
+  #expect(
+    cut.feed(0x78) == [
+      .unknown(bytes.dropLast()), .key(Key(code: .character("x"), modifiers: .alt)),
+    ])
 }
 
 @Test(arguments: csiKeyCases)
@@ -858,7 +916,8 @@ func `parser emits unknown for invalid utf8`() {
   var parser = InputParser()
 
   #expect(parser.feed(0xE4).isEmpty)
-  #expect(parser.feed(0x41) == [.unknown([0xE4, 0x41])])
+  #expect(
+    parser.feed(0x41) == [.unknown([0xE4]), .key(Key(code: .character("A")))])
   #expect(parser.feed(0x62) == [.key(Key(code: .character("b")))])
 }
 
@@ -900,6 +959,169 @@ func `parser emits one paste event for complete bracketed paste`() {
   var parser = InputParser()
 
   #expect(parser.feed(contentsOf: bracketedPaste("hello")) == [.paste("hello")])
+}
+
+/// Ctrl-C as the byte, and as the Kitty keyboard protocol sends it, pressed and let go.
+private let interrupts = ["\u{3}", "\u{1B}[99;5u", "\u{1B}[99;5:1u\u{1B}[99;5:3u"]
+
+@Test(arguments: interrupts)
+func `parser leaves a paste without an end at control c after a second without input`(
+  interrupt: String
+) {
+  var parser = stalledPaste()
+
+  #expect(parser.feed(contentsOf: Array(interrupt.utf8)).isEmpty)
+  let events = parser.flushPendingEscape()
+
+  #expect(events.first == .unknown(bracketedPasteStart + Array("text".utf8)))
+  #expect(events.dropFirst().first == controlC)
+  #expect(parser.feed(0x78) == [.key(Key(code: .character("x")))])
+}
+
+/// Input that arrives after a paste stalled, and before the Ctrl-C that ends it: a first
+/// Ctrl-C among other bytes, a mouse report, a key, and Ctrl going down.
+@Test(arguments: ["\u{3}x", "\u{1B}[<35;1;1M", "x", "\u{1B}[57442;5u"])
+func `parser ends a stalled paste at control c after other input`(before: String) {
+  var parser = stalledPaste()
+  #expect(parser.feed(contentsOf: Array(before.utf8)).isEmpty)
+  #expect(parser.flushPendingEscape().isEmpty)
+
+  #expect(parser.feed(contentsOf: Array("\u{1B}[99;5u".utf8)).isEmpty)
+  let events = parser.flushPendingEscape()
+
+  let taken = bracketedPasteStart + Array(("text" + before).utf8)
+  #expect(events == [.unknown(taken), controlC])
+}
+
+@Test
+func `parser ends a stalled paste at a control c that arrives a byte at a time`() {
+  var parser = stalledPaste()
+
+  for byte in "\u{1B}[99;5u".utf8 {
+    #expect(parser.feed(byte).isEmpty)
+  }
+
+  #expect(
+    parser.flushPendingEscape()
+      == [.unknown(bracketedPasteStart + Array("text".utf8)), controlC])
+}
+
+@Test
+func `parser reports a second control c as a key once the first ended the paste`() {
+  var parser = stalledPaste()
+  _ = parser.feed(0x03)
+  _ = parser.flushPendingEscape()
+  for _ in 0..<10 {
+    _ = parser.flushPendingEscape()
+  }
+
+  #expect(parser.feed(0x03) == [controlC])
+}
+
+/// The rest of a slow paste, and a Ctrl-C key that was only let go.
+@Test(
+  arguments: ["rm\r", "a\u{3}b", "\u{3}rm\r", "\u{1B}", "\u{1B}[99;5:3u", ""])
+func `parser keeps the rest of a slow paste out of the keys`(rest: String) {
+  var parser = stalledPaste()
+
+  var events = parser.feed(contentsOf: Array(rest.utf8))
+  events += parser.flushPendingEscape()
+  events += parser.feed(contentsOf: bracketedPasteEnd)
+
+  #expect(events == [.paste("text" + rest)])
+}
+
+/// Ctrl-C pressed right after the paste froze, and again and again: the byte, and the key
+/// with its release.
+@Test(arguments: [["\u{3}"], ["\u{1B}[99;5u", "\u{1B}[99;5:3u"]])
+func `parser ends a paste at control c pressed again and again from the start`(
+  press: [String]
+) {
+  var parser = InputParser()
+  var scanner = QuitKeyScanner()
+  let start = bracketedPasteStart + Array("text".utf8)
+  _ = parser.feed(contentsOf: start)
+  _ = scanner.scan(start)
+  _ = parser.flushPendingEscape()
+  _ = scanner.scan([])
+
+  var idleFlushes = 1
+  var events: [InputEvent] = []
+  while events.isEmpty, idleFlushes < 100 {
+    for part in press where events.isEmpty {
+      events = parser.feed(contentsOf: Array(part.utf8))
+      _ = scanner.scan(Array(part.utf8))
+      for _ in 0..<4 where events.isEmpty {
+        events = parser.flushPendingEscape()
+        _ = scanner.scan([])
+        idleFlushes += 1
+      }
+    }
+  }
+
+  // The first press after a second, which the text's own flush starts.
+  #expect((41...48).contains(idleFlushes))
+  #expect(events.dropFirst() == [controlC])
+  let isPasting = scanner.endPaste()
+  #expect(!isPasting)
+  #expect(parser.feed(0x78) == [.key(Key(code: .character("x")))])
+}
+
+@Test
+func `parser ends no paste at control c before a second of idle flushes`() {
+  var parser = InputParser()
+  _ = parser.feed(contentsOf: bracketedPasteStart)
+  for _ in 0..<PasteStall.idleLimit {
+    #expect(parser.feed(0x03).isEmpty)
+    #expect(parser.flushPendingEscape().isEmpty)
+  }
+
+  #expect(parser.feed(0x03).isEmpty)
+  let taken = [UInt8](repeating: 0x03, count: PasteStall.idleLimit)
+  #expect(
+    parser.flushPendingEscape() == [
+      .unknown(bracketedPasteStart + taken), controlC,
+    ])
+}
+
+/// Keys, a Ctrl-C among other bytes, and the mouse.
+@Test(arguments: ["x", "\u{3}x", "\u{1B}[<35;1;1M"])
+func `parser starts the second over at input other than control c`(other: String) {
+  var parser = InputParser()
+  _ = parser.feed(contentsOf: bracketedPasteStart)
+  for _ in 0..<30 {
+    _ = parser.flushPendingEscape()
+  }
+  _ = parser.feed(contentsOf: Array(other.utf8))
+  for _ in 1..<PasteStall.idleLimit {
+    _ = parser.flushPendingEscape()
+  }
+
+  // A second counted from before `other` would be over, and this would end the paste.
+  #expect(parser.feed(0x03).isEmpty)
+  #expect(parser.flushPendingEscape().isEmpty)
+  #expect(parser.feed(contentsOf: bracketedPasteEnd) == [.paste(other + "\u{3}")])
+}
+
+@Test
+func `parser starts the next paste as one that has not stalled`() {
+  var parser = stalledPaste()
+  _ = parser.feed(contentsOf: bracketedPasteEnd + bracketedPasteStart)
+  #expect(parser.flushPendingEscape().isEmpty)
+
+  #expect(parser.feed(0x03).isEmpty)
+  #expect(parser.flushPendingEscape().isEmpty)
+  #expect(parser.feed(contentsOf: bracketedPasteEnd) == [.paste("\u{3}")])
+}
+
+/// A parser in a paste of `text` that a second of idle input followed.
+private func stalledPaste() -> InputParser {
+  var parser = InputParser()
+  _ = parser.feed(contentsOf: bracketedPasteStart + Array("text".utf8))
+  for _ in 0..<PasteStall.idleLimit {
+    _ = parser.flushPendingEscape()
+  }
+  return parser
 }
 
 @Test

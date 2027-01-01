@@ -64,6 +64,8 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **A narrow key legend can drop the entry a person needs.** Entries of one priority leave together, so at 40 columns only `q quit` may be left.
 - **A shortcut of Shift and a character without case, such as Shift-1, fires on the plain `1` and not on Shift-1.**
 - **The second press of a double click can land on another row.** It happens when the first press focuses a table and the page scrolls to show it.
+- **Escape pressed after a color or picture reply that the terminal cut short is reported only with the next key.** The `ESC \` that ends such a reply may arrive in two parts, so the parser cannot tell a late `\` from an Escape until another byte comes.
+- **A paste whose end never arrives takes in every key after it until Ctrl-C.** Ctrl-C ends it only once input has been idle for a second, and what was pasted and typed is lost. Any other input within that second starts it over. A paste that is only slow looks the same, and typing its rest could run a command, so nothing but Ctrl-C, Ctrl-`\`, and suspending the program gets out of it.
 
 ## Languages and regions
 

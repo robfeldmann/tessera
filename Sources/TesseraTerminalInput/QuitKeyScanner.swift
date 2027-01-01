@@ -19,20 +19,15 @@ package struct QuitKeyScanner: Sendable {
   /// The marker that ends a bracketed paste.
   package static let pasteEnd: [UInt8] = Array("\u{1B}[201~".utf8)
 
-  /// The empty chunks in a row after which an unfinished paste counts as over for the key:
-  /// a second, with one every 25 ms of idle input. A terminal sends a paste in one go, so
-  /// one that stops that long has lost its end.
-  private static let pasteIdleLimit = 40
   /// Longer than any way to write the key: a longer control sequence is not collected.
   private static let sequenceCap = 64
 
   private var state = State.ground
 
-  private var idleChunks = 0
-
   /// Whether a paste started whose end marker has not been read, so the parser is still in
   /// it, even once the scanner has stopped waiting for the marker.
   private var isPasteOpen = false
+  private var pasteStall = PasteStall()
   /// The bytes of the control sequence under way.
   private var sequence: [UInt8] = []
 
@@ -67,21 +62,24 @@ package struct QuitKeyScanner: Sendable {
   /// empty chunk says that the input has been idle.
   package mutating func scan(_ chunk: [UInt8]) -> Bool {
     if chunk.isEmpty {
-      switch state {
-      case .escape:
+      if !isPasteOpen {
         // The parser takes an ESC that nothing followed for the Escape key.
-        state = .ground
-      case .paste:
-        idleChunks += 1
-        if idleChunks == Self.pasteIdleLimit {
+        if case .escape = state {
           state = .ground
         }
-      case .ground, .controlSequence:
-        break
+      } else if pasteStall.idle() != nil {
+        // The parser gives the paste up here too.
+        isPasteOpen = false
+        state = .ground
+      } else if pasteStall.isQuiet, case .paste(let matched) = state {
+        // The key must work although the paste may never end.
+        leavePaste(matched: matched)
       }
       return false
     }
-    idleChunks = 0
+    if isPasteOpen {
+      pasteStall.receive(contentsOf: chunk)
+    }
 
     var found = false
     var index = 0
@@ -117,6 +115,10 @@ package struct QuitKeyScanner: Sendable {
         case 0x40...0x7E:
           sequence.append(byte)
           if sequence == Self.pasteStart {
+            // Within a paste that stalled, the marker is part of it.
+            if !isPasteOpen {
+              pasteStall = PasteStall()
+            }
             state = .paste(matched: 0)
             isPasteOpen = true
           } else {
@@ -157,4 +159,17 @@ package struct QuitKeyScanner: Sendable {
     return found
   }
 
+  /// Stops skipping to the end of the paste, keeping what was read of its end marker, so
+  /// that the rest of the marker still ends it.
+  private mutating func leavePaste(matched: Int) {
+    switch matched {
+    case 0:
+      state = .ground
+    case 1:
+      state = .escape
+    default:
+      sequence = Array(Self.pasteEnd.prefix(matched))
+      state = .controlSequence
+    }
+  }
 }

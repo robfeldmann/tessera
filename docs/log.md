@@ -4,6 +4,10 @@
 
 - Closed the plan for [the calendar's languages](plans/calendar-languages.md): a program shows the calendar, its dates and the marks in its numbers in the person's language with `TesseraLocales`, and the demo `night-train` does so in five.
 
+## 2026-12-31
+
+- Closed the plan for [random input tests](plans/random-input-tests.md) of the input parser: rules on seeded input, five faults found and fixed, and a section on [random input](guides/writing-a-test.md#random-input) in the test guide.
+
 ## 2026-12-29
 
 - Closed the plan for [the supported versions](plans/supported-versions.md): the newest Swift and systems are the baseline of every check, and the ones before them are tested nightly and before a release ([rules](architecture/toolchain-lanes.md), [guide for the next move](guides/moving-to-a-new-swift.md)).
