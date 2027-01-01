@@ -63,6 +63,9 @@ package final class RuntimeNode {
   /// measures what it held: its view, its environment, its state, and everything below it
   /// are what they were.
   private var measurements: [(proposal: ProposedSize, size: TerminalSize, pass: Int)] = []
+  /// Whether a measurement was dropped since the node was last marked for layout, so a size
+  /// kept above it may rest on one the node no longer knows.
+  private var hasDroppedMeasurement = false
   package var frame = Rect(column: 0, row: 0, columns: 0, rows: 0)
   package var clip = Rect(column: 0, row: 0, columns: 0, rows: 0)
   /// The clip the layout that placed the node asked for, or `nil` when it asked for none
@@ -349,12 +352,14 @@ package final class RuntimeNode {
       let stale = measurements.firstIndex(where: { $0.pass != pass })
     {
       measurements.remove(at: stale)
+      hasDroppedMeasurement = true
     }
     measurements.append((proposal, size, pass))
   }
 
   package func forgetMeasurements() {
     measurements.removeAll(keepingCapacity: true)
+    hasDroppedMeasurement = false
     takesRows = nil
     hasFraction = nil
     filledAxes = nil
@@ -396,6 +401,13 @@ extension RuntimeNode {
     var lines: [String] = []
     appendMarkedText(isMarked: false, to: &lines)
     return lines.joined(separator: "\n")
+  }
+
+  /// Whether `size`, asked again for every proposal the node was measured at, answers what
+  /// it did, so nothing laid out around the node can move.
+  func keepsMeasurements(_ size: (ProposedSize) -> TerminalSize) -> Bool {
+    !needsLayout && !hasDroppedMeasurement && !measurements.isEmpty
+      && measurements.allSatisfy { size($0.proposal) == $0.size }
   }
 
   /// Whether ``markedText`` has words, found without building it: the walk ends at the

@@ -175,6 +175,9 @@ public final class ViewGraph {
   /// The open layers, in the order they opened, the topmost last, and the passive ones
   /// after every other.
   private var layers: [Layer] = []
+  /// Whether every changed view has the page laid out, also one that kept its size, which a
+  /// test turns on to compare the two.
+  package var laysOutEveryChange = false
   private let makeRoot: () -> any View
   private let now: () -> ContinuousClock.Instant
   /// Whether the paint pass enters every node, also those with nothing in sight, which a
@@ -201,6 +204,9 @@ public final class ViewGraph {
   /// of the declared keys, such as the key legend, list none, and ``pointerInterest`` and
   /// ``pointerTracking`` ask the terminal for no pointer input.
   package var routesInput = true
+  /// Whether a leaf changed and kept its size: nothing has to be measured or placed, and all
+  /// that follows a layout still has to run.
+  private var settlingIsPending = false
   /// The nodes that hold a ``SightClaimingView``, in the order they were made.
   private var sightClaimers: [RuntimeNode] = []
   private var size: TerminalSize
@@ -334,7 +340,7 @@ public final class ViewGraph {
 
   /// Whether the page or an open layer must be measured and placed.
   private var layoutIsPending: Bool {
-    rootNode.needsLayout
+    settlingIsPending || rootNode.needsLayout
       || layers.contains { $0.root.needsLayout || isOverFocus($0) }
   }
 
@@ -687,6 +693,7 @@ extension ViewGraph {
 
   /// Measures and places the nodes marked for layout, of the page and then of each layer.
   private func measureAndPlace() {
+    settlingIsPending = false
     layoutPass += 1
     subviewSpreads.removeAll(keepingCapacity: true)
     subviewSpreadVisits = 0
@@ -1514,7 +1521,14 @@ extension ViewGraph {
     if let leafStorage = node.leafStorage {
       leafStorage.update(from: view)
       statistics.leafUpdates += 1
-      invalidate(node, environmentChanged: !sameEnvironment, viewChanged: true)
+      if leavesLayoutAsItIs(node, leafStorage) {
+        statistics.record(
+          sameEnvironment ? .renderViewChanged : .renderEnvironmentChanged)
+        settlingIsPending = true
+        node.markNeedsRender()
+      } else {
+        invalidate(node, environmentChanged: !sameEnvironment, viewChanged: true)
+      }
       return node
     }
     if node.opensLayer {
@@ -1927,6 +1941,22 @@ extension ViewGraph {
       stateChangedNodes.append(node)
     }
     node.markNeedsRender()
+  }
+
+  /// Whether the changed leaf of `node` takes the cells it did at every size it was offered
+  /// and tells the layouts around it nothing but its size, so only its picture changes.
+  private func leavesLayoutAsItIs(
+    _ node: RuntimeNode, _ leafStorage: any _LeafStorage
+  ) -> Bool {
+    guard !laysOutEveryChange, !node.givesLayoutValues, !node.takesRowsItself,
+      !node.resolvesFilledAxes, !node.resolvesFractions, !node.ridesScrollEdge,
+      !node.isLayoutMark, !node.isPane
+    else {
+      return false
+    }
+    return node.keepsMeasurements {
+      Self.sanitized(leafStorage.sizeThatFits($0, environment: node.environment))
+    }
   }
 
   /// Records why `node` changed and marks it and its ancestors for layout, unless nothing

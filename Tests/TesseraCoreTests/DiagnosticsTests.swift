@@ -122,7 +122,7 @@ func `diagnostics are immutable local snapshots with explicit requirements`() {
           environmentOverrideCount: 0,
           handlerKinds: [],
           requestedTerminalRequirements: [],
-          needsLayout: true,
+          needsLayout: false,
           needsRender: true
         )
       ],
@@ -139,9 +139,8 @@ func `diagnostics are immutable local snapshots with explicit requirements`() {
         focusChanges: 0,
         terminalRequirementChanges: 0,
         invalidationReasons: [
-          [0]: "layoutViewChanged",
-          [1]: "renderViewChanged",
-          [2]: "updateRequested"
+          [0]: "renderViewChanged",
+          [1]: "updateRequested"
         ]
       ),
       requestedTerminalRequirements: [],
