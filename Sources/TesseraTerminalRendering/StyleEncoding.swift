@@ -8,6 +8,10 @@ package func sgrDelta(
   underlineRendering: UnderlineRenderingPolicy = .extended,
   into bytes: inout [UInt8]
 ) {
+  // Most cells have the style of the one before, and resolving colors costs more than this.
+  if oldStyle == newStyle {
+    return
+  }
   let resolvedNewStyle = newStyle.resolvedForSGR(
     colorCapability: colorCapability,
     underlineRendering: underlineRendering
