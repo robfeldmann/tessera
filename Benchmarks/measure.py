@@ -7,8 +7,8 @@
 
 COUNT and TESSERA are release builds of `tessera-count` and `tessera`. Each line of
 the output is one JSON object. `count` needs valgrind, so it runs on Linux alone, and its
-counts repeat to about 0.1%. The others open a pseudo-terminal and no window, and do not run
-on Windows.
+counts repeat to about 0.2%, or 1% in the longer scroll rows. The others open a
+pseudo-terminal and no window, and do not run on Windows.
 """
 
 import ctypes

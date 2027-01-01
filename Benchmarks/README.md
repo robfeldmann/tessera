@@ -33,7 +33,7 @@ Allocations and bytes written repeat exactly, and instructions nearly: the syste
 
 ## Linux: counts for a virtual machine
 
-Most virtual machines have no counter for instructions, which `swift package benchmark` then leaves out. Valgrind counts the instructions and allocations of each benchmark without one. It does not run on macOS. Names after the program choose the benchmarks that start with them.
+Most virtual machines have no counter for instructions, which `swift package benchmark` then leaves out. Valgrind counts the instructions and allocations of each benchmark without one. It does not run on macOS. Counts repeat to about 0.2%, or 1% in the longer scroll rows, where time can differ by 20% between two copies of one program. Names after the program choose the benchmarks that start with them.
 
 ```sh
 swift build --only-use-versions-from-resolved-file -c release --product tessera-count

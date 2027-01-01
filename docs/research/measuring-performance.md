@@ -83,7 +83,7 @@ The screen is 200 by 50, and the tree is 200 nodes except in the scroll rows. In
 | Allocations          | None on the Mac, none or a few on Linux                                                                              | Failing a change, and a climb               |
 | Bytes written        | None                                                                                                                 | Failing a change                            |
 | Instructions, Mac    | Under 0.7% for most benchmarks, up to 1.5% over 100 lines and an unchanged tree or frame, up to 5.5% in long scrolls | Failing a change past those                 |
-| Instructions, Linux  | Under 0.2%                                                                                                           | Failing a change, and a climb               |
+| Instructions, Linux  | About 0.2%, and 1% in the longer scroll rows                                                                         | Failing a change, and a climb               |
 | Wakeups and switches | About 1% on Linux                                                                                                    | Failing a change                            |
 | Time, Mac            | The fastest run within 7%, 12% for typing, and far further while builds run beside it                                | Failing a large slowdown on a quiet machine |
 | Time, Linux          | Up to 20% between two copies of one program                                                                          | Confirming a large gain                     |
