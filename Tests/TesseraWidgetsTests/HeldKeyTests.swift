@@ -209,8 +209,10 @@ struct HeldKeyTests {
     var focus: String?
     let binding = Binding(get: { focus }, set: { focus = $0 })
     program.start(key: "x") {
-      ANSIText("one\ntwo\nthree").preview(lines: 1).onPreview { _ in focus = "diff" }
-        .focused(binding, equals: "output")
+      ANSIText("one\ntwo\nthree").preview(
+        lines: 1, isExpanded: Binding(get: { false }, set: { _ in focus = "diff" })
+      )
+      .focused(binding, equals: "output")
       Diff(patch).copyable().focused(binding, equals: "diff")
     }
 

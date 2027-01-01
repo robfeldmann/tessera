@@ -568,7 +568,7 @@ extension Overlay {
 }
 
 /// Whether `item` has a value, which writing `false` takes from it.
-private func _isPresented<Item>(_ item: Binding<Item?>) -> Binding<Bool> {
+func _isPresented<Item>(_ item: Binding<Item?>) -> Binding<Bool> {
   if item.isConstant {
     return .constant(item.wrappedValue != nil)
   }

@@ -38,7 +38,7 @@ extension TextPage {
         VStack(alignment: .leading, spacing: 0) {
           FillingCard("This run · \(isEnded ? "failed" : "running")") {
             ANSIText(BuildLog.lines.prefix(printed).joined(separator: "\n"))
-              .follow()
+              .followsEnd()
               .tabStopName("this run")
           }
           Card("Last run · \(isFirst ? "passed" : "failed")") {

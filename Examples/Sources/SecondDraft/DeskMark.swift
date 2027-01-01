@@ -102,25 +102,25 @@ extension SecondDraftApp {
     .id(student)
   }
 
-  /// Asks before the work is sent, in the place of the legend. What was written and stays
-  /// behind stands over the question, and Cancel is then the way back to it.
+  /// What was written and stays behind when the work is sent, over the question.
+  @ViewBuilder func unsentLine(for student: Student) -> some View {
+    if let unsent = unsent(for: student) {
+      Words([TextSpan(" Not sent: ", tokens: [.warning]), TextSpan(unsent.words)])
+        .lineLimit(1)
+    }
+  }
+
+  /// Asks before the work is sent, over the legend. Cancel is the way back to what was
+  /// written and stays behind.
   ///
   /// Nothing brings the work back once it is sent, so the confirm starts on Cancel.
   func confirm(_ student: Student, at now: Duration) -> some View {
-    let unsent = unsent(for: student)
-    return VStack(spacing: Spacing.none) {
-      if let unsent {
-        Words([TextSpan(" Not sent: ", tokens: [.warning]), TextSpan(unsent.words)])
-          .lineLimit(1)
-      }
-      Confirm(
-        desk.confirmQuestion(for: student, isNarrow: !isWide, at: now), action: "Send"
-      )
-      .destructive()
-      .onConfirm { self.sendBack(at: now) }
-      .onCancel { self.cancelSend(at: now) }
-      .wording(unsent?.wayBack ?? Wording())
-    }
+    Confirm(
+      desk.confirmQuestion(for: student, isNarrow: !isWide, at: now), action: "Send",
+      role: .destructive
+    ) { self.sendBack(at: now) }
+    .onCancel { self.cancelSend(at: now) }
+    .wording(unsent(for: student)?.wayBack ?? Wording())
   }
 
   // MARK: - The narrow page
@@ -310,8 +310,12 @@ extension SecondDraftApp {
     if desk.canEdit(student) {
       ScrollView(spacing: Spacing.none) {
         focused(
-          DocumentView(desk.letter(for: student, at: now)).edit().startsAtEnd()
-            .onChange { self.desk.editLetter($0, at: now) },
+          DocumentView(
+            text: Binding(
+              get: { self.desk.letter(for: student, at: now) },
+              set: { self.desk.editLetter($0, at: now) })
+          )
+          .startsAtEnd(),
           .letter
         )
         .tabStopName("letter")

@@ -23,10 +23,12 @@ private let started = DocumentOutcome.handled(.editing(true))
 private let ended = DocumentOutcome.handled(.editing(false))
 
 private func document(
-  _ source: String?, comments: [DocumentMarginComment] = [], edit: Bool = true,
+  _ source: String?, comments: [DocumentComment] = [], edit: Bool = true,
   comment: Bool = false
 ) -> DocumentView {
-  DocumentView(source).edit(edit).comment(comment).comments(comments)
+  var view = DocumentView()
+  view.text = source
+  return view.editable(edit).commentable(comment).comments(comments)
 }
 
 /// The pointer pressed, or dragged from where `press` was.
@@ -78,9 +80,9 @@ struct DocumentKeptNoteTests {
   @Test
   func `a closed note goes along with what is typed before its words`() {
     var state = editingBesideNote(in: "one two three", at: 0)
-    #expect(state.unsavedNotes.map(\.target) == [.quote("two three", at: 4)])
+    #expect(state.commentDrafts.map(\.target) == [.quote("two three", at: 4)])
     _ = state.type("very big ")
-    #expect(state.unsavedNotes.map(\.target) == [.quote("two three", at: 13)])
+    #expect(state.commentDrafts.map(\.target) == [.quote("two three", at: 13)])
 
     _ = state.escape()
     state.layOutLines()
@@ -95,18 +97,18 @@ struct DocumentKeptNoteTests {
   func `a closed note is on its own words again once they are whole`() {
     var state = editingBesideNote(in: "low tide, low tide", at: 12)
     _ = state.send(.backspace)
-    #expect(state.unsavedNotes.map(\.text) == ["Unsaved"])
+    #expect(state.commentDrafts.map(\.text) == ["Unsaved"])
     _ = state.type("o")
     _ = state.escape()
-    #expect(state.unsavedNotes.map(\.target) == [.quote("low tide", at: 10)])
+    #expect(state.commentDrafts.map(\.target) == [.quote("low tide", at: 10)])
   }
 
   @Test
-  func `a closed note goes with its words`() {
+  func `a closed note whose words are gone is kept for the program`() {
     var state = editingBesideNote(in: "one two three", at: 7)
     _ = state.send(.backspace)
     _ = state.escape()
-    #expect(state.unsavedNotes.isEmpty)
+    #expect(state.commentDrafts.map(\.text) == ["Unsaved"])
   }
 
   @Test
@@ -118,7 +120,7 @@ struct DocumentKeptNoteTests {
     _ = state.send(.home)
     _ = state.type("x")
     _ = state.escape()
-    #expect(state.unsavedNotes.map(\.target) == [.quote("two three", at: 12)])
+    #expect(state.commentDrafts.map(\.target) == [.quote("two three", at: 12)])
   }
 }
 
@@ -161,7 +163,7 @@ struct DocumentEditingStartTests {
 
   @Test
   func `Enter on a commented word opens its note, and a double-click there edits`() {
-    let comment = DocumentMarginComment(id: "a", quote: "one", note: "Which?")
+    let comment = DocumentComment(id: "a", quote: "one", note: "Which?")
     let document = document(report, comments: [comment], comment: true)
     var state = reading(document)
     #expect(state.enter() == handled)
@@ -254,7 +256,7 @@ struct DocumentEditingStartTests {
 
   @Test
   func `the document reads as the draft once the editing ends`() {
-    let comment = DocumentMarginComment(id: "a", quote: "tide", note: "")
+    let comment = DocumentComment(id: "a", quote: "tide", note: "")
     var state = editing(document("tide", comments: [comment], comment: true))
     _ = state.type("# High ")
     _ = state.escape()
@@ -440,8 +442,8 @@ struct DocumentDraftTests {
 struct DocumentEditedCommentsTests {
   private let source = "tide and tide"
 
-  private func comment(at place: Int, note: String = "") -> DocumentMarginComment {
-    DocumentMarginComment(id: "a", quote: "tide", at: place, note: note)
+  private func comment(at place: Int, note: String = "") -> DocumentComment {
+    DocumentComment(id: "a", quote: "tide", at: place, note: note)
   }
 
   /// Where the comment on the word at `at` is after `edit` with the caret at `place`, two
@@ -673,7 +675,7 @@ struct DocumentSourceTests {
 
   @Test
   func `what a reader does is passed on while the source shows`() {
-    let comment = DocumentMarginComment(id: "a", quote: "one", note: "")
+    let comment = DocumentComment(id: "a", quote: "one", note: "")
     var state = editing(document(report, comments: [comment], comment: true))
     let before = state
     #expect(state.move(.right) == passed)
@@ -775,7 +777,7 @@ struct DocumentSourceTests {
     state.layOutSource(height: 5)
 
     let new = String(repeating: "new\n", count: 200) + twenty
-    state.reconcile(with: document(new, comment: true).edit(false))
+    state.reconcile(with: document(new, comment: true).editable(false))
     state.layOutLines(height: 5)
     #expect(state.here == "w10")
     #expect((state.offset..<state.offset + 5).contains(210))

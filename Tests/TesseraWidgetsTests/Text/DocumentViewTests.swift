@@ -37,20 +37,20 @@ private func press(_ code: KeyCode, _ modifiers: Modifiers = []) -> InputEvent {
 /// A program that has a document, and what it heard.
 @MainActor
 private final class Program {
-  var comments: [DocumentMarginComment] = []
+  var comments: [DocumentComment] = []
   var heard: [String] = []
   var keepsComments = true
   var source: String
 
-  init(_ source: String, comments: [DocumentMarginComment] = []) {
+  init(_ source: String, comments: [DocumentComment] = []) {
     self.source = source
     self.comments = comments
   }
 
   func document(edit: Bool = false, comment: Bool = true) -> some View {
     DocumentView(source)
-      .edit(edit)
-      .comment(comment)
+      .editable(edit)
+      .commentable(comment)
       .comments(comments)
       .onChange { [self] in
         source = $0
@@ -63,15 +63,15 @@ private final class Program {
           heard.append("\(quote) at \(place): \(note)")
           if keepsComments {
             comments.append(
-              DocumentMarginComment(id: "new", quote: quote, at: place, note: note))
+              DocumentComment(id: "new", quote: quote, at: place, note: note))
           }
         }
       }
-      .onUncomment { [self] id in
+      .onDeleteComment { [self] id in
         heard.append("uncomment \(id)")
         comments.removeAll { $0.id == id }
       }
-      .onEditing { [self] in heard.append($0 ? "editing" : "edited") }
+      .onEditingChanged { [self] in heard.append($0 ? "editing" : "edited") }
   }
 }
 
@@ -87,18 +87,20 @@ private enum NoteKeeping: CaseIterable {
 private final class NoteKeeper {
   let keeping: NoteKeeping
   var isCommentable = true
-  var notes: [DocumentUnsavedNote] = []
-  var told: [[DocumentUnsavedNote]] = []
+  var notes: [DocumentCommentDraft] = []
+  var told: [[DocumentCommentDraft]] = []
+  var source = "A lamp on the quay."
+  var comments = [comment("lamp", "Which?")]
 
   init(_ keeping: NoteKeeping = .writesBack) {
     self.keeping = keeping
   }
 
   func document() -> some View {
-    DocumentView("A lamp on the quay.")
-      .comment(isCommentable)
-      .comments([comment("lamp", "Which?")])
-      .unsavedNotes(
+    DocumentView(source)
+      .commentable(isCommentable)
+      .comments(comments)
+      .commentDrafts(
         Binding(
           get: { self.notes },
           set: { notes in
@@ -201,9 +203,9 @@ private final class Session {
 }
 
 private func comment(_ quote: String, _ note: String, id: String = "a")
-  -> DocumentMarginComment
+  -> DocumentComment
 {
-  DocumentMarginComment(id: id, quote: quote, note: note)
+  DocumentComment(id: id, quote: quote, note: note)
 }
 
 @MainActor
@@ -218,6 +220,87 @@ struct DocumentTests {
       ])
   }
 
+  // MARK: - Words
+
+  @Test
+  func `a program's words name the callouts and images`() {
+    var words = Wording()
+    words.markdown.note = "Hinweis"
+    words.markdown.image = "Bild:"
+    let source = "> [!NOTE]\n> Low water.\n\n![quay](q.png)"
+    for view in [
+      AnyView(DocumentView(source)), AnyView(MarkdownView(source)),
+    ] {
+      let session = Session(columns: 40, rows: 8) { view.environment(\.wording, words) }
+      #expect(session.rows.contains { $0.contains("Hinweis") })
+      #expect(session.rows.contains { $0.contains("Bild: quay") })
+      #expect(!session.rows.contains { $0.contains("Note") || $0.contains("[img]") })
+    }
+  }
+
+  // MARK: - Handlers
+
+  @Test
+  func `a comment handler lets the reader write comments`() {
+    var heard: [String] = []
+    let session = Session(columns: 60, rows: 6) {
+      DocumentView("low tide").onComment { _, note in heard.append(note) }
+    }
+    session.send(press(.enter))
+    session.type("when?")
+    session.send(press(.enter))
+    #expect(heard == ["when?"])
+  }
+
+  @Test
+  func `a comment cannot be deleted where nothing hears it`() {
+    var heard: [String] = []
+    let session = Session(columns: 60, rows: 8) {
+      DocumentView("low tide")
+        .comments([comment("tide", "Which?")])
+        .onComment { _, note in heard.append(note) }
+    }
+    session.click(0, 40)
+    #expect(!session.rows.contains { $0.contains("Delete") })
+    #expect(!session.listed.contains("Delete"))
+    #expect(session.send(press(.character("d"), .control)) == .ignored)
+    for _ in "Which?" {
+      session.send(press(.backspace))
+    }
+    #expect(!session.rows.contains { $0.contains("Delete") })
+    session.send(press(.enter))
+    #expect(heard.isEmpty)
+    #expect(session.rows.contains { $0.contains("Which?") })
+  }
+
+  // MARK: - The binding
+
+  @Test
+  func `a refused edit leaves the program's text on screen`() {
+    let session = Session(columns: 40, rows: 5) {
+      DocumentView(text: Binding(get: { "tide" }, set: { _ in }), format: .plainText)
+    }
+    session.send(press(.enter))
+    session.type("X")
+    session.send(press(.escape))
+    #expect(session.rows == ["tide"])
+  }
+
+  @Test
+  func `a rewritten edit shows what the program kept`() {
+    var text = "tide"
+    let session = Session(columns: 40, rows: 5) {
+      DocumentView(
+        text: Binding(get: { text }, set: { text = $0.uppercased() }), format: .plainText)
+    }
+    session.send(press(.enter))
+    session.type("x")
+    #expect(text.contains("X"))
+    #expect(session.rows == [text])
+    session.send(press(.escape))
+    #expect(session.rows == [text])
+  }
+
   // MARK: - Margin
 
   @Test
@@ -226,7 +309,7 @@ struct DocumentTests {
   {
     try await pinWireframe(
       Wireframe.fence("docs/design/kinds/doc.md", "question-margin-kept-80"),
-      DocumentView(report).comment())
+      DocumentView(report).commentable())
     try await pinWireframe(
       Wireframe.fence("docs/design/kinds/doc.md", "question-margin-later-80"),
       DocumentView(report))
@@ -296,7 +379,7 @@ struct DocumentTests {
       | ---- | ---- |
       | Gull | red |
       """
-    let plain = Session { DocumentView(source).comment() }
+    let plain = Session { DocumentView(source).commentable() }
     let session = Session {
       DocumentView(source).comments([
         comment("lamp", "x", id: "a"), comment("Gull", "y", id: "b"),
@@ -1036,7 +1119,7 @@ struct DocumentTests {
   }
 
   @Test
-  func `a program that drops a note closes it, and is told of one whose comment is gone`()
+  func `a program that drops a note closes it, and keeps one whose comment is not there`()
   {
     let program = NoteKeeper()
     let session = Session { program.document() }
@@ -1046,19 +1129,162 @@ struct DocumentTests {
     session.draw()
     #expect(!session.rows.contains { $0.contains("Which?!") })
 
-    program.notes = [DocumentUnsavedNote(.comment("gone"), text: "Lost")]
+    let lost = [DocumentCommentDraft(.comment("gone"), text: "Lost")]
+    program.notes = lost
     session.draw()
-    #expect(program.told.last?.isEmpty == true)
+    #expect(program.notes == lost)
+  }
+
+  @Test
+  func `drafts given before their text wait for it`() {
+    let program = NoteKeeper()
+    let drafts = [
+      DocumentCommentDraft(.comment("a"), text: "Whose?"),
+      DocumentCommentDraft(.quote("quay", at: 14), text: "Where?", isOpen: false),
+    ]
+    program.notes = drafts
+    program.source = ""
+    program.comments = []
+    let session = Session { program.document() }
+    #expect(program.notes == drafts)
+
+    program.source = "A lamp on the quay."
+    program.comments = [comment("lamp", "Which?")]
+    session.draw()
+    #expect(Set(program.notes) == Set(drafts))
+    #expect(session.rows.contains { $0.contains("Whose?") })
+  }
+
+  @Test
+  func `a draft given before its comment opens once the comment is there`() {
+    let program = NoteKeeper()
+    program.notes = [DocumentCommentDraft(.comment("a"), text: "Whose?")]
+    program.comments = []
+    let session = Session { program.document() }
+    #expect(program.notes.map(\.text) == ["Whose?"])
+
+    program.comments = [comment("lamp", "Which?")]
+    session.draw()
+    #expect(session.rows.contains { $0.contains("Whose?") })
+  }
+
+  @Test
+  func `a note keeps its text while its words are not in the document`() {
+    let program = NoteKeeper()
+    let drafts = [
+      DocumentCommentDraft(.quote("quay", at: 14), text: "Where?"),
+      DocumentCommentDraft(.quote("lamp", at: 2), text: "Whose?", isOpen: false),
+    ]
+    program.notes = drafts
+    let session = Session { program.document() }
+    session.type("!")
+    program.source = "Nothing."
+    session.draw()
+    #expect(Set(program.notes.map(\.text)) == ["Where?!", "Whose?"])
+
+    program.source = "A lamp on the quay."
+    session.draw()
+    #expect(Set(program.notes.map(\.text)) == ["Where?!", "Whose?"])
+  }
+
+  @Test
+  func `a reply keeps its text when its comment is deleted`() {
+    let program = NoteKeeper()
+    let session = Session { program.document() }
+    session.click(0, 60)
+    session.type("!")
+    program.comments = []
+    session.draw()
+    #expect(program.notes.map(\.text) == ["Which?!"])
+  }
+
+  @Test
+  func `a document as wide as it may be is read and written in`() {
+    let program = Program("A lamp on the quay.")
+    let session = Session { program.document(edit: true).readableWidth(.max) }
+    session.send(press(.enter))
+    session.type("!")
+    #expect(program.source.contains("!"))
+  }
+
+  @Test
+  func `a document without words offers no key for one`() {
+    let session = Session { DocumentView("---").onComment { _, _ in } }
+    session.send(press(.tab))
+    #expect(session.listed.isEmpty)
+    #expect(session.send(press(.enter)) == .ignored)
+  }
+
+  @Test
+  func `a comment that can only be deleted opens to be, and takes no text`() {
+    var deleted: [String] = []
+    let session = Session {
+      DocumentView("A lamp on the quay.")
+        .comments([comment("lamp", "Which?")])
+        .onDeleteComment { deleted.append($0) }
+    }
+    session.click(0, 60)
+    #expect(session.rows.contains { $0.contains("Delete") })
+    #expect(session.cursor == nil)
+    session.type("x")
+    #expect(session.rows.contains { $0.contains("Which?") })
+    #expect(!session.rows.contains { $0.contains("x") })
+    session.send(press(.character("d"), .control))
+    #expect(deleted == ["a"])
   }
 
   @Test(arguments: 1...3)
   func `an open note takes text where its button has no room`(columns: Int) {
     let program = NoteKeeper()
-    program.notes = [DocumentUnsavedNote(.comment("a"), text: "Which?", isOpen: true)]
+    program.notes = [DocumentCommentDraft(.comment("a"), text: "Which?", isOpen: true)]
     let session = Session(columns: columns, rows: 40) { program.document() }
     session.send(press(.tab))
     session.type("!")
     #expect(program.notes.map(\.text) == ["Which?!"])
+  }
+
+  @Test(arguments: [["L", "Q"], []])
+  func `a list of drafts the program sets during editing is kept`(set: [String]) {
+    let lamp = DocumentCommentDraft(.quote("lamp", at: 2), text: "L", isOpen: false)
+    let quay = DocumentCommentDraft(.quote("quay", at: 14), text: "Q", isOpen: false)
+    var source = "A lamp on the quay."
+    var notes = [lamp]
+    let session = Session {
+      DocumentView(text: Binding(get: { source }, set: { source = $0 }))
+        .onComment { _, _ in }
+        .commentDrafts(Binding(get: { notes }, set: { notes = $0 }))
+    }
+    session.send(press(.enter))
+    notes = [lamp, quay].filter { set.contains($0.text) }
+    session.draw()
+    session.type("n")
+    #expect(source == "nA lamp on the quay.")
+    #expect(notes.map(\.text).sorted() == set)
+    session.send(press(.escape))
+    #expect(notes.map(\.text).sorted() == set)
+  }
+
+  @Test
+  func `a long note that takes no text is scrolled by the keys`() {
+    let note = (1...20).map { "line \($0)." }.joined(separator: "\n")
+    let session = Session(rows: 8) {
+      DocumentView("A lamp on the quay.")
+        .comments([comment("lamp", note)])
+        .onDeleteComment { _ in }
+    }
+    func shows(_ line: Int) -> Bool {
+      session.rows.contains { $0.contains("line \(line).") }
+    }
+
+    session.click(0, 60)
+    #expect(shows(1) && !shows(20))
+    #expect(session.listed.contains(Wording().legend.scroll))
+    session.send(press(.end))
+    #expect(shows(20) && !shows(1))
+    session.send(press(.pageUp))
+    #expect(!shows(20))
+    session.send(press(.home))
+    #expect(shows(1))
   }
 
   // MARK: - Words that are gone
@@ -1137,7 +1363,7 @@ struct DocumentTests {
   func `a comment whose words were never there stands at its place`() {
     let program = Program(
       shore,
-      comments: [DocumentMarginComment(id: "a", quote: "buoy", at: 13, note: "Which?")])
+      comments: [DocumentComment(id: "a", quote: "buoy", at: 13, note: "Which?")])
     let session = Session { program.document(comment: false) }
     #expect(session.rows[2] == "My lamp works.".padded(to: 54) + "│ ① Words gone")
   }
@@ -1232,7 +1458,7 @@ struct DocumentTests {
     for row in 2...3 {
       let program = Program(
         shore.replacingOccurrences(of: "lamp", with: "boat"),
-        comments: [DocumentMarginComment(id: "a", quote: "lamp", at: 13, note: "Which?")])
+        comments: [DocumentComment(id: "a", quote: "lamp", at: 13, note: "Which?")])
       let session = Session { program.document(edit: true) }
       session.click(row, 58)
       let buttons = try #require(session.rows.firstIndex { $0.contains("Delete") })
@@ -1247,8 +1473,8 @@ struct DocumentTests {
       "My works.",
       comments: [
         comment("works", "One"),
-        DocumentMarginComment(id: "b", quote: "lamp", at: 4, note: "Two"),
-        DocumentMarginComment(id: "c", quote: "boat", at: 4, note: "Three"),
+        DocumentComment(id: "b", quote: "lamp", at: 4, note: "Two"),
+        DocumentComment(id: "c", quote: "boat", at: 4, note: "Three"),
       ])
     let session = Session { program.document(edit: true) }
     session.send(press(.tab), press(.end))
@@ -1268,7 +1494,7 @@ struct DocumentTests {
   func `a comment never goes to the same words elsewhere`(at: Int?) {
     let program = Program(
       shore + " A lamp.",
-      comments: [DocumentMarginComment(id: "a", quote: "lamp", at: at, note: "Which?")])
+      comments: [DocumentComment(id: "a", quote: "lamp", at: at, note: "Which?")])
     let session = Session { program.document(edit: true) }
     let before = session.rows
     write("boat", over: 4, 2, 3, in: session)
@@ -1311,7 +1537,7 @@ struct DocumentTests {
   ) {
     let program = Program(
       shore,
-      comments: [DocumentMarginComment(id: "a", quote: "lamp", at: at, note: "Which?")])
+      comments: [DocumentComment(id: "a", quote: "lamp", at: at, note: "Which?")])
     let session = Session { program.document(edit: true) }
     write("boat", over: 4, 2, 3, in: session)
     session.send(press(.escape))
@@ -1331,7 +1557,7 @@ struct DocumentTests {
     let program = Program(
       "My works.",
       comments: ["One", "Two", "Three"].map {
-        DocumentMarginComment(id: $0, quote: "lamp", at: 4, note: $0)
+        DocumentComment(id: $0, quote: "lamp", at: 4, note: $0)
       })
     let session = Session { program.document(edit: true) }
     session.send(press(.tab), press(.end))

@@ -27,7 +27,7 @@ stats strip  On loan 214 │ Due today 17 │ Overdue 6 │ Holds ready 4
 tabs         Loans 214   Holds 31   Members 1,308
 view         copies out ····· [All | Overdue]     ┌ The Left Hand of Darkness  [Renew n] ┐
              table across the page, title grows   │ borrower, due date, past renewals    │
-dock         key legend; an open confirm takes its place
+dock         key legend; an open confirm covers it
 ```
 
 - **The head row** is a plain [`HStack`](kinds/row.md) at the top of the page, with no card around it. Its left end names the program and follows the name with quiet facts that place it: what it is looking at and how fresh that is. Its right end holds status [`Badge`](kinds/badge.md)s and the controls that act on the whole page.
@@ -35,7 +35,7 @@ dock         key legend; an open confirm takes its place
 - **Tabs** come in past two panels: one [`TabBar`](kinds/tab-bar.md) below the figures, a tab to a view, named for it and counted where the number tells something. Only the chosen view is drawn, across the whole width. Two panels may just sit one above the other.
 - **A view** puts its data straight onto the page: a [`Table`](kinds/table.md) as wide as the page, unframed. A toolbar row may go above it, saying quietly at one end what the table holds and offering a segmented [`Picker`](widgets/picker.md) or buttons at the other. The selected item's card sits next to the table. Only a list and its detail share a row like this; panels that have nothing to do with each other are stacked or tabbed.
 - **A card** is one thing: the detail of what is selected, an error, one of several alike. Do not use a [`Card`](kinds/card.md) as a border round a table, the figures or another card.
-- **The dock** is for what must not scroll away: the key legend or a status bar. An open [`Confirm`](widgets/confirm.md) takes their place. It tints the rows holding its question and its buttons with its tone, moves a question too long to sit beside the buttons onto a row above them, and holds the keyboard until someone answers.
+- **The dock** is for what must not scroll away: the key legend or a status bar. An open [`Confirm`](widgets/confirm.md) covers them. It tints the rows holding its question and its buttons with its tone, moves a question too long to sit beside the buttons onto rows above them, and holds the keyboard until someone answers.
 
 A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of [the viewports](tokens.md#viewports), reads everywhere, so a master and its detail card stack when the width cannot hold both, and the table drops its least important columns first.
 
@@ -72,7 +72,7 @@ A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of
 
 Whatever a click can do, a key can do too, and the screen says which. A view with something to press, open or scroll is one stop for Tab: the arrows move over its parts, and Enter or Space does what a click does. A view with nothing of the kind is no stop.
 
-- The program owns the keys. A button never takes focus from it, so a click leaves the keys where they were. A confirm is the one exception: while it asks it takes every key but Ctrl-C, and the view that has focus keeps it and draws as unfocused. Left, Right, Tab and Shift-Tab move its highlight between its two buttons, and Return presses the highlighted one.
+- The program owns the keys. A button never takes focus from it, so a click leaves the keys where they were. A confirm is the one exception: while it asks it takes every key but Ctrl-C, and gives focus back to the view that had it when it ends. Left, Right, Tab and Shift-Tab move its highlight between its two buttons, and Return presses the highlighted one.
 - Print an action's key on its button, and gather the keys that belong to no button in the legend in the dock.
 - One view has focus from launch, so the keys work before anything is pressed. Mark the view the screen is about, such as its main table, with `prefersDefaultFocus()`; otherwise focus starts on the first view that takes it. A live sample on a page whose keys are the program's is `inert()`.
 - A run of views that each take focus, such as the messages of a conversation or a row of attachments, is a `focusGroup()`: one Tab stop, with the arrows moving in it ([focus and key routing](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model)).

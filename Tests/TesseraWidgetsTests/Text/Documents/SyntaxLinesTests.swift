@@ -48,12 +48,21 @@ private struct Shanty: SyntaxHighlighter {
 
 private let song = "sail 'Gull' 12\n{ over\r\n\n  the é sea } sail 3\n'open"
 
+private func name(_ role: SyntaxRole) -> String {
+  let names: [SyntaxRole: String] = [
+    .comment: "comment", .constant: "constant", .function: "function",
+    .keyword: "keyword", .plain: "plain", .punctuation: "punctuation",
+    .string: "string", .type: "type",
+  ]
+  return names[role] ?? "?"
+}
+
 /// Each line with its tokens between brackets, each before its role.
 private func drawn(_ source: String, _ tokens: [SyntaxToken]) -> String {
   SyntaxLines(source, tokens: tokens).lines.map { line in
     var bytes = Array(line.text.utf8)
     for token in line.tokens.reversed() {
-      bytes.insert(contentsOf: "]\(token.role)".utf8, at: token.range.upperBound)
+      bytes.insert(contentsOf: "]\(name(token.role))".utf8, at: token.range.upperBound)
       bytes.insert(UInt8(ascii: "["), at: token.range.lowerBound)
     }
     // swiftlint:disable:next optional_data_string_conversion

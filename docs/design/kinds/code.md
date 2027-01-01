@@ -28,7 +28,7 @@ Source text with its spacing kept: numbered, highlighted, and with the lines tha
 
 The program owns the text and everything it says about it. `Code` takes the focus while a key can do something in it: move lines [too wide for it](#moved-sideways) or [taller than it](#a-view-of-its-own), [open a fold or the preview](#the-cursor), or [copy](#a-copy-button). What the pointer does there the keys do too, and the program can open a fold or the preview itself.
 
-What a reader may do with a long line, and with the text, is the program's to say: scroll it sideways, which is on unless `scrollsSideways(false)`; see it wrapped, with `wrap`; copy it, with `copyable`.
+What a reader may do with a long line, and with the text, is the program's to say: scroll it sideways, the default; see it wrapped, with `longLines(.wrap)`, or cut, with `longLines(.cut)`; copy it, with `copyable()`.
 
 It was adopted for 1.0 with syntax highlighting (owner decision, omp2 review, 2026-10).
 
@@ -39,9 +39,9 @@ TSP reference: `elements/text.md#code`.
 ```swift
 Code(source)
   .path("draw.py")
-  .numbers()
+  .lineNumbers()
   .marks([.init(line: 23, tone: .error)])
-  .folds([CodeFold(from: 5, to: 16).open(isLoopOpen)])
+  .folds([CodeFold(5...16).expanded(isLoopOpen)])
   .onFold { fold, open in isLoopOpen = open }
 ```
 
@@ -62,7 +62,7 @@ Code(source)
 | `folds`           | list of folds      | Runs of lines, `from` one `to` another, each shown as a single row that opens, with a `label`, `note`, `tone` and `open`. |
 | `overview`        | `Bool`             | The marks of the whole file, on the scroll mark of a `Code` with [less height than lines](#a-view-of-its-own).            |
 
-The program has the last word on what is open: a changed `open`, on a fold or on `preview`, is followed at any time, and a press changes it and reports it with `onFold` or `onPreview`. These, `top`, `scrollsSideways` and `copyable` are not in the reference; the first three are [offered below](#open-questions).
+The program has the last word on what is open: a changed `open`, on a fold or on `preview`, is followed at any time, and a press changes it: a fold reports it with `onFold`, and a preview writes the binding given to `preview(lines:isExpanded:)`. `open`, `top`, `scrollsSideways` and `copyable` are not in the reference; the first three are [offered below](#open-questions).
 
 ### Syntax highlighter hook
 
@@ -82,7 +82,7 @@ ContentView()
   .syntaxHighlighter(myHighlighter)
 ```
 
-Code with no language, or under no highlighter, is `syntax.plain` throughout. The language is `lang`, or else the extension of `path`. A highlighter is asked again only when it, the source or the language changes, which is why two of them can be compared. [Highlighting code](../../guides/highlighting-code.md) builds one on Tree-sitter.
+Code with no language, or under no highlighter, is `syntax.plain` throughout. The language is `lang`, or else the extension of `path`. A highlighter is asked again only when it, the source or the language changes, which is why two of them can be compared. [Highlighting code](../../../Sources/TesseraWidgets/TesseraWidgets.docc/HighlightingCode.md) builds one on Tree-sitter.
 
 ### Tab width
 
@@ -92,7 +92,7 @@ A tab moves to the next multiple of 2 cells, counted from the line's start (owne
 
 - **Gutter.** The number in `secondary`, right-aligned to the widest one shown, a blank, `│` in `border`, a blank. Without `numbers` there is no gutter.
 - **Line.** One row for each line of the source, in the `syntax.*` roles. A line longer than the block ends at the edge and nothing in it marks the cut (owner decision, 2026-10-18).
-- **Bar.** Under the rows of a block with a line too long for it, a [scroll mark](../primitives/scroll-indicator.md) as wide as the source says how far the lines go and how far they have [moved](#moved-sideways) (owner decision, 2026-12-25). It has no row while every line fits, with `wrap`, or with `scrollsSideways(false)`.
+- **Bar.** Under the rows of a block with a line too long for it, a [scroll mark](../primitives/scroll-indicator.md) as wide as the source says how far the lines go and how far they have [moved](#moved-sideways) (owner decision, 2026-12-25). It has no row while every line fits, with `longLines(.wrap)`, or with `longLines(.cut)`.
 - **Mark.** On a marked line the gutter's `│` becomes `▌` in the mark's tone, and the number takes the tone too. Nothing moves when a mark comes or goes. The line keeps its colours and gets no fill: the guide colours [the word and not the row](../guide.md#colour-only-for-meaning). Words the mark names take its tone and an underline. Without `numbers`, a block with marks has a gutter of two cells that holds only the `▌`.
 - **Fold.** One row: `▸` in the number's place, then the label in `secondary`, or `lines 5 to 16` when there is none, and the note after it. Opened, the row stays, with `▾`, over its lines. Its `tone` colours the `▸` and the label. A mark on a line inside a closed fold puts its `▌` on the fold's row. Without `numbers` the `▸` stands before the label. A fold that reaches past the source ends with it, and of two that overlap the one that starts first is drawn, or the longer when both start on one line.
 - **Very long line.** Past 4,096 bytes a line stops and says how much is left, as in `… 18,204 more characters`, in `secondary`.
@@ -614,7 +614,7 @@ skipped. A cursor whose row is out of sight goes to the nearest row in sight, an
 row back when that returns.
 
 Enter and Space open the row under the cursor, or close it again, as a press does, and
-report it with `onFold` or `onPreview`. A fold that opens in a scroll view brings its first
+report it with `onFold` or the preview's binding. A fold that opens in a scroll view brings its first
 line into view; an opened preview leaves the view where it stood, on the first of the lines
 it showed; closing either keeps its row in view. A block that scrolls its own lines keeps
 its place, so the row that closes a long preview is out of sight until a key or the wheel
@@ -757,16 +757,16 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 
 ## State model
 
-| State              | Owner                 | Type                  | Reset or clamp rule                                                                                      |
-| ------------------ | --------------------- | --------------------- | -------------------------------------------------------------------------------------------------------- |
-| source and props   | Binding               | as listed             | owned by the program                                                                                     |
-| highlighter        | Environment           | `SyntaxHighlighter?`  | none draws plain                                                                                         |
-| tab width          | Environment           | cells, or by language | 2 by default                                                                                             |
-| preview opened     | Binding, or NodeState | `Bool`                | the program's `open` when it gives one, closed at first otherwise; kept when the source or N changes     |
-| folds opened       | Binding, or NodeState | `Bool` for each fold  | as for the preview; a fold the program removes is forgotten                                              |
-| first line in view | Binding, or NodeState | row                   | with less height than rows; clamped to the last full view on every layout                                |
-| cursor             | NodeState             | a fold or preview     | the row last pressed or moved to; while it is out of view, the nearest in view that opens                |
-| sideways offset    | NodeState             | cells                 | 0 to the longest line less the width; clamped on every layout; 0 with `wrap` or `scrollsSideways(false)` |
+| State              | Owner                 | Type                  | Reset or clamp rule                                                                                  |
+| ------------------ | --------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
+| source and props   | Binding               | as listed             | owned by the program                                                                                 |
+| highlighter        | Environment           | `SyntaxHighlighter?`  | none draws plain                                                                                     |
+| tab width          | Environment           | cells, or by language | 2 by default                                                                                         |
+| preview opened     | Binding, or NodeState | `Bool`                | the program's `open` when it gives one, closed at first otherwise; kept when the source or N changes |
+| folds opened       | Binding, or NodeState | `Bool` for each fold  | as for the preview; a fold the program removes is forgotten                                          |
+| first line in view | Binding, or NodeState | row                   | with less height than rows; clamped to the last full view on every layout                            |
+| cursor             | NodeState             | a fold or preview     | the row last pressed or moved to; while it is out of view, the nearest in view that opens            |
+| sideways offset    | NodeState             | cells                 | 0 to the longest line less the width; clamped on every layout; 0 with wrapped or cut lines           |
 
 - A fold is known by its `from`. When the source changes, it is the same fold while its first line and every line before it are as they were, or else while all its lines and every line after them are, and then it moves with them. Any other starts as the program says. So a fold stays open while the lines in it change or grow. Lines added just above a fold that begin as it does are taken for its own. (owner to weigh)
 - A press is held against an earlier `open` sent back late only while the program gives one. Once a frame shows the program holding the latest choice, nothing is waited for, and an earlier choice that still arrives is followed: a slow program can open and shut a fold once more before it settles, but a fold never stays against it. (owner to weigh)
@@ -835,4 +835,4 @@ As wide as the gutter and the longest line, and as tall as its rows up to `previ
 
 - **What a program needs to put a fold, the preview or a jump on a key** (owner to weigh). The reference has `folds` with an `open` that counts only at the start, and no event, so a program could not do what the pointer does.
 
-Recommended and written on this page: `open` is followed at any time, on a fold and on `preview`; `onFold` and `onPreview` report a press; and `top` is the first line in view. On a described page the two reports are events, and `top` is a prop with an event of its own.
+Recommended and written on this page: `open` is followed at any time, on a fold and on `preview`; `onFold` and the preview's binding report a press; and `top` is the first line in view. On a described page the two reports are events, and `top` is a prop with an event of its own.

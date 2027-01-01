@@ -173,28 +173,33 @@ package struct DiffState: Equatable, Sendable {
     of diff: Diff,
     highlighter: (any SyntaxHighlighter)?,
     tabWidth: Int,
+    charset: Charset,
     width: Int?
   ) -> TerminalSize {
     var asked = self
     asked.reconcile(
       with: diff, highlighter: highlighter, tabWidth: tabWidth, width: width)
-    let words = diff.wording.diff
-    // The row of a renamed file stands where the source does, and may be all there is.
-    let moved = asked.entries.map { entry in
-      guard case .moved(_, let from, let to) = entry else {
-        return 0
+    // A row that stands for lines not shown spans the block. The note that a file ends
+    // without a line break stands where a line's source does.
+    var spanning = 0
+    var note = 0
+    for entry in asked.entries {
+      guard let label = entry.label(words: diff.wording.diff, charset: charset) else {
+        continue
       }
-      let change = "\(from) -> \(to)"
-      return max(
-        cellWidth(of: words.copied(change)), cellWidth(of: words.renamed(change)))
-    }.max()
+      if case .noNewline = entry {
+        note = cellWidth(of: label)
+      } else {
+        spanning = max(spanning, cellWidth(of: label))
+      }
+    }
     let natural =
       asked.rows.isEmpty
-      ? cellWidth(of: words.noChanges)
-      : asked.gutterWidth + max(asked.blocks.first?.longest ?? 0, moved ?? 0)
+      ? cellWidth(of: diff.wording.diff.noChanges)
+      : asked.gutterWidth + max(asked.blocks.first?.longest ?? 0, note, spanning)
     // Side by side, each column takes its gutter and the longest line of either, and a
     // rule between two blanks parts them.
-    let longest = asked.blocks.map(\.longest).max() ?? 0
+    let longest = max(asked.blocks.map(\.longest).max() ?? 0, note)
     let paired =
       asked.columns.count == 2 && !asked.rows.isEmpty
       ? 2 * (asked.gutterWidth + longest) + 3 : 0
@@ -237,21 +242,44 @@ package struct DiffState: Equatable, Sendable {
   }
 }
 
+extension DiffState.Entry {
+  /// The words of a row that is not a line of the patch, on one line; `nil` for a line.
+  func label(words: Wording.Diff, charset: Charset) -> String? {
+    let label: String
+    switch self {
+    case .lines:
+      return nil
+    case .noNewline:
+      label = words.noNewline
+    case .binary:
+      label = words.binaryFilesDiffer
+    case .file(let path):
+      label = path
+    case .moved(let isCopy, let from, let to):
+      let change = "\(from)\(charset == .ascii ? " -> " : " → ")\(to)"
+      label = isCopy ? words.copied(change) : words.renamed(change)
+    case .gap(let skipped, let heading):
+      label = [skipped.map(words.unchanged), heading].compactMap(\.self)
+        .joined(separator: charset == .ascii ? " - " : " · ")
+    }
+    // A name or a heading from a patch can hold tabs and control characters.
+    return String(label.map { $0.asciiValue.map { $0 < 0x20 } == true ? " " : $0 })
+  }
+}
+
 // MARK: - Reading
 
 extension DiffState {
   /// `hunks` as a unified diff.
   static func text(of hunks: [DiffHunk]) -> String {
     hunks.map { hunk in
-      var head = "@@"
-      if let oldStart = hunk.oldStart, let newStart = hunk.newStart {
-        func count(without sign: Character) -> Int {
-          hunk.lines.count { $0.first != sign && $0.first != "\\" }
-        }
-        head =
-          "@@ -\(oldStart),\(count(without: "+")) +\(newStart),\(count(without: "-")) @@"
+      let lines = hunk.signedLines
+      guard !lines.isEmpty else {
+        return ""
       }
-      return ([head] + hunk.lines).map { $0 + "\n" }.joined()
+      let (old, new) = hunk.ranges
+      let head = "@@ -\(old.start),\(old.count) +\(new.start),\(new.count) @@"
+      return ([head] + lines).map { $0 + "\n" }.joined()
     }.joined()
   }
 

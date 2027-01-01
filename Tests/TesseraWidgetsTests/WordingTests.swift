@@ -49,9 +49,9 @@ struct WordingTests {
 
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
       """
+      ← move · ⏎ press · y löschen · esc doch lieber abbrechen
       ────────────────────────────────────────────────────────────
        ⚠ Löschen?  ❯ [Löschen  y]   Doch lieber abbrechen  esc
-      ← move · ⏎ press · y löschen · esc doch lieber abbrechen
       """
     }
   }

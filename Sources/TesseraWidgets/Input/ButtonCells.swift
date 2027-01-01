@@ -246,8 +246,9 @@ struct ButtonCells: Equatable, _TickingLeaf {
 
   /// The rows of a button too narrow for one: the text between the caps broken at its
   /// spaces, and inside a word wider than a row, with the caps on every row and each row
-  /// as wide as the widest.
-  private func rows(wrappedTo columns: Int) -> [[ButtonRun]] {
+  /// as wide as the widest. Where they take more than `limit` rows, the last of those ends
+  /// in `mark`.
+  private func rows(wrappedTo columns: Int, limit: Int?, mark: String) -> [[ButtonRun]] {
     let caps = isCapped && runs.count > 2 ? (runs.first, runs.last) : (nil, nil)
     let inner = caps.0 == nil ? runs[...] : runs.dropFirst().dropLast()
     let room = max(columns - (caps.0?.width ?? 0) - (caps.1?.width ?? 0), 1)
@@ -292,7 +293,21 @@ struct ButtonCells: Equatable, _TickingLeaf {
       }
     }
 
-    let widest = lines.map { $0.reduce(0) { $0 + $1.width } }.max() ?? 0
+    var isCut = false
+    if let limit, lines.count > max(limit, 1) {
+      isCut = true
+      lines.removeLast(lines.count - max(limit, 1))
+      var last = lines[lines.count - 1]
+      let cut = ButtonRun(text: mark, style: last.last?.style ?? Style())
+      var used = last.reduce(0) { $0 + $1.width }
+      while used + cut.width > room || last.last?.text == " ", let cell = last.popLast() {
+        used -= cell.width
+      }
+      lines[lines.count - 1] = last + [cut]
+    }
+
+    // Cut rows take all the room, so wrapping to the size they measure cuts them alike.
+    let widest = isCut ? room : lines.map { $0.reduce(0) { $0 + $1.width } }.max() ?? 0
     let fill = inner.first?.style ?? Style()
     return lines.map { line in
       var line = line
@@ -309,7 +324,8 @@ struct ButtonCells: Equatable, _TickingLeaf {
   ) -> TerminalSize {
     let natural = naturalWidth
     if environment.wrapsButtonLabels, let width = proposal.width, width < natural {
-      let rows = rows(wrappedTo: width)
+      let rows = rows(
+        wrappedTo: width, limit: proposal.height, mark: environment.charset.cutMark)
       let columns = rows.map { $0.reduce(0) { $0 + $1.width } }.max() ?? 0
       return TerminalSize(columns: columns, rows: rows.count)
     }
@@ -330,8 +346,11 @@ struct ButtonCells: Equatable, _TickingLeaf {
     if clearsReverse {
       base.attributes.remove(.reverse)
     }
-    if region.bounds.size.rows > 1, environment.wrapsButtonLabels {
-      for (row, runs) in rows(wrappedTo: region.bounds.size.columns).enumerated() {
+    if environment.wrapsButtonLabels, region.bounds.size.columns < naturalWidth {
+      let rows = rows(
+        wrappedTo: region.bounds.size.columns, limit: region.bounds.size.rows,
+        mark: environment.charset.cutMark)
+      for (row, runs) in rows.enumerated() {
         var column = 0
         for run in runs {
           region.write(

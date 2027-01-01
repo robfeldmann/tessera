@@ -60,15 +60,15 @@ extension Wording {
     /// Hides what is under a row of a tree in a search panel.
     public var closeBranch = "close"
     /// Opens the comment under the cursor in a document, or a new one on the selected words.
-    @_spi(Kinds) public var comment = "comment"
+    public var comment = "comment"
     /// Goes to the day before or after.
     @_spi(Kinds) public var day = "day"
     /// Makes the number in an input smaller.
     public var decrease = "decrease"
     /// Ends the changing of a document's text, which keeps what was written.
-    @_spi(Kinds) public var done = "done"
+    public var done = "done"
     /// Starts to change the text of a document.
-    @_spi(Kinds) public var edit = "edit"
+    public var edit = "edit"
     /// Folds a phase of a checklist, or a run of library calls in a stack trace.
     public var fold = "fold"
     /// Hides the open steps of a checklist.
@@ -103,7 +103,7 @@ extension Wording {
     /// Starts a new line in a text.
     public var newLine = "new line"
     /// Goes back to the newest of a text that is still arriving.
-    @_spi(Kinds) public var newest = "newest"
+    public var newest = "newest"
     /// Goes to the next slide or menu.
     public var next = "next"
     /// Goes to the next part of a search panel.
@@ -140,7 +140,7 @@ extension Wording {
     public var scopes = "scopes"
     public var scroll = "scroll"
     /// Selects words of a document.
-    @_spi(Kinds) public var select = "select"
+    public var select = "select"
     /// Shows the open steps of a checklist.
     public var show = "show"
     /// Shows the characters of a secret, or hides them.
@@ -181,7 +181,7 @@ extension Wording {
     package var grouping = ","
 
     /// How many lines came before those that show.
-    @_spi(Kinds) public var earlier: @Sendable (_ count: Int) -> String {
+    public var earlier: @Sendable (_ count: Int) -> String {
       get {
         earlierSentence ?? { [grouping] in
           "\(Wording.grouped($0, by: grouping)) earlier \($0 == 1 ? "line" : "lines")"
@@ -202,7 +202,7 @@ extension Wording {
     @_WordingOverride private var inTextSentence: (@Sendable (_ count: Int) -> String)?
 
     /// How many lines come after those that show.
-    @_spi(Kinds) public var more: @Sendable (_ count: Int) -> String {
+    public var more: @Sendable (_ count: Int) -> String {
       get {
         moreSentence ?? { [grouping] in
           "\(Wording.grouped($0, by: grouping)) more \($0 == 1 ? "line" : "lines")"
@@ -212,11 +212,15 @@ extension Wording {
     }
     @_WordingOverride private var moreSentence: (@Sendable (_ count: Int) -> String)?
     /// What `count` lines are called, where ``Scroll/newBelow`` counts them.
-    @_spi(Kinds) @_WordingSentence public var noun: @Sendable (_ count: Int) -> String = {
+    public var noun: @Sendable (_ count: Int) -> String {
+      get { nounSentence }
+      set { nounSentence = newValue }
+    }
+    @_WordingSentence private var nounSentence: @Sendable (_ count: Int) -> String = {
       $0 == 1 ? "line" : "lines"
     }
     /// Folds the lines again.
-    @_spi(Kinds) public var showLess = "Show less"
+    public var showLess = "Show less"
   }
 
   /// The units of a length of time, after its number: `2m 05s`, `450 ms`.
@@ -749,7 +753,7 @@ extension Wording {
       }
   }
 
-  @_spi(Kinds) public struct Code: Equatable, Sendable {
+  public struct Code: Equatable, Sendable {
     /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
     package var grouping = ","
 
@@ -758,10 +762,16 @@ extension Wording {
     /// What that button reads for a while once the code was sent to the clipboard.
     public var copyDone = "Copied"
     /// The lines a fold holds, from `first` to `last`, which are equal for one line.
-    @_WordingSentence public var lines: @Sendable (_ first: Int, _ last: Int) -> String =
-      { first, last in
-        first == last ? "line \(first)" : "lines \(first) to \(last)"
+    public var lines: @Sendable (_ first: Int, _ last: Int) -> String {
+      get {
+        linesSentence ?? { first, last in
+          first == last ? "line \(first)" : "lines \(first) to \(last)"
+        }
       }
+      set { linesSentence = newValue }
+    }
+    @_WordingOverride private var linesSentence:
+      (@Sendable (_ first: Int, _ last: Int) -> String)?
     /// At the end of a line that is cut, how many characters follow.
     public var moreCharacters: @Sendable (_ count: Int) -> String {
       get {
@@ -775,16 +785,21 @@ extension Wording {
       (@Sendable (_ count: Int) -> String)?
   }
 
-  @_spi(Kinds) public struct Diff: Equatable, Sendable {
+  public struct Diff: Equatable, Sendable {
     /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
     package var grouping = ","
 
     /// In place of the lines of a file that is no text.
     public var binaryFilesDiffer = "Binary files differ"
     /// A file made from another; `change` is the two paths with an arrow between them.
-    @_WordingSentence public var copied: @Sendable (_ change: String) -> String = {
-      "Copied \($0)"
+    public var copied: @Sendable (_ change: String) -> String {
+      get { copiedSentence }
+      set { copiedSentence = newValue }
     }
+    @_WordingSentence private var copiedSentence: @Sendable (_ change: String) -> String =
+      {
+        "Copied \($0)"
+      }
     /// The button that copies the diff.
     public var copy = "Copy"
     /// What that button reads for a while once the diff was sent to the clipboard.
@@ -794,9 +809,14 @@ extension Wording {
     /// Under the last line of a file that does not end in a line break.
     public var noNewline = "No newline at end of file"
     /// A file with a new name; `change` is the two paths with an arrow between them.
-    @_WordingSentence public var renamed: @Sendable (_ change: String) -> String = {
-      "Renamed \($0)"
+    public var renamed: @Sendable (_ change: String) -> String {
+      get { renamedSentence }
+      set { renamedSentence = newValue }
     }
+    @_WordingSentence private var renamedSentence:
+      @Sendable (_ change: String) -> String = {
+        "Renamed \($0)"
+      }
     /// How many lines between two changes are left out.
     public var unchanged: @Sendable (_ lines: Int) -> String {
       get {
@@ -809,7 +829,7 @@ extension Wording {
     @_WordingOverride private var unchangedSentence: (@Sendable (_ lines: Int) -> String)?
   }
 
-  @_spi(Kinds) public struct DocumentView: Equatable, Sendable {
+  public struct DocumentView: Equatable, Sendable {
     /// The button that opens a note on the selected words.
     public var comment = "Comment"
     /// The button that deletes the comment whose note is open.
@@ -860,6 +880,24 @@ extension Wording {
     public var unexpected = "something unexpected"
     /// A colon with no value after it.
     public var valueMissing = "a value is missing"
+  }
+
+  /// The words Markdown is drawn with, in a `MarkdownView` and in a `DocumentView`.
+  public struct Markdown: Equatable, Sendable {
+    /// The title of a `[!CAUTION]` callout.
+    public var caution = "Caution"
+    /// What stands before the description of an image; nothing stands there when empty.
+    public var image = "[img]"
+    /// The title of an `[!IMPORTANT]` callout.
+    public var important = "Important"
+    /// The title of a `[!NOTE]` callout.
+    public var note = "Note"
+    /// The title of a `[!TIP]` callout.
+    public var tip = "Tip"
+    /// The title of a `[!WARNING]` callout.
+    public var warning = "Warning"
+
+    package init() {}
   }
 
   @_spi(Kinds) public struct Message: Equatable, Sendable {

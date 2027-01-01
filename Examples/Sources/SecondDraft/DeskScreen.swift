@@ -42,10 +42,13 @@ extension SecondDraftApp {
         content(place, at: now)
         VStack(spacing: Spacing.none) {
           if desk.isConfirming, let student = place.student {
+            unsentLine(for: student)
+          }
+          // A confirm covers these rows while it asks.
+          Rule()
+          KeyLegend()
+          if desk.isConfirming, let student = place.student {
             confirm(student, at: now)
-          } else {
-            Rule()
-            KeyLegend()
           }
         }
         .dock()

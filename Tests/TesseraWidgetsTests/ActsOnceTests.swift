@@ -165,11 +165,10 @@ private func confirming(_ rows: Rows) -> some View {
       rows.asked = $0
     }
     if let asked = rows.asked {
-      Confirm("Sure?", action: "Delete")
-        .onConfirm {
-          rows.remove(asked)
-          rows.asked = nil
-        }
+      Confirm("Sure?", action: "Delete") {
+        rows.remove(asked)
+        rows.asked = nil
+      }
     }
   }
 }
@@ -196,7 +195,7 @@ private enum Surface: String, CaseIterable {
 
   var code: KeyCode {
     switch self {
-    case .confirmKey: .character("y")
+    case .confirmKey, .panelAnswer, .panelControlAnswer: .character("y")
     case .closedMenuRowKey, .openMenuRowKey, .closedMenuBarRowKey, .openMenuBarRowKey:
       .character("x")
     case .panelActionKey: .character("a")
@@ -236,7 +235,7 @@ private enum Surface: String, CaseIterable {
   var actsAsPresses: Int {
     switch self {
     case .pickerMenuSpace, .breadcrumbEnter, .breadcrumbSpace,
-      .panelControlAnswer, .panelAnswer, .panelHighlightedAnswer, .panelActionsSpace:
+      .panelAnswer, .panelHighlightedAnswer, .panelActionsSpace:
       1
     default: 2
     }
@@ -285,7 +284,10 @@ private enum Surface: String, CaseIterable {
     let run = [MenuItem("Run") { rows.log.append("run") }]
     switch self {
     case .confirmKey:
-      Confirm("Sure?", action: "Delete").onConfirm { rows.log.append("delete") }
+      // A constant binding keeps it open, so that each repeat finds it again.
+      Confirm("Sure?", isPresented: .constant(true), action: "Delete") {
+        rows.log.append("delete")
+      }
     case .treeEnter, .treeSpace:
       Tree(
         [Entry(id: "a", children: [Entry(id: "inside")])], children: \.children,
@@ -951,5 +953,105 @@ struct ActsOnceTests {
 
     page.hold(.enter)
     #expect(held.names == ["event"])
+  }
+}
+
+/// A row that asks before it goes, on the key `opener` and by a press on its button.
+@MainActor private func asking(
+  _ rows: Rows, confirmKey: String, opener: String = "d"
+) -> some View {
+  VStack {
+    Button("Ask", role: .destructive) { rows.asked = "a" }.keyboardShortcut(opener)
+    if let asked = rows.asked {
+      Confirm("Sure?", action: "Delete", role: .destructive) {
+        rows.remove(asked)
+        rows.asked = nil
+      }
+      .keyboardShortcut(confirmKey)
+      .onCancel {
+        rows.log.append("cancel")
+        rows.asked = nil
+      }
+    }
+  }
+}
+
+@Suite struct `A question opened by a key or a click` {
+  @Test(arguments: ["d", "y"]) @MainActor
+  func `is not answered while the key that opened it is held`(_ key: String) {
+    for reportsReleases in [true, false] {
+      let rows = Rows()
+      var page = TimedPage(reportsReleases: reportsReleases) {
+        asking(rows, confirmKey: key, opener: key)
+      }
+
+      page.hold(.character(Character(key)))
+
+      #expect(rows.log.isEmpty, "releases reported: \(reportsReleases)")
+      #expect(rows.asked == "a")
+    }
+  }
+
+  @Test @MainActor
+  func `waits for a pause before a destructive key, where releases go unreported`() {
+    let rows = Rows()
+    var page = TimedPage(reportsReleases: false) { asking(rows, confirmKey: "d") }
+    page.tap(.character("d"))
+
+    // As the keyboard repeats a held key, first after its delay.
+    page.key(.character("d"), [], .press, after: .milliseconds(500))
+    #expect(rows.log.isEmpty)
+
+    page.tap(.character("d"))
+    #expect(rows.log == ["a"])
+  }
+
+  @Test(arguments: ["Delete", "Cancel", nil]) @MainActor
+  func `takes no answer from the rest of a double click`(_ target: String?) throws {
+    let rows = Rows()
+    var page = TimedPage { asking(rows, confirmKey: "y") }
+    page.click(row: try page.place(of: "Ask").row)
+    let place =
+      try target.map { try page.place(of: $0) } ?? TerminalPosition(column: 40, row: 3)
+
+    page.click(column: place.column, row: place.row, after: .milliseconds(100))
+
+    #expect(rows.log.isEmpty)
+    #expect(rows.asked == "a")
+    page.click(column: place.column, row: place.row)
+    #expect(rows.log == [target == "Delete" ? "a" : "cancel"])
+  }
+
+  @Test(arguments: ["Delete", "Cancel"]) @MainActor
+  func `answers steady clicks once the wait has passed since the opening click`(
+    _ target: String
+  ) throws {
+    let rows = Rows()
+    var page = TimedPage { asking(rows, confirmKey: "y") }
+    page.click(row: try page.place(of: "Ask").row)
+    let place = try page.place(of: target)
+
+    // Each release takes 20 ms, so the presses are 300 ms apart.
+    page.click(column: place.column, row: place.row, after: .milliseconds(280))
+    #expect(rows.log.isEmpty)
+    #expect(rows.asked == "a")
+    page.click(column: place.column, row: place.row, after: .milliseconds(280))
+
+    #expect(rows.log == [target == "Delete" ? "a" : "cancel"])
+  }
+
+  @Test @MainActor
+  func `takes no answer from the rest of a triple click`() throws {
+    let rows = Rows()
+    var page = TimedPage { asking(rows, confirmKey: "y") }
+    page.click(row: try page.place(of: "Ask").row)
+    let place = try page.place(of: "Delete")
+
+    for _ in 0..<2 {
+      page.click(column: place.column, row: place.row, after: .milliseconds(100))
+    }
+
+    #expect(rows.log.isEmpty)
+    #expect(rows.asked == "a")
   }
 }

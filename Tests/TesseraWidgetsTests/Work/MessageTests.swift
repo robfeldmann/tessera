@@ -430,7 +430,7 @@ struct MessageTests {
       }
       """
     let copied = try copying {
-      Code(source).path("Sources/Harbour/Lamp.swift").folds([CodeFold(from: 2, to: 4)])
+      Code(source).path("Sources/Harbour/Lamp.swift").folds([CodeFold(2...4)])
         .copyable()
     }
     #expect(copied.text == source)

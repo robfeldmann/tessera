@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<rect x="60" y="130" width="160" height="1" fill="#888e8d"/>
+<text x="20" y="55" textLength="20" fill="#888e8d">##</text>
+<text x="50" y="55" textLength="60" fill="#a6e1e2" font-weight="bold">Otters</text>
+<text x="20" y="95" textLength="30" fill="#d8d4cd">Fed</text>
+<text x="60" y="95" textLength="20" fill="#d8d4cd">at</text>
+<text x="90" y="95" textLength="40" fill="#d8d4cd" font-weight="bold">dawn</text>
+<text x="140" y="95" textLength="30" fill="#d8d4cd">and</text>
+<text x="180" y="95" textLength="40" fill="#d8d4cd" font-style="italic">dusk</text>
+<text x="220" y="95" fill="#d8d4cd">.</text>
+<text x="20" y="135" fill="#a6e1e2" font-weight="bold">[</text>
+<text x="30" y="135" fill="#a6e1e2" font-weight="bold">✓</text>
+<text x="40" y="135" fill="#a6e1e2" font-weight="bold">]</text>
+<text x="60" y="135" textLength="40" fill="#888e8d">Thaw</text>
+<text x="110" y="135" textLength="30" fill="#888e8d">the</text>
+<text x="150" y="135" textLength="70" fill="#888e8d">herring</text>
+<text x="20" y="155" fill="#888e8d">[</text>
+<text x="40" y="155" fill="#888e8d">]</text>
+<text x="60" y="155" textLength="50" fill="#d8d4cd">Count</text>
+<text x="120" y="155" textLength="20" fill="#d8d4cd">it</text>
+</svg>

@@ -218,8 +218,8 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
         return String(trimmed.map { $0.isNewline ? " " : $0 })
       }
       : source.lines
-    var code = Code(lines.joined(separator: "\n")).wrap().numbers()
-      .start(source.firstLine ?? 1)
+    var code = Code(lines.joined(separator: "\n")).longLines(.wrap)
+      .lineNumbers(from: source.firstLine ?? 1)
     var file = Code("")
     file.language = language
     file.path = frames[number].file

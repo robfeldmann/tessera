@@ -368,7 +368,7 @@ struct `Diff patch` {
     let patch = DiffPatch(hunks: [
       DiffHunk(
         oldStart: 4, newStart: 4, lines: [" a", "-b", "+c", "\\ No newline", "", "d"]),
-      DiffHunk(oldStart: 12, newStart: 12, lines: ["+e"]),
+      DiffHunk(oldStart: 11, newStart: 12, lines: ["+e"]),
       DiffHunk(lines: ["-f"]),
       DiffHunk(oldStart: .max, newStart: .min, lines: ["-f", "+g"]),
     ])

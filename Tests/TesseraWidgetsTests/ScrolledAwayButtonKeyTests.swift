@@ -549,23 +549,18 @@ struct `Keys of what holds buttons scrolled out of sight` {
   }
 
   @Test
-  func `a confirmation scrolled out of sight takes none of its keys`() {
+  func `a confirm written in what is scrolled out of sight still takes its keys`() {
     let tally = Tally()
     let app = PageApp {
-      Confirm("Delete it?", action: "Delete")
+      Confirm("Delete it?", action: "Delete") { tally.count("confirm") }
         .keyboardShortcut("y")
-        .onConfirm { tally.count("confirm") }
         .onCancel { tally.count("cancel") }
     }
     let graph = makePageGraph(for: app)
-    let keys = [Key(code: .enter), character("y"), Key(code: .escape)]
+    let answer = press(character("y"), on: app, in: graph)
 
-    let answers = keys.map { press($0, on: app, in: graph) }
-
-    #expect(answers == [.ignored, .ignored, .ignored])
-    #expect(tally.counts.isEmpty)
-    #expect(app.applied == keys.map { .key($0) })
-    #expect(legend(of: graph) == ["scroll"])
+    #expect(answer == .handled)
+    #expect(tally.counts == ["confirm": 1])
   }
 
   @Test

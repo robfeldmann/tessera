@@ -10,7 +10,7 @@ term colors=true theme=dark
 
 key R
 expect text "⚠ Roll back v2.14.0?"
-click role=tableRow label=v2.12.9
+click 22,13
 expect state role=table cursor "v2.14.0"
 expect text "╭─ v2.14.0"
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"

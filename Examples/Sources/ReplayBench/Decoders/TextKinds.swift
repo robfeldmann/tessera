@@ -58,7 +58,8 @@ extension KindDecoders {
   static func diff() -> KindDecoder {
     KindDecoder("diff") { r in
       // The wire's diff without a mode is in one column.
-      var v = Diff("").mode(.unified)
+      var v = Diff("")
+      v.mode = .unified
       r.set(&v, "text", \.text)
       r.set(&v, "hunks", \.hunks)
       r.set(&v, "path", \.path)

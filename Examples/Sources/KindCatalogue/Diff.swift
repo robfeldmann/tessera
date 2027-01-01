@@ -10,35 +10,28 @@ extension TextPage {
   @MainActor
   package final class DrivenDiff: @MainActor Application {
     private var file = UndoChange.program
-    private var mode = DiffMode.auto
+    private var style = DiffStyle.automatic
     private var isWrapped = false
     /// The cells the diff is drawn across, which say what `auto` picks and whether `w`
     /// has a line to wrap.
     private var columns = 0
     package private(set) var isFinished = false
 
-    /// Whether old and new stand side by side, which ``Diff`` does under `auto` from 112
+    /// Whether old and new stand side by side, which ``Diff`` does on its own from 112
     /// columns.
     private var isSplit: Bool {
-      mode == .split || mode == .auto && columns >= 112
+      style == .split || style == .automatic && columns >= 112
     }
 
-    /// The mode `s` sets, going through them in turn.
-    private var nextMode: DiffMode {
-      switch mode {
-      case .auto: .split
-      case .split: .unified
-      case .unified: .auto
-      }
+    /// The style `s` sets, going through them in turn.
+    private var nextStyle: DiffStyle {
+      style == .automatic ? .split : style == .split ? .unified : .automatic
     }
 
-    /// The mode the diff is in, and beside `auto` what it picked.
+    /// The style the diff has, and beside `auto` what it picked.
     private var layout: String {
-      switch mode {
-      case .auto: "layout auto (\(isSplit ? "split" : "unified"))"
-      case .split: "layout split"
-      case .unified: "layout unified"
-      }
+      style == .automatic
+        ? "layout auto (\(isSplit ? "split" : "unified"))" : "layout \(name(of: style))"
     }
 
     /// Whether a line is cut without wrapping. The sum holds for this patch only: its
@@ -65,8 +58,8 @@ extension TextPage {
         }
         // A row too narrow for every key drops wrapping first, then this one, and keeps
         // copy, whose button may be out of sight.
-        .keyBinding("s", label: "\(nextMode)", priority: 495) {
-          self.mode = self.nextMode
+        .keyBinding("s", label: "\(name(of: nextStyle))", priority: 495) {
+          self.style = self.nextStyle
         }
         .keyBinding(
           "w", label: isWrapped ? "unwrap" : "wrap", priority: 490,
@@ -95,9 +88,9 @@ extension TextPage {
       ScrollView {
         Diff(file.patch)
           .path(file.path)
-          .mode(mode)
-          .wrap(isWrapped)
+          .longLines(isWrapped ? .wrap : .scroll)
           .copyable()
+          .diffStyle(style)
           .tabStopName("change")
       }
       // Another file starts at its first row and column.
@@ -110,6 +103,10 @@ extension TextPage {
     package init() {}
 
     package func apply(_ event: InputEvent) {}
+
+    private func name(of style: DiffStyle) -> String {
+      style == .automatic ? "auto" : style == .split ? "split" : "unified"
+    }
 
     private func finish() {
       isFinished = true
@@ -136,13 +133,14 @@ extension TextPage {
         diffSample(Diff(DraftDiffs.renamed).path("labs/noor/water.py"))
       },
       KindState("diff", "split") {
-        diffSample(Diff(DraftDiffs.draw).path(DraftDiffs.path).mode(.split))
+        diffSample(
+          Diff(DraftDiffs.draw).path(DraftDiffs.path).diffStyle(.split))
       },
       KindState("diff", "split-unwrapped") {
         Diff(DraftDiffs.sky)
           .path(DraftDiffs.path)
-          .mode(.split)
-          .wrap(false)
+          .longLines(.scroll)
+          .diffStyle(.split)
           .syntaxHighlighter(DrawHighlighter())
       },
       KindState("diff", "tries") {
@@ -151,7 +149,7 @@ extension TextPage {
       KindState("diff", "unwrapped") {
         Diff(DraftDiffs.sky)
           .path(DraftDiffs.path)
-          .wrap(false)
+          .longLines(.scroll)
           .syntaxHighlighter(DrawHighlighter())
       },
     ]

@@ -70,6 +70,7 @@ extension Wording {
     mark(&words.lines.inText)
     mark(&words.lines.more)
     mark(&words.lines.noun)
+    mark(&words.markdown, \.caution, \.image, \.important, \.note, \.tip, \.warning)
     mark(&words.message, \.copyDone, \.react, \.sending, \.takeBack)
     mark(&words.oneTimeCodeField.cell)
     mark(&words.overlay, \.close)

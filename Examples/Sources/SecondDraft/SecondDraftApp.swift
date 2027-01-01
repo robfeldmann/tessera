@@ -85,7 +85,7 @@ public final class SecondDraftApp: @MainActor Application {
   /// The people whose report was open, which stays mounted with a note that is being written.
   private(set) var openedReports: Set<Student> = []
   /// The notes on each report that are written and not saved, the open one last.
-  var unsavedNotes: [Student: [DocumentUnsavedNote]] = [:]
+  var commentDrafts: [Student: [DocumentCommentDraft]] = [:]
   /// Whether the message field stands under the run, or under the narrow report.
   private(set) var isWriting = false
   /// The menu that is open, by its id.
@@ -292,8 +292,8 @@ public final class SecondDraftApp: @MainActor Application {
     open(.report, at: now)
     // The message field gives the focus back to the report.
     focus = .report(student)
-    if unsent.notes > 0, let notes = unsavedNotes[student] {
-      unsavedNotes[student] = notes.enumerated().map { index, note in
+    if unsent.notes > 0, let notes = commentDrafts[student] {
+      commentDrafts[student] = notes.enumerated().map { index, note in
         var note = note
         note.isOpen = index == notes.count - 1
         return note
@@ -306,7 +306,7 @@ public final class SecondDraftApp: @MainActor Application {
   /// What the teacher wrote for `student` that a sending would leave behind, or `nil`.
   func unsent(for student: Student) -> Unsent? {
     let unsent = Unsent(
-      notes: unsavedNotes[student]?.count ?? 0,
+      notes: commentDrafts[student]?.count ?? 0,
       hasMessage: desk.draft(for: student).contains { !$0.isWhitespace })
     return unsent.notes > 0 || unsent.hasMessage ? unsent : nil
   }

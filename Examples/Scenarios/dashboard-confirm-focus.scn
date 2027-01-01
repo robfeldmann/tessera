@@ -1,6 +1,6 @@
 # A confirm and an open menu take every key, and the view that had focus draws as unfocused
-# while they do, and as focused again once they close. Under a confirm it keeps focus; an open
-# menu holds focus itself and gives it back on close. The table of deploys, focused from
+# while they do, and as focused again once they close. Both lie in a layer over the page,
+# which gives the focus back when it closes. The table of deploys, focused from
 # launch, draws its current row in `selection.inactive` under the strip, and draws it focused
 # again after `y`, after an open menu closes, after a
 # strip cancelled by a click on a row of the table, which only cancels, and after a strip
@@ -15,7 +15,6 @@ expect cell 9,0 fg=accent
 expect cell 9,3 bg=selection.fill
 key p
 expect text "Promote v2.14.0 to 50%?"
-expect focused role=table
 expect cell 9,0 fg=secondary
 expect cell 9,3 bg=selection.inactive
 check
@@ -35,7 +34,7 @@ expect cell 9,30 bg=selection.fill
 
 key R
 expect text "⚠ Roll back v2.14.0?"
-click role=tableRow label=v2.13.2
+click 22,10
 expect focused role=table
 expect cell 9,3 bg=selection.fill
 key p
@@ -49,11 +48,10 @@ expect focused role=list
 expect cell 9,3 bg=selection.inactive
 key R
 expect text "⚠ Roll back v2.14.0?"
-expect focused role=list
 key Escape
 expect focused role=list
 key R
-click role=tableRow label=v2.13.2
+click 22,10
 expect text 2 "vale › checkout-api › production  eu-west-1      ▐canary at 50%▌  ▐↻ Refresh  r▌"
 expect focused role=list
 check

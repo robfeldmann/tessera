@@ -95,7 +95,7 @@ Samples show a control in use by pressing its keys: `picture(..., after: ["key E
 
 ### Documents, work, windows, and notices are public
 
-- Documents: `MarkdownView`, `Code`, `Diff`, `DocumentView`, `ANSIText`, and `SyntaxHighlighter`. The guide [Highlighting code](../guides/highlighting-code.md) moves into the documentation catalog without its note on hidden names.
+- Documents: `MarkdownView`, `Code`, `Diff`, `DocumentView`, `ANSIText`, and `SyntaxHighlighter`. [Highlighting code](../../Sources/TesseraWidgets/TesseraWidgets.docc/HighlightingCode.md) is in the documentation catalog.
 - Windows and notices: `Overlay`, `Toast`, `Status`, `StatusItem`, `Confirm`.
 - Work: `Checklist`, `Message`, `Questions`, `Stacktrace`.
 

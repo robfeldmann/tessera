@@ -678,7 +678,9 @@ extension PointerRouter {
           mouse, clicks: clicks, taker: taker, along: chain, to: &record,
           on: surface, receive: receive)
       }
-      if let time, let taker {
+      if record.describedEvent?.isTooSoon == true {
+        // A refused press leaves the last one as it was.
+      } else if let time, let taker {
         let count = clicks.count(for: taker)
         lastPress = PressRecord(
           button: button, position: mouse.position, time: time, taker: taker,
@@ -956,6 +958,12 @@ extension PointerRouter {
   private func foretellFocus(of target: PressTarget?, takenBy taker: RuntimeNode) {
     let moves = target?.takesFocus(whenTakenBy: taker) ?? false
     names.foretell(moves ? target?.node.identity : focus.identity, focus)
+  }
+
+  /// Whether a press of `button` at `time` is as soon after the last press a view took as
+  /// ``PointerEvent/isSoonAfterPress`` says.
+  func isSoonAfterPress(of button: MouseButton, at time: Duration?) -> Bool {
+    recentPress(of: button, before: time) != nil
   }
 
   /// The last press a view took, when it was of `button` and no longer than

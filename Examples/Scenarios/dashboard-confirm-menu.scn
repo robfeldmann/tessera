@@ -16,7 +16,7 @@ key Escape
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 
 key p
-click role=menuTitle label=Deploy
+click 12,0
 expect text 0 " Service  Deploy  View  Help"
 expect text 2 "vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻ Refresh  r▌"
 expect text 23 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"

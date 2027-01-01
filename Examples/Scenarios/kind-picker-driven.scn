@@ -47,7 +47,7 @@ expect text 19 "told action remove"
 key Escape
 expect text 19 "told action cancel"
 key Ctrl+d
-key Enter
+type "y"
 expect text 19 "told action ok"
 expect text 3 "│ Filter models…                    11 │"
 

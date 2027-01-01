@@ -50,7 +50,7 @@ extension TextPage {
         ANSIText(run).preview(lines: 4).inert()
       },
       KindState("ansi", "run-preview-follow", contentCharacters: "✓✗") {
-        ANSIText(run).preview(lines: 4).follow().inert()
+        ANSIText(run).preview(lines: 4).followsEnd().inert()
       },
 
       KindState("doc", "default") { documentView() },
@@ -345,14 +345,15 @@ extension TextPage {
       "```",
       "",
     ]
-    MarkdownView(source.joined(separator: "\n")).stream(false)
+    MarkdownView(source.joined(separator: "\n"))
   }
 
   /// One frame of the section `md streamed`: the answer so far, still arriving until the
   /// last frame.
-  @ViewBuilder
   private static func markdownStreamed(_ answer: String, streaming: Bool) -> some View {
-    MarkdownView(answer).stream(streaming)
+    var view = MarkdownView(answer)
+    view.isStreaming = streaming
+    return view
   }
 
   /// The section `md marks`: a prompt with a mention, a command, and a skill marked.
@@ -416,8 +417,7 @@ extension TextPage {
         + "return M\n"
     )
     .language("lua")
-    .numbers()
-    .start(40)
+    .lineNumbers(from: 40)
     .marks([
       CodeMark(line: 43, tone: .error, ranges: [8..<13]),
       CodeMark(line: 45, tone: .warning),
@@ -428,13 +428,12 @@ extension TextPage {
         + "timeout = 30 })\n"
     )
     .path("src/server.lua")
-    .numbers()
-    .wrap()
+    .lineNumbers()
+    .longLines(.wrap)
     Code("no grammar here\n")
     Code("const a = 1\nconst b = 2\nconst c = 3\nconst d = 4\nconst e = 5\nconst f = 6\n")
       .language("ts")
-      .numbers()
-      .start(1)
+      .lineNumbers(from: 1)
       .marks([
         CodeMark(line: 1, tone: .success),
         CodeMark(line: 2, tone: .info),
@@ -458,11 +457,12 @@ extension TextPage {
         + "}\n"
     )
     .language("rust")
-    .numbers()
+    .lineNumbers()
     .preview(lines: 3)
     Code("let a = 1;\nlet b = 2;\nlet c = 3;\nlet d = 4;\nlet e = 5;\n")
       .language("rust")
-      .nums([3, 4, 5, 20, 21])
+      .lineNumbers([3, 4, 5, 20, 21])
+      .lineNumbers(false)
       .marks([CodeMark(line: 20, tone: .accent, ranges: [4..<9])])
   }
 
@@ -473,13 +473,13 @@ extension TextPage {
     Code("def greet(name):\n    return \"hi \" + name\n")
       .language("python")
       .path("src/greet.py")
-      .numbers()
-      .start(10)
+      .lineNumbers(from: 10)
     Code(String(repeating: "a folding line ", count: 12) + "\nthe next line")
-      .wrap()
-      .numbers()
+      .longLines(.wrap)
+      .lineNumbers()
     Code("import os\nimport sys\nprint(sys.argv)")
-      .nums([1, 2, 40])
+      .lineNumbers([1, 2, 40])
+      .lineNumbers(false)
   }
 }
 
@@ -503,7 +503,7 @@ extension TextPage {
         + " }\n"
     )
     .path("src/app.lua")
-    .mode(.unified)
+    .diffStyle(.unified)
     Diff(
       "@@ -3,4 +3,4 @@ function begin(cfg)\n"
         + " local port = cfg.port\n"
@@ -513,7 +513,7 @@ extension TextPage {
         + " return serve(host, port)\n"
     )
     .path("src/app.lua")
-    .mode(.split)
+    .diffStyle(.split)
     Diff(
       hunks: [
         DiffHunk(
@@ -528,7 +528,7 @@ extension TextPage {
       ]
     )
     .language("lua")
-    .mode(.auto)
+    .diffStyle(.automatic)
     Diff("")
   }
 }
@@ -578,7 +578,7 @@ extension TextPage {
         + "carriage\rover\n"
         + "abc\u{08}\u{08}XY\n"
     )
-    .cols(48)
+    .columns(48)
     ANSIText(
       "Building vale-ui\n"
         + "compile 10%\rcompile 60%\rcompile 100%\n"
@@ -594,7 +594,7 @@ extension TextPage {
         + "step 7 done\n"
         + "finished in 4.2s\n"
     )
-    .follow()
+    .followsEnd()
     .frame(maxHeight: .lines(6))
   }
 
@@ -616,10 +616,20 @@ extension TextPage {
   private static let plan =
     "\n## Add greet\n\nWrite `greet(name)` in greet.py.\n\n## Test it\n\nAdd test_greet.py.\n"
 
+  private static func editablePlan() -> DocumentView {
+    DocumentView(text: Binding(get: { plan }, set: { _ in })).takingComments()
+  }
+
+  private static func jumped(_ document: DocumentView, to heading: Int) -> DocumentView {
+    var document = document
+    document.jump = DocumentHeadingJump(heading: heading, n: 1)
+    return document
+  }
+
   /// The section `doc`: a plan, editable and open to comments.
   @ViewBuilder
   private static func documentView() -> some View {
-    DocumentView(plan).edit().comment()
+    editablePlan()
   }
 
   /// The section `doc read-only`: the plan without `edit` or `comment`, which only reads and
@@ -633,14 +643,12 @@ extension TextPage {
   /// by its offset and one left to its first occurrence.
   @ViewBuilder
   private static func documentComments() -> some View {
-    DocumentView(plan)
-      .edit()
-      .comment()
+    editablePlan()
       .comments([
-        DocumentMarginComment(
+        DocumentComment(
           id: "c1", quote: "greet(name)", at: 22,
           note: "Rename it hello(name); the spec says hello."),
-        DocumentMarginComment(
+        DocumentComment(
           id: "c2", quote: "test_greet.py", note: "Cover an empty name."),
       ])
   }
@@ -648,7 +656,7 @@ extension TextPage {
   /// The section `doc jump`: the plan scrolled so its second heading sits at the top.
   @ViewBuilder
   private static func documentJump() -> some View {
-    DocumentView(plan).edit().comment().jump(DocumentHeadingJump(heading: 1, n: 1))
+    jumped(editablePlan(), to: 1)
   }
 }
 

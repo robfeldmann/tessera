@@ -992,7 +992,7 @@ struct `Status keys` {
       let graph = ViewGraph(
         root: { Toasting(strip: strip) }, size: TerminalSize(columns: 40, rows: 8))
       graph.layoutIfNeeded()
-      return graph.openLayers.first?.frame
+      return graph.openLayers.last?.frame
     }
 
     #expect(

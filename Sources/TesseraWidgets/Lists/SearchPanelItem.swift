@@ -165,10 +165,10 @@ extension SearchPanelItem: Sendable where Value: Sendable {}
 /// selected row as well. The one with `esc` closes the panel, and takes the place of
 /// ``SearchPanel/onClose(_:)``.
 ///
-/// An action can ask a question before it acts. One press never both opens the question and
-/// answers it: when the action has the shortcut `enter`, or is chosen with Enter in a menu,
-/// the question starts on the button that keeps the row, and the arrows or Tab go to the
-/// other one. Any other action's question takes Enter as yes.
+/// An action can ask a question before it acts. `y` says yes and Escape says no. Enter
+/// presses the button the cursor marks, which the arrows and Tab move: the question of an
+/// action with the role `destructive` starts on the button that keeps the row, and any other
+/// question on the button that does it.
 public struct SearchPanelAction<Value: Hashable> {
   private(set) var button: SearchPanelButton
   /// What it does with a row; `nil` for an action on none.
@@ -189,9 +189,9 @@ public struct SearchPanelAction<Value: Hashable> {
   /// ```
   ///
   /// With `confirm` the panel first asks what it returns, in the place of the selected row.
-  /// Enter or a click on the button, which reads `label`, says yes and calls `action`; Escape
-  /// or a click on the other one keeps the row. A question that Enter opened starts on the
-  /// one that keeps it. The question closes, and `action` is not called, when its row goes,
+  /// `y` or a click on the button that reads `label` says yes and calls `action`; Escape or a
+  /// click on the other one keeps the row. Enter keeps the row of a destructive action and
+  /// does any other action, until the arrows or Tab move the cursor. The question closes, and `action` is not called, when its row goes,
   /// is disabled or is no longer the selected one, and when the action goes, is disabled or
   /// would ask something else.
   public init(

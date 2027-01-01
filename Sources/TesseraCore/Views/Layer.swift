@@ -95,6 +95,9 @@ package protocol _LayerView: View {
   var closeEvent: (LayerCloseReason) -> DescribedEvent { get }
   /// Whether the owner closes the layer when asked, so that Escape is listed as a way out.
   var closes: Bool { get }
+  /// Whether the layer asks a question, so that a press outside it too soon after another
+  /// press does not answer it.
+  var asksQuestion: Bool { get }
   /// Whether the layer lies over its control when neither side of it has the rows.
   var coversAnchorWhenShort: Bool { get }
   /// What the layer holds, or `nil` while it is closed.
@@ -134,6 +137,7 @@ struct LayerView<Content: View, Layered: View>: _LayerView, _StructuralView {
   var group: String?
   var closeEvent: (LayerCloseReason) -> DescribedEvent
   var closes: Bool
+  var asksQuestion: Bool
 
   var layerContent: (any View)? {
     layered
@@ -223,6 +227,9 @@ extension View {
   ///     owners are all on the page, or all in one layer, stack.
   ///   - closes: Whether the owner closes the layer when asked. One that never does is
   ///     asked all the same and answers `.ignored`, and Escape is not listed for it.
+  ///   - asksQuestion: Whether the layer asks a question. A press outside it that comes
+  ///     soon after another press, as the rest of a multiple click does, then reaches
+  ///     nothing and asks no one to close it.
   ///   - closeEvent: Makes the event the owner receives when the layer asks to be closed.
   ///   - content: What the layer holds.
   package func layer<Content: View>(
@@ -238,6 +245,7 @@ extension View {
     clearsDock: Bool = false,
     group: String? = nil,
     closes: Bool = true,
+    asksQuestion: Bool = false,
     closeEvent: @escaping (LayerCloseReason) -> DescribedEvent,
     @ViewBuilder content: () -> Content
   ) -> some View {
@@ -260,7 +268,8 @@ extension View {
       clearsDock: clearsDock,
       group: group,
       closeEvent: closeEvent,
-      closes: closes
+      closes: closes,
+      asksQuestion: asksQuestion
     )
   }
 }

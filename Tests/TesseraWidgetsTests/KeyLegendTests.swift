@@ -1343,7 +1343,7 @@ struct KeyLegendSettlingTests {
       let grids = try await screens(
         of: {
           VStack(alignment: .leading, spacing: 0) {
-            DocumentView("A lamp on the quay.").comment()
+            DocumentView("A lamp on the quay.").commentable()
             Declarer(
               text: "tabs", takesFocus: false,
               keys: [declare(.character("x"), "next page", priority: 540)])

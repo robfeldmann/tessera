@@ -233,9 +233,6 @@ struct SearchPanelProgramState: Equatable, Sendable {
     let namesakes: [SearchPanelButton]
     /// The row it is about.
     let row: ValueKey
-    /// The button Enter presses, which the arrows change, for a question that Enter may have
-    /// opened: a key that is held must not answer it. `nil` where Enter says yes.
-    var answer: SearchPanelAnswer?
   }
 
   var names: SearchPanelNames?
@@ -336,9 +333,8 @@ extension SearchPanelControl {
   }
 
   /// Opens the question the action `id` of a program asks about the row the keys are on.
-  /// Answers whether it asks one. The question starts on the button that keeps the row when
-  /// Enter opened it or could have.
-  func ask(_ id: String, byEnter: Bool, _ state: inout SearchPanelViewState) -> Bool {
+  /// Answers whether it asks one.
+  func ask(_ id: String, _ state: inout SearchPanelViewState) -> Bool {
     guard let program, let row = state.pending,
       let key = state.program.names?.key(of: row),
       let place = actions.firstIndex(where: { $0.id == id }),
@@ -349,8 +345,7 @@ extension SearchPanelControl {
     let action = actions[place]
     let confirm = SearchPanelConfirm(text, label: action.label)
     state.program.asking = .init(
-      confirm: confirm, action: id, namesakes: namesakes(of: action), row: key,
-      answer: byEnter || action.isEnter ? .keep : nil)
+      confirm: confirm, action: id, namesakes: namesakes(of: action), row: key)
     state.question = .init(sent: confirm, row: row)
     state.awaitsMatch = false
     state.keyMoves &+= 1

@@ -146,38 +146,63 @@ private struct StatusRowLayout: Layout, Equatable {
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let fit = resolve(proposal, subviews: subviews)
-    let heights = zip(subviews.indices, fit.widths).compactMap { index, width -> Int? in
-      guard let width else {
-        return nil
+    let rows =
+      if fit.isStacked {
+        stackedRows(proposal, fit: fit, subviews: subviews).reduce(0, +)
+      } else {
+        max(
+          zip(subviews, fit.widths).compactMap { subview, width -> Int? in
+            guard let width else {
+              return nil
+            }
+            return subview.sizeThatFits(
+              ProposedSize(width: width, height: proposal.height)
+            ).rows
+          }.max() ?? 1, 1)
       }
-      return subviews[index].sizeThatFits(
-        ProposedSize(width: width, height: fit.isStacked ? nil : proposal.height)
-      ).rows
-    }
-    let rows = fit.isStacked ? heights.reduce(0, +) : max(heights.max() ?? 1, 1)
     return TerminalSize(columns: proposal.width ?? fit.total, rows: rows)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let fit = resolve(
-      ProposedSize(width: bounds.size.columns, height: proposal.height),
-      subviews: subviews)
+    let offer = ProposedSize(width: bounds.size.columns, height: proposal.height)
+    let fit = resolve(offer, subviews: subviews)
+    let rows = fit.isStacked ? stackedRows(offer, fit: fit, subviews: subviews) : []
     var column = bounds.origin.column
     var row = bounds.origin.row
     for (index, width) in zip(subviews.indices, fit.widths) {
       guard let width else {
         continue
       }
-      let proposal = ProposedSize(
-        width: width, height: fit.isStacked ? nil : proposal.height)
       subviews[index].place(
-        at: TerminalPosition(column: column, row: row), proposal: proposal)
+        at: TerminalPosition(column: column, row: row),
+        proposal: ProposedSize(
+          width: width, height: fit.isStacked ? rows[index] : proposal.height))
       if fit.isStacked {
-        row += subviews[index].sizeThatFits(proposal).rows
+        row += rows[index]
       } else {
         column += width
       }
     }
+  }
+
+  /// The rows of each child of a stacked fit. Where the offered height cannot hold them all,
+  /// the later children take their rows first, each leaving a row for every child before
+  /// it, and an earlier one is offered what is left.
+  private func stackedRows(
+    _ proposal: ProposedSize, fit: Fit, subviews: Subviews
+  ) -> [Int] {
+    var rows = [Int](repeating: 0, count: fit.widths.count)
+    var left = proposal.height ?? .max
+    for index in fit.widths.indices.reversed() {
+      guard let width = fit.widths[index] else {
+        continue
+      }
+      let room = proposal.height.map { _ in max(left - index, 1) }
+      let size = subviews[index].sizeThatFits(ProposedSize(width: width, height: room))
+      rows[index] = room.map { min(size.rows, $0) } ?? size.rows
+      left -= rows[index]
+    }
+    return rows
   }
 
   private func resolve(_ proposal: ProposedSize, subviews: Subviews) -> Fit {

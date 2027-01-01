@@ -653,18 +653,13 @@ extension DashboardDemo {
 // MARK: - The dock
 
 extension DashboardDemo {
-  /// The strip at the bottom: a confirm while a change waits for the owner's yes, which
-  /// takes the keys until it is answered; otherwise the last notice and the keys in force,
-  /// an open menu's included. Rolling back destroys the live version, so it asks as a
+  /// The strip at the bottom: the last notice and the keys in force, an open menu's
+  /// included. While a change waits for the owner's yes, a confirm lies over it and takes
+  /// the keys until it is answered. Rolling back destroys the live version, so it asks as a
   /// destructive change.
   @ViewBuilder private var dock: some View {
-    if let confirm {
-      let isRollBack = if case .rollBack = confirm { true } else { false }
-      TesseraWidgets.Confirm(confirmWords(confirm), action: confirmTitle(confirm))
-        .destructive(isRollBack)
-        .onConfirm { self.accept() }
-        .onCancel { self.cancel() }
-    } else if notice != nil || fit.showsLegend {
+    // A confirm covers the strip's rows, which keeps the page above it in sight.
+    if confirm != nil || notice != nil || fit.showsLegend {
       Status {
         if let notice {
           StatusItem(notice, icon: .info).layoutPriority(9)
@@ -674,6 +669,14 @@ extension DashboardDemo {
           legend
         }
       }
+    }
+    if let confirm {
+      let isRollBack = if case .rollBack = confirm { true } else { false }
+      TesseraWidgets.Confirm(
+        confirmWords(confirm), action: confirmTitle(confirm),
+        role: isRollBack ? .destructive : nil
+      ) { self.accept() }
+      .onCancel { self.cancel() }
     }
   }
 

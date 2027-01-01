@@ -359,7 +359,7 @@ private enum Block: CaseIterable {
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
           Diff("@@ -1 +1 @@\n-" + String(repeating: "x", count: 80) + "\n+y\n")
-            .wrap(false).copyable(isCopyable)
+            .longLines(.scroll).copyable(isCopyable)
           ForEach(0..<10, id: \.self) { row in Text("row \(row)") }
         }
       }
@@ -379,7 +379,7 @@ private enum Block: CaseIterable {
         Diff(
           "@@ -1,20 +1,20 @@\n" + " one\n-two\n+" + String(repeating: "m", count: 80)
             + "\n" + String(repeating: " more\n", count: 17)
-        ).wrap(false)
+        ).longLines(.scroll)
       }
     }
 
@@ -397,7 +397,7 @@ private enum Block: CaseIterable {
         Diff(
           "@@ -1,9 +1,9 @@\n-two\n+" + String(repeating: "m", count: 200) + "\n"
             + String(repeating: " more\n", count: 8)
-        ).mode(.split).copyable()
+        ).sent(mode: .split).copyable()
       }
       .environment(\.styleRoles, derived)
     }

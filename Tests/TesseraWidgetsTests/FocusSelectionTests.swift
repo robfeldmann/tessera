@@ -39,12 +39,11 @@ private final class ChoosingApp: @MainActor Application {
       subjectView.prefersDefaultFocus(prefersFocus)
       List(selection: "trail") { Item("trail").id("trail") }.onSelect { _ in }
       if asks {
-        Confirm("Remove the chosen row?", action: "Remove")
-          .onConfirm { [self] in
-            rows.removeAll { $0 == selection }
-            asks = false
-          }
-          .onCancel { [self] in asks = false }
+        Confirm("Remove the chosen row?", action: "Remove") { [self] in
+          rows.removeAll { $0 == selection }
+          asks = false
+        }
+        .onCancel { [self] in asks = false }
       }
     }
   }

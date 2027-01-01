@@ -51,7 +51,7 @@ enum DocumentPressed: Equatable, Sendable {
 package struct DocumentState: Equatable, Sendable {
   private static let noDrafts = Unanswered<DocumentDraft>(
     limit: DocumentPlaces.draftLimit)
-  private static let noNotes = Unanswered<[DocumentUnsavedNote]>(limit: 100)
+  private static let noNotes = Unanswered<[DocumentCommentDraft]>(limit: 100)
 
   /// The source that shows: what the program stated, or the draft a person made of it,
   /// which stays when the editing ends, until the program states another text.
@@ -84,9 +84,13 @@ package struct DocumentState: Equatable, Sendable {
   /// comment. Empty while nothing is edited.
   private var keptPlaces: [DocumentPlace?] = []
   /// The unsaved notes the program last stated.
-  private var statedNotes: [DocumentUnsavedNote] = []
+  private var statedNotes: [DocumentCommentDraft] = []
   /// The unsaved notes the program knows of: those it was told last, or its own since.
-  private var knownNotes: [DocumentUnsavedNote] = []
+  private var knownNotes: [DocumentCommentDraft] = []
+  /// The drafts whose words or comment are not in the document. They wait for them.
+  private var waitingDrafts: [DocumentCommentDraft] = []
+  /// Whether the program states any comment.
+  private var statesComments = false
   /// The unsaved notes it was told of and has not stated back.
   private var unansweredNotes = Self.noNotes
   /// `nil` while the document is read.
@@ -98,6 +102,8 @@ package struct DocumentState: Equatable, Sendable {
   private(set) var isEditable = false
   private var isStartingAtEnd = false
   private(set) var isCommentable = false
+  /// Whether an open comment can be deleted.
+  private(set) var isDeletable = false
   /// The text the program last stated.
   private var stated = ""
   /// The drafts the program has not answered. A person types faster than some programs
@@ -145,12 +151,19 @@ package struct DocumentState: Equatable, Sendable {
 
   /// Whether the document takes the focus: always when there is something to do at a word,
   /// and otherwise while rows are out of sight.
-  var isFocusStop: Bool {
-    hasUseForWords || layout.rowCount > layout.height
-  }
+  var isFocusStop: Bool { hasUseForWords || isScrollable }
+
+  /// Whether rows are out of sight.
+  var isScrollable: Bool { layout.rowCount > layout.height }
 
   /// Whether there is something to do at a word, so that the reader has a position.
-  var hasUseForWords: Bool { isEditable || isCommentable }
+  var hasUseForWords: Bool { isEditable || canOpenComments }
+
+  /// Whether a comment opens: to write it, or to delete it.
+  var canOpenComments: Bool { isCommentable || (isDeletable && statesComments) }
+
+  /// Whether the source has words for a position to stand on.
+  var hasWordPlaces: Bool { hasUseForWords && !words.isEmpty }
 
   private var isPositionInSight: Bool {
     word.map { (offset..<offset + layout.height).contains($0.row) } ?? false
@@ -173,13 +186,22 @@ package struct DocumentState: Equatable, Sendable {
     isEditable = document.isEditable
     isStartingAtEnd = document.isStartingAtEnd
     isCommentable = document.isCommentable
+    isDeletable = document.hearsDeletion
+    statesComments = !document.comments.isEmpty
     jump = document.jump
     if format != document.format {
       format = document.format
       forgetReading()
     }
-    let text = document.text ?? ""
-    if !text.hasSameBytes(as: stated) {
+    let bound = document.boundText
+    let text = bound ?? document.text ?? ""
+    // A binding answers each edit at once; a program without one answers in its own time.
+    if bound != nil {
+      stated = text
+      if !text.hasSameBytes(as: source) {
+        replaceSource(with: text)
+      }
+    } else if !text.hasSameBytes(as: stated) {
       stated = text
       let isAnswer = !unanswered.values.isEmpty && unanswered.answers(DocumentDraft(text))
       if !isAnswer, !text.hasSameBytes(as: source) {
@@ -192,9 +214,12 @@ package struct DocumentState: Equatable, Sendable {
     guard editing != nil else {
       read()
       if isCommentable {
-        take(document.unsavedNotes)
+        take(document.commentDrafts)
       }
       return nil
+    }
+    if isCommentable {
+      take(document.commentDrafts)
     }
     return isEditable ? nil : endEditing()
   }
@@ -211,18 +236,19 @@ package struct DocumentState: Equatable, Sendable {
 
   /// Puts the program's `text` in the place of the source, or of the draft.
   private mutating func replaceSource(with text: String) {
-    if case .quote = note?.target {
-      note = note?.following(from: source, to: text)
+    if let open = note, case .quote = open.target {
       ownPasses += 1
+      note = found([open.following(from: source, to: text)], of: [open]).first
     }
     settleKeptNotes()
-    keptNotes = keptNotes.compactMap { kept in
+    let followed = keptNotes.map { kept in
       guard case .quote = kept.target else {
-        return kept
+        return Optional(kept)
       }
       ownPasses += 1
       return kept.following(from: source, to: text)
     }
+    keptNotes = found(followed, of: keptNotes)
     if editing != nil {
       keptPlaces = keptNotes.map(\.place)
     }
@@ -247,25 +273,39 @@ package struct DocumentState: Equatable, Sendable {
     }
   }
 
-  /// Puts each kept note on its words as the editing left them, and drops one whose words
-  /// are gone.
+  /// Puts each kept note on its words as the editing left them. One whose words are gone
+  /// waits for them as a draft.
   private mutating func settleKeptNotes() {
     guard !keptPlaces.isEmpty else {
       return
     }
-    keptNotes = zip(keptNotes, keptPlaces).compactMap { kept, place in
+    let settled = zip(keptNotes, keptPlaces).map { kept, place in
       guard let place else {
-        return kept
+        return Optional(kept)
       }
       ownPasses += 1
       return kept.settled(at: place, in: source)
     }
+    keptNotes = found(settled, of: keptNotes)
     keptPlaces = []
+  }
+
+  /// The notes of `found`, which stand for `notes` one for one. One that was not found and
+  /// has text that is not saved waits as a draft.
+  private mutating func found(
+    _ found: [DocumentNote?], of notes: [DocumentNote]
+  ) -> [DocumentNote] {
+    for (note, found) in zip(notes, found) where found == nil && note.isUnsaved {
+      waitingDrafts.append(
+        DocumentCommentDraft(note.target, text: note.text, isOpen: false))
+    }
+    return found.compactMap(\.self)
   }
 
   /// Reads the source unless that is done, finds its words and its comments, and closes
   /// what cannot stay open.
   private mutating func read() {
+    let isNew = !isRead || !hasComments
     if !isRead {
       document = format == .markdown ? MarkdownDocument(source) : MarkdownDocument()
       ownPasses += 1
@@ -285,19 +325,46 @@ package struct DocumentState: Equatable, Sendable {
     if !hasComments {
       comments = DocumentAnchoredComment.numbered(
         places.comments, at: places.places, words: words, in: source)
-      note = note?.reconciled(with: comments)
-      keptNotes = keptNotes.compactMap { $0.reconciled(with: comments) }
+      if let open = note {
+        note = found([open.reconciled(with: comments)], of: [open]).first
+      }
+      keptNotes = found(keptNotes.map { $0.reconciled(with: comments) }, of: keptNotes)
       hasComments = true
     }
     forgetAnsweredDrafts()
     if !isCommentable {
       selection = nil
-      note = nil
+      if canOpenComments, let open = note, case .comment = open.target {
+        note?.text = open.saved
+      } else {
+        note = nil
+      }
       keptNotes = []
       // The program's are its own to keep, and are taken anew with the next note.
+      waitingDrafts = []
       statedNotes = []
       knownNotes = []
       unansweredNotes = Self.noNotes
+    } else if isNew {
+      placeWaitingDrafts()
+    }
+  }
+
+  /// Puts each draft that waited on its words or comment, where those are there now. One the
+  /// program says is open opens when no note is.
+  private mutating func placeWaitingDrafts() {
+    let waiting = waitingDrafts
+    waitingDrafts = []
+    for draft in waiting {
+      guard let placed = placed(draft) else {
+        waitingDrafts.append(draft)
+        continue
+      }
+      if draft.isOpen && note == nil {
+        show(placed)
+      } else {
+        keptNotes.append(placed)
+      }
     }
   }
 
@@ -408,8 +475,8 @@ package struct DocumentState: Equatable, Sendable {
 extension DocumentState {
   /// The comment whose note Enter opens at the position; `nil` when it does something else
   /// there.
-  var commentAtPosition: DocumentMarginComment? {
-    guard isCommentable, selection == nil, word != nil || words.isEmpty else {
+  var commentAtPosition: DocumentComment? {
+    guard canOpenComments, selection == nil, word != nil || words.isEmpty else {
       return nil
     }
     let here = word.map { comments(on: $0.range) } ?? comments.filter(\.isLost)
@@ -434,8 +501,13 @@ extension DocumentState {
   /// document only to be read it does nothing else. While the source is edited they are
   /// the draft's.
   mutating func move(_ move: DocumentMove, isSelecting: Bool = false) -> DocumentOutcome {
-    guard editing == nil, note == nil, isCommentable || !isSelecting else {
+    guard editing == nil, note == nil || !isCommentable, isCommentable || !isSelecting
+    else {
       return .passed
+    }
+    // A note that takes no text has no caret for the keys, which scroll to the rest of it.
+    if note != nil {
+      return scroll(move)
     }
     guard let word, let target = layout.word(move, from: word) else {
       guard !isSelecting else {
@@ -485,7 +557,7 @@ extension DocumentState {
       return .passed
     }
     guard note == nil else {
-      return save()
+      return isCommentable ? save() : .passed
     }
     if let comment = commentAtPosition {
       revealPosition()
@@ -505,8 +577,10 @@ extension DocumentState {
         let isAtEnd = isStartingAtEnd && word.range == layout.words.last?.range
         return startEditing(
           at: isAtEnd ? source.utf16.count : word.range.lowerBound, row: word.row)
-      } else {
+      } else if isCommentable {
         openNote(for: word.range)
+      } else {
+        return .passed
       }
     }
     return .handled()
@@ -580,35 +654,37 @@ extension DocumentState {
 // MARK: - Unsaved notes
 
 extension DocumentState {
-  /// The notes with text that is not saved, the open one last.
-  var unsavedNotes: [DocumentUnsavedNote] {
-    var notes = keptNotes.map {
-      DocumentUnsavedNote($0.target, text: $0.text, isOpen: false)
+  /// The notes with text that is not saved: those that wait for their words or comment, then
+  /// the closed ones, then the open one.
+  var commentDrafts: [DocumentCommentDraft] {
+    var notes = waitingDrafts
+    notes += keptNotes.map {
+      DocumentCommentDraft($0.target, text: $0.text, isOpen: false)
     }
     if let note, note.isUnsaved {
-      notes.append(DocumentUnsavedNote(note.target, text: note.text))
+      notes.append(DocumentCommentDraft(note.target, text: note.text))
     }
     return notes
   }
 
   /// Whether the program does not know the unsaved notes as they are.
-  var owesUnsavedNotes: Bool { unsavedNotes != knownNotes }
+  var owesCommentDrafts: Bool { commentDrafts != knownNotes }
 
   /// The program is told of the unsaved notes as they are.
-  mutating func tellUnsavedNotes() {
-    knownNotes = unsavedNotes
+  mutating func tellCommentDrafts() {
+    knownNotes = commentDrafts
     unansweredNotes.ask(knownNotes)
   }
 
   /// Takes the unsaved notes the program states. What it was told and states back is no news,
   /// late or not, and so are those it stated before. Other notes take the place of the ones
-  /// here, less those whose words or comment are not there.
-  private mutating func take(_ notes: [DocumentUnsavedNote]) {
+  /// here. Those whose words or comment are not there wait for them.
+  private mutating func take(_ notes: [DocumentCommentDraft]) {
     guard notes != statedNotes else {
       return
     }
     statedNotes = notes
-    guard notes != unsavedNotes else {
+    guard notes != commentDrafts else {
       unansweredNotes = Self.noNotes
       return
     }
@@ -617,9 +693,18 @@ extension DocumentState {
     }
     knownNotes = notes
     keptNotes = []
+    keptPlaces = []
+    waitingDrafts = []
+    // While the source is edited its words are not read, so the list waits for the end.
+    guard editing == nil else {
+      waitingDrafts = notes
+      hasComments = false
+      return
+    }
     var opened: DocumentNote?
     for stated in notes {
       guard let note = placed(stated) else {
+        waitingDrafts.append(stated)
         continue
       }
       if stated.isOpen {
@@ -637,7 +722,7 @@ extension DocumentState {
   }
 
   /// `unsaved` on its comment or its words here; `nil` when they are gone.
-  private func placed(_ unsaved: DocumentUnsavedNote) -> DocumentNote? {
+  private func placed(_ unsaved: DocumentCommentDraft) -> DocumentNote? {
     var note: DocumentNote
     switch unsaved.target {
     case .comment(let id):
@@ -646,10 +731,7 @@ extension DocumentState {
       }
       note = DocumentNote(comment.comment)
     case .quote(let quote, let start):
-      guard
-        let place = source.holds(quote, at: start)
-          ? start : source.starts(of: [quote], isFirstEnough: true)[0].first
-      else {
+      guard let place = source.start(of: quote, nearest: start) else {
         return nil
       }
       note = DocumentNote(quote: quote, at: place)
@@ -890,7 +972,7 @@ extension DocumentState {
   /// A click on the comment with this id. It takes the focus, on rows that must not move
   /// under it. The source that is edited has no comments beside it.
   mutating func pressComment(_ id: String) -> DocumentOutcome {
-    guard editing == nil, isCommentable,
+    guard editing == nil, canOpenComments,
       let comment = comments.first(where: { $0.comment.id == id })
     else {
       return .passed
@@ -903,7 +985,8 @@ extension DocumentState {
   }
 
   /// Enter in the open note, or a click on its Save. A comment whose note the reader emptied
-  /// is deleted. A note that was empty before, as a new one is, only closes.
+  /// is deleted, when the program hears that. A note that was empty before, as a new one
+  /// is, only closes.
   mutating func save() -> DocumentOutcome {
     guard let note else {
       return .passed
@@ -915,12 +998,12 @@ extension DocumentState {
     guard note.text.isEmpty else {
       return .handled(.comment(note.target, note: note.text))
     }
-    return note.isChanged ? delete(note) : .handled()
+    return note.isChanged && isDeletable ? delete(note) : .handled()
   }
 
   /// A click on the open note's Delete, which a new note does not have.
   mutating func delete() -> DocumentOutcome {
-    guard let note, case .comment = note.target else {
+    guard isDeletable, let note, case .comment = note.target else {
       return .passed
     }
     self.note = nil

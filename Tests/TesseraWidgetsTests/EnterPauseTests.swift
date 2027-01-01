@@ -43,10 +43,11 @@ private enum Surface: CaseIterable {
         .onActivate { _ in asker.asking = true }
         .rowActivates(on: .firstPress)
         if asker.asking {
-          Confirm("Sure?", action: "Delete")
-            .destructive(self == .destructiveConfirm)
-            .onConfirm { answer(asker, "confirm") }
-            .onCancel { answer(asker, "cancel") }
+          Confirm(
+            "Sure?", action: "Delete",
+            role: self == .destructiveConfirm ? .destructive : nil
+          ) { answer(asker, "confirm") }
+          .onCancel { answer(asker, "cancel") }
         }
       }
     case .panel:

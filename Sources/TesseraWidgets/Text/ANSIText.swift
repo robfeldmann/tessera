@@ -3,12 +3,10 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// Raw console output, escape codes and all, rendered the way a terminal renders it
-/// (`ansi`). Color, text attributes and links apply, `\r` and backspace rewrite what came
-/// before, and lines wrap again when the block changes width.
-///
-/// The string is handed to the surface unchanged.
-@_spi(Kinds) public struct ANSIText: InteractiveKind, SizeAwareView, StyledView {
+/// Console output, escape codes and all, drawn the way a terminal draws it: color, text
+/// attributes and links apply, `\r` and backspace rewrite what came before, and lines wrap
+/// again when the width changes.
+public struct ANSIText: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "ansi" }
 
   package static var cells: KindCells { .drawn }
@@ -23,15 +21,15 @@ import TesseraTerminalInput
   }
 
   /// The output, with its escape sequences.
-  public var text: String
+  @_spi(Kinds) public var text: String
   /// The most columns a line takes before it wraps.
-  public var cols: Int?
+  @_spi(Kinds) public var cols: Int?
   /// The lines shown before the rest is folded behind a button.
-  public var preview: TextPreview?
+  @_spi(Kinds) public var preview: TextPreview?
   /// Whether the output keeps its tail in view.
-  public var follows = false
+  @_spi(Kinds) public var follows = false
 
-  private var onPreview: ((Bool) -> Void)?
+  package var previewBinding: Binding<Bool>?
   package var viewState = ANSITextState()
   /// The words of the environment the view sits in.
   var wording = Wording()
@@ -53,41 +51,43 @@ import TesseraTerminalInput
 
   /// This output wrapped at `columns` at the most, when the block is wider. Less than one
   /// column sets no limit.
-  public func cols(_ columns: Int) -> Self {
+  public func columns(_ columns: Int) -> Self {
     setting(\.cols, columns)
   }
 
-  /// This output cut down to `lines` lines, with a row that counts the others and shows
-  /// them when pressed, or by Enter or Space while the output has focus and the row is in
-  /// view. The lines kept are the first ones, or the newest when ``follow(_:)`` is on.
-  /// With `open` true the rest shows; a change of it is followed at any time.
-  public func preview(
-    lines: Int,
-    open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
-  ) -> Self {
-    setting(\.preview, TextPreview(lines: lines, open: open))
+  /// This output showing only `lines` lines, then a row that counts the others and shows
+  /// them when pressed. Zero or less turns this off.
+  public func preview(lines: Int) -> Self {
+    var copy = self
+    copy.preview = TextPreview(lines: lines)
+    copy.previewBinding = nil
+    return copy
   }
 
-  /// This output calling `action` with whether the lines past its preview show, when a
-  /// reader presses the row that shows or folds them.
-  public func onPreview(_ action: @escaping (_ isOpen: Bool) -> Void) -> Self {
-    setting(\.onPreview, action)
+  /// This output showing only `lines` lines while `isExpanded` is false, and all of them
+  /// while it is true. A press of the row under them writes `isExpanded`.
+  public func preview(lines: Int, isExpanded: Binding<Bool>) -> Self {
+    var copy = self
+    copy.preview = TextPreview(lines: lines, open: isExpanded.wrappedValue)
+    copy.previewBinding = isExpanded
+    return copy
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    guard preview.map({ $0.lines > 0 }) == true, let onPreview, event.name == "preview",
-      case .record(let fields)? = event.value, case .bool(let isOpen)? = fields["open"]
+    guard preview.map({ $0.lines > 0 }) == true, let previewBinding,
+      event.name == "preview", case .record(let fields)? = event.value,
+      case .bool(let isOpen)? = fields["open"]
     else {
       return .ignored
     }
-    onPreview(isOpen)
+    previewBinding.wrappedValue = isOpen
     return .handled
   }
 
-  /// This output following what is newest, or not. When its height is limited, it stays at
-  /// the end as text arrives, unless the user scrolls elsewhere.
-  public func follow(_ follow: Bool = true) -> Self {
-    setting(\.follows, follow)
+  /// This output following its end, or not. One that follows and has less height than
+  /// lines stays at the end as text arrives, unless the user scrolls elsewhere.
+  public func followsEnd(_ follows: Bool = true) -> Self {
+    setting(\.follows, follows)
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {

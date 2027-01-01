@@ -44,6 +44,9 @@ package struct SearchPanelViewState: Equatable, Sendable {
     var isAnswered = false
     /// Whether the program was told that the question closed with its row.
     var isCancelled = false
+    /// The button Enter presses, once the arrows or Tab have moved it from the one the
+    /// question starts on.
+    var answer: SearchPanelAnswer?
   }
 
   /// Whether a person closed the sheet.
@@ -413,8 +416,9 @@ extension SearchPanelControl {
       if let asking = viewState.program.asking {
         face.isConfirmDanger = actions.first { $0.id == asking.action }?.isDanger == true
         face.isAskedByAction = true
-        face.answer = asking.answer
       }
+      // Enter says yes, but not where the yes destroys something.
+      face.answer = viewState.question?.answer ?? (face.isConfirmDanger ? .keep : .yes)
     }
     face.actions = shownActions(viewState)
     face.focus = viewState.focus
@@ -964,12 +968,7 @@ extension SearchPanelControl {
       case .close:
         answer(false, &state)
         return .handled
-      case .answer(let answer):
-        if state.program.asking?.answer != nil {
-          state.program.asking?.answer = answer
-        }
-        return .handled
-      case .action, .confirm: break
+      case .action, .answer, .confirm: break
       default: return .handled
       }
     }
@@ -1009,7 +1008,9 @@ extension SearchPanelControl {
       answer(isOK, &state)
     case .fold(let id):
       fold(id, &state)
-    case .answer, .focus, .hold:
+    case .answer(let answer):
+      state.question?.answer = answer
+    case .focus, .hold:
       break
     case .move(let rows):
       move(by: rows, &state)
@@ -1099,9 +1100,7 @@ extension SearchPanelControl {
     }
   }
 
-  private func perform(
-    _ id: String, byEnter: Bool = false, _ state: inout SearchPanelViewState
-  ) {
+  private func perform(_ id: String, _ state: inout SearchPanelViewState) {
     // A program is asked about the row the keys are on, which may not be drawn yet.
     let actions = program == nil ? shownActions(state) : actions
     guard let action = actions.first(where: { $0.id == id }),
@@ -1113,7 +1112,7 @@ extension SearchPanelControl {
       state.program.asking = nil
       state.question = nil
     }
-    if ask(id, byEnter: byEnter, &state) {
+    if ask(id, &state) {
       return
     }
     state.isClosed = action.closes
@@ -1429,8 +1428,7 @@ extension SearchPanelControl {
 
   /// Does what the row `id` of the menu of `kind` stands for.
   private func chooseInMenu(
-    _ id: String, of kind: SearchPanelMenu.Kind, byEnter: Bool,
-    _ state: inout SearchPanelViewState
+    _ id: String, of kind: SearchPanelMenu.Kind, _ state: inout SearchPanelViewState
   ) {
     guard kind != .tabs else {
       choose(.tab(id), &state)
@@ -1440,7 +1438,7 @@ extension SearchPanelControl {
     case .scope(let scope): choose(.scope(scope), &state)
     case .tab(let tab): choose(.tab(tab), &state)
     case .chip(let chip): choose(.toggle(chip), &state)
-    case .action(let action): perform(action, byEnter: byEnter, &state)
+    case .action(let action): perform(action, &state)
     case nil: break
     }
   }
@@ -1453,12 +1451,7 @@ extension SearchPanelControl {
       return .ignored
     }
     let choices = menuChoices(menu, state)
-    var menuEvent = OwnedMenuEvent(event)
-    let isByEnter = event.name == SearchPanelMenu.enterName
-    if isByEnter, case .string(let id)? = event.value {
-      menuEvent = .select(id)
-    }
-    switch menuEvent {
+    switch OwnedMenuEvent(event) {
     case .consume?:
       return .handled
     case .move(let step)?:
@@ -1468,7 +1461,7 @@ extension SearchPanelControl {
     case .select(let id)?:
       state.menu = nil
       reportStandIn(&state)
-      chooseInMenu(id, of: menu.kind, byEnter: isByEnter, &state)
+      chooseInMenu(id, of: menu.kind, &state)
       return .handled
     case .more?, .toggle?, nil:
       if event.name == "page", case .integer(let rows)? = event.value {

@@ -1,13 +1,24 @@
----
-type: guide
-description: 'How an app colours its code with a real grammar: a SyntaxHighlighter built on Tree-sitter, the versions that work together, and how to add a language.'
----
-
 # Highlighting code
 
-`Code`, `Diff`, and the code blocks of `MarkdownView` draw source code in the colours of the theme, but Tessera ships no grammar. An app chooses what reads its languages and installs it as a `SyntaxHighlighter`. This guide builds one for Python on [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), the parser many editors use.
+Color code with a highlighter of your own, or with a Tree-sitter grammar.
 
-These views are still `@_spi(Kinds)`, so the import below needs that attribute.
+## Overview
+
+``Code`` draws source code in the colors of the theme,
+but Tessera ships no grammar. A program chooses what reads its languages and installs it as a
+``SyntaxHighlighter``.
+
+## Start small
+
+A highlighter is a value with one method. It is given a source and the name of its language, and returns a ``SyntaxToken`` for each part to color: a range of UTF-8 offsets into the whole source, and a ``SyntaxRole``. What no token covers is plain. This one knows enough Swift for a short program:
+
+![Eight lines of Swift with its comment, keywords, types, calls, and string each in a color.](codeblock-install)
+
+@Snippet(path: "tessera/Snippets/TesseraWidgets/CodeViews", slice: "highlighter")
+
+@Snippet(path: "tessera/Snippets/TesseraWidgets/CodeViews", slice: "install")
+
+For more than a few words of one language, use a real grammar. The rest of this page builds a highlighter for Python on [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), the parser many editors use.
 
 ## Add the packages
 
@@ -30,12 +41,12 @@ Two details matter here:
 
 ## Write the highlighter
 
-A highlighter is asked for the tokens of a source and returns ranges, each with a role. The theme decides what colour a role has.
+A highlighter is asked for the tokens of a source and returns ranges, each with a role. The theme decides what color a role has.
 
 ```swift
 import Foundation
 import SwiftTreeSitter
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import TreeSitterPython
 
 struct PythonHighlighter: SyntaxHighlighter {
@@ -69,7 +80,7 @@ struct PythonHighlighter: SyntaxHighlighter {
 }
 ```
 
-- **Offsets are UTF-8.** `SwiftTreeSitter` gives UTF-16 ranges. Without the conversion, every colour after an `é` or an emoji is out of place.
+- **Offsets are UTF-8.** `SwiftTreeSitter` gives UTF-16 ranges. Without the conversion, every color after an `é` or an emoji is out of place.
 - **Tokens can overlap.** Tree-sitter often names one word twice, first as a variable and then as a function. The later of two equal ranges wins, and a token inside another is drawn on top, so the result needs no cleaning.
 - **An unknown language has no tokens.** Its code is drawn plain.
 
@@ -102,14 +113,12 @@ Put the highlighter on any view. All code inside that view uses it:
 ```swift
 VStack(spacing: 1) {
   Code(source).language("python")
-  Diff(patch)
+  Code(script).path("Tools/feed.py")
 }
 .syntaxHighlighter(PythonHighlighter())
 ```
 
-The language is the one given with `language(_:)`, or else the extension of the file's path. A diff takes its path from its own header, so `Diff` above needs no language. That is why the highlighter accepts both `py` and `python`.
-
-A diff holds only parts of a file. Tree-sitter reads incomplete code, so those parts are coloured too, though a part that starts inside a long string can be read wrongly.
+The language is the one given with `language(_:)`, or else the extension of the file's path, so the second view asks for `py`. That is why the highlighter accepts both `py` and `python`.
 
 ## Add a language
 
@@ -124,4 +133,15 @@ Before you settle on a grammar's version, build your app with it: other grammars
 
 ## How often it runs
 
-Tessera asks again only when the source, the language, or the highlighter changes. It compares highlighters with `==`, so one with settings should hold them as properties: a changed setting then colours the code anew.
+Tessera calls ``SyntaxHighlighter/tokens(for:language:)`` synchronously, on the main actor, with the whole source. The interface waits until it returns, so a slow grammar over a long source is felt as a freeze.
+
+Each view that shows code asks for itself and keeps the answer. It asks again when its source, its language, or the highlighter changes, and when it comes back after being removed. Tessera compares highlighters with `==`, so one with settings should hold them as properties: a changed setting then colors the code anew. A highlighter that is slow should keep a cache of its own, keyed by the source and the language.
+
+## Topics
+
+### Writing a highlighter
+
+- ``SyntaxHighlighter``
+- ``SyntaxToken``
+- ``SyntaxRole``
+- ``TesseraCore/View/syntaxHighlighter(_:)``

@@ -158,7 +158,7 @@ extension SecondDraftApp {
         }
       }
       if let rows {
-        ANSIText(printed.lines.joined(separator: "\n")).follow()
+        ANSIText(printed.lines.joined(separator: "\n")).followsEnd()
           .frame(height: max(rows - 1, 1))
       } else {
         ANSIText(printed.lines.joined(separator: "\n"))

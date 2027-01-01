@@ -1,7 +1,7 @@
 import TesseraCore
 
-/// A run of lines of a code block drawn as one row.
-@_spi(Kinds) public struct CodeFold: Equatable, PropValue, Sendable {
+/// Lines of a ``Code`` that start folded to one row, which a reader opens and closes.
+public struct CodeFold: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -9,17 +9,17 @@ import TesseraCore
   }
 
   /// The first line, as the gutter numbers it.
-  public var from: Int
+  package var from: Int
   /// The last line.
-  public var to: Int
-  /// The row's label.
-  public var label: String?
-  /// The note after the row's label.
-  public var note: Spans?
-  /// The tone that tints the row.
-  public var tone: Tone?
-  /// Whether the fold starts open, when given.
-  public var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var to: Int
+  package var label: String?
+  @_spi(Kinds) public var note: Spans?
+  package var tone: Tone?
+  // swiftlint:disable:next discouraged_optional_boolean
+  @_spi(Kinds) public var isOpen: Bool?
+
+  /// The lines folded, in the gutter's numbering.
+  public var lines: ClosedRange<Int> { from...to }
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["from": .integer(from), "to": .integer(to)]
@@ -30,34 +30,33 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// The lines `from` to `to`, in the gutter's numbering, folded to one row. The row reads
-  /// `label`, with a sparkline of the lines' marks and then `note`, tinted by `tone`. A
-  /// fold that overlaps an earlier one or falls outside the text is dropped.
+  /// A fold of `lines`, in the gutter's numbering. Its row says `label`, or names the
+  /// lines without one, then `note`, and `tone` tints it.
+  /// A fold that starts inside an earlier one, or outside the text, is not used.
   public init(
-    from: Int,
-    to: Int,
+    _ lines: ClosedRange<Int>,
     label: String? = nil,
     note: (any SpansConvertible)? = nil,
     tone: Tone? = nil
   ) {
-    self.from = from
-    self.to = to
+    self.from = lines.lowerBound
+    self.to = lines.upperBound
     self.label = label
     self.note = note?.spans
     self.tone = tone
   }
 
-  /// This fold open or folded. The program's choice is followed whenever it changes;
-  /// without one the fold starts folded.
-  public func open(_ open: Bool = true) -> Self {
+  /// This fold open, or folded. A fold starts folded without this. A reader opens and closes
+  /// it; a changed value here is followed.
+  public func expanded(_ isExpanded: Bool = true) -> Self {
     var copy = self
-    copy.isOpen = open
+    copy.isOpen = isExpanded
     return copy
   }
 }
 
-/// A marked line of a code block.
-@_spi(Kinds) public struct CodeMark: Hashable, PropValue, Sendable {
+/// A marked line of a ``Code``.
+public struct CodeMark: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -65,22 +64,21 @@ import TesseraCore
   }
 
   /// The line, as the gutter numbers it.
-  public var line: Int
-  /// Its tone.
-  public var tone: Tone?
-  /// Its score, from zero to one.
-  public var heat: Double?
-  /// The scores that wash the row from left to right.
-  public var wash: [Double]
-  /// The byte ranges of the line it marks.
-  public var ranges: [Range<Int>]
+  @_spi(Kinds) public var line: Int
+  @_spi(Kinds) public var tone: Tone?
+  /// Scores from zero to one that a host tints the row by: one tints the whole row,
+  /// several are spread from left to right. Cells draw neither.
+  @_spi(Kinds) public var heat: [Double] = []
+  @_spi(Kinds) public var ranges: [Range<Int>]
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["line": .integer(line)]
     fields["tone"] = tone?.descriptionValue
-    fields["heat"] = heat.map(DescriptionValue.number)
-    if !wash.isEmpty {
-      fields["wash"] = .list(wash.map(DescriptionValue.number))
+    // Over the wire one score is `heat`, and several are a `wash`.
+    if heat.count == 1 {
+      fields["heat"] = .number(heat[0])
+    } else if !heat.isEmpty {
+      fields["wash"] = .list(heat.map(DescriptionValue.number))
     }
     if !ranges.isEmpty {
       fields["ranges"] = .list(
@@ -88,45 +86,41 @@ import TesseraCore
           .record([
             "lowerBound": .integer($0.lowerBound), "upperBound": .integer($0.upperBound),
           ])
-        }
-      )
+        })
     }
     return .record(fields)
   }
 
-  /// Marks line `line`, using the numbers the gutter shows. `tone` colors a bar and the
-  /// line's number; a mark given no `tone`, `heat` or `wash` takes the accent. `heat`, from
-  /// 0 to 1, tints the whole row on a ramp: nothing at 0, then amber through to a strong
-  /// red. `wash` holds several such values and spreads them across the row from start to
-  /// end. Either tint takes the place of the tone's. `ranges` picks out stretches of the
-  /// line by UTF-8 byte offset, with the upper bound excluded.
-  public init(
-    line: Int,
-    tone: Tone? = nil,
-    heat: Double? = nil,
-    wash: [Double] = [],
-    ranges: [Range<Int>] = []
-  ) {
+  /// Marks line `line`, in the gutter's numbering, with a bar and a number in the color of
+  /// `tone`, the accent without one. `ranges` picks out stretches of the line by their UTF-8
+  /// byte offsets in it, as ``SyntaxToken`` counts, the upper bound left out.
+  public init(line: Int, tone: Tone? = nil, ranges: [Range<Int>] = []) {
     self.line = line
     self.tone = tone
-    self.heat = heat
-    self.wash = wash
     self.ranges = ranges
+  }
+
+  /// A mark with the tint of its row, for a host that sends one: see ``heat``.
+  @_spi(Kinds) public init(
+    line: Int, tone: Tone? = nil, heat: [Double], ranges: [Range<Int>] = []
+  ) {
+    self.init(line: line, tone: tone, ranges: ranges)
+    self.heat = heat
   }
 }
 
 /// A hunk of a diff given directly.
-@_spi(Kinds) public struct DiffHunk: Hashable, PropValue, Sendable {
+public struct DiffHunk: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["lines", "newStart", "oldStart"] }
 
   /// The first old line's number.
-  public var oldStart: Int?
+  @_spi(Kinds) public var oldStart: Int?
   /// The first new line's number.
-  public var newStart: Int?
+  @_spi(Kinds) public var newStart: Int?
   /// The hunk's lines.
-  public var lines: [String]
+  @_spi(Kinds) public var lines: [String]
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
@@ -139,8 +133,14 @@ import TesseraCore
 
   /// A hunk made of `lines`. The first character of each says what it is: `+` added, `-`
   /// removed, a space unchanged. Anything else, including an empty string, counts as
-  /// unchanged, except a leading backslash, which drops the line. Numbering begins at
-  /// `oldStart` and `newStart`, or at 1.
+  /// unchanged, except a leading backslash, which drops the line. A line break at the end
+  /// of an entry ends it, and what follows a break inside one is a further line of the
+  /// same kind.
+  ///
+  /// `oldStart` and `newStart` mean what they do after `@@` in the unified format, so
+  /// numbers from a patch's header work unchanged: each is the number of the side's first
+  /// line, or, for a side with no lines, of the line before the change, 0 at the start of
+  /// the file. Without one, the hunk starts at the top of the file.
   public init(oldStart: Int? = nil, newStart: Int? = nil, lines: [String]) {
     self.oldStart = oldStart
     self.newStart = newStart
@@ -160,7 +160,7 @@ import TesseraCore
 }
 
 /// What the text of a ``DocumentView`` is written in.
-@_spi(Kinds) public struct DocumentFormat: Hashable, PropValue, Sendable {
+public struct DocumentFormat: Hashable, PropValue, Sendable {
   /// Markdown, drawn as what it marks up. A document reads its text so unless the program
   /// names another format.
   public static let markdown = Self(name: "markdown")
@@ -202,7 +202,7 @@ import TesseraCore
 }
 
 /// A comment drawn in a document's margin, anchored to a quote of its source.
-@_spi(Kinds) public struct DocumentMarginComment: Hashable, PropValue, Sendable {
+public struct DocumentComment: Hashable, Identifiable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["at", "id", "note", "quote"] }
@@ -211,11 +211,13 @@ import TesseraCore
   public let id: String
   /// The commented source text.
   public let quote: String
-  /// The UTF-16 offset of the quote's first character in the source, when known. For a
-  /// quote that is not in the source, where the comment stands without its words.
+  /// The UTF-16 offset of the quote's first character in the source, when known. The comment
+  /// is on the occurrence of the quote nearest to it, and on the first without it. An edit of
+  /// the source does not move it. For a quote that is not in the source, it is where the
+  /// comment stands without its words.
   public let at: Int?
   /// The comment's note.
-  public let note: String
+  public var note: String
 
   package var descriptionValue: DescriptionValue {
     var described: [String: DescriptionValue] = [
@@ -285,6 +287,16 @@ public enum TextMeasure: NamedOption {
     self.lines = lines
     self.open = open
   }
+}
+
+/// What a view of lines does with a line too long for its width.
+public enum LongLines: Sendable {
+  /// The line ends at the edge.
+  case cut
+  /// The lines scroll sideways, over a bar that says how far.
+  case scroll
+  /// The line goes on onto the rows below.
+  case wrap
 }
 
 /// How a text breaks into lines.

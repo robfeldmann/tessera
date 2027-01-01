@@ -42,7 +42,6 @@ extension EnvironmentValues {
 extension View {
   /// Sets the width of a tab in the code of this view: a tab goes to the next multiple of
   /// `cells`, counted from the start of its line. Two is the default.
-  @_spi(Kinds)
   public func codeTabWidth(_ cells: Int) -> some View {
     codeTabWidth { _ in cells }
   }
@@ -54,7 +53,6 @@ extension View {
   /// ContentView()
   ///   .codeTabWidth { $0 == "fish" ? 4 : 2 }
   /// ```
-  @_spi(Kinds)
   public func codeTabWidth(_ cells: @escaping @Sendable (_ language: String?) -> Int)
     -> some View
   {
@@ -64,7 +62,6 @@ extension View {
   /// Colours the code of this view with `highlighter`.
   ///
   /// Code that names no language, and code under no highlighter, stays plain.
-  @_spi(Kinds)
   public func syntaxHighlighter(_ highlighter: some SyntaxHighlighter) -> some View {
     environment(\.syntaxHighlighter, highlighter)
   }

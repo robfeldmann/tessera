@@ -1,13 +1,13 @@
 @_spi(Kinds) import TesseraCore
 
-/// A document the user reads, selects, edits in place and comments on (`doc`), drawn with a
-/// margin for comments. Its text is omp's dialect of Markdown, drawn rich, or plain text
-/// where the program names that ``DocumentFormat``.
+/// A page of text that a person reads and comments on, or edits in place (`doc`): Markdown in
+/// omp's dialect drawn rich, or plain text, with a margin for comments.
 ///
-/// The kind is the wire's own, outside the reference's pages. The source is the program's:
-/// the surface reports an edit with the whole new source, and the program keeps it by
-/// setting it as the text again, which a document ignores when it equals its own source.
-@_spi(Kinds) public struct DocumentView: InteractiveKind, SizeAwareView, StyledView {
+/// ``init(_:format:)`` shows a text to read, and ``onComment(_:)`` lets the reader write
+/// comments on its words. ``init(text:format:)`` edits the text of a binding: a double click,
+/// or Enter at a word, starts editing there, and Escape or a press outside ends it. A document
+/// with no text draws nothing. For Markdown that is only shown, use ``MarkdownView``.
+public struct DocumentView: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "doc" }
 
   package static var cells: KindCells { .drawn }
@@ -27,25 +27,28 @@
   @TaskLocal package static var onLayout: (@Sendable () -> Void)?
 
   /// The source; a document with none is empty.
-  public var text: String?
+  @_spi(Kinds) public var text: String?
   /// What ``text`` is written in.
-  public var format: DocumentFormat
-  /// Whether a double click, or Enter at a word, enters the document for editing in place.
-  public var isEditable = false
-  /// Whether selected words offer a Comment button and a comment opens for writing.
-  public var isCommentable = false
+  @_spi(Kinds) public var format: DocumentFormat
+  /// Whether a double click, or Enter at a word, enters the document for editing in place,
+  /// as a binding makes it.
+  @_spi(Kinds) public var isEditable = false
+  /// Whether selected words offer a Comment button and a comment opens for writing, as
+  /// ``onComment(_:)`` sets.
+  @_spi(Kinds) public var isCommentable = false
   /// The comments drawn in the margin.
-  public var comments: [DocumentMarginComment] = []
+  @_spi(Kinds) public var comments: [DocumentComment] = []
   /// The heading to scroll to the top.
-  public var jump: DocumentHeadingJump?
+  @_spi(Kinds) public var jump: DocumentHeadingJump?
   /// Whether a reader who comes to the document is at its last word, and not at the first in
   /// view.
   private(set) var isStartingAtEnd = false
   /// The notes the program holds that are written and not saved.
-  private(set) var unsavedNotes: [DocumentUnsavedNote] = []
+  private(set) var commentDrafts: [DocumentCommentDraft] = []
 
-  private var unsavedNotesBinding: Binding<[DocumentUnsavedNote]>?
+  private var commentDraftsBinding: Binding<[DocumentCommentDraft]>?
   private var onChange: ((String) -> Void)?
+  private var textBinding: Binding<String>?
   private var onComment: ((DocumentCommentTarget, String) -> Void)?
   private var onEditing: ((Bool) -> Void)?
   private var onUncomment: ((String) -> Void)?
@@ -69,30 +72,41 @@
     }
   }
 
+  /// The text of the program's binding as it is now, so that an edit it refused or changed
+  /// shows as the program has it; `nil` for a document without one.
+  var boundText: String? { textBinding?.wrappedValue }
+
+  /// Whether the program hears that a comment is deleted.
+  var hearsDeletion: Bool { onUncomment != nil }
+
   /// The format a description states: none for Markdown, which a description without one
   /// means.
   private var statedFormat: DocumentFormat? {
     format == .markdown ? nil : format
   }
 
-  /// A document of the source `text`, written in `format`.
-  public init(_ text: String? = nil, format: DocumentFormat = .markdown) {
+  /// A document to read, of the source `text` written in `format`.
+  public init(_ text: String, format: DocumentFormat = .markdown) {
     self.text = text
     self.format = format
   }
 
-  /// A document that edits the text of `binding`, written in `format`. It can be entered
-  /// for editing, as after ``edit(_:)``, unless the binding is constant.
-  public init(text binding: Binding<String>, format: DocumentFormat = .markdown) {
-    self.init(binding.wrappedValue, format: format)
-    isEditable = !binding.isConstant
-    onChange = binding.isConstant ? nil : { binding.wrappedValue = $0 }
+  /// A document with no text, for a host that states it afterwards.
+  @_spi(Kinds) public init() {
+    format = .markdown
   }
 
-  /// This document, or not, entered into for editing in place by a double click or by Enter
-  /// at a word; Escape or a press outside leaves it.
-  public func edit(_ edit: Bool = true) -> Self {
-    setting(\.isEditable, edit)
+  /// A document that edits the text of `binding`, written in `format`. A double click, or
+  /// Enter at a word, enters it for editing in place, and Escape or a press outside leaves
+  /// it. A document with a constant binding is only read.
+  ///
+  /// The document shows what the binding holds, so the binding must hold a new text as soon
+  /// as it is set.
+  public init(text binding: Binding<String>, format: DocumentFormat = .markdown) {
+    self.init(binding.wrappedValue, format: format)
+    textBinding = binding
+    isEditable = !binding.isConstant
+    onChange = binding.isConstant ? nil : { binding.wrappedValue = $0 }
   }
 
   /// This document, or not, starting at its end: a reader who comes to it with the keyboard is
@@ -102,20 +116,14 @@
     setting(\.isStartingAtEnd, startsAtEnd)
   }
 
-  /// This document, or not, offering a Comment button for the words the reader selects, and
-  /// opening a comment for writing.
-  public func comment(_ comment: Bool = true) -> Self {
-    setting(\.isCommentable, comment)
-  }
-
   /// This document with `comments` drawn in its margin.
-  public func comments(_ comments: [DocumentMarginComment]) -> Self {
+  public func comments(_ comments: [DocumentComment]) -> Self {
     setting(\.comments, comments)
   }
 
   /// This document scrolled so the heading `jump` names sits at its top; each new request
   /// number scrolls again.
-  public func jump(_ jump: DocumentHeadingJump) -> Self {
+  package func jump(_ jump: DocumentHeadingJump) -> Self {
     setting(\.jump, jump)
   }
 
@@ -125,19 +133,20 @@
   ///
   /// The document sets `notes` with every edit of a note. Escape closes a note and leaves its
   /// text there; the note goes when it is saved or deleted, or when its text is empty. A
-  /// program that sets another value opens the note that says it is open, with that text, and
-  /// closes the others.
-  public func unsavedNotes(_ notes: Binding<[DocumentUnsavedNote]>) -> Self {
+  /// note whose words or comment the document does not have stays in `notes`, and is shown
+  /// once they are there. A program that sets another value opens the note that says it is
+  /// open, with that text, and closes the others.
+  public func commentDrafts(_ notes: Binding<[DocumentCommentDraft]>) -> Self {
     var copy = self
-    copy.unsavedNotes = notes.wrappedValue
-    copy.unsavedNotesBinding = notes
+    copy.commentDrafts = notes.wrappedValue
+    copy.commentDraftsBinding = notes
     return copy
   }
 
   /// This document calling `action` with its whole new source while a reader edits it, and
-  /// when the editing ends, after the binding is written when it has one. Without a binding
-  /// the program keeps the edit by setting the source as the text.
-  public func onChange(_ action: @escaping (_ source: String) -> Void) -> Self {
+  /// when the editing ends, after the binding is written when it has one. For a host that
+  /// keeps the source itself and has no binding.
+  package func onChange(_ action: @escaping (_ source: String) -> Void) -> Self {
     let write = onChange
     return setting(\.onChange) {
       write?($0)
@@ -145,21 +154,27 @@
     }
   }
 
-  /// This document calling `action` when a reader saves a note, with what the note is on
-  /// and the note.
+  /// This document with comments to write, calling `action` when a reader saves a note,
+  /// with what the note is on and the note. With no `action` there are none to write.
+  ///
+  /// Selected words offer a Comment button, and a comment in the margin opens for writing.
   public func onComment(
-    _ action: @escaping (_ target: DocumentCommentTarget, _ note: String) -> Void
+    _ action: ((_ target: DocumentCommentTarget, _ note: String) -> Void)?
   ) -> Self {
-    setting(\.onComment, action)
+    var copy = setting(\.onComment, action)
+    copy.isCommentable = action != nil
+    return copy
   }
 
-  /// This document calling `action` with a comment's id when a reader deletes it.
-  public func onUncomment(_ action: @escaping (_ id: String) -> Void) -> Self {
+  /// This document calling `action` with a comment's id when a reader deletes it. Without
+  /// it an open comment has no Delete, and an emptied note leaves the comment as it was. With
+  /// it and no ``onComment(_:)``, a comment opens with a Delete and its note takes no typing.
+  public func onDeleteComment(_ action: ((_ id: String) -> Void)?) -> Self {
     setting(\.onUncomment, action)
   }
 
   /// This document calling `action` when in-place editing starts or ends.
-  public func onEditing(_ action: @escaping (_ isEditing: Bool) -> Void) -> Self {
+  public func onEditingChanged(_ action: @escaping (_ isEditing: Bool) -> Void) -> Self {
     setting(\.onEditing, action)
   }
 
@@ -178,15 +193,15 @@
   }
 
   /// Whether the program keeps the unsaved notes and does not know them as they are.
-  func owesUnsavedNotes(of state: DocumentState) -> Bool {
-    unsavedNotesBinding != nil && state.owesUnsavedNotes
+  func owesCommentDrafts(of state: DocumentState) -> Bool {
+    commentDraftsBinding != nil && state.owesCommentDrafts
   }
 
   /// Hands the program the unsaved notes, when they are others than it knows of.
-  func tellUnsavedNotes(of state: inout DocumentState) {
-    if owesUnsavedNotes(of: state) {
-      state.tellUnsavedNotes()
-      unsavedNotesBinding?.wrappedValue = state.unsavedNotes
+  func tellCommentDrafts(of state: inout DocumentState) {
+    if owesCommentDrafts(of: state) {
+      state.tellCommentDrafts()
+      commentDraftsBinding?.wrappedValue = state.commentDrafts
     }
   }
 
@@ -236,7 +251,7 @@
 }
 
 /// A note written in a ``DocumentView`` and not saved.
-@_spi(Kinds) public struct DocumentUnsavedNote: Hashable, Sendable {
+public struct DocumentCommentDraft: Hashable, Sendable {
   /// What the note is on.
   public var target: DocumentCommentTarget
   /// The text as it was last written.
@@ -253,10 +268,11 @@
 }
 
 /// What a note saved in a ``DocumentView`` is on.
-@_spi(Kinds) public enum DocumentCommentTarget: Hashable, Sendable {
+public enum DocumentCommentTarget: Hashable, Sendable {
   /// The note of the comment with this id, rewritten.
   case comment(String)
-  /// A new comment on these words, which start at `at` of the source, in UTF-16 units.
+  /// A new comment on these words, as the source writes them, which start `at` of the source
+  /// in UTF-16 units. A ``DocumentComment`` of the same words and `at` is on them again.
   case quote(String, at: Int)
 }
 

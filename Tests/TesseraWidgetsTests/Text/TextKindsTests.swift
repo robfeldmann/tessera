@@ -118,36 +118,33 @@ private var samples: [any View] {
     Code("let x = 1")
       .language("swift")
       .path("Sources/App/main.swift")
-      .numbers()
-      .start(10)
-      .nums([10, 11])
+      .lineNumbers([10, 11])
       .marks([
-        CodeMark(line: 10, tone: .error, heat: 0.5, wash: [0.1, 0.9], ranges: [0..<3])
+        CodeMark(line: 10, tone: .error, heat: [0.1, 0.9], ranges: [0..<3])
       ])
-      .wrap()
+      .longLines(.wrap)
       .preview(lines: 5)
       .folds([
-        CodeFold(from: 1, to: 3, label: "imports", note: "3 lines", tone: .muted).open()
+        CodeFold(1...3, label: "imports", note: "3 lines", tone: .muted).expanded()
       ])
       .overview()
-      .scrollsSideways(false)
       .copyable()
       .top(.constant(11)),
+    Code("").lineNumbers(from: 10).longLines(.cut),
     Diff("@@ -1 +1 @@\n-a\n+b")
       .path("a.swift")
       .language("swift")
-      .mode(.split)
-      .wrap(false)
-      .scrollsSideways()
+      .sent(mode: .split)
+      .longLines(.cut)
       .copyable(),
     Diff(hunks: [DiffHunk(oldStart: 1, newStart: 2, lines: ["-a", "+b"])]),
-    ANSIText("\u{1B}[31mred\u{1B}[0m").cols(40).preview(lines: 3).follow(),
+    ANSIText("\u{1B}[31mred\u{1B}[0m").columns(40).preview(lines: 3).followsEnd(),
     DocumentView("# Plan")
-      .edit()
-      .comment()
+      .editable()
+      .commentable()
       .comments([
-        DocumentMarginComment(id: "c1", quote: "Plan", at: 2, note: "Rename it."),
-        DocumentMarginComment(id: "c2", quote: "Plan", note: "Cut it."),
+        DocumentComment(id: "c1", quote: "Plan", at: 2, note: "Rename it."),
+        DocumentComment(id: "c2", quote: "Plan", note: "Cut it."),
       ])
       .jump(DocumentHeadingJump(heading: 0, n: 1)),
     DocumentView("# Plan", format: .plainText),

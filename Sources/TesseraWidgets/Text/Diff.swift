@@ -3,19 +3,19 @@ import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// The changes between two versions of a text (`diff`), shown in one column or with old and
+/// The changes between two versions of a text, shown in one column or with old and
 /// new next to each other. Code is syntax colored, a changed line is filled, and within it
 /// the words that differ stand on a stronger fill.
 ///
-/// Long lines wrap, unless ``wrap(_:)`` turns that off: they then scroll sideways, over a bar
+/// Long lines wrap, unless ``longLines(_:)`` cuts them or has them scroll sideways, over a bar
 /// that says how far, and the two columns move together. With ``copyable(_:)`` a button puts
 /// the diff on the clipboard. The diff takes the focus while its lines can be moved, and
 /// whenever it can be copied, so `c` copies the diff that has the focus. Its Copy button
 /// then shows that focus, and Enter and Space press it when no other view and no
 /// `keyBinding` takes them.
 ///
-/// The file is not named anywhere: wrap the diff in a ``Card`` titled with it.
-@_spi(Kinds)
+/// ``TesseraCore/View/diffStyle(_:)`` picks the one column or the two. The file is not
+/// named anywhere: wrap the diff in a ``Card`` titled with it.
 public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "diff" }
 
@@ -35,24 +35,24 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// The unified diff.
-  public var text: String?
+  @_spi(Kinds) public var text: String?
   /// The hunks, given directly; they win over the text.
-  public var hunks: [DiffHunk] = []
+  @_spi(Kinds) public var hunks: [DiffHunk] = []
   /// The file the diff is of, whose name picks the grammar. It is not drawn.
-  public var path: String?
+  @_spi(Kinds) public var path: String?
   /// The grammar that highlights the diff, which wins over the path's.
-  public var language: String?
+  @_spi(Kinds) public var language: String?
   /// How the diff is laid out.
-  public var mode = DiffMode.auto
+  @_spi(Kinds) public var mode = DiffMode.auto
   /// Whether long lines wrap instead of leaving the edge.
-  public var wraps = true
+  @_spi(Kinds) public var wraps = true
   // swiftlint:disable discouraged_optional_boolean
   /// Whether lines too long for the width scroll sideways when they do not wrap; they do
   /// without a value.
-  public var scrollsSideways: Bool?
+  @_spi(Kinds) public var scrollsSideways: Bool?
   // swiftlint:enable discouraged_optional_boolean
   /// Whether a button puts the diff on the clipboard.
-  public var isCopyable = false
+  @_spi(Kinds) public var isCopyable = false
 
   package var viewState = DiffState()
   /// The words of the environment the view sits in.
@@ -63,20 +63,23 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   /// keys that scroll it.
   package var bodyReadsLaidOutSize: Bool { true }
 
+  /// Whether the button stands over the diff: there is something to copy.
+  package var hasCopyButton: Bool { isCopyable && hasCopyableText }
+
   /// With a button, what is in sight decides which of its keys act and whether the left
   /// edge shows the focus.
-  package var bodyReadsLaidOutSight: Bool { isCopyable }
+  package var bodyReadsLaidOutSight: Bool { hasCopyButton }
 
   /// Whether the button's row, the first, is out of sight.
   private var isButtonAway: Bool {
-    isCopyable
+    hasCopyButton
       && laidOut.map { $0.visible.size.rows == 0 || $0.visible.origin.row > 0 } ?? false
   }
 
   public var body: some View {
     EnvironmentReader { environment in
       VStack(alignment: .leading, spacing: 0) {
-        if isCopyable {
+        if hasCopyButton {
           HStack(spacing: 1) {
             Spacer()
             CopyButton(
@@ -93,7 +96,8 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
         DiffRows(
           diff: self, tabWidth: tabWidth(in: environment),
           isFocused: environment.isFocused,
-          isMarked: environment.isFocused && takesFocus && (!isCopyable || isButtonAway))
+          isMarked: environment.isFocused && takesFocus
+            && (!hasCopyButton || isButtonAway))
       }
     }
   }
@@ -121,21 +125,18 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
     setting(\.language, language)
   }
 
-  /// This diff laid out by `mode`.
-  public func mode(_ mode: DiffMode) -> Self {
-    setting(\.mode, mode)
-  }
-
-  /// This diff breaking its long lines onto the rows below, which it does, or not.
-  public func wrap(_ wrap: Bool = true) -> Self {
-    setting(\.wraps, wrap)
-  }
-
-  /// This diff letting a reader scroll lines too long for its width sideways, which it does
-  /// unless this says otherwise. Off, a long line is cut at the edge, and the diff takes
-  /// neither keys nor a row for the bar. Lines that wrap never scroll.
-  public func scrollsSideways(_ scrolls: Bool = true) -> Self {
-    setting(\.scrollsSideways, scrolls)
+  /// This diff doing `longLines` with a line too long for its width. Absent this, it
+  /// wraps.
+  public func longLines(_ longLines: LongLines) -> Self {
+    var copy = self
+    copy.wraps = longLines == .wrap
+    copy.scrollsSideways =
+      switch longLines {
+      case .cut: false
+      case .scroll: true
+      case .wrap: nil
+      }
+    return copy
   }
 
   /// This diff with a button over it that puts it on the clipboard, or not.
@@ -145,6 +146,10 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     wording = environment.wording
+    // A style that names no layout leaves the diff's own, which a host may have sent.
+    if let mode = environment.diffStyle.mode {
+      self.mode = mode
+    }
   }
 
   /// The width of a tab, which the language of the first file named decides.
@@ -163,7 +168,7 @@ extension Diff: _CopyableTextView {
   }
 
   package var hasCopyableText: Bool {
-    !hunks.isEmpty || text?.isEmpty == false
+    hunks.isEmpty ? text?.isEmpty == false : hunks.contains { !$0.lines.isEmpty }
   }
 }
 
@@ -210,7 +215,7 @@ extension Diff: _StaysUnderPress {}
 
 extension Diff {
   package var takesFocus: Bool {
-    isCopyable || viewState.sideways.canMove
+    hasCopyButton || viewState.sideways.canMove
   }
 
   package var pointerEvents: PointerInterest {
@@ -227,7 +232,7 @@ extension Diff {
       keys[index].isListed = true
       keys[index].priority = 510
     }
-    if isCopyable {
+    if hasCopyButton {
       // The legend lists `c` only while the button is out of sight.
       keys.append(
         KeyDeclaration(
@@ -260,7 +265,7 @@ extension Diff {
   package func receive(
     _ event: DescribedEvent, state: inout DiffState, asking host: inout HostRequests
   ) -> EventDisposition {
-    if event == Button.click, isCopyable {
+    if event == Button.click, hasCopyButton {
       host.copy(state.source)
       return .handled
     }
@@ -291,7 +296,7 @@ private struct DiffRows: Equatable, LeafView {
   ) -> TerminalSize {
     let size = diff.viewState.size(
       of: diff, highlighter: environment.syntaxHighlighter, tabWidth: tabWidth,
-      width: proposal.width)
+      charset: environment.charset, width: proposal.width)
     return TerminalSize(
       columns: size.columns, rows: min(size.rows, proposal.height ?? .max))
   }

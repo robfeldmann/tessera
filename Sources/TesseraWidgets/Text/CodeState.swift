@@ -225,6 +225,9 @@ package struct CodeState: Equatable, Sendable {
     previewLimit = code.preview.map(\.lines).flatMap { $0 > 0 ? $0 : nil }
     if previewLimit == nil {
       openedPreview = nil
+    } else if let binding = code.previewBinding {
+      // The program holds it, so a press it did not take leaves nothing behind.
+      openedPreview = Opening(sent: binding.wrappedValue)
     } else {
       var opening = openedPreview ?? Opening(sent: code.preview?.open)
       opening.take(code.preview?.open)
@@ -294,12 +297,34 @@ package struct CodeState: Equatable, Sendable {
     }
     let rows = asked.headerRows + asked.rowCount + (asked.hasBar ? 1 : 0)
     let scrolls = height.map { rows > $0 } ?? false
+    let folds = asked.widestFoldRow(wording: wording)
     // The preview's row is the last one, behind its mark and a space.
     let preview = asked.words(ofPreviewRow: asked.rowCount - 1, wording: wording)
     let natural =
-      max(asked.gutter + asked.longest, preview.map { cellWidth(of: $0) + 2 } ?? 0)
+      max(asked.gutter + asked.longest, folds, preview.map { cellWidth(of: $0) + 2 } ?? 0)
       + (scrolls ? 2 : 0)
     return TerminalSize(columns: width.map { min($0, natural) } ?? natural, rows: rows)
+  }
+}
+
+// MARK: - Width
+
+extension CodeState {
+  /// The cells the widest row of a fold asks for: its gutter, the mark where no number
+  /// column holds it, its label and its note.
+  fileprivate func widestFoldRow(wording: Wording) -> Int {
+    let limit = openedPreview?.isOpen == true ? nil : previewLimit
+    var widest = 0
+    for drawn in drawnFolds() where drawn.lines.lowerBound < limit ?? lineCount {
+      let fold = folds[drawn.given]
+      let label =
+        fold.label
+        ?? wording.code.lines(
+          number(of: drawn.lines.lowerBound), number(of: drawn.lines.upperBound - 1))
+      let note = fold.note.map { 2 + cellWidth(of: $0.plainText) } ?? 0
+      widest = max(widest, (showsNumbers ? 0 : 2) + cellWidth(of: label) + note)
+    }
+    return widest == 0 ? 0 : gutter + widest
   }
 }
 
@@ -568,7 +593,7 @@ extension CodeState {
 package enum CodeEvent: Equatable, Sendable {
   /// `onFold`: the program's fold, and whether it is open now.
   case fold(CodeFold, isOpen: Bool)
-  /// `onPreview`: whether the lines past the preview show now.
+  /// Whether the lines past the preview show now.
   case preview(isOpen: Bool)
 }
 
@@ -980,10 +1005,10 @@ extension CodeState {
     let beside = max(full - 2, min(full, 1))
     // A closed fold that holds every line past the preview leaves it nothing to show.
     let footer = limit.flatMap { limit -> Row? in
-      let isHeld = folds.contains {
-        !$0.isOpen && $0.lines.lowerBound < limit && $0.lines.upperBound == lineCount
-      }
-      return isHeld ? nil : isPreviewOpen ? .less : .more(lineCount - limit)
+      // A closed fold that crosses the limit stands for its lines past it.
+      let held = folds.last { !$0.isOpen && $0.lines.lowerBound < limit }
+      let hidden = lineCount - max(limit, held?.lines.upperBound ?? 0)
+      return hidden == 0 ? nil : isPreviewOpen ? .less : .more(hidden)
     }
     // Wrapped lines have no bar, and the rows of others do not depend on it.
     hasBar = false

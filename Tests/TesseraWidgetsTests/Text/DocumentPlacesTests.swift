@@ -6,15 +6,15 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 private func comment(at place: Int?, id: String = "a", quote: String = "tide")
-  -> DocumentMarginComment
+  -> DocumentComment
 {
-  DocumentMarginComment(id: id, quote: quote, at: place, note: "")
+  DocumentComment(id: id, quote: quote, at: place, note: "")
 }
 
-private func document(_ source: String, _ comments: [DocumentMarginComment])
+private func document(_ source: String, _ comments: [DocumentComment])
   -> DocumentView
 {
-  DocumentView(source).edit().comment().comments(comments)
+  DocumentView(source).editable().commentable().comments(comments)
 }
 
 extension DocumentState {
@@ -54,7 +54,7 @@ struct DocumentPlacesTests {
   private static let both = [comment(at: 0), comment(at: 9, id: "b")]
 
   private func editing(
-    _ source: String = source, _ comments: [DocumentMarginComment] = both,
+    _ source: String = source, _ comments: [DocumentComment] = both,
     at place: Int = 0
   ) -> DocumentState {
     var state = DocumentState()
@@ -65,7 +65,7 @@ struct DocumentPlacesTests {
 
   @Test(arguments: [[both[0]], [both[1]], both], [0, 2, 9])
   func `a deletion taken back puts each comment on its own words`(
-    comments: [DocumentMarginComment], from place: Int
+    comments: [DocumentComment], from place: Int
   ) {
     var state = editing(Self.source, comments, at: place)
     _ = state.send(.end, [.control, .shift])
@@ -391,7 +391,7 @@ struct DocumentPlacesTests {
   /// `xy` typed before `tide and tide`, whose second word has the comment, with the answer
   /// to `x` that gives these comments.
   private func late(
-    _ comments: [DocumentMarginComment], stated: [DocumentMarginComment] = [both[1]]
+    _ comments: [DocumentComment], stated: [DocumentComment] = [both[1]]
   )
     -> DocumentState
   {
@@ -848,7 +848,7 @@ struct DocumentPlacesRandomTests {
     var done: [Marked] = []
     /// The drafts the program has not looked at.
     var inbox: [String] = []
-    var comments: [DocumentMarginComment] = []
+    var comments: [DocumentComment] = []
     var added = 0
     var compared = 0
     var state = DocumentState()

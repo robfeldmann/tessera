@@ -6,7 +6,7 @@ import Testing
 struct DocumentCommentsTests {
   private let twice = "the tide and the tide"
 
-  private func anchored(_ comments: [DocumentMarginComment], in source: String)
+  private func anchored(_ comments: [DocumentComment], in source: String)
     -> [DocumentAnchoredComment]
   {
     var places = DocumentPlaces()
@@ -17,22 +17,21 @@ struct DocumentCommentsTests {
   }
 
   /// Where the words are of those that have theirs.
-  private func ranges(_ comments: [DocumentMarginComment], in source: String) -> [Range<
+  private func ranges(_ comments: [DocumentComment], in source: String) -> [Range<
     Int
   >] {
     anchored(comments, in: source).filter { !$0.isLost }.map(\.range)
   }
 
   /// Where the one comment stands, whose words are gone.
-  private func standIn(_ comment: DocumentMarginComment, in source: String) -> Range<Int>?
-  {
+  private func standIn(_ comment: DocumentComment, in source: String) -> Range<Int>? {
     anchored([comment], in: source).first(where: \.isLost)?.range
   }
 
   private func comment(_ quote: String, at: Int? = nil, id: String = "a")
-    -> DocumentMarginComment
+    -> DocumentComment
   {
-    DocumentMarginComment(id: id, quote: quote, at: at, note: "")
+    DocumentComment(id: id, quote: quote, at: at, note: "")
   }
 
   @Test
@@ -45,9 +44,9 @@ struct DocumentCommentsTests {
     #expect(ranges([comment("tide")], in: twice) == [4..<8])
   }
 
-  @Test(arguments: [-1, 5, 20, 21, 500])
-  func `a quote that is not at its place stands at the first`(at: Int) {
-    #expect(ranges([comment("tide", at: at)], in: twice) == [4..<8])
+  @Test(arguments: [(-1, 4), (5, 4), (20, 17), (21, 17), (500, 17)])
+  func `a quote that is not at its place stands at the nearest one`(at: Int, start: Int) {
+    #expect(ranges([comment("tide", at: at)], in: twice) == [start..<start + 4])
   }
 
   @Test

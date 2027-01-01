@@ -160,10 +160,12 @@ private struct DocumentDrawing {
             label, at: TerminalPosition(column: start, row: row), style: accent)
         }
         var status = TextEntryStatus()
-        status.isFocused = isFocused
+        // A note that only opens to be deleted takes no text, and has no caret.
+        let isWritable = state.document.isCommentable
+        status.isFocused = isFocused && isWritable
         draw(
           field.drawing(of: note.text), line: line, columns: field.columns,
-          on: TextEntryLook(status, in: environment),
+          on: TextEntryLook(status, in: environment), hasCaret: isWritable,
           at: TerminalPosition(column: column + field.lead, row: row), in: &region)
       }
     case .mark(let index, let line):
@@ -183,16 +185,19 @@ private struct DocumentDrawing {
 
   private func draw(
     _ field: TextEntryDrawing, line: Int, columns: Int, on look: TextEntryLook,
+    hasCaret: Bool = true,
     at origin: TerminalPosition, in region: inout RenderRegion
   ) {
     region.write(
       String(repeating: " ", count: columns), at: origin, style: look.blank)
-    draw(field, line: line, styles: look.text, at: origin, in: &region)
+    draw(
+      field, line: line, styles: look.text, hasCaret: hasCaret, at: origin, in: &region)
   }
 
   private func draw(
     _ field: TextEntryDrawing, line: Int, styles: TextEntryDrawing.Styles,
-    decorations: [TextEntryDrawing.Decoration] = [], at origin: TerminalPosition,
+    decorations: [TextEntryDrawing.Decoration] = [], hasCaret: Bool = true,
+    at origin: TerminalPosition,
     in region: inout RenderRegion
   ) {
     let runs = field.runs(
@@ -203,7 +208,7 @@ private struct DocumentDrawing {
         at: TerminalPosition(column: origin.column + run.column, row: origin.row),
         style: run.style)
     }
-    if let caret = field.caret, caret.row == line {
+    if hasCaret, let caret = field.caret, caret.row == line {
       region.requestCursor(
         at: TerminalPosition(column: origin.column + caret.column, row: origin.row))
     }
@@ -266,7 +271,8 @@ extension DocumentViewState {
       return []
     }
     return DocumentButton.places(
-      DocumentButton.note(note),
+      DocumentButton.note(
+        note, isCommentable: document.isCommentable, isDeletable: document.isDeletable),
       width: field.columns + field.lead - 2, in: environment)
   }
 }
