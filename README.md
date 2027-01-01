@@ -52,7 +52,7 @@ Start here — the DocC catalogs are the API reference and article home:
 
 - 🌐 [Hosted API documentation](https://robfeldmann.com/tessera/documentation/) — combined module reference and articles.
 
-- 📘 [**Tessera** DocC catalog](Sources/Tessera/Tessera.docc/Tessera.md) — umbrella API and module map.
+- 📘 [**Tessera** DocC catalog](Sources/TesseraDocs/TesseraDocs.docc/TesseraDocs.md) — the front page of the documentation, with a first app and the map of the modules.
 - 📗 [**TesseraTerminal** DocC catalog](Sources/TesseraTerminal/TesseraTerminal.docc/TesseraTerminal.md) — the terminal substrate, sessions, and [Modern Terminal Protocols](Sources/TesseraTerminal/TesseraTerminal.docc/Articles/Modern-Terminal-Protocols.md).
 - 🗺️ [Project status](docs/project-status.md) — maturity, roadmap, and documentation boundaries.
 - 🧭 [Project knowledge](docs/index.md) — the spec, plans, research, architecture decisions, the design catalog, and contributor guides, kept as an [IWE](https://iwe.md) workspace in `docs/`; `mise install` provides `iwe`, and `iwe find --fuzzy <terms>` from `docs/` is the fastest way in for contributors and agents alike.

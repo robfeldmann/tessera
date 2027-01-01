@@ -32,6 +32,15 @@ if ((memory_kb < 10 * 1024 * 1024)); then
   echo "docs: this machine has less than 10 GB of memory, so one compile job runs at a time"
   package_options+=(--jobs 1)
 fi
+docc_options=(
+  --disable-indexing
+  --warnings-as-errors
+  --enable-experimental-external-link-support
+  # Every overload of a name on one page, and a Markdown copy of each page for agents.
+  # `.spi.yml` asks Swift Package Index for the same.
+  --enable-experimental-overloaded-symbol-presentation
+  --enable-experimental-markdown-output
+)
 echo "▶ Building documentation for Tessera targets..."
 base_targets=(
   TesseraCore
@@ -62,9 +71,7 @@ swift package "${package_options[@]}" \
   --allow-writing-to-directory .build/doccarchives/targets \
   generate-documentation \
   "${target_args[@]}" \
-  --disable-indexing \
-  --warnings-as-errors \
-  --enable-experimental-external-link-support \
+  "${docc_options[@]}" \
   --output-path .build/doccarchives/targets
 dependency_args=()
 for archive in .build/doccarchives/targets/TesseraTerminal*.doccarchive; do
@@ -76,14 +83,12 @@ swift package "${package_options[@]}" \
   --allow-writing-to-directory .build/doccarchives/targets \
   generate-documentation \
   --target TesseraTerminal \
-  --disable-indexing \
-  --warnings-as-errors \
-  --enable-experimental-external-link-support \
+  "${docc_options[@]}" \
   "${dependency_args[@]}" \
   --output-path .build/doccarchives/targets/TesseraTerminal.doccarchive
 dependency_args=()
 for archive in .build/doccarchives/targets/*.doccarchive; do
-  if [[ "$archive" != *"/Tessera.doccarchive" ]]; then
+  if [[ "$archive" != *"/Tessera.doccarchive" && "$archive" != *"/TesseraDocs.doccarchive" ]]; then
     dependency_args+=(--dependency "$archive")
   fi
 done
@@ -91,8 +96,15 @@ swift package "${package_options[@]}" \
   --allow-writing-to-directory .build/doccarchives/targets \
   generate-documentation \
   --target Tessera \
-  --disable-indexing \
-  --warnings-as-errors \
-  --enable-experimental-external-link-support \
+  "${docc_options[@]}" \
   "${dependency_args[@]}" \
   --output-path .build/doccarchives/targets/Tessera.doccarchive
+# The front page links every module, so it comes last.
+swift package "${package_options[@]}" \
+  --allow-writing-to-directory .build/doccarchives/targets \
+  generate-documentation \
+  --target TesseraDocs \
+  "${docc_options[@]}" \
+  "${dependency_args[@]}" \
+  --dependency .build/doccarchives/targets/Tessera.doccarchive \
+  --output-path .build/doccarchives/targets/TesseraDocs.doccarchive

@@ -147,7 +147,7 @@ local versionTables = new Step {
       "README.md",
       "CONTRIBUTING.md",
       "docs/project-status.md",
-      "Sources/Tessera/Tessera.docc/Tessera.md",
+      "Sources/TesseraDocs/TesseraDocs.docc/TesseraDocs.md",
     )
   check = "python3 scripts/version_tables.py --check"
   fix = "python3 scripts/version_tables.py"

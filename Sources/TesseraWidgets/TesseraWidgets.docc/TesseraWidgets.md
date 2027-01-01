@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "widgets-icon", alt: "Octopus icon.")
     @PageImage(purpose: card, source: "widgets-card", alt: "Mosaic of an octopus with eight curling arms.")
+    @PageColor(orange)
 }
 
 Text, icons, badges, and cards, views that scroll, split, and navigate, a legend of keys, and views that follow the time.

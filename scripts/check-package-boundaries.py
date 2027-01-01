@@ -95,9 +95,12 @@ ALLOWED_PRODUCT_DEPENDENCIES: dict[str, frozenset[str]] = {
     for target in ALLOWED_DIRECT_DEPENDENCIES
 }
 # Targets nothing else imports, each beside the targets that may, such as its own tests.
+# `TesseraDocs` is the front page of the documentation: it has no code, and depends on a
+# module only to link its pages.
 LEAF_IMPORTERS: dict[str, frozenset[str]] = {
-    "TesseraLocales": frozenset({"TesseraLocalesTests"}),
-    "TesseraTern": frozenset({"TesseraTernTests"}),
+    "TesseraDocs": frozenset(),
+    "TesseraLocales": frozenset({"TesseraDocs", "TesseraLocalesTests"}),
+    "TesseraTern": frozenset({"TesseraDocs", "TesseraTernTests"}),
     "_KindCatalogue": frozenset({"TesseraTernTests", "_ReplayBench"}),
     "_ReplayBench": frozenset({"TesseraTernTests"}),
 }

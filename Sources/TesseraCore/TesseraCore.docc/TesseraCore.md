@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "core-icon", alt: "Nautilus icon.")
     @PageImage(purpose: card, source: "core-card", alt: "Mosaic of a nautilus with a chambered shell.")
+    @PageColor(orange)
 }
 
 The view protocol, text, and the types every other view is made with.

@@ -186,6 +186,7 @@ let AllTesseraTargetNames: Set<String> = [
   "TerminalTestProgram",
   "Tessera",
   "TesseraCore",
+  "TesseraDocs",
   "TesseraHarness",
   "TesseraLayout",
   "TesseraLocales",
@@ -333,6 +334,31 @@ package.targets.append(contentsOf: [
     ]
   ),
 ])
+
+// MARK: TesseraDocs
+
+// The front page of the documentation site. It is in no product, so no package that depends
+// on Tessera builds it.
+package.targets.append(
+  .target(
+    name: "TesseraDocs",
+    dependencies: [
+      Tessera,
+      TesseraCore,
+      TesseraHarness,
+      TesseraLayout,
+      TesseraLocales,
+      TesseraRuntime,
+      TesseraTerminal,
+      TesseraTerminalInMemory,
+      TesseraTerminalSnapshotSupport,
+      TesseraTerminalTestSupport,
+      TesseraTern,
+      TesseraTestSupport,
+      TesseraWidgets,
+    ]
+  )
+)
 
 // MARK: TesseraHarness
 

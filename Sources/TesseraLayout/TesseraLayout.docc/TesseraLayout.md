@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "layout-icon", alt: "Peacock icon.")
     @PageImage(purpose: card, source: "layout-card", alt: "Mosaic of a peacock with its tail fanned.")
+    @PageColor(orange)
 }
 
 Rows, columns, boxes, and other views that arrange views.

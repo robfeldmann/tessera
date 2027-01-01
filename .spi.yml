@@ -5,9 +5,33 @@ version: 1
 builder:
   configs:
     - platform: macos-spm
+      # Swift Build, the default from Swift 6.4, gives `Tessera` a second page of every symbol
+      # it re-exports (mise-tasks/docs/targets), and no parameter here selects the other one.
+      swift_version: "6.3"
       documentation_targets:
+        # The first is the page that /documentation leads to.
+        - TesseraDocs
         - Tessera
+        - TesseraCore
+        - TesseraLayout
+        - TesseraWidgets
+        - TesseraRuntime
+        - TesseraLocales
+        - TesseraHarness
+        - TesseraTestSupport
         - TesseraTerminal
+        - TesseraTerminalANSI
+        - TesseraTerminalBuffer
+        - TesseraTerminalCore
+        - TesseraTerminalInMemory
+        - TesseraTerminalInput
+        - TesseraTerminalIO
+        - TesseraTerminalRendering
+        - TesseraTerminalSnapshotSupport
+        - TesseraTerminalTestSupport
+        - TesseraTern
       custom_documentation_parameters:
         - "--enable-experimental-combined-documentation"
+        - "--enable-experimental-overloaded-symbol-presentation"
+        - "--enable-experimental-markdown-output"
     - platform: linux

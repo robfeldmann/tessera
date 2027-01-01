@@ -251,6 +251,29 @@ class PackageBoundaryTests(unittest.TestCase):
             ["Tessera -> TesseraLocales", "TesseraTernTests -> TesseraLocales"],
         )
 
+    def test_the_front_page_depends_on_any_module_and_nothing_depends_on_it(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        targets.append(
+            {
+                "name": "TesseraDocs",
+                "target_dependencies": ["Tessera", "TesseraLocales", "TesseraTern"],
+                "product_dependencies": [],
+            }
+        )
+        self.assertEqual(checker.check_package_boundaries(package), [])
+        targets.append(
+            {
+                "name": "TesseraDocsTests",
+                "target_dependencies": ["TesseraDocs"],
+                "product_dependencies": [],
+            }
+        )
+        self.assertEqual(
+            checker.check_package_boundaries(package), ["TesseraDocsTests -> TesseraDocs"]
+        )
+
     def test_the_emitter_takes_the_sdk_and_only_its_tests_import_it(self) -> None:
         package = self.valid_package()
         targets = package["targets"]
