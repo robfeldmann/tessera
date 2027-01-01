@@ -45,6 +45,16 @@ package struct TextRows: Equatable, LeafView {
   /// text that draws decoration, such as a disclosure mark, gives `""`.
   package var copiedText: String?
 
+  /// The cells of the content when it is one line of printable ASCII, whose characters take a
+  /// cell each, and `nil` for any other. In a row that fits them nothing wraps and nothing is
+  /// cut, so such a text is measured and drawn without looking at its characters.
+  private var plainCells: Int? {
+    let isPlain = content.utf8.withContiguousStorageIfAvailable { bytes in
+      bytes.allSatisfy { (0x20..<0x7F).contains($0) }
+    }
+    return isPlain == true ? content.utf8.count : nil
+  }
+
   /// The width of the longest run of cells the text never breaks inside while the run fits
   /// a row: what a text that may take several rows answers with when it is offered no width.
   private var longestWord: Int {
@@ -293,6 +303,9 @@ package struct TextRows: Equatable, LeafView {
     state: inout Void,
     environment: EnvironmentValues
   ) -> TerminalSize {
+    if let cells = plainCells, cells <= proposal.width ?? .max {
+      return TerminalSize(columns: cells, rows: 1)
+    }
     var widest = 0
     var rows = 0
     let rowBudget = Self.rowBudget(height: proposal.height, environment: environment)
@@ -325,6 +338,17 @@ package struct TextRows: Equatable, LeafView {
     var row = 0
     let inherited = environment.defaultStyle
     let size = region.bounds.size
+    if let cells = plainCells, cells <= size.columns {
+      var column = 0
+      for span in spans where !span.content.isEmpty {
+        region.write(
+          span.content, at: TerminalPosition(column: column, row: 0),
+          style: inherited.merging(span.resolvedStyle(in: environment.styleRoles)))
+        column += span.content.utf8.count
+      }
+      wrote(&region, 0, 0..<column)
+      return
+    }
     layOut(
       width: size.columns,
       rowBudget: Self.rowBudget(height: size.rows, environment: environment),
@@ -521,20 +545,30 @@ package struct TextRows: Equatable, LeafView {
     var spanEnd = spans.first?.content.utf8.count ?? 0
     var offset = 0
     var breaksBefore = false
-    var index = content.startIndex
 
-    while index < content.endIndex {
-      let character = content[index]
-      let next = content.index(after: index)
-      defer { index = next }
+    for step in CharacterSteps(content) {
       while offset >= spanEnd, span < spans.count - 1 {
         span += 1
         spanEnd += spans[span].content.utf8.count
       }
+      let keepsTogether = spans[span].form == .keycap
+      if let ascii = step.ascii {
+        offset += 1
+        let isSpace = ascii == 0x20
+        glyphs.append(
+          Glyph(
+            range: step.range, width: 1, span: span, isSpace: isSpace && !keepsTogether,
+            isIcon: spans[span].form == .icon && !isSpace, breaksBefore: breaksBefore))
+        breaksBefore = false
+        width += 1
+        continue
+      }
+
+      let character = content[step.range.lowerBound]
       offset += character.utf8.count
 
       if character.endsTextLine {
-        guard body(glyphs, width, next) else {
+        guard body(glyphs, width, step.range.upperBound) else {
           return
         }
         glyphs.removeAll(keepingCapacity: true)
@@ -543,14 +577,13 @@ package struct TextRows: Equatable, LeafView {
         continue
       }
 
-      let keepsTogether = spans[span].form == .keycap
       guard let glyphWidth = storedCellWidth(of: String(character)) else {
         breaksBefore = breaksBefore || (Self.isBreakingSpace(character) && !keepsTogether)
         continue
       }
       glyphs.append(
         Glyph(
-          range: index..<next, width: glyphWidth, span: span,
+          range: step.range, width: glyphWidth, span: span,
           isSpace: Self.isBreakingSpace(character) && !keepsTogether,
           isIcon: spans[span].form == .icon && !Self.isBreakingSpace(character),
           breaksBefore: breaksBefore))
