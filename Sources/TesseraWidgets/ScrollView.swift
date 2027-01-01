@@ -66,7 +66,7 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   package static var props: [KindProp<Self>] {
     [
       KindProp("variant", \.variant),
-      KindProp("stick", \.stickEnd),
+      KindProp("stick", \.followedEdge),
       KindProp("pinned", \.isPinned),
       KindProp("bar", \.bar),
       KindProp("spacing", \.spacing),
@@ -79,7 +79,7 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   private let offset: Binding<TerminalPosition>?
   private let content: Content
   /// The end kept in view while the content grows.
-  private(set) var stickEnd: ScrollEdge?
+  private(set) var followedEdge: ScrollEdge?
   /// For a view that follows its end: whether the program has it do so now. With `nil` the
   /// surface decides.
   private(set) var isPinned: Bool?  // swiftlint:disable:this discouraged_optional_boolean
@@ -88,8 +88,8 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   private(set) var spacing: ScrollSpacing?
   /// What the counts are called.
   private(set) var countNoun: ScrollNoun?
-  /// What notes the rows of the children, kept by the node; `nil` in a value no node holds.
-  package var viewState: ScrollColumnNotes?
+  /// What records the rows of the children, kept by the node; `nil` in a value no node holds.
+  package var viewState: ScrollColumnState?
   private var style = ScrollViewStyle.automatic
   /// When the environment asks the bar to show; `nil` where nothing asks.
   private(set) var bar: ScrollBar?
@@ -119,7 +119,7 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
 
   /// Where the view keeps its place, which only one that follows its end does.
   private var pin: ScrollPin? {
-    guard stickEnd == .end else {
+    guard followedEdge == .end else {
       return nil
     }
     return isPinned == false ? .start : .end
@@ -130,11 +130,11 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
     let viewport = ScrollViewport(
       axes, offset: offset,
       pane: ScrollPane(
-        fades: variant == .fade, sticks: stickEnd == .end, noun: countNoun,
+        fades: variant == .fade, follows: followedEdge == .end, noun: countNoun,
         mostRows: mostRows, isLimited: isLimited, wording: wording),
       keepingPlaceIn: ScrollColumn(
         content: Slot(FieldRows(content, gap: gap)), gap: gap, scrollPin: pin,
-        notes: viewState ?? ScrollColumnNotes()))
+        state: viewState ?? ScrollColumnState()))
     // The writer stands whether or not a pin is bound, so binding one keeps the identity,
     // and with it the offset and the state, of what is under it.
     return ScrollPinWriter(isPinned: pinnedBinding, content: viewport)
@@ -181,8 +181,8 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
     self.spacing = .rows(spacing)
   }
 
-  package func makeViewState() -> ScrollColumnNotes? {
-    ScrollColumnNotes()
+  package func makeViewState() -> ScrollColumnState? {
+    ScrollColumnState()
   }
 
   /// This view opened at its end and following it: the last row stays in sight as content
@@ -206,7 +206,7 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   /// this.
   public func followsEnd() -> Self {
     var view = self
-    view.stickEnd = .end
+    view.followedEdge = .end
     view.isPinned = nil
     view.pinnedBinding = nil
     return view
@@ -230,7 +230,7 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   /// Only rows are followed: a view that scrolls only sideways ignores this.
   public func followsEnd(_ isFollowing: Binding<Bool>) -> Self {
     var view = self
-    view.stickEnd = .end
+    view.followedEdge = .end
     view.isPinned = isFollowing.wrappedValue
     view.pinnedBinding = isFollowing.isConstant ? nil : isFollowing
     return view

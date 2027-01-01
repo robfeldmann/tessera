@@ -195,18 +195,18 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
   }
 
   /// What the split keeps for its node, `nil` before it has one.
-  package var viewState: SplitNotes?
+  package var viewState: SplitState?
 
   public var body: some View {
     EnvironmentReader { environment in
-      let notes = viewState ?? SplitNotes()
+      let splitState = viewState ?? SplitState()
       return SplitPanes(
         variant: variant ?? .hairline, axis: axis ?? .horizontal,
         minimum: minimum, height: height, activeHandle: activeHandle,
         isInset: isInset, props: environment.commonProps,
         givesHeight: environment._stackGivesHeight,
         isInColumn: environment._stackAxis == .vertical,
-        notes: notes, moves: notes.moves,
+        splitState: splitState, moves: splitState.moves,
         sizes: sizesBinding.map { binding in { binding.wrappedValue } }
           ?? { [sizes] in sizes },
         writes: sizesBinding.flatMap { binding in
@@ -266,8 +266,8 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
     controlled = SplitControlledPanes(panes: configuration, binding: panes)
   }
 
-  package func makeViewState() -> SplitNotes? {
-    SplitNotes()
+  package func makeViewState() -> SplitState? {
+    SplitState()
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {

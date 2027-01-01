@@ -144,14 +144,14 @@ extension ScrollViewport {
           ))
       }
     }
-    if pane.sticks {
+    if pane.follows {
       visit(
         _ViewChild(
           slot: .explicit("scroll.tag.gap"), view: ScrollTagGap(),
           environment: environment,
           environmentOverrides: environmentOverrides))
     }
-    if pane.sticks || pane.fades {
+    if pane.follows || pane.fades {
       let reader = nodePort ?? { nil }
       visit(
         _ViewChild(
@@ -301,7 +301,7 @@ extension ScrollViewport {
     } else {
       port.offset = port.held(askedOffset)
     }
-    if let pane, pane.fades, !pane.sticks, let content = content as? any _ScrollAnchoring
+    if let pane, pane.fades, !pane.follows, let content = content as? any _ScrollAnchoring
     {
       let children = content._scrollChildren(at: measured.proposal)
       port.childrenBelow =
@@ -309,7 +309,7 @@ extension ScrollViewport {
     }
     // A mark that keeps a column of its own stands between the rows and any ring.
     port.isBesideRing =
-      pane?.sticks == true && measured.marks.columns == 0
+      pane?.follows == true && measured.marks.columns == 0
       && subviews.contains {
         $0[ScrollEdgeMarkKey.self] && $0[_ScrollEdgeBesideRingKey.self]
       }

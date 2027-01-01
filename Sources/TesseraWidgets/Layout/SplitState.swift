@@ -11,10 +11,10 @@ import TesseraLayout
 /// The layout writes it as it measures and places the panes, and the dividers read it as
 /// they take input and draw. A graph's passes run one at a time, so no write runs beside a
 /// read.
-package final class SplitNotes: Equatable, @unchecked Sendable {
+package final class SplitState: Equatable, @unchecked Sendable {
   /// The pane of another split a split stands in.
   struct Place: Equatable {
-    let split: SplitNotes
+    let split: SplitState
     /// Whether the pane is the last in sight.
     let isLast: Bool
   }
@@ -81,7 +81,7 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
     return change
   }
 
-  package static func == (lhs: SplitNotes, rhs: SplitNotes) -> Bool {
+  package static func == (lhs: SplitState, rhs: SplitState) -> Bool {
     lhs === rhs
   }
 

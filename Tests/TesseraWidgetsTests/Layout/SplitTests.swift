@@ -825,10 +825,10 @@ struct `Split behaviour` {
 
   @Test
   func `sizes are scaled, and a pane without one shares what the others leave`() {
-    #expect(SplitNotes.shares(of: [2, 6], count: 2) == [0.25, 0.75])
-    #expect(SplitNotes.shares(of: [0.5, 0, -1], count: 3) == [0.5, 0.25, 0.25])
-    #expect(SplitNotes.shares(of: [], count: 2) == [0.5, 0.5])
-    let ninths = SplitNotes.shares(of: [2, 4], count: 3).map { ($0 * 9).rounded() }
+    #expect(SplitState.shares(of: [2, 6], count: 2) == [0.25, 0.75])
+    #expect(SplitState.shares(of: [0.5, 0, -1], count: 3) == [0.5, 0.25, 0.25])
+    #expect(SplitState.shares(of: [], count: 2) == [0.5, 0.5])
+    let ninths = SplitState.shares(of: [2, 4], count: 3).map { ($0 * 9).rounded() }
     #expect(ninths == [2, 4, 3])
   }
 }
