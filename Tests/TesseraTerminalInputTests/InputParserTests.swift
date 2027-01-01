@@ -628,19 +628,13 @@ func `parser loses no key that cuts short what came before it`(_ testCase: Resta
   }
 }
 
-@Test(arguments: ["\u{1B}]11;rgb:ff", "\u{1B}_Gi=31"])
-func `parser reads an escape after a reply cut short as a key once input is idle`(
-  reply: String
-) {
-  var parser = InputParser()
-
-  #expect(parser.feed(contentsOf: Array((reply + "\u{1B}").utf8)).isEmpty)
-  #expect(parser.flushPendingEscape() == [.unknown(Array(reply.utf8)), escapeKey])
-  #expect(parser.feed(0x78) == [.key(Key(code: .character("x")))])
-}
-
-@Test(arguments: ["\u{1B}]11;rgb:ff/00/80", "\u{1B}_Gi=31;OK"])
-func `parser waits past idle input for the end of a whole reply`(reply: String) {
+/// Replies cut short, whole ones, and whole ones that Tessera does not decode, each
+/// without the `\` that ends it and the ESC before that.
+@Test(arguments: [
+  "\u{1B}]11;rgb:ff", "\u{1B}]11;rgb:ff/00/80", "\u{1B}]12;rgb:ffff/0000/8080",
+  "\u{1B}_Gi=31", "\u{1B}_Gi=31;OK", "\u{1B}_Gfoo",
+])
+func `parser waits past idle input for what follows a reply's escape`(reply: String) {
   let bytes = Array((reply + "\u{1B}").utf8)
   var whole = InputParser()
   let expected = whole.feed(contentsOf: bytes + [0x5C])

@@ -13,7 +13,7 @@ You will have tests that make up terminal input, thousands of cases a run, and c
 
 ## Outcome
 
-`InputParserRandomTests` checks ten rules on 40,000 inputs in one to three seconds. It never crashed the parser. Building it turned up five faults, each fixed in a commit of its own; what is left of the one about pastes is in [Known issues](../known-issues.md#keys-and-the-pointer). Ten of twelve planted faults were caught: one of the others changes nothing, and the written cases catch the other. A coverage-guided run of 1.4 million inputs outside the repository found nothing more. [Writing a test](../guides/writing-a-test.md#random-input) says when to write such a test, and why without a library.
+`InputParserRandomTests` checks eleven rules on 44,000 inputs in one to three seconds. It never crashed the parser. Building it turned up five faults, each fixed in a commit of its own; what is left of the one about pastes is in [Known issues](../known-issues.md#keys-and-the-pointer). Ten of twelve planted faults were caught: one of the others changes nothing, and the written cases catch the other. A coverage-guided run of 1.4 million inputs outside the repository found nothing more. [Writing a test](../guides/writing-a-test.md#random-input) says when to write such a test, and why without a library.
 
 ## Steps
 

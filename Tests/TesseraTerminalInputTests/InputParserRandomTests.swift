@@ -203,6 +203,35 @@ struct InputParserRandomTests {
   }
 
   @Test(arguments: seeds)
+  func `idle input after a reply's escape leaves it to the next byte`(seed: UInt64) {
+    var random = RandomInput(seed: seed)
+    for _ in 0..<500 {
+      let reply = random.unendedReply()
+      let next = random.bytes()
+      guard let first = next.first else {
+        continue
+      }
+      var parser = InputParser()
+      var events = parser.feed(contentsOf: reply + [0x1B])
+      for _ in 0..<Int.random(in: 1...3, using: &random) {
+        events += parser.flushPendingEscape()
+      }
+      let early = events
+
+      events += parser.feed(contentsOf: next) + parser.flush()
+
+      let expected =
+        first == 0x5C
+        ? self.events(from: reply + [0x1B] + next)
+        : [.unknown(reply), .key(Key(code: .escape))] + self.events(from: next)
+      guard early.isEmpty, events == expected else {
+        Issue.record("\(hex(reply)), idle, then \(hex(next)): \(events)")
+        return
+      }
+    }
+  }
+
+  @Test(arguments: seeds)
   func `the scanner leaves a paste and finds the quit key as the parser does`(
     seed: UInt64
   ) {
@@ -391,7 +420,8 @@ private struct RandomInput: RandomNumberGenerator {
     "\u{1B}[92;5:3u", "\u{1B}[97;1;97:98u", "\u{1B}]11;rgb:ffff/0000/8080\u{1B}\\",
     "\u{1B}]4;7;rgba:f/0/8/f\u{7}", "\u{1B}_Gi=31,p=4;OK\u{1B}\\", "\u{1B}[200~",
     "\u{1B}[201~", "\u{1B}[99999999999999999999;5u", "\u{1B}[<0;9223372036854775807;1M",
-    "\u{3}", "\u{1B}[99;5u",
+    "\u{3}", "\u{1B}[99;5u", "\u{1B}]11;rgb:ff\u{1B}", "\u{1B}_Gi=31\u{1B}",
+    "\u{1B}]12;rgb:ffff/0000/8080\u{1B}\\", "\u{1B}_Gfoo\u{1B}\\",
   ].map { Array($0.utf8) }
 
   /// Bytes that start, part or end something.
@@ -460,6 +490,17 @@ private struct RandomInput: RandomNumberGenerator {
       "\u{1B}[99;5u\u{1B}[99;5:3u", "\u{1B}[1089::99;5u",
     ]
     return Array(pick(keys).utf8)
+  }
+
+  /// A color or picture reply, which may or may not mean something, without its end.
+  mutating func unendedReply() -> [UInt8] {
+    let isColor = Bool.random(using: &self)
+    let body: [Character] = Array(isColor ? "0123456789;:/abcdefrg" : "ipOK=;,012 ")
+    var reply = isColor ? "\u{1B}]\(Int.random(in: 0...9, using: &self))" : "\u{1B}_G"
+    for _ in 0..<Int.random(in: 0...20, using: &self) {
+      reply.append(pick(body))
+    }
+    return Array(reply.utf8)
   }
 
   /// A control sequence of numbers that may or may not mean something.

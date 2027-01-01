@@ -184,7 +184,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 - Fixed Ctrl-C to work after a paste whose end never arrived. The paste took in every key after it, and only Ctrl-`\` ended the program. Once input has been idle for a second, Ctrl-C pressed on its own now ends the paste, also after other keys or the mouse.
-- Fixed Escape pressed after a color or picture reply that the terminal cut short: it waited for the next key and made it Alt with that key.
+- Fixed Escape pressed after a color or picture reply that the terminal cut short: the next key arrived as Alt with that key, and Escape was lost. Escape is now reported as its own key, together with the next one.
 - Fixed a key that arrives after 4,095 bytes of an unfinished Kitty graphics response: its Escape byte was lost, so an arrow key was read as typed characters.
 - Fixed a character that arrives after another one, or an escape sequence, was cut off partway: its first byte was taken for part of what came before, and the character was lost.
 - Fixed Alt with a character beyond ASCII, such as Alt-é, in a terminal without the Kitty keyboard protocol: it arrived as unknown input, and is now that key with Alt.

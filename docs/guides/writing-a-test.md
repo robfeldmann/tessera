@@ -30,7 +30,7 @@ Code that reads bytes or text from outside, or that has a slower, plainer way to
 - **Build the input from pieces that mean something,** whole and damaged. Uniform bytes seldom get past the first two of a sequence.
 - **Shorten a failing input before reporting it,** by leaving parts out while the rule still fails. Add what is left to the written cases.
 - **Break the code on purpose, one line at a time, and see a rule fail.** A rule that no fault breaks tests nothing.
-- **Look further before a release or after a change to the parser:** `TESSERA_RANDOM_SEEDS=1000 swift test --filter InputParserRandomTests` takes about five minutes.
+- **Look further before a release or after a change to the parser:** `TESSERA_RANDOM_SEEDS=1000 swift test --filter InputParserRandomTests` takes about a minute.
 
 The tests are written by hand. A property testing library, such as [swift-property-based](https://github.com/x-sheep/swift-property-based), earns its place once inputs are trees or commands that a few lines cannot shorten.
 
