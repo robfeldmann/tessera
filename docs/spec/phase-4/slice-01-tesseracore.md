@@ -187,7 +187,7 @@ Spelled out so it can be implemented mechanically and reviewed against this text
 1. `update()` calls the root closure to get the new root view value, then calls `reconcile(node: rootNode, view: newRoot)`.
 2. **Fast path:** if the stored and new view values are of the same type, that type is `Equatable` (or wrapped in `EquatableView`), and they compare equal, stop — the entire subtree is unchanged. Flags already set remain set.
 3. **Type check:** if the dynamic type differs from the stored one, destroy the node's subtree (running focus cleanup) and build fresh at the same slot. Record in statistics.
-4. **Leaf:** if the view is a `LeafView`, store the new value, mark `needsRender` (and `needsLayout` — leaves cannot cheaply prove their size is unchanged; the layout memo makes this cheap anyway).
+4. **Leaf:** if the view is a `LeafView`, store the new value, mark `needsRender`, and `needsLayout` unless the leaf answers the same size at every proposal it was measured at ([performance posture](performance-posture.md)).
 5. **Structural:** if the view is `TupleView` / `ConditionalView` / `Optional` / `ForEach` / a modifier wrapper, diff children by slot per the identity rules: matching slots recurse; missing slots are destroyed; new slots are built. `ForEach` matches by id, preserving nodes across reorders (moves are reorders of the child array, not destroy/create).
 6. **Composite:** otherwise evaluate `body` once and recurse into the single `.body` child.
 

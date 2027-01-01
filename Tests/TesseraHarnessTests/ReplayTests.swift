@@ -148,9 +148,9 @@ struct ReplayTests {
           line: 2,
           statement: "step 1: key +",
           verb: "replay",
-          message: "the changed nodes differ from the recording",
-          expected: #"{"added":["root/index(0)/index(0)/id(b)","root/index(0)/index(0)/id(b)/index(0)"],"changed":["root","root/index(0)","root/index(0)/index(0)"],"removed":[]}"#,
-          actual: #"{"added":[],"changed":[],"removed":[]}"#,
+          message: "the reasons differ from the recording",
+          expected: "layoutViewChanged, renderRequested, renderViewChanged, updateRequested",
+          actual: "renderRequested, renderViewChanged, updateRequested",
           screen: [
             [0]: "count 1"
           ],
@@ -182,8 +182,8 @@ struct ReplayTests {
           statement: "step 1: key +",
           verb: "replay",
           message: "the costs differ from the recording",
-          expected: "bodies=1 bytes=116 measures=5 placements=4 renders=1",
-          actual: "bodies=1 bytes=17 measures=4 placements=4 renders=1",
+          expected: "bodies=1 bytes=116 measures=1 placements=0 renders=1",
+          actual: "bodies=1 bytes=17 measures=0 placements=0 renders=1",
           screen: [
             [0]: "count 1"
           ],
@@ -222,8 +222,8 @@ struct ReplayTests {
             statement: "step 1: key +",
             verb: "replay",
             message: "the reasons differ from the recording",
-            expected: "layoutViewChanged, renderRequested, renderViewChanged, updateRequested, layoutViewportChanged",
-            actual: "layoutViewChanged, renderRequested, renderViewChanged, updateRequested",
+            expected: "renderRequested, renderViewChanged, updateRequested, layoutViewportChanged",
+            actual: "renderRequested, renderViewChanged, updateRequested",
             screen: [
               [0]: "count 1"
             ],

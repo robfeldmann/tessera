@@ -369,7 +369,8 @@ private final class Program: @MainActor Application {
           ForEach(contents.indices, id: \.self) { self.view(of: contents[$0]) }
         })
     case .text(let name):
-      return AnyView(Text("text \(name) of some words"))
+      // A count of as many digits as the last keeps the text's width, and another does not.
+      return AnyView(Text("text \(name) of some words \(counts[name] ?? 0)"))
     case .timed(let content):
       return AnyView(
         TimelineView(.every(.seconds(1))) { context in
@@ -402,7 +403,8 @@ private final class Host {
     var buffer: Buffer
     var cursor: TerminalPosition?
     var described: [DescribedNode]
-    /// The tree with every frame, and how many leaves were drawn.
+    /// The tree with every frame, and how many leaves were drawn, without how many views
+    /// were measured and placed, which is what skipping a layout saves.
     var dump: String
     var isClean: Bool
     var nextTick: Duration?
@@ -413,11 +415,15 @@ private final class Host {
   let program: Program
   private var size: TerminalSize
 
-  init(_ nest: Nest, size: TerminalSize, paintsEverything: Bool) {
+  init(
+    _ nest: Nest, size: TerminalSize, laysOutEveryChange: Bool = false,
+    paintsEverything: Bool
+  ) {
     let program = Program(nest)
     self.program = program
     self.size = size
     graph = ViewGraph(root: { program.body }, size: size)
+    graph.laysOutEveryChange = laysOutEveryChange
     graph.paintsEverything = paintsEverything
   }
 
@@ -432,25 +438,30 @@ private final class Host {
     let (buffer, cursor) = drawn(graph, size: size)
     return Shown(
       buffer: buffer, cursor: cursor, described: graph.describedNodes(),
-      dump: graph.dump(),
+      dump: graph.dump().replacing(#/measurements=\d+ placements=\d+ /#, with: ""),
       isClean: !graph.needsRender
         && !graph.diagnostics.nodes.contains(where: \.needsRender),
       nextTick: graph.nextTick, ticks: graph.tickRequirements)
   }
 }
 
-/// What the paint pass leaves out: the views with nothing in sight.
+/// What a frame leaves out: the paint of the views with nothing in sight, and the layout
+/// after changes that kept their size.
 @MainActor
 @Suite(.timeLimit(.minutes(2)))
 struct PaintInSightTests {
   @Test(arguments: 0..<12)
-  func `random pages look as they do when every view is visited`(seed: UInt64) {
+  func
+    `random pages look as they do when every change is laid out and every view visited`(
+      seed: UInt64
+    )
+  {
     var generator = Generator(state: seed)
     var names = 0
     let nest = Nest.random(depth: 4, names: &names, using: &generator)
     var size = TerminalSize(columns: 50, rows: 16)
     let cut = Host(nest, size: size, paintsEverything: false)
-    let whole = Host(nest, size: size, paintsEverything: true)
+    let whole = Host(nest, size: size, laysOutEveryChange: true, paintsEverything: true)
     let hosts = [cut, whole]
     var time = Duration.zero
 

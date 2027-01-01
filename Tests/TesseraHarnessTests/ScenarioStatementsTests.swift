@@ -533,7 +533,7 @@ struct NewStatementPlayerTests {
           verb: "expect cost",
           message: "step 1 (key +) took 17 bytes, above the bound 0",
           expected: "bytes<=0 measures<=5",
-          actual: "bodies=1 bytes=17 measures=4 placements=4 renders=1",
+          actual: "bodies=1 bytes=17 measures=0 placements=0 renders=1",
           screen: nil,
           rule: nil,
           node: nil

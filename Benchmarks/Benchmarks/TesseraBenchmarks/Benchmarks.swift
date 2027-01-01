@@ -144,6 +144,10 @@ private func frameBenchmarks() {
   frame("nothing-changed", root: { Dashboard(model: $0) }, change: { _ in })
   frame("one-text-changed", root: { Dashboard(model: $0) }, change: { $0.changed = 1 })
   frame("every-row-changed", root: { Dashboard(model: $0) }, change: { $0.everyCell = 1 })
+  // A change that moves what is beside it, which no check of its size can save.
+  frame(
+    "every-width-changed", root: { Dashboard(model: $0) },
+    change: { $0.everyCell = 1_000 })
   frame("buttons-changed", root: { Controls(model: $0) }, change: { $0.everyCell = 1 })
   // A notch of the wheel, at sizes that show whether it costs what is in sight or what the
   // log holds.

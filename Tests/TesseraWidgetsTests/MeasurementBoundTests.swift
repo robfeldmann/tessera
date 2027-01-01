@@ -28,10 +28,11 @@ private func nestedCell(_ depth: Int, _ tag: String) -> AnyView {
     })
 }
 
-/// The length of the text that grows beside a clean one.
+/// The length of the text that grows beside a clean one, and the letter that one starts with.
 @MainActor
 private final class GrowthModel {
   var cells = 1
+  var letter = "a"
 }
 
 @MainActor
@@ -80,5 +81,87 @@ struct `A node keeps its measurements within a bound` {
 
     #expect(most >= 64)
     #expect(most <= 64 + onePass)
+  }
+}
+
+/// What a changed leaf costs the layout: nothing when it keeps its size.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct `A change that keeps its size` {
+  private func frames(of graph: ViewGraph) -> [Rect] {
+    graph.diagnostics.nodes.map(\.frame)
+  }
+
+  @Test
+  func `measures and places nothing, and is drawn`() {
+    let model = GrowthModel()
+    let graph = ViewGraph(
+      root: {
+        HStack(spacing: 1) {
+          TextRows(model.letter)
+          TextRows("beside")
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 2))
+    graph.layoutIfNeeded()
+    let before = frames(of: graph)
+
+    model.letter = "b"
+    graph.update()
+
+    #expect(graph.needsLayout)
+    #expect(graph.needsRender)
+    #expect(graph.diagnostics.nodes.allSatisfy { !$0.needsLayout })
+    graph.layoutIfNeeded()
+    #expect(graph.statistics.measurements == 0)
+    #expect(graph.statistics.placements == 0)
+    #expect(!graph.needsLayout)
+    #expect(frames(of: graph) == before)
+  }
+
+  @Test
+  func `is told from one that does not, which moves what is beside it`() {
+    let model = GrowthModel()
+    let graph = ViewGraph(
+      root: {
+        HStack(spacing: 1) {
+          TextRows(model.letter)
+          TextRows("beside")
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 2))
+    graph.layoutIfNeeded()
+
+    model.letter = "bcd"
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(frames(of: graph).contains(Rect(column: 4, row: 0, columns: 6, rows: 1)))
+  }
+
+  @Test
+  func `is laid out when the view no longer knows every size it gave`() {
+    let model = GrowthModel()
+    let words = String(repeating: " clean text that wraps to its width", count: 40)
+    let graph = ViewGraph(
+      root: {
+        HStack(spacing: 0) {
+          TextRows(String(repeating: "x", count: model.cells))
+          TextRows(model.letter + words)
+        }
+      },
+      size: TerminalSize(columns: 1_000, rows: 24))
+    graph.layoutIfNeeded()
+    for _ in 0..<100 {
+      model.cells += 1
+      graph.update()
+      graph.layoutIfNeeded()
+    }
+
+    model.letter = "b"
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(graph.statistics.measurements > 0)
   }
 }
