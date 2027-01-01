@@ -13,8 +13,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Speed and power
 
-- **Scrolling a very long `ScrollView` is slow when the program keeps its offset.** A notch of the wheel took 2 ms over 100 lines, 10 ms over 1,000, and 106 ms over 10,000 on a slow machine.
-- **A paste takes more time and memory than it should.** Each pasted byte is allocated on its own, about 5 ms for 100 KB.
+- **Scrolling a very long `ScrollView` is slow when the program keeps its offset.** A notch of the wheel takes 1.6 ms over 100 lines, 7 ms over 1,000, and 62 ms over 10,000 on a slow machine.
 
 ## Layers
 

@@ -20,7 +20,7 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 - [ ] A pull request that costs more says so
 - [ ] Compile times are measured each night
 - [ ] Owner: run it on your Mac, plugged in and otherwise idle (15 minutes)
-- [ ] The first climb: typed and pasted input
+- [x] The first climb: typed and pasted input
 - [ ] Owner: choose the next climbs from the table (10 minutes)
 
 ## Calls
@@ -34,7 +34,7 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 - `counter` left alone for 10 seconds wakes at most twice a second and writes nothing, on macOS and Linux. Dispatch itself wakes once a second on Linux.
 - `mise run perf` on an unchanged commit reports no difference, three times in a row.
 - A seeded fault, one more allocation for each cell, is named by the check on a pull request.
-- The first climb is merged with its table of before and after.
+- The first climb is merged with its [table of before and after](../research/measuring-performance.md#the-first-climb).
 
 ## Not doing
 
@@ -72,13 +72,14 @@ An agent repeats one small experiment: change, measure, keep or undo. It is only
 
 ### What to climb, in order
 
-| Target                     | Today                                     | Kind of work                               |
-| -------------------------- | ----------------------------------------- | ------------------------------------------ |
-| Typed and pasted input     | One allocation for each pasted byte       | A climb, and a six-line change is known    |
-| `frame/nothing-changed`    | 22 M instructions to draw the same screen | A climb                                    |
-| `graph/build-200-nodes`    | 28,000 allocations for 200 nodes          | A climb                                    |
-| A scroll over 10,000 lines | 106 ms, and it grows with the log         | A design first: only what is in sight      |
-| Building `TesseraWidgets`  | 90,000 lines in one module, on one core   | A design first: where the module can split |
+The first climb took the input, the frame, and the building of the tree together, because their costs had the same few causes.
+
+| Target                     | Today                                   | Kind of work                               |
+| -------------------------- | --------------------------------------- | ------------------------------------------ |
+| A scroll over 10,000 lines | 62 ms, and it grows with the log        | A design first: only what is in sight      |
+| Building `TesseraWidgets`  | 90,000 lines in one module, on one core | A design first: where the module can split |
+| `graph/build-200-nodes`    | 13,000 allocations for 200 nodes        | A climb, with smaller steps than the first |
+| `parse/kitty-1k-keys`      | 7 allocations for each key              | A climb                                    |
 
 ## Step notes
 

@@ -73,7 +73,39 @@ In a copy, `feed(contentsOf:)` passed `Array(bytes)` to a private function that 
 | `parse/mouse-1k-moves` | 16.6 M to 11.5 M | 18,291 to 6,011 | 1.44 to 0.96 ms |
 | `parse/typing-1k-keys` | 1.8 M to 1.4 M   | 2,011 to 1,011  | 0.17 to 0.13 ms |
 
-The change is not in the library. It waits for [the plan](../plans/performance-baseline.md), and shows that the numbers find a fault, and move when it is fixed.
+The trial showed that the numbers find a fault, and move when it is fixed. The climb below took the change into the library.
+
+### The first climb
+
+Eight experiments in one night, by the rules of [the plan](../plans/performance-baseline.md), of which seven were kept. Instructions and allocations are for one iteration, counted with valgrind. Time is the least of seven runs, before and after in turn, in the same virtual machine.
+
+| Benchmark                      | Instructions     | Allocations      | Time            |
+| ------------------------------ | ---------------- | ---------------- | --------------- |
+| `parse/typing-1k-keys`         | 1.8 M to 0.6 M   | 2,011 to 11      | 0.17 to 0.06 ms |
+| `parse/mouse-1k-moves`         | 16.7 M to 2.3 M  | 18,291 to 1,011  | 1.47 to 0.20 ms |
+| `parse/kitty-1k-keys`          | 11.4 M to 7.2 M  | 16,011 to 7,011  | 1.08 to 0.70 ms |
+| `parse/paste-100kB`            | 53.5 M to 0.8 M  | 102,411 to 3     | 4.57 to 0.05 ms |
+| `graph/build-200-nodes`        | 72.6 M to 26.0 M | 27,923 to 13,275 | 8.48 to 3.77 ms |
+| `graph/update-nothing-changed` | 7.0 M to 4.9 M   | 2,496 to 1,971   | 0.87 to 0.69 ms |
+| `frame/nothing-changed`        | 22.1 M to 9.1 M  | 4,306 to 2,142   | 2.31 to 1.15 ms |
+| `frame/one-text-changed`       | 29.3 M to 13.8 M | 7,699 to 4,264   | 3.38 to 2.01 ms |
+| `frame/every-row-changed`      | 68.3 M to 27.0 M | 19,254 to 8,970  | 7.62 to 3.66 ms |
+| `frame/scroll-100-lines`       | 21.2 M to 10.5 M | 3,507 to 2,171   | 2.28 to 1.30 ms |
+| `frame/scroll-1000-lines`      | 76.4 M to 44.8 M | 26,914 to 19,279 | 9.34 to 6.33 ms |
+
+The medians of `ordo-one/benchmark`, which count the slower runs too, gained less for a frame: 2.34 to 1.52 ms with nothing changed, 7.70 to 3.80 ms with every row changed, and 106 to 62 ms for the scroll over 10,000 lines. Nothing was measured on macOS.
+
+What gave the gains, for whoever climbs next:
+
+- **Asking a value what it conforms to is the dearest thing a frame does.** A cast that fails costs about 1,700 instructions, and a frame made hundreds. `ViewTraits` and `RowTraits` ask once for each type and remember the answer. A cast looks through an `Optional`, so the type of an optional view says nothing about the view in it.
+- **Plain ASCII needs no grapheme breaking.** `CharacterSteps` tells it apart, and a cell takes its character from a table instead of building a string.
+- **The optimizer drops the checks for overlapping access only for what one module sees.** `RuntimeNode` became `internal` instead of `package`, and most calls of `swift_beginAccess` went away, with the checks still on where they are needed.
+- **Most cells of a frame are as they were.** The diff compares a row's bytes before its cells. The bytes between a cell's fields keep what the memory held, so a new buffer starts from zeroed memory. Before that, `frame/nothing-changed` swung between 5 M and 11 M instructions from run to run, by what the allocator handed out.
+- **A public generic function runs unspecialized for other modules.** `feed(contentsOf:)` now copies its bytes into an array and hands them to a function that is not generic.
+
+One experiment was undone: making blank cells in place instead of copying one was slower.
+
+What is left is spread thin. In a quiet frame no function takes more than a tenth of the instructions. A scroll over a long list still updates and places every line of it, which needs a design and not a climb.
 
 ### Compiling
 
