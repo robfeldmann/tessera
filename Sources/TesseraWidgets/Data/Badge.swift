@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 
-/// A label between two caps in its tone's colour (`badge`).
+/// A label between two caps in its tone's colour.
 ///
 /// A badge takes a single row, the width of the label with a cap at each end. The label
 /// stays on that row: with too little room it is truncated between the caps, ending in the
@@ -10,7 +10,7 @@ import TesseraTerminalBuffer
 /// badge solid, the `pending`, `muted` and `user` tones tint it, and `neutral` and no tone
 /// fill it solid in `primary`. Without colour the label is reversed, bold for a solid tone,
 /// and under ASCII the caps are brackets round a label with no fill.
-@_spi(Kinds) public struct Badge: KindView {
+public struct Badge: KindView {
   package static var role: String { "badge" }
 
   package static var cells: KindCells { .drawn }
@@ -22,7 +22,7 @@ import TesseraTerminalBuffer
   }
 
   /// The pill's text, plain.
-  public var text: String
+  package var text: String
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -41,7 +41,7 @@ import TesseraTerminalBuffer
     }
   }
 
-  /// A badge reading `text`.
+  /// Creates a badge reading `text`.
   public init(_ text: String) {
     self.text = text
   }

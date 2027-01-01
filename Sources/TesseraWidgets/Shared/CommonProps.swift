@@ -377,92 +377,86 @@ extension View {
     )
   }
 
-  /// This view with `role`, a name of the program's own for its style sheet. Use names
-  /// under the program's id, such as `myplugin.row`.
-  @_spi(Kinds)
+  /// This view with `role`, a name of the program's own, such as `myplugin.row`, for a
+  /// terminal that draws views itself from their description. In cells only a card reads
+  /// it, for the icon of a head that names none.
   public func role(_ role: String) -> some View {
     setting(\.role, role)
   }
 
-  /// This view with its chrome in `tone`'s color, or the default's when `tone` is `nil`.
-  @_spi(Kinds)
+  /// This view with its own icon, border or fill in `tone`'s color, or the default's when
+  /// `tone` is `nil`.
+  ///
+  /// A tone colors only a view that has such a part, an ``Icon`` or a ``Badge`` for one. It
+  /// doesn't color a ``Text``, whose spans take a ``SpanToken``, and the views inside a
+  /// stack don't take the stack's.
   public func tone(_ tone: Tone?) -> some View {
     setting(\.tone, tone)
   }
 
-  /// This view with `mark` drawn over it for a drag in progress, or none when `mark` is
-  /// `nil`.
-  @_spi(Kinds)
+  /// This view with `mark` for a drag in progress, or none when `mark` is `nil`. A terminal
+  /// that draws views itself from their description draws the mark; in cells it changes
+  /// nothing.
   public func mark(_ mark: Mark?) -> some View {
     setting(\.mark, mark)
   }
 
-  /// This view with `text` as its tooltip.
-  @_spi(Kinds)
+  /// This view with `text` as its help: the tooltip in a terminal that draws views itself
+  /// from their description, and the name of a control that shows no text of its own.
   public func help(_ text: String) -> some View {
     setting(\.help, text)
   }
 
   /// This view with `label` as its accessible name, for a view that shows no text.
-  @_spi(Kinds)
   public func accessibilityLabel(_ label: String) -> some View {
     setting(\.accessibilityLabel, label)
   }
 
-  /// This view linked to `link`, which opening or copying the view uses.
-  @_spi(Kinds)
+  /// This view linked to `link`, for a view that opens or copies what it shows.
   public func link(_ link: String) -> some View {
     setting(\.link, link)
   }
 
   /// This view hidden when `hidden` is `true`: kept out of the layout of its row or column,
   /// drawn as nothing, and still mounted, so the state of the views it holds is the same
-  /// when it is shown again. A hidden view takes no room, and its `grow` and `frame` lay
-  /// out as none. It stays in the described tree where it stands among its siblings, with
-  /// its `hidden` prop `true` and every view it holds, and neither it nor any of them takes
-  /// an event until it is shown.
+  /// when it is shown again. Neither it nor any view in it takes an event until then.
   ///
-  /// A row or a column gives a hidden child no gap, as it gives none to any child that
-  /// measures nothing.
-  ///
-  /// The modifiers set around a kind, down to a `frame`, are the kind's own, and hide with
-  /// it; a view around them, such as a `padding`, still takes its own room.
-  @_spi(Kinds)
+  /// Where SwiftUI's `hidden()` keeps the view's room, a hidden view here takes none, its
+  /// `grow` and `frame` with it, and a row or a column gives it no gap. A view around it,
+  /// such as a `padding`, still takes its own room.
   public func hidden(_ hidden: Bool = true) -> some View {
     _KindHidden(content: self, hidden: hidden)
   }
 
   /// This view taking `grow` shares of the free space along its row or column.
-  @_spi(Kinds)
   public func grow(_ grow: Double = 1) -> some View {
     setting(\.grow, grow)
   }
 
   /// This view giving up `shrink` shares of the space its row or column lacks.
-  @_spi(Kinds)
   public func shrink(_ shrink: Double = 1) -> some View {
     setting(\.shrink, shrink)
   }
 
-  /// This view's size along a wrapping row before it grows or shrinks. A row that does not
-  /// wrap and a column start each view from its own size, as the reference's do.
-  @_spi(Kinds)
+  /// This view's length along its row or column before it grows or shrinks: its width in a
+  /// row, its height in a column. Without a basis a view starts from its own length.
+  ///
+  /// A fraction counts only where the row or column has a length to share: a column that
+  /// is as tall as its content starts the view from its own height.
   public func basis(_ basis: Basis) -> some View {
     setting(\.basis, basis)
   }
 
-  /// This view's least and greatest sizes; a greatest size also clips it once the kind is
-  /// drawn, as a kind a fallback box draws lays out its least sizes alone. A bound not
-  /// given is left as it was. The view lays out within the bounds at its top leading
-  /// corner, and the nearest `frame` that sets a bound wins, as for the node's props.
+  /// This view's least and greatest sizes; a greatest size also clips it. A bound not given
+  /// is left as it was. The view lays out within the bounds at its top leading corner, and
+  /// the nearest `frame` that sets a bound wins.
   ///
-  /// The bounds are ``Extent`` values, so a call such as `.frame(maxWidth: .lines(4))`
+  /// The bounds are ``Extent`` values, so a call such as `.frame(maxWidth: .characters(4))`
   /// takes this frame where Tessera's takes counts of cells.
-  @_spi(Kinds)
   public func frame(
     minWidth: Extent? = nil,
-    minHeight: Extent? = nil,
     maxWidth: Extent? = nil,
+    minHeight: Extent? = nil,
     maxHeight: Extent? = nil
   ) -> some View {
     _KindFrame(

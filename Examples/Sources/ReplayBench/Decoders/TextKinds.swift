@@ -4,15 +4,22 @@ import Tessera
 extension KindDecoders {
   static func text() -> KindDecoder {
     KindDecoder("text") { r in
-      var v = Text("")
-      r.set(&v, "text", \.text)
-      r.set(&v, "spans", \.text)
-      r.set(&v, "wrap", \.wrap)
-      r.set(&v, "truncate", \.truncation)
-      r.set(&v, "lines", \.lineLimit)
-      r.set(&v, "measure", \.measure)
-      r.set(&v, "cite", \.cite)
-      r.set(&v, "sources", \.showsSources)
+      // The wire's spans, where it has both, are the text.
+      let text: Spans? = r.take("text")
+      let spans: Spans? = r.take("spans")
+      var v = Text((spans ?? text ?? "").runs)
+      let wrap: TextWrap? = r.take("wrap")
+      if let wrap { v = v.wrap(wrap) }
+      let lines: Int? = r.take("lines")
+      if let lines { v = v.lineLimit(lines) }
+      if let mode: TruncationMode = r.take("truncate") {
+        v = v.truncationMode(mode)
+        // The wire keeps a text with a cut and nothing else on one line.
+        if wrap == nil, lines == nil { v = v.wrap(TextWrap.none) }
+      }
+      if let measure: TextMeasure = r.take("measure") { v = v.measure(measure) }
+      if let cite: TextCite = r.take("cite") { v = v.cite(cite) }
+      if let sources: Bool = r.take("sources") { v = v.sources(sources) }
       return AnyView(v)
     }
   }

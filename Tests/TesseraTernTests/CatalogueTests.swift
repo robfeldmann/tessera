@@ -173,6 +173,16 @@ private func values(named name: String, in value: JSONValue?) -> [JSONValue] {
   }
 }
 
+/// The words of the strings below `value`.
+private func strings(in value: JSONValue) -> [String] {
+  switch value {
+  case .array(let items): items.flatMap(strings(in:))
+  case .object(let fields): fields.values.flatMap(strings(in:))
+  case .string(let text): text.split(separator: " ").map(String.init)
+  default: []
+  }
+}
+
 /// The numbers below `value`.
 private func numbers(in value: JSONValue?) -> [JSONValue] {
   switch value {
@@ -197,32 +207,85 @@ struct LoweringRuleTests {
     ])
   }
 
-  /// States for the spellings no catalogue state writes, each named for what it sets.
-  static let spellings = [
-    KindState("icon", "material") { Icon(.material("folder-src")) },
-    KindState("icon", "unlisted") {
-      HStack {
-        Icon(.enabled)
-        Icon(.fileDiff)
-        Icon(.home)
-        Icon(.idle)
-        Icon(.mail)
-        Icon(.parked)
-        Icon(.secret)
-        Icon(.stopped)
+  /// The style tokens whose wire name is not their Swift name.
+  nonisolated static let renamedTokens: [SpanToken] = [
+    .deleted, .emphasis, .inserted, .monospaced, .number,
+  ]
+
+  /// A state for each view that takes a style token, holding every renamed one.
+  static let tokenStates = [
+    KindState("meter", "tokens") {
+      Meter(parts: renamedTokens.map { MeterPart(0.1, token: $0) })
+    },
+    KindState("table", "tokens") {
+      Table(
+        columns: [TableColumn("use")],
+        rows: [
+          TableRow(
+            "a",
+            cells: [
+              "use": .meter(parts: renamedTokens.map { MeterPart(0.1, token: $0) })
+            ])
+        ])
+    },
+    KindState("shimmer", "tokens") {
+      VStack {
+        ForEach(renamedTokens, id: \.self) {
+          Shimmer("a").palette(ShimmerPalette(low: $0, mid: $0, high: $0))
+        }
       }
     },
-    KindState("otp", "mask none") { OneTimeCodeField("12", length: 4).mask(.none) },
-    KindState("row", "top") { HStack(alignment: .top) { Text("a") } },
-    KindState("row", "bottom") { HStack(alignment: .bottom) { Text("a") } },
-    KindState("col", "trailing") { VStack(alignment: .trailing) { Text("a") } },
-    KindState("text", "clip") { Text("a").truncationMode(.clip) },
-    KindState("table", "clip") {
-      Table(
-        columns: [TableColumn("name", truncation: .clip)],
-        rows: [TableRow("a", cells: ["name": "a"])])
+    KindState("chart", "tokens") {
+      VStack {
+        ForEach(renamedTokens, id: \.self) {
+          Chart(lines: [ChartSeries("a", token: $0, values: [1, 2])]).token($0)
+        }
+      }
+    },
+    KindState("input", "tokens") {
+      Input("abcdef").decor(
+        renamedTokens.enumerated().map { EditorDecor(from: $0, to: $0 + 1, $1) })
+    },
+    KindState("editor", "tokens") {
+      Editor("abcdef").decor(
+        renamedTokens.enumerated().map { EditorDecor(from: $0, to: $0 + 1, $1) })
+    },
+    KindState("picker", "tokens") {
+      let items = [
+        SearchPanelItem("a", id: "a")
+          .chips(renamedTokens.map { SearchPanelChip("chip").dot($0) })
+      ]
+      SearchPanel(items: items).itemsAdd(items)
     },
   ]
+
+  /// States for the spellings no catalogue state writes, each named for what it sets.
+  static let spellings =
+    tokenStates + [
+      KindState("icon", "material") { Icon(.material("folder-src")) },
+      KindState("icon", "unlisted") {
+        HStack {
+          Icon(.enabled)
+          Icon(.fileDiff)
+          Icon(.home)
+          Icon(.idle)
+          Icon(.mail)
+          Icon(.parked)
+          Icon(.secret)
+          Icon(.stopped)
+        }
+      },
+      KindState("otp", "mask none") { OneTimeCodeField("12", length: 4).mask(.none) },
+      KindState("row", "top") { HStack(alignment: .top) { Text("a") } },
+      KindState("row", "bottom") { HStack(alignment: .bottom) { Text("a") } },
+      KindState("col", "trailing") { VStack(alignment: .trailing) { Text("a") } },
+      KindState("text", "clip") { Text("a").lineLimit(1).truncationMode(.clip) },
+      KindState("table", "clip") {
+        Table(
+          columns: [TableColumn("name", truncation: .clip)],
+          rows: [TableRow("a", cells: ["name": "a"])])
+      },
+    ]
 
   /// The rules of every lowering table, each as the kind and prop that holds it.
   private static func rules(of lowering: Lowering) -> Set<ShapeUsage.Rule> {
@@ -243,6 +306,30 @@ struct LoweringRuleTests {
     }
     for (name, prop) in lowering.nodeProps { add("node \(name)", prop) }
     return rules
+  }
+
+  @Test
+  func `a style token is sent by its wire name in every view that takes one`() {
+    let wireNames: Set = ["del", "em", "ins", "mono", "num"]
+    let names = wireNames.union(Self.renamedTokens.map(\.name))
+    for state in Self.tokenStates {
+      let sent = Set(nodes(of: state).flatMap { $0.props.values.flatMap(strings(in:)) })
+      #expect(sent.intersection(names) == wireNames, "\(state.appName)")
+    }
+  }
+
+  @Test
+  func `a record's warning tone and warning icon are each sent by their own wire name`() {
+    let state = KindState("table", "warning") {
+      Table(
+        columns: [TableColumn("name")],
+        rows: [TableRow("a", cells: ["name": .text("a", icon: .warning, tone: .warning)])]
+      )
+    }
+    let rows = nodes(of: state).compactMap { $0.props["rows"] }
+
+    #expect(rows.flatMap { values(named: "icon", in: $0) } == [.string("warn")])
+    #expect(rows.flatMap { values(named: "tone", in: $0) } == [.string("warning")])
   }
 
   @Test(arguments: [("menu", "items"), ("menubar", "menus")])
@@ -274,7 +361,7 @@ struct LoweringRuleTests {
   @Test
   func `a fact's icon and a tree node's icon are sent by the names the surface knows`() {
     let keyValue = KindState("kv", "icon") {
-      KeyValueView([KeyValueItem("build", "failing", icon: .xCircle, tone: .error)])
+      KeyValueView([KeyValueItem("build", "failing", icon: .xmarkCircle, tone: .error)])
     }
     let tree = KindState("tree", "icon") {
       Tree([TreeNode("failing", id: "f", icon: .enabled, tone: .error)])
@@ -318,7 +405,8 @@ struct LoweringRuleTests {
 
   /// A rule counts as used when any prop uses an identical one, so that a prop that cannot
   /// take a spelling of a table it shares does not fail the test; a rule identical to
-  /// another's that its own prop cannot reach goes unnoticed.
+  /// another's that its own prop cannot reach goes unnoticed. A name's rule for one field,
+  /// `icon.warning`, is identical to the name's own, `warning`.
   @Test
   func `every rule of every lowering table is used by some state`() {
     let usage = ShapeUsage()
@@ -333,12 +421,21 @@ struct LoweringRuleTests {
       var side: ShapeUsage.Side
       var key: String
       var value: String
+
+      init(_ rule: ShapeUsage.Rule) {
+        side = rule.side
+        key =
+          switch rule.side {
+          case .names: rule.key.split(separator: ".").last.map(String.init) ?? rule.key
+          case .fields: rule.key
+          }
+        value = rule.value
+      }
     }
-    let used = Set(
-      usage.used.map { Spelling(side: $0.side, key: $0.key, value: $0.value) })
+    let used = Set(usage.used.map(Spelling.init))
     var unused: [String: String] = [:]
     for rule in Self.rules(of: lowering)
-    where !used.contains(Spelling(side: rule.side, key: rule.key, value: rule.value)) {
+    where !used.contains(Spelling(rule)) {
       unused["\(rule.owner) \(rule.side) \(rule.key)"] = rule.value
     }
 

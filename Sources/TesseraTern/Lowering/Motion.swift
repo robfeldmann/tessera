@@ -16,7 +16,7 @@ extension KindLowering {
         "size": .prop("size"),
         "summary": .prop("summary"),
         "tips": .prop("tips"),
-        "token": .prop("token"),
+        "token": .prop("token", names: KindLowering.tokenNames),
         "total": .prop("total"),
         "unit": .prop("unit"),
       ]
@@ -34,7 +34,8 @@ extension KindLowering {
       props: [
         "label": .prop("label"),
         "marks": .prop("marks"),
-        "parts": .prop("parts"),
+        "parts": .prop(
+          "parts", names: KindLowering.fieldNames(KindLowering.tokenNames, of: "token")),
         "size": .prop("size"),
         "steps": .prop("steps"),
         "style": .prop("style"),
@@ -62,7 +63,10 @@ extension KindLowering {
       kind: "shimmer",
       props: [
         "mode": .prop("mode"),
-        "palette": .prop("palette"),
+        "palette": .prop(
+          "palette",
+          names: KindLowering.fieldNames(
+            KindLowering.tokenNames, of: "low", "mid", "high")),
         "text": .textOrSpans,
       ]
     ),

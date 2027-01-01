@@ -99,7 +99,7 @@ extension ChromePage {
       StatusItem("ready", priority: 2)
         .tone(.success)
         .frame(minWidth: .fraction(0.3))
-      StatusItem("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("2", icon: .warning, side: .right, priority: 4)
         .tone(.error)
       StatusItem("menu", side: .right, priority: 0)
       StatusItem("12:00", side: .right, priority: 1)
@@ -112,7 +112,7 @@ extension ChromePage {
     Text("The strip shows the view behind it.")
     Status {
       StatusItem("main", icon: .branch, priority: 3)
-      StatusItem("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("2", icon: .warning, side: .right, priority: 4)
         .tone(.error)
     }
     .transparent()
@@ -129,8 +129,8 @@ extension ChromePage {
       StatusItem("accent").tone(.accent)
       StatusItem("info", icon: .info).tone(.info)
       StatusItem("success").tone(.success)
-      StatusItem("warning", icon: .warn).tone(.warning)
-      StatusItem("error", icon: .warn).tone(.error)
+      StatusItem("warning", icon: .warning).tone(.warning)
+      StatusItem("error", icon: .warning).tone(.error)
       StatusItem("pending", icon: .clock).tone(.pending)
       StatusItem("muted").tone(.muted)
       StatusItem("user").tone(.user)
@@ -161,7 +161,7 @@ extension ChromePage {
 extension ChromePage {
   /// The end control of an overlay's title row: a quiet small icon button named `Close`.
   private static func closeButton() -> some View {
-    Button(icon: .x)
+    Button(icon: .xmark)
       .controlSize(.sm)
       .help("Close")
       .buttonStyle(.plain)
@@ -314,7 +314,7 @@ extension ChromePage {
   private static func overlaySheetLeft() -> some View {
     sheetMain()
     Overlay("Services", icon: .list, side: .left, size: .sm) {
-      Text(span("booking-api", .strong), span("  4", .num))
+      Text(span("booking-api", .strong), span("  4", .number))
       Text("billing  2")
     } end: {
       closeButton()

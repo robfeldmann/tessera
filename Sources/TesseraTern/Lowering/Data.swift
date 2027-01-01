@@ -39,7 +39,7 @@ extension KindLowering {
       kind: "avatars",
       props: [
         "items": .prop(
-          "items", names: KindLowering.iconNames,
+          "items", names: KindLowering.iconFieldNames,
           fields: .merged(KindLowering.iconFields, ["help": "title"])),
         "label": .prop("label"),
         "max": .prop("max"),
@@ -101,7 +101,7 @@ extension KindLowering {
       kind: "kv",
       props: [
         "items": .prop(
-          "items", names: KindLowering.iconNames,
+          "items", names: KindLowering.iconFieldNames,
           fields: .merged(KindLowering.iconFields, ["key": "k", "value": "v"])),
         "layout": .prop("layout"),
       ]
@@ -124,7 +124,10 @@ extension KindLowering {
         "multi": .prop("multi"),
         "picked": .prop("picked"),
         "rows": .prop(
-          "rows", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          "rows",
+          names: .merged(
+            KindLowering.iconFieldNames, KindLowering.disabledNames,
+            KindLowering.fieldNames(KindLowering.tokenNames, of: "token")),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields,
             [
@@ -142,7 +145,7 @@ extension KindLowering {
       kind: "tree",
       props: [
         "nodes": .prop(
-          "nodes", names: KindLowering.iconNames, fields: KindLowering.iconFields)
+          "nodes", names: KindLowering.iconFieldNames, fields: KindLowering.iconFields)
       ]
     ),
   ]

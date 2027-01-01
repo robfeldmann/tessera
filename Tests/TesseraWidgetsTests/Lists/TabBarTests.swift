@@ -47,7 +47,7 @@ private enum BarFixtures {
       TabBarItem("Overview", value: "overview").icon(.eye),
       deploys,
       TabBarItem("Usage", value: "usage"),
-      TabBarItem("Issues", value: "issues").icon(.warn).count(3),
+      TabBarItem("Issues", value: "issues").icon(.warning).count(3),
       TabBarItem("Settings", value: "settings").icon(.run),
     ]
   }
@@ -66,7 +66,8 @@ private enum BarFixtures {
             .icon(.history),
         ]),
       TabBarItem("Usage", value: "usage").count("new"),
-      icons ? TabBarItem("Issues", value: "issues").icon(.warn).count(3) : filledItems[3],
+      icons
+        ? TabBarItem("Issues", value: "issues").icon(.warning).count(3) : filledItems[3],
     ]
   }
 

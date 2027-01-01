@@ -22,7 +22,7 @@ extension EditorDecor: WireDecodable {
     let from: Int = try f.required("from")
     let to: Int = try f.required("to")
     let tokens = (try f.optional("s") as String? ?? "").split(separator: " ").map {
-      SpanToken(String($0))
+      SpanToken(wireName: String($0))
     }
     let effect: SpanEffect? = try f.optional("fx")
     try f.finish()

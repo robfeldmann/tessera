@@ -160,7 +160,7 @@ extension SettingsDemo {
   @ViewBuilder private var deploys: some View {
     field(.branch) {
       HStack(alignment: .center, spacing: .sm) {
-        Text([TextSpan(draft.branch, tokens: [.mono])])
+        Text([TextSpan(draft.branch, tokens: [.monospaced])])
         Button("Change") { self.chooseBranch() }.keyboardShortcut("ctrl", "p")
       }
       .justify(.between)
@@ -284,7 +284,7 @@ extension SettingsDemo {
   }
 
   private var leavingCard: some View {
-    Overlay("Leave without saving?", icon: .warn) {
+    Overlay("Leave without saving?", icon: .warning) {
       Text("Not saved: \(changes.map(\.label).joined(separator: ", ")).")
     } foot: {
       HStack(spacing: .sm) {

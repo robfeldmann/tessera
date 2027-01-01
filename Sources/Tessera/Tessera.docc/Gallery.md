@@ -28,8 +28,17 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraLayout/Divider``
 }
 
+### Write text and signs
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Text``
+    - ``/TesseraWidgets/Icon``
+    - ``/TesseraWidgets/Badge``
+}
+
 ### Show the keys
 
 @Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/KeyCaps``
     - ``/TesseraWidgets/KeyLegend``
 }

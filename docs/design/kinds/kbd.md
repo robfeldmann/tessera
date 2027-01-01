@@ -25,19 +25,9 @@ Each key of `keys` is a keycap: its glyph with one padding cell each side, `prim
 
 A `key` span in running text is one keycap for its whole chord; [text](text.md#drawing) gives that rule. Here each key is its own keycap, as Tern draws a `kbd`.
 
-A key id draws its glyph from this table; one character is upper-cased, an `f` key is upper-cased, and anything else draws as written. An `aria` label is the accessible name only and draws nothing.
+The [`KeyCaps` page](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/KeyCaps.md#name-the-keys) lists the key ids with the glyph and the ASCII word of each. An `aria` label is the accessible name only and draws nothing.
 
-| Key ids                                  | Glyph     | Key ids           | Glyph   |
-| ---------------------------------------- | --------- | ----------------- | ------- |
-| `ctrl`, `control`                        | `⌃`       | `enter`, `return` | `⏎`     |
-| `alt`, `option`, `opt`                   | `⌥`       | `esc`, `escape`   | `esc`   |
-| `shift`                                  | `⇧`       | `tab`             | `⇥`     |
-| `cmd`, `command`, `meta`, `super`, `win` | `⌘`       | `backspace`       | `⌫`     |
-| `up`, `down`, `left`, `right`            | `↑ ↓ ← →` | `delete`, `del`   | `⌦`     |
-| `pageup`, `pagedown`                     | `⇞ ⇟`     | `space`           | `space` |
-| `home`, `end`                            | `↖ ↘`     |                   |         |
-
-In ASCII, for which the reference gives no form, the glyphs are short words: `ctrl`, `alt`, `shift`, `cmd`, `enter`, `tab`, `bksp`, `del`, `pgup`, `pgdn`, `home`, `end`, and `^ v < >` for the arrows. In monochrome the keycap's fill is gone and the padding cells stay, so keys read as words one gap apart.
+In monochrome the keycap's fill is gone and the padding cells stay, so keys read as words one gap apart.
 
 Everything here is text with a foreground and background in a wrapping row.
 

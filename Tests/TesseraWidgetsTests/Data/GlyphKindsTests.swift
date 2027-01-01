@@ -66,10 +66,10 @@ private func keyCapsDefault() -> some View {
 private func iconsWithNoGlyph() -> some View {
   HStack(spacing: .sm) {
     Icon(.check)
-    Icon(.app(.bun))
-    Icon(.logo)
-    Icon(.tern)
-    Icon(.x)
+    Icon(.app("bun"))
+    Icon(.app("logo"))
+    Icon(.app("no-such-name"))
+    Icon(.xmark)
   }
 }
 
@@ -212,8 +212,8 @@ struct `Icon and kbd` {
       of: {
         HStack(spacing: .none) {
           Icon(.check)
-          Icon(.piMark)
-          Icon(.x)
+          Icon(.app("pi"))
+          Icon(.xmark)
         }
       },
       columns: 10, rows: 1, profile: TerminalProfile(glyphs: .nerdFont))

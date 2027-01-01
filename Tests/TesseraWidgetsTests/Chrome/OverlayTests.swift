@@ -30,7 +30,7 @@ private func line(_ text: String) -> TextRows {
 }
 
 private var closeButton: some View {
-  Button(icon: .x) {}.buttonStyle(.plain)
+  Button(icon: .xmark) {}.buttonStyle(.plain)
 }
 
 /// The card the page asks "Remove 3 notes?" with, modal and closed by `end`.
@@ -709,7 +709,7 @@ private final class PageApp: Application {
           ForEach(1..<31, id: \.self) { index in line("replica \(index)") }
         } end: {
           if hasEnd {
-            Button(icon: .x) { [self] in
+            Button(icon: .xmark) { [self] in
               presses.append("end")
               isOpen = false
             }.buttonStyle(.plain)
@@ -1065,7 +1065,7 @@ private final class PreviewApp: Application {
       .inPlace()
       .onClose { [self] in closes.append("preview") }
     } end: {
-      Button(icon: .x) {}.buttonStyle(.plain)
+      Button(icon: .xmark) {}.buttonStyle(.plain)
     }
     .modal()
     .onClose { [self] in closes.append("outer") }

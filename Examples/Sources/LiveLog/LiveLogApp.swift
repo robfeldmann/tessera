@@ -1,5 +1,4 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
 
 /// A page that watches five services: what each is doing, how much it writes, and the
 /// followed log of the one that is chosen.

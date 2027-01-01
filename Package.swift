@@ -735,6 +735,7 @@ package.targets.append(contentsOf: [
   .target(
     name: "ReplayBenchDecoding",
     dependencies: [
+      .byName(name: "KindCatalogueStates"),
       TernWire,
       Tessera,
       TesseraWidgets,

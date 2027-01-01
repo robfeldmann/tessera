@@ -95,53 +95,82 @@ extension KindLowering {
     "arrowLeft": "arrow-left",
     "arrowRight": "arrow-right",
     "arrowUp": "arrow-up",
-    "chevR": "chev-r",
-    "chevUp": "chev-up",
+    "chevronDown": "chev",
+    "chevronRight": "chev-r",
+    "chevronUp": "chev-up",
     "cornerDownRight": "corner-down-right",
     "dockDown": "dock-down",
     "dockLeft": "dock-left",
     "dockRight": "dock-right",
     "dockUp": "dock-up",
+    "document": "doc",
     "enabled": "●",
     "eyeOff": "eye-off",
     "fastForward": "fast-forward",
     "fileCode": "file-code",
     "fileDiff": "▤",
     "fileImage": "file-image",
-    "filePdf": "file-pdf",
+    "filePDF": "file-pdf",
     "filePlus": "file-plus",
     "folderGo": "folder-go",
     "folderMinus": "folder-minus",
     "folderOpen": "folder-open",
     "folderPlus": "folder-plus",
     "frameNext": "frame-next",
-    "framePrev": "frame-prev",
-    "funnelX": "funnel-x",
+    "framePrevious": "frame-prev",
+    "funnelXmark": "funnel-x",
     "idle": "○",
     "keyRound": "key-round",
     "listChecks": "list-checks",
     "logIn": "log-in",
     "logOut": "log-out",
     "mail": "✉",
+    "microphone": "mic",
     "parked": "⏸",
     "pathInsert": "path-insert",
-    "piMark": "pi-mark",
-    "pipBl": "pip-bl",
-    "pipExit": "pip-exit",
-    "pipTl": "pip-tl",
-    "pipTr": "pip-tr",
+    "pi": "pi-mark",
+    "pictureInPicture": "pip",
+    "pictureInPictureBottomLeft": "pip-bl",
+    "pictureInPictureExit": "pip-exit",
+    "pictureInPictureTopLeft": "pip-tl",
+    "pictureInPictureTopRight": "pip-tr",
     "secret": "[**]",
     "shieldAlert": "shield-alert",
     "slashCircle": "slash-circle",
-    "sortX": "sort-x",
+    "sortXmark": "sort-x",
     "splitDown": "split-down",
     "stopped": "⏹",
-    "tabsH": "tabs-h",
-    "tabsV": "tabs-v",
-    "xCircle": "x-circle",
+    "tabsHorizontal": "tabs-h",
+    "tabsVertical": "tabs-v",
+    "warning": "warn",
+    "xmark": "x",
+    "xmarkCircle": "x-circle",
     "zoomIn": "zoom-in",
     "zoomOut": "zoom-out",
   ]
+
+  /// ``iconNames`` for the `icon` field of a value's records, whose other names, such as a
+  /// tone's, may be spelled as an icon's is.
+  package static let iconFieldNames = fieldNames(iconNames, of: "icon")
+
+  /// Each style token's wire name, by its Swift name, where the two differ.
+  package static let tokenNames = [
+    "deleted": "del", "emphasis": "em", "inserted": "ins", "monospaced": "mono",
+    "number": "num",
+  ]
+
+  /// `names` for the names that the fields `fields` hold, and no others.
+  package static func fieldNames(
+    _ names: [String: String], of fields: String...
+  ) -> [String: String] {
+    var result: [String: String] = [:]
+    for field in fields {
+      for (name, spelled) in names {
+        result["\(field).\(name)"] = spelled
+      }
+    }
+    return result
+  }
 }
 
 extension Dictionary where Key == String, Value == String {

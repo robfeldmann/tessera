@@ -544,7 +544,7 @@ extension ListsPage {
         "Services", id: "services",
         items: [
           MenuItem("all", label: "Every service", icon: .list),
-          MenuItem("degraded", label: "Degraded", icon: .warn),
+          MenuItem("degraded", label: "Degraded", icon: .warning),
           MenuItem("paused", label: "Paused", icon: .history),
           "-",
           MenuItem("new", label: "New host…").keyboardShortcut("n"),
@@ -681,7 +681,7 @@ extension ListsPage {
   /// The sections of the preview with the icon the links form shows on `Issues`.
   private static var previewLinkItems: [TabBarItem<String>] {
     previewNavItems.dropLast()
-      + [TabBarItem("Issues", value: "issues").icon(.warn).count(3)]
+      + [TabBarItem("Issues", value: "issues").icon(.warning).count(3)]
   }
 
   /// The deploys group of the nav sections, with its four sub-items.
@@ -747,7 +747,7 @@ extension ListsPage {
         TabBarItem("Overview", value: "overview").icon(.eye),
         deploysItem,
         TabBarItem("Usage", value: "usage"),
-        TabBarItem("Issues", value: "issues").icon(.warn).count(3),
+        TabBarItem("Issues", value: "issues").icon(.warning).count(3),
         TabBarItem("Settings", value: "settings").icon(.run),
       ]
     )

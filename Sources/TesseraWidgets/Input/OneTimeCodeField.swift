@@ -423,7 +423,7 @@ extension OneTimeCodeField {
     guard let verdict else {
       return hint
     }
-    let icon: IconName = verdict == .error ? .x : .check
+    let icon: IconName = verdict == .error ? .xmark : .check
     return "\(icon.glyph(in: charset).text) \(hint)"
   }
 }

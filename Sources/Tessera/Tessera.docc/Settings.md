@@ -256,4 +256,4 @@ A modifier applies to a view and everything inside it. When the same setting is 
 - **Changes:** the glyphs of the thumb and the track of the scroll indicators inside the view: those of a `ScrollView`, a list, a table, a tree, a text editor, and a `ScrollIndicator` placed by hand. The thumb keeps its length, its place, and its colours.
 - **Conflicts:** a thumb drawn on the edge of a box has its style's thumb, and the edge stands for the track. A terminal that draws a view itself, from its description, draws its own mark and ignores the style.
 
-Modifiers that lay out a view or change how it takes input are part of the view rather than settings, and are documented with it. The modifiers of the built-in kinds, available through `@_spi(Kinds)`, are not listed here.
+Modifiers that lay out a view or change how it takes input are part of the view rather than settings, and are documented with it. The modifiers that work on any view, such as `tone(_:)` and `frame(minWidth:maxWidth:minHeight:maxHeight:)`, are listed with the TesseraWidgets module.

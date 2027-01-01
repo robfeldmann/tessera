@@ -1,6 +1,6 @@
 import Tessera
 import TesseraHarness
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 /// `status-page`: a service's deploy status, read-only, built only from Tessera's kinds, the
 /// way an app author writes a page.

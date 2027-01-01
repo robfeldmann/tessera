@@ -151,7 +151,7 @@ struct ScrollTag: Equatable {
 
   /// The tag's cells, its words underlined while the pointer is over it.
   func line(isHovered: Bool, in environment: EnvironmentValues) -> RowLine {
-    let arrow = IconName.chev.glyph(in: environment.charset)
+    let arrow = IconName.chevronDown.glyph(in: environment.charset)
     let hover = Style(underlineStyle: .single)
     if isPill {
       let text = words.map { arrow.beforeLabel + $0 } ?? arrow.text

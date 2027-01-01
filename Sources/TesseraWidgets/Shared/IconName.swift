@@ -1,11 +1,11 @@
 import TesseraCore
 
-/// The name of an icon in the surface's set: one of the icons it lists, a program's icon, a
+/// The name of an icon in the library's set: one of the icons it lists, a program's icon, a
 /// file or folder glyph from Material Icon Theme, or a model provider's logo.
 ///
-/// A listed icon describes as the name of its case; a program's icon, a glyph, and a logo
-/// describe as a record of one field, the case's name, holding the program or the id.
-@_spi(Kinds) public enum IconName: Hashable, PropValue, Sendable {
+/// An icon is drawn with a glyph of the terminal's charset. An icon with none there, as a
+/// program's icon, a Material glyph, and a provider's logo have in no charset, draws nothing.
+public enum IconName: Hashable, PropValue, Sendable {
   /// The repeat icon, in the playback and actions group.
   case `repeat`
   /// The activity icon, in the development and system group.
@@ -18,8 +18,12 @@ import TesseraCore
   case alignLeft
   /// The align right icon, in the text and editing group.
   case alignRight
-  /// The icon of `program`.
-  case app(AppIcon)
+  /// The icon of the program or product `name`, such as `docker`.
+  ///
+  /// Only a terminal that draws views itself has such icons, and only the ones it knows. In
+  /// cells such an icon draws nothing and takes no cell, apart from `pi`, which is `π`.
+  /// Nothing checks the name, so a misspelled one shows no icon and reports no error.
+  case app(String)
   /// The arrow down icon, in the arrows and navigation group.
   case arrowDown
   /// The arrow left icon, in the arrows and navigation group.
@@ -62,12 +66,12 @@ import TesseraCore
   case check
   /// The cherry icon, in the version control group.
   case cherry
-  /// The chev icon, in the arrows and navigation group.
-  case chev
-  /// The chev r icon, in the arrows and navigation group.
-  case chevR
-  /// The chev up icon, in the arrows and navigation group.
-  case chevUp
+  /// The chevron down icon, in the arrows and navigation group.
+  case chevronDown
+  /// The chevron right icon, in the arrows and navigation group.
+  case chevronRight
+  /// The chevron up icon, in the arrows and navigation group.
+  case chevronUp
   /// The clipboard icon, in the files and documents group.
   case clipboard
   /// The clock icon, in the status and alerts group.
@@ -94,8 +98,6 @@ import TesseraCore
   case diagram
   /// The diff icon, in the version control group.
   case diff
-  /// The doc icon, in the files and documents group.
-  case doc
   /// The dock down icon, in the layout and windows group.
   case dockDown
   /// The dock left icon, in the layout and windows group.
@@ -104,9 +106,11 @@ import TesseraCore
   case dockRight
   /// The dock up icon, in the layout and windows group.
   case dockUp
+  /// The document icon, in the files and documents group.
+  case document
   /// The download icon, in the playback and actions group.
   case download
-  /// The enabled icon, which Tern does not have.
+  /// The enabled icon, in the status and alerts group.
   case enabled
   /// The eraser icon, in the text and editing group.
   case eraser
@@ -124,12 +128,12 @@ import TesseraCore
   case file
   /// The file code icon, in the files and documents group.
   case fileCode
-  /// The file diff icon, which Tern does not have.
+  /// The file diff icon, in the files and documents group.
   case fileDiff
   /// The file image icon, in the files and documents group.
   case fileImage
-  /// The file pdf icon, in the files and documents group.
-  case filePdf
+  /// The file PDF icon, in the files and documents group.
+  case filePDF
   /// The file plus icon, in the files and documents group.
   case filePlus
   /// The files icon, in the files and documents group.
@@ -156,12 +160,12 @@ import TesseraCore
   case forward
   /// The frame next icon, in the playback and actions group.
   case frameNext
-  /// The frame prev icon, in the playback and actions group.
-  case framePrev
+  /// The frame previous icon, in the playback and actions group.
+  case framePrevious
   /// The funnel icon, in the development and system group.
   case funnel
-  /// The funnel x icon, in the development and system group.
-  case funnelX
+  /// The funnel xmark icon, in the development and system group.
+  case funnelXmark
   /// The gauge icon, in the development and system group.
   case gauge
   /// The gear icon, in the development and system group.
@@ -178,9 +182,9 @@ import TesseraCore
   case help
   /// The history icon, in the version control group.
   case history
-  /// The home icon, which Tern does not have.
+  /// The home icon, in the people and misc group.
   case home
-  /// The idle icon, which Tern does not have.
+  /// The idle icon, in the status and alerts group.
   case idle
   /// The image icon, in the files and documents group.
   case image
@@ -216,11 +220,9 @@ import TesseraCore
   case lock
   /// The log in icon, in the people and misc group.
   case logIn
-  /// The logo icon, in the apps and brands group.
-  case logo
   /// The log out icon, in the people and misc group.
   case logOut
-  /// The mail icon, which Tern does not have.
+  /// The mail icon, in the people and misc group.
   case mail
   /// The markdown icon, in the files and documents group.
   case markdown
@@ -230,8 +232,8 @@ import TesseraCore
   case merge
   /// The message icon, in the people and misc group.
   case message
-  /// The mic icon, in the playback and actions group.
-  case mic
+  /// The microphone icon, in the playback and actions group.
+  case microphone
   /// The minimize icon, in the arrows and navigation group.
   case minimize
   /// The minus icon, in the status and alerts group.
@@ -250,7 +252,7 @@ import TesseraCore
   case open
   /// The palette icon, in the text and editing group.
   case palette
-  /// The parked icon, which Tern does not have.
+  /// The parked icon, in the status and alerts group.
   case parked
   /// The path insert icon, in the text and editing group.
   case pathInsert
@@ -260,20 +262,18 @@ import TesseraCore
   case peek
   /// The pen icon, in the text and editing group.
   case pen
-  /// The pi mark icon, in the apps and brands group.
-  case piMark
+  /// The picture in picture icon, in the layout and windows group.
+  case pictureInPicture
+  /// The picture in picture bottom left icon, in the layout and windows group.
+  case pictureInPictureBottomLeft
+  /// The picture in picture exit icon, in the layout and windows group.
+  case pictureInPictureExit
+  /// The picture in picture top left icon, in the layout and windows group.
+  case pictureInPictureTopLeft
+  /// The picture in picture top right icon, in the layout and windows group.
+  case pictureInPictureTopRight
   /// The pin icon, in the development and system group.
   case pin
-  /// The pip icon, in the layout and windows group.
-  case pip
-  /// The pip bl icon, in the layout and windows group.
-  case pipBl
-  /// The pip exit icon, in the layout and windows group.
-  case pipExit
-  /// The pip tl icon, in the layout and windows group.
-  case pipTl
-  /// The pip tr icon, in the layout and windows group.
-  case pipTr
   /// The play icon, in the playback and actions group.
   case play
   /// The plug icon, in the development and system group.
@@ -314,7 +314,7 @@ import TesseraCore
   case scissors
   /// The search icon, in the development and system group.
   case search
-  /// The secret icon, which Tern does not have.
+  /// The secret icon, in the development and system group.
   case secret
   /// The selection icon, in the text and editing group.
   case selection
@@ -338,8 +338,8 @@ import TesseraCore
   case slashCircle
   /// The sliders icon, in the development and system group.
   case sliders
-  /// The sort x icon, in the development and system group.
-  case sortX
+  /// The sort xmark icon, in the development and system group.
+  case sortXmark
   /// The sparkle icon, in the people and misc group.
   case sparkle
   /// The split icon, in the version control group.
@@ -354,22 +354,20 @@ import TesseraCore
   case stethoscope
   /// The stop icon, in the playback and actions group.
   case stop
-  /// The stopped icon, which Tern does not have.
+  /// The stopped icon, in the status and alerts group.
   case stopped
   /// The sun icon, in the people and misc group.
   case sun
   /// The swap icon, in the development and system group.
   case swap
-  /// The tabs h icon, in the layout and windows group.
-  case tabsH
-  /// The tabs v icon, in the layout and windows group.
-  case tabsV
+  /// The tabs horizontal icon, in the layout and windows group.
+  case tabsHorizontal
+  /// The tabs vertical icon, in the layout and windows group.
+  case tabsVertical
   /// The tag icon, in the development and system group.
   case tag
   /// The terminal icon, in the development and system group.
   case terminal
-  /// The tern icon, in the apps and brands group.
-  case tern
   /// The timer icon, in the status and alerts group.
   case timer
   /// The trash icon, in the files and documents group.
@@ -394,16 +392,16 @@ import TesseraCore
   case vibrate
   /// The wand icon, in the text and editing group.
   case wand
-  /// The warn icon, in the status and alerts group.
-  case warn
+  /// The warning icon, in the status and alerts group.
+  case warning
   /// The wave icon, in the playback and actions group.
   case wave
   /// The wrench icon, in the development and system group.
   case wrench
-  /// The x icon, in the status and alerts group.
-  case x
-  /// The x circle icon, in the status and alerts group.
-  case xCircle
+  /// The xmark icon, in the status and alerts group.
+  case xmark
+  /// The xmark circle icon, in the status and alerts group.
+  case xmarkCircle
   /// The zoom in icon, in the arrows and navigation group.
   case zoomIn
   /// The zoom out icon, in the arrows and navigation group.
@@ -414,24 +412,26 @@ import TesseraCore
     .activity, .alignCenter, .alignJustify, .alignLeft, .alignRight, .arrowDown,
     .arrowLeft, .arrowRight, .arrowUp, .back, .bell, .binary, .blur, .bold, .bolt, .box,
     .braces, .brain, .branch, .broadcast, .bug, .canvas, .cart, .chart, .check, .cherry,
-    .chev, .chevR, .chevUp, .clipboard, .clock, .code, .columns, .commit, .compass, .copy,
-    .cornerDownRight, .cpu, .cursor, .database, .diagram, .diff, .doc, .dockDown,
-    .dockLeft, .dockRight, .dockUp, .download, .eraser, .expand, .eye, .eyeOff,
-    .fastForward, .fetch, .file, .fileCode, .fileImage, .filePdf, .filePlus, .files, .fit,
-    .flame, .flow, .folder, .folderGo, .folderMinus, .folderOpen, .folderPlus,
-    .footprints, .forward, .frameNext, .framePrev, .funnel, .funnelX, .gauge, .gear,
-    .globe, .grid, .grip, .hash, .help, .history, .image, .inbox, .info, .ink, .italic,
-    .kanban, .key, .keyRound, .keyboard, .laptop, .layers, .lightbulb, .link, .list,
-    .listChecks, .lock, .logIn, .logOut, .logo, .markdown, .merge, .message, .mic,
-    .minimize, .minus, .monitor, .moon, .more, .newspaper, .note, .open, .palette,
-    .pathInsert, .pause, .peek, .pen, .piMark, .pin, .pip, .pipBl, .pipExit, .pipTl,
-    .pipTr, .play, .plug, .plus, .power, .prompt, .pull, .push, .puzzle, .rebase, .redo,
-    .reel, .`repeat`, .revert, .rewind, .rocket, .run, .save, .scale, .scissors, .search,
-    .selection, .send, .server, .share, .shield, .shieldAlert, .shrink, .sidebar, .slash,
-    .slashCircle, .sliders, .sortX, .sparkle, .split, .splitDown, .stack, .stash,
-    .stethoscope, .stop, .sun, .swap, .tabsH, .tabsV, .tag, .terminal, .tern, .timer,
-    .trash, .tree, .type, .underline, .undo, .unified, .user, .users, .vector, .vibrate,
-    .wand, .warn, .wave, .wrench, .x, .xCircle, .zoomIn, .zoomOut,
+    .chevronDown, .chevronRight, .chevronUp, .clipboard, .clock, .code, .columns,
+    .commit, .compass, .copy, .cornerDownRight, .cpu, .cursor, .database, .diagram,
+    .diff, .dockDown, .dockLeft, .dockRight, .dockUp, .document, .download, .eraser,
+    .expand, .eye, .eyeOff, .fastForward, .fetch, .file, .fileCode, .fileImage, .filePDF,
+    .filePlus, .files, .fit, .flame, .flow, .folder, .folderGo, .folderMinus,
+    .folderOpen, .folderPlus, .footprints, .forward, .frameNext, .framePrevious, .funnel,
+    .funnelXmark, .gauge, .gear, .globe, .grid, .grip, .hash, .help, .history, .image,
+    .inbox, .info, .ink, .italic, .kanban, .key, .keyboard, .keyRound, .laptop, .layers,
+    .lightbulb, .link, .list, .listChecks, .lock, .logIn, .logOut, .markdown,
+    .merge, .message, .microphone, .minimize, .minus, .monitor, .moon, .more, .newspaper,
+    .note, .open, .palette, .pathInsert, .pause, .peek, .pen, .pictureInPicture,
+    .pictureInPictureBottomLeft, .pictureInPictureExit, .pictureInPictureTopLeft,
+    .pictureInPictureTopRight, .pin, .play, .plug, .plus, .power, .prompt,
+    .pull, .push, .puzzle, .rebase, .redo, .reel, .`repeat`, .revert, .rewind, .rocket,
+    .run, .save, .scale, .scissors, .search, .selection, .send, .server, .share, .shield,
+    .shieldAlert, .shrink, .sidebar, .slash, .slashCircle, .sliders, .sortXmark,
+    .sparkle, .split, .splitDown, .stack, .stash, .stethoscope, .stop, .sun, .swap,
+    .tabsHorizontal, .tabsVertical, .tag, .terminal, .timer, .trash, .tree, .type,
+    .underline, .undo, .unified, .user, .users, .vector, .vibrate, .wand, .warning,
+    .wave, .wrench, .xmark, .xmarkCircle, .zoomIn, .zoomOut,
   ]
 
   package static var propKinds: PropKinds { [.name, .record] }
@@ -442,58 +442,23 @@ import TesseraCore
     .enabled, .fileDiff, .home, .idle, .mail, .parked, .secret, .stopped,
   ]
 
+  /// The names of ``app(_:)`` whose icon describes as a name, as a listed icon does, and
+  /// not as an `app` record.
+  private static let marks: Set<String> = ["logo", "pi", "tern"]
+
   package static var names: Set<String> {
-    Set((listed + unlisted).map { String(describing: $0) })
+    Set((listed + unlisted).map { String(describing: $0) }).union(marks)
   }
 
   package static var fields: Set<String> { ["app", "material", "provider"] }
 
   package var descriptionValue: DescriptionValue {
     switch self {
-    case .app(let program): .record(["app": program.descriptionValue])
+    case .app(let name) where Self.marks.contains(name): .name(name)
+    case .app(let name): .record(["app": .string(name)])
     case .material(let id): .record(["material": .string(id)])
     case .provider(let id): .record(["provider": .string(id)])
     default: .name(String(describing: self))
     }
   }
-}
-
-/// A program the surface has an icon for.
-@_spi(Kinds) public enum AppIcon: NamedOption {
-  /// The btop program.
-  case btop
-  /// The bun program.
-  case bun
-  /// The claude program.
-  case claude
-  /// The codex program.
-  case codex
-  /// The deno program.
-  case deno
-  /// The docker program.
-  case docker
-  /// The go program.
-  case go
-  /// The hammer program.
-  case hammer
-  /// The helix program.
-  case helix
-  /// The hermes program.
-  case hermes
-  /// The htop program.
-  case htop
-  /// The java program.
-  case java
-  /// The node program.
-  case node
-  /// The omp program.
-  case omp
-  /// The python program.
-  case python
-  /// The ruby program.
-  case ruby
-  /// The rust program.
-  case rust
-  /// The vim program.
-  case vim
 }

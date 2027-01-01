@@ -1,5 +1,4 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 
 extension IconName: WireDecodable {
   /// The icons the reference lists, by the name they have on the wire.
@@ -31,9 +30,9 @@ extension IconName: WireDecodable {
     "chart": .chart,
     "check": .check,
     "cherry": .cherry,
-    "chev": .chev,
-    "chev-r": .chevR,
-    "chev-up": .chevUp,
+    "chev": .chevronDown,
+    "chev-r": .chevronRight,
+    "chev-up": .chevronUp,
     "clipboard": .clipboard,
     "clock": .clock,
     "code": .code,
@@ -47,7 +46,7 @@ extension IconName: WireDecodable {
     "database": .database,
     "diagram": .diagram,
     "diff": .diff,
-    "doc": .doc,
+    "doc": .document,
     "dock-down": .dockDown,
     "dock-left": .dockLeft,
     "dock-right": .dockRight,
@@ -62,7 +61,7 @@ extension IconName: WireDecodable {
     "file": .file,
     "file-code": .fileCode,
     "file-image": .fileImage,
-    "file-pdf": .filePdf,
+    "file-pdf": .filePDF,
     "file-plus": .filePlus,
     "files": .files,
     "fit": .fit,
@@ -76,9 +75,9 @@ extension IconName: WireDecodable {
     "footprints": .footprints,
     "forward": .forward,
     "frame-next": .frameNext,
-    "frame-prev": .framePrev,
+    "frame-prev": .framePrevious,
     "funnel": .funnel,
-    "funnel-x": .funnelX,
+    "funnel-x": .funnelXmark,
     "gauge": .gauge,
     "gear": .gear,
     "globe": .globe,
@@ -104,12 +103,12 @@ extension IconName: WireDecodable {
     "list-checks": .listChecks,
     "lock": .lock,
     "log-in": .logIn,
-    "logo": .logo,
+    "logo": .app("logo"),
     "log-out": .logOut,
     "markdown": .markdown,
     "merge": .merge,
     "message": .message,
-    "mic": .mic,
+    "mic": .microphone,
     "minimize": .minimize,
     "minus": .minus,
     "monitor": .monitor,
@@ -123,13 +122,13 @@ extension IconName: WireDecodable {
     "pause": .pause,
     "peek": .peek,
     "pen": .pen,
-    "pi-mark": .piMark,
+    "pi-mark": .app("pi"),
     "pin": .pin,
-    "pip": .pip,
-    "pip-bl": .pipBl,
-    "pip-exit": .pipExit,
-    "pip-tl": .pipTl,
-    "pip-tr": .pipTr,
+    "pip": .pictureInPicture,
+    "pip-bl": .pictureInPictureBottomLeft,
+    "pip-exit": .pictureInPictureExit,
+    "pip-tl": .pictureInPictureTopLeft,
+    "pip-tr": .pictureInPictureTopRight,
     "play": .play,
     "plug": .plug,
     "plus": .plus,
@@ -160,7 +159,7 @@ extension IconName: WireDecodable {
     "slash": .slash,
     "slash-circle": .slashCircle,
     "sliders": .sliders,
-    "sort-x": .sortX,
+    "sort-x": .sortXmark,
     "sparkle": .sparkle,
     "split": .split,
     "split-down": .splitDown,
@@ -170,11 +169,11 @@ extension IconName: WireDecodable {
     "stop": .stop,
     "sun": .sun,
     "swap": .swap,
-    "tabs-h": .tabsH,
-    "tabs-v": .tabsV,
+    "tabs-h": .tabsHorizontal,
+    "tabs-v": .tabsVertical,
     "tag": .tag,
     "terminal": .terminal,
-    "tern": .tern,
+    "tern": .app("tern"),
     "timer": .timer,
     "trash": .trash,
     "tree": .tree,
@@ -187,11 +186,11 @@ extension IconName: WireDecodable {
     "vector": .vector,
     "vibrate": .vibrate,
     "wand": .wand,
-    "warn": .warn,
+    "warn": .warning,
     "wave": .wave,
     "wrench": .wrench,
-    "x": .x,
-    "x-circle": .xCircle,
+    "x": .xmark,
+    "x-circle": .xmarkCircle,
     "zoom-in": .zoomIn,
     "zoom-out": .zoomOut,
   ]
@@ -203,13 +202,7 @@ extension IconName: WireDecodable {
     if let icon = Self.listed[name] {
       self = icon
     } else if name.hasPrefix("app-") {
-      let program = String(name.dropFirst(4))
-      guard let app = AppIcon.allCases.first(where: { String(describing: $0) == program })
-      else {
-        throw .unknownName(
-          program, among: AppIcon.allCases.map { String(describing: $0) })
-      }
-      self = .app(app)
+      self = .app(String(name.dropFirst(4)))
     } else if name.hasPrefix("mi-") {
       self = .material(String(name.dropFirst(3)))
     } else if name.hasPrefix("provider:") {

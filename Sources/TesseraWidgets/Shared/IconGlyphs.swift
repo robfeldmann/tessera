@@ -15,18 +15,16 @@ extension IconName {
   /// The icon catalog: each listed icon's Nerd Font codepoint, Unicode glyph, and ASCII
   /// mark, nil where the catalog reads `—` or "none".
   private static let rows: [Self: GlyphRow] = [
-    .logo: GlyphRow(nil, ascii: nil),
-    .tern: GlyphRow(nil, ascii: nil),
-    .piMark: GlyphRow("π", ascii: nil),
+    .app("pi"): GlyphRow("π", ascii: nil),
     .arrowUp: GlyphRow("↑", ascii: "^"),
     .arrowDown: GlyphRow("↓", ascii: "v"),
     .arrowLeft: GlyphRow("←", ascii: "<"),
     .arrowRight: GlyphRow("→", ascii: ">"),
     .back: GlyphRow("‹", ascii: "<"),
     .forward: GlyphRow("›", ascii: ">"),
-    .chev: GlyphRow("˅", ascii: "v"),
-    .chevR: GlyphRow("˃", ascii: ">"),
-    .chevUp: GlyphRow("˄", ascii: "^"),
+    .chevronDown: GlyphRow("˅", ascii: "v"),
+    .chevronRight: GlyphRow("˃", ascii: ">"),
+    .chevronUp: GlyphRow("˄", ascii: "^"),
     .cornerDownRight: GlyphRow("↳", ascii: ">"),
     .expand: GlyphRow("⤢", ascii: "+"),
     .shrink: GlyphRow("⤡", ascii: "-"),
@@ -38,9 +36,9 @@ extension IconName {
     .grip: GlyphRow("⠿", ascii: ":"),
     .compass: GlyphRow("⌖", ascii: "+"),
     .check: GlyphRow(nerdFont: "\u{F00C}", "✔", ascii: "[ok]"),
-    .x: GlyphRow(nerdFont: "\u{F00D}", "✘", ascii: "[!!]"),
-    .xCircle: GlyphRow("⊗", ascii: "x"),
-    .warn: GlyphRow(nerdFont: "\u{F071}", "⚠", ascii: "[!]"),
+    .xmark: GlyphRow(nerdFont: "\u{F00D}", "✘", ascii: "[!!]"),
+    .xmarkCircle: GlyphRow("⊗", ascii: "x"),
+    .warning: GlyphRow(nerdFont: "\u{F071}", "⚠", ascii: "[!]"),
     .info: GlyphRow(nerdFont: "\u{F05A}", "ℹ", ascii: "(i)"),
     .help: GlyphRow("?", ascii: "?"),
     .bell: GlyphRow("⍾", ascii: "!"),
@@ -55,11 +53,11 @@ extension IconName {
     .minus: GlyphRow("−", ascii: "-"),
     .clock: GlyphRow(nerdFont: "\u{F017}", "◷", ascii: "[*]"),
     .timer: GlyphRow("◴", ascii: nil),
-    .doc: GlyphRow("▤", ascii: nil),
+    .document: GlyphRow("▤", ascii: nil),
     .file: GlyphRow(nerdFont: "\u{F15B}", nil, ascii: "[F]"),
     .fileCode: GlyphRow("▯", ascii: nil),
     .fileImage: GlyphRow("▯", ascii: nil),
-    .filePdf: GlyphRow("▯", ascii: nil),
+    .filePDF: GlyphRow("▯", ascii: nil),
     .filePlus: GlyphRow("▯", ascii: "+"),
     .files: GlyphRow("❐", ascii: nil),
     .folder: GlyphRow(nerdFont: "\u{F07B}", nil, ascii: "[D]"),
@@ -96,13 +94,13 @@ extension IconName {
     .rewind: GlyphRow("«", ascii: "<<"),
     .fastForward: GlyphRow("»", ascii: ">>"),
     .frameNext: GlyphRow("⏭", ascii: ">"),
-    .framePrev: GlyphRow("⏮", ascii: "<"),
+    .framePrevious: GlyphRow("⏮", ascii: "<"),
     .repeat: GlyphRow("↻", ascii: nil),
     .redo: GlyphRow("↪", ascii: ">"),
     .undo: GlyphRow("↩", ascii: "<"),
     .run: GlyphRow("▶", ascii: ">"),
     .reel: GlyphRow("⊚", ascii: nil),
-    .mic: GlyphRow("⍝", ascii: nil),
+    .microphone: GlyphRow("⍝", ascii: nil),
     .wave: GlyphRow("∿", ascii: "~"),
     .vibrate: GlyphRow("≋", ascii: "~"),
     .power: GlyphRow("⏻", ascii: nil),
@@ -134,17 +132,17 @@ extension IconName {
     .columns: GlyphRow("◫", ascii: "|"),
     .grid: GlyphRow(nerdFont: "\u{F00A}", "▦", ascii: "grid"),
     .sidebar: GlyphRow("◧", ascii: "|"),
-    .tabsH: GlyphRow("⊓", ascii: nil),
-    .tabsV: GlyphRow("⊏", ascii: nil),
+    .tabsHorizontal: GlyphRow("⊓", ascii: nil),
+    .tabsVertical: GlyphRow("⊏", ascii: nil),
     .dockUp: GlyphRow("⬒", ascii: nil),
     .dockDown: GlyphRow("⬓", ascii: nil),
     .dockLeft: GlyphRow("◧", ascii: nil),
     .dockRight: GlyphRow("◨", ascii: nil),
-    .pip: GlyphRow("◳", ascii: nil),
-    .pipTl: GlyphRow("◰", ascii: nil),
-    .pipTr: GlyphRow("◳", ascii: nil),
-    .pipBl: GlyphRow("◱", ascii: nil),
-    .pipExit: GlyphRow("◲", ascii: nil),
+    .pictureInPicture: GlyphRow("◳", ascii: nil),
+    .pictureInPictureTopLeft: GlyphRow("◰", ascii: nil),
+    .pictureInPictureTopRight: GlyphRow("◳", ascii: nil),
+    .pictureInPictureBottomLeft: GlyphRow("◱", ascii: nil),
+    .pictureInPictureExit: GlyphRow("◲", ascii: nil),
     .layers: GlyphRow("≋", ascii: "="),
     .stack: GlyphRow("⧈", ascii: "="),
     .kanban: GlyphRow("▥", ascii: nil),
@@ -182,8 +180,8 @@ extension IconName {
     .broadcast: GlyphRow("⦿", ascii: nil),
     .search: GlyphRow(nerdFont: "\u{F002}", nil, ascii: "[/]"),
     .funnel: GlyphRow("⏷", ascii: "v"),
-    .funnelX: GlyphRow("⏷", ascii: "v"),
-    .sortX: GlyphRow("⇅", ascii: nil),
+    .funnelXmark: GlyphRow("⏷", ascii: "v"),
+    .sortXmark: GlyphRow("⇅", ascii: nil),
     .swap: GlyphRow("⇄", ascii: nil),
     .list: GlyphRow(nerdFont: "\u{F03A}", "≡", ascii: "list"),
     .listChecks: GlyphRow("☑", ascii: nil),
@@ -215,16 +213,16 @@ extension IconName {
     .secret: GlyphRow(nerdFont: "\u{F023}", nil, ascii: "[**]"),
   ]
 
-  /// The role an icon takes where its container gives it none: the tone of `check`, `x`,
-  /// `warn`, and `info`, `secondary` for `clock`, `image`, `lock`, and `secret`, and
+  /// The role an icon takes where its container gives it none: the tone of `check`, `xmark`,
+  /// `warning`, and `info`, `secondary` for `clock`, `image`, `lock`, and `secret`, and
   /// `accent` for every other icon.
   package var defaultRole: StyleRole {
     switch self {
     case .check: .success
     case .clock, .image, .lock, .secret: .secondary
     case .info: .info
-    case .warn: .warning
-    case .x: .error
+    case .warning: .warning
+    case .xmark: .error
     default: .accent
     }
   }
@@ -241,8 +239,8 @@ extension IconName {
   /// The icon's glyph in `charset`, from the design catalog's icon catalog.
   ///
   /// Under a Nerd Font an icon with a codepoint is that glyph and its blank cell, and any
-  /// other icon its Unicode glyph. A program's icon, a Material glyph, a provider's logo,
-  /// `logo`, and `tern` have no glyph in any charset and draw nothing.
+  /// other icon its Unicode glyph. A program's icon other than `pi`, a Material glyph,
+  /// and a provider's logo have no glyph in any charset and draw nothing.
   package func glyph(in charset: Charset) -> Glyph {
     Self.rows[self]?.glyph(in: charset) ?? .none
   }

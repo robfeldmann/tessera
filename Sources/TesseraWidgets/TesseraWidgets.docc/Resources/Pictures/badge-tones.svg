@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="132" viewBox="-16 -16 432 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="132" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="50" height="20" fill="#312e29"/>
+<rect x="90" y="0" width="60" height="20" fill="#005657"/>
+<rect x="180" y="0" width="40" height="20" fill="#004f7a"/>
+<rect x="250" y="0" width="70" height="20" fill="#005a2b"/>
+<rect x="10" y="40" width="70" height="20" fill="#504d00"/>
+<rect x="110" y="40" width="50" height="20" fill="#5c1b24"/>
+<rect x="190" y="40" width="70" height="20" fill="#c4c5d1"/>
+<rect x="10" y="80" width="50" height="20" fill="#c9d0d3"/>
+<rect x="90" y="80" width="40" height="20" fill="#c1c7c9"/>
+<rect x="5" y="0" width="5" height="20" fill="#312e29"/>
+<rect x="60" y="0" width="5" height="20" fill="#312e29"/>
+<rect x="85" y="0" width="5" height="20" fill="#005657"/>
+<rect x="150" y="0" width="5" height="20" fill="#005657"/>
+<rect x="175" y="0" width="5" height="20" fill="#004f7a"/>
+<rect x="220" y="0" width="5" height="20" fill="#004f7a"/>
+<rect x="245" y="0" width="5" height="20" fill="#005a2b"/>
+<rect x="320" y="0" width="5" height="20" fill="#005a2b"/>
+<rect x="5" y="40" width="5" height="20" fill="#504d00"/>
+<rect x="80" y="40" width="5" height="20" fill="#504d00"/>
+<rect x="105" y="40" width="5" height="20" fill="#5c1b24"/>
+<rect x="160" y="40" width="5" height="20" fill="#5c1b24"/>
+<rect x="185" y="40" width="5" height="20" fill="#c4c5d1"/>
+<rect x="260" y="40" width="5" height="20" fill="#c4c5d1"/>
+<rect x="5" y="80" width="5" height="20" fill="#c9d0d3"/>
+<rect x="60" y="80" width="5" height="20" fill="#c9d0d3"/>
+<rect x="85" y="80" width="5" height="20" fill="#c1c7c9"/>
+<rect x="130" y="80" width="5" height="20" fill="#c1c7c9"/>
+</g>
+<text x="10" y="15" textLength="50" fill="#dce4e8" font-weight="bold">plain</text>
+<text x="90" y="15" textLength="60" fill="#dce4e8" font-weight="bold">accent</text>
+<text x="180" y="15" textLength="40" fill="#dce4e8" font-weight="bold">info</text>
+<text x="250" y="15" textLength="70" fill="#dce4e8" font-weight="bold">success</text>
+<text x="10" y="55" textLength="70" fill="#dce4e8" font-weight="bold">warning</text>
+<text x="110" y="55" textLength="50" fill="#dce4e8" font-weight="bold">error</text>
+<text x="190" y="55" textLength="70" fill="#442459">pending</text>
+<text x="10" y="95" textLength="50" fill="#646562">muted</text>
+<text x="90" y="95" textLength="40" fill="#312e29">user</text>
+</svg>

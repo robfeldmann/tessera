@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="52" viewBox="-16 -16 412 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="412" height="52" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="60" y="0" width="40" height="20" fill="#ced5d9"/>
+</g>
+<text x="0" y="15" textLength="50" fill="#312e29">Press</text>
+<text x="70" y="15" fill="#312e29">⌃</text>
+<text x="80" y="15" fill="#312e29">G</text>
+<text x="110" y="15" textLength="60" fill="#312e29">before</text>
+<text x="180" y="15" textLength="30" fill="#312e29">the</text>
+<text x="220" y="15" textLength="50" fill="#312e29">goats</text>
+<text x="280" y="15" textLength="70" fill="#312e29">notice.</text>
+</svg>

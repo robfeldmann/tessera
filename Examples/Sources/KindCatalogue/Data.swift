@@ -170,7 +170,7 @@ extension DataPage {
       KeyValueItem("context", [span("prod", .error, .strong)]),
       KeyValueItem("namespace", "default"),
       KeyValueItem("pods", [span("9 running", .success)]),
-      KeyValueItem([span("region", .muted)], [span("eu-west-1", .mono)]),
+      KeyValueItem([span("region", .muted)], [span("eu-west-1", .monospaced)]),
     ])
     KeyValueView(
       [
@@ -194,8 +194,8 @@ extension DataPage {
   private static func keyValueTone() -> some View {
     KeyValueView([
       KeyValueItem("success", "passing", icon: .check, tone: .success),
-      KeyValueItem("warning", "2 flaky", icon: .warn, tone: .warning),
-      KeyValueItem("error", "1 failing", icon: .x, tone: .error),
+      KeyValueItem("warning", "2 flaky", icon: .warning, tone: .warning),
+      KeyValueItem("error", "1 failing", icon: .xmark, tone: .error),
       KeyValueItem("info", "3 notes", icon: .info, tone: .info),
       KeyValueItem("pending", "queued", icon: .clock, tone: .pending),
       KeyValueItem("muted", "paused", icon: .pause, tone: .muted),
@@ -208,7 +208,7 @@ extension DataPage {
     KeyValueView(
       [
         KeyValueItem("build", "passing", icon: .check, tone: .success),
-        KeyValueItem("tests", "1 failing", icon: .x, tone: .error),
+        KeyValueItem("tests", "1 failing", icon: .xmark, tone: .error),
         KeyValueItem("docs", "stale", tone: .warning),
       ],
       layout: .inline
@@ -228,7 +228,7 @@ extension DataPage {
         "Failure rate", value: "0.42%", sub: "last quarter hour", tone: .warning,
         help: "Errors over 15 minutes"
       ),
-      StatsItem("Response time", value: [span("182", .mono), TextSpan(" ms")]),
+      StatsItem("Response time", value: [span("182", .monospaced), TextSpan(" ms")]),
       StatsItem(
         [span("Deploys this week", .muted)], value: "7",
         sub: [span("1 reverted", .error)]
@@ -332,7 +332,7 @@ extension DataPage {
             ),
             "usage": .meter(
               parts: [
-                MeterPart(0.5, token: "toolDiffAdded", label: "used"),
+                MeterPart(0.5, token: .host("toolDiffAdded"), label: "used"),
                 MeterPart(0.2, token: .error, label: "cache", hatch: true),
               ],
               tone: .info,
@@ -969,8 +969,8 @@ extension DataPage {
     Tree([
       TreeNode("untoned", id: "untoned", icon: .rocket),
       TreeNode("success", id: "success", icon: .rocket, tone: .success),
-      TreeNode("warning", id: "warning", icon: .warn, tone: .warning),
-      TreeNode("error", id: "error", icon: .xCircle, tone: .error),
+      TreeNode("warning", id: "warning", icon: .warning, tone: .warning),
+      TreeNode("error", id: "error", icon: .xmarkCircle, tone: .error),
       TreeNode("info", id: "info", icon: .info, tone: .info),
       TreeNode("pending", id: "pending", icon: .clock, tone: .pending),
       TreeNode("muted", id: "muted", icon: .pause, tone: .muted),
@@ -1135,29 +1135,37 @@ extension DataPage {
 
 extension DataPage {
   private static let glyphs: [IconName] = [
-    .app(.btop), .app(.bun), .app(.claude), .app(.codex), .app(.deno), .app(.docker),
-    .app(.go), .app(.hammer), .app(.helix), .app(.hermes), .app(.htop), .app(.java),
-    .app(.node), .app(.omp), .app(.python), .app(.ruby), .app(.rust), .app(.vim),
-    .logo, .tern, .piMark, .arrowUp, .arrowDown, .arrowLeft, .arrowRight, .back,
-    .forward, .chev, .chevR, .chevUp, .cornerDownRight, .expand, .shrink, .minimize,
-    .fit, .zoomIn, .zoomOut, .more, .grip, .compass, .check, .x, .xCircle, .warn,
+    .app("btop"), .app("bun"), .app("claude"), .app("codex"), .app("deno"),
+    .app("docker"),
+    .app("go"), .app("hammer"), .app("helix"), .app("hermes"), .app("htop"), .app("java"),
+    .app("node"), .app("omp"), .app("python"), .app("ruby"), .app("rust"), .app("vim"),
+    .app("logo"), .app("tern"), .app("pi"), .arrowUp, .arrowDown, .arrowLeft, .arrowRight,
+    .back,
+    .forward, .chevronDown, .chevronRight, .chevronUp, .cornerDownRight, .expand, .shrink,
+    .minimize,
+    .fit, .zoomIn, .zoomOut, .more, .grip, .compass, .check, .xmark, .xmarkCircle,
+    .warning,
     .info, .help, .bell, .shield, .shieldAlert, .slash, .slashCircle, .lock, .key,
-    .keyRound, .plus, .minus, .clock, .timer, .doc, .file, .fileCode, .fileImage,
-    .filePdf, .filePlus, .files, .folder, .folderGo, .folderMinus, .folderOpen,
+    .keyRound, .plus, .minus, .clock, .timer, .document, .file, .fileCode, .fileImage,
+    .filePDF, .filePlus, .files, .folder, .folderGo, .folderMinus, .folderOpen,
     .folderPlus, .markdown, .note, .clipboard, .save, .inbox, .image, .newspaper,
     .trash, .branch, .commit, .merge, .rebase, .pull, .push, .fetch, .stash, .cherry,
     .diff, .unified, .split, .splitDown, .revert, .history, .play, .pause, .stop,
-    .rewind, .fastForward, .frameNext, .framePrev, .repeat, .redo, .undo, .run, .reel,
-    .mic, .wave, .vibrate, .power, .send, .share, .open, .download, .copy, .scissors,
+    .rewind, .fastForward, .frameNext, .framePrevious, .repeat, .redo, .undo, .run, .reel,
+    .microphone, .wave, .vibrate, .power, .send, .share, .open, .download, .copy,
+    .scissors,
     .bold, .italic, .underline, .type, .alignLeft, .alignCenter, .alignRight,
     .alignJustify, .pen, .eraser, .wand, .cursor, .selection, .pathInsert, .prompt,
-    .vector, .blur, .ink, .palette, .columns, .grid, .sidebar, .tabsH, .tabsV, .dockUp,
-    .dockDown, .dockLeft, .dockRight, .pip, .pipTl, .pipTr, .pipBl, .pipExit, .layers,
+    .vector, .blur, .ink, .palette, .columns, .grid, .sidebar, .tabsHorizontal,
+    .tabsVertical, .dockUp,
+    .dockDown, .dockLeft, .dockRight, .pictureInPicture, .pictureInPictureTopLeft,
+    .pictureInPictureTopRight, .pictureInPictureBottomLeft, .pictureInPictureExit,
+    .layers,
     .stack, .kanban, .canvas, .diagram, .flow, .peek, .tree, .box, .eye, .eyeOff,
     .terminal, .code, .braces, .binary, .bug, .cpu, .database, .server, .laptop,
     .monitor, .gauge, .activity, .chart, .plug, .puzzle, .wrench, .gear, .sliders,
-    .stethoscope, .hash, .tag, .link, .globe, .broadcast, .search, .funnel, .funnelX,
-    .sortX, .swap, .list, .listChecks, .pin, .keyboard, .user, .users, .message,
+    .stethoscope, .hash, .tag, .link, .globe, .broadcast, .search, .funnel, .funnelXmark,
+    .sortXmark, .swap, .list, .listChecks, .pin, .keyboard, .user, .users, .message,
     .brain, .sparkle, .lightbulb, .bolt, .flame, .rocket, .moon, .sun, .cart,
     .footprints, .scale, .logIn, .logOut,
   ]

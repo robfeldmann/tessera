@@ -1,6 +1,5 @@
 import TernWire
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 
 /// A prop's value as it arrived on the wire: JSON, uninterpreted.
 ///

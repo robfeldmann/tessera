@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="190" y="80" width="50" height="20" fill="#b8e1c1"/>
+<rect x="190" y="100" width="80" height="20" fill="#24373c"/>
+<rect x="190" y="120" width="70" height="20" fill="#fac5c7"/>
+<rect x="185" y="80" width="5" height="20" fill="#b8e1c1"/>
+<rect x="240" y="80" width="5" height="20" fill="#b8e1c1"/>
+<rect x="185" y="100" width="5" height="20" fill="#24373c"/>
+<rect x="270" y="100" width="5" height="20" fill="#24373c"/>
+<rect x="185" y="120" width="5" height="20" fill="#fac5c7"/>
+<rect x="260" y="120" width="5" height="20" fill="#fac5c7"/>
+</g>
+<text x="120" y="95" textLength="30" fill="#d8d4cd">Owl</text>
+<text x="190" y="95" textLength="50" fill="#11262d" font-weight="bold">awake</text>
+<text x="120" y="115" textLength="50" fill="#d8d4cd">Otter</text>
+<text x="190" y="115" textLength="80" fill="#888e8d">moulting</text>
+<text x="120" y="135" textLength="40" fill="#d8d4cd">Goat</text>
+<text x="190" y="135" textLength="70" fill="#11262d" font-weight="bold">missing</text>
+</svg>

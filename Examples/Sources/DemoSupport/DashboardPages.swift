@@ -402,7 +402,7 @@ extension DashboardDemo {
   /// The facts the deploy card lists.
   func facts(of deploy: DashboardDeploy) -> [KeyValueItem] {
     var items = [
-      KeyValueItem("commit", [span(deploy.commit, .mono)]),
+      KeyValueItem("commit", [span(deploy.commit, .monospaced)]),
       KeyValueItem("author", deploy.author),
     ]
     switch deploy.state {

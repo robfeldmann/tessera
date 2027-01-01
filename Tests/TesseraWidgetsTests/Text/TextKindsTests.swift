@@ -12,7 +12,9 @@ let textTable: [KindTableRow] = [
     Text.self,
     props: [
       TableProp(["text", "spans"], "text", .spans),
-      TableProp("wrap", "wrap", .name, names: spelled("char", "none", "word")),
+      TableProp(
+        "wrap", "wrap", .name,
+        names: ["char": "character", "none": "none", "word": "word"]),
       TableProp("truncate", "truncationMode", .name, names: SharedSpellings.truncation),
       TableProp("lines", "lineLimit", .integer),
       TableProp("measure", "measure", .name, names: spelled("prose")),
@@ -104,7 +106,7 @@ let textTable: [KindTableRow] = [
 private var samples: [any View] {
   [
     Text("Indexing the inventory")
-      .wrap(.char)
+      .wrap(.character)
       .truncationMode(.middle)
       .lineLimit(2)
       .measure(.prose)

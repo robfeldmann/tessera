@@ -89,7 +89,7 @@ struct `Input in the wireframes of its page` {
         .buttons([
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
-          EditorButton("clear", icon: .x, style: .plain).help("Clear"),
+          EditorButton("clear", icon: .xmark, style: .plain).help("Clear"),
           EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),

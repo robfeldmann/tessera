@@ -68,7 +68,7 @@ extension KeyValueView {
   }
 
   /// The runs of a key: in `secondary` unless a run names a hue, the roles of the neutral
-  /// tokens (`muted`, `dim`, `strong`, `title`, `num`) given up and their attributes kept.
+  /// tokens (`muted`, `dim`, `strong`, `title`, `number`) given up and their attributes kept.
   private static func keyRuns(_ item: KeyValueItem, in roles: StyleRoles) -> [TextSpan] {
     item.key.runs.map { run in
       var run = run

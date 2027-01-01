@@ -59,7 +59,7 @@ struct StatusPageContent: View {
         ProgressView(0.25, label: "3 of 12 pods")
         HStack(alignment: .start, spacing: .md) {
           KeyValueView([
-            KeyValueItem("commit", [span("a1b9f3e", .mono)]),
+            KeyValueItem("commit", [span("a1b9f3e", .monospaced)]),
             KeyValueItem("author", "Ada Lovelace"),
             KeyValueItem("started", "14:02 UTC"),
             KeyValueItem("next", "50% at 14:32"),
@@ -134,7 +134,7 @@ struct StatusPageContent: View {
         }
         .grow()
         HStack(alignment: .start, spacing: .sm) {
-          Text([span(deploy.version, .mono)])
+          Text([span(deploy.version, .monospaced)])
           Text([span(deploy.time, .muted)])
         }
       }

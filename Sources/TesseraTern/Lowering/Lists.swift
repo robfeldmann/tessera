@@ -6,7 +6,7 @@ extension KindLowering {
       props: [
         "active": .prop("active"),
         "items": .prop(
-          "items", names: KindLowering.iconNames,
+          "items", names: KindLowering.iconFieldNames,
           fields: .merged(
             KindLowering.iconFields, ["id.number": "<number>", "id.string": "<string>"])),
         "max": .prop("max"),
@@ -56,7 +56,8 @@ extension KindLowering {
         "items": .prop(
           "items",
           names: .merged(
-            KindLowering.menuNames, KindLowering.iconNames, KindLowering.disabledNames),
+            KindLowering.menuNames, KindLowering.iconFieldNames,
+            KindLowering.disabledNames),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields, KindLowering.menuFields)
         ),
@@ -78,7 +79,8 @@ extension KindLowering {
         "menus": .prop(
           "menus",
           names: .merged(
-            KindLowering.menuNames, KindLowering.iconNames, KindLowering.disabledNames),
+            KindLowering.menuNames, KindLowering.iconFieldNames,
+            KindLowering.disabledNames),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields, KindLowering.menuFields)
         ),
@@ -91,7 +93,7 @@ extension KindLowering {
       props: [
         "active": .prop("active"),
         "items": .prop(
-          "items", names: KindLowering.iconNames,
+          "items", names: KindLowering.iconFieldNames,
           fields: .merged(
             KindLowering.iconFields,
             [
@@ -134,13 +136,19 @@ extension KindLowering {
             "app": "app-<program>", "material": "mi-<id>", "provider": "provider:<id>",
           ]),
         "items": .prop(
-          "items", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          "items",
+          names: .merged(
+            KindLowering.iconFieldNames, KindLowering.disabledNames,
+            KindLowering.fieldNames(KindLowering.tokenNames, of: "dot")),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields,
             KindLowering.pickerItemFields
           )),
         "itemsAdd": .prop(
-          "itemsAdd", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          "itemsAdd",
+          names: .merged(
+            KindLowering.iconFieldNames, KindLowering.disabledNames,
+            KindLowering.fieldNames(KindLowering.tokenNames, of: "dot")),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields,
             KindLowering.pickerItemFields
@@ -156,7 +164,8 @@ extension KindLowering {
         "query": .prop("query"),
         "scope": .prop("scope"),
         "scopes": .prop(
-          "scopes", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          "scopes",
+          names: .merged(KindLowering.iconFieldNames, KindLowering.disabledNames),
           fields: .merged(KindLowering.iconFields, KindLowering.disabledFields)),
         "selection": .prop("selected"),
         "size": .prop("size"),

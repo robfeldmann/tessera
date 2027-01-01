@@ -89,14 +89,14 @@ extension Charset {
 
 extension Tone {
   /// The icon that marks this tone where a kind draws a status glyph: `info`, `check`,
-  /// `warn`, `x`, and `clock` for `pending`; nil for the tones with no mark.
+  /// `warning`, `xmark`, and `clock` for `pending`; nil for the tones with no mark.
   package var markIcon: IconName? {
     switch self {
-    case .error: .x
+    case .error: .xmark
     case .info: .info
     case .pending: .clock
     case .success: .check
-    case .warning: .warn
+    case .warning: .warning
     case .accent, .muted, .neutral, .user: nil
     }
   }

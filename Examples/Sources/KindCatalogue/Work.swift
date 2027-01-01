@@ -580,7 +580,7 @@ extension WorkPage {
         MarkdownView("Regenerated `pnpm-lock.yaml`.")
         Code("pnpm install --lockfile-only").language("bash")
       } avatar: {
-        Avatar("omp", icon: .tern).square().size(.lg)
+        Avatar("omp", icon: .app("tern")).square().size(.lg)
       }
       .reactions([MessageReaction("✅", count: 1).on(), MessageReaction("👀", count: 0)])
       .actions([], reveal: .hover)

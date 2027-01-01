@@ -2,7 +2,6 @@ import InlineSnapshotTesting
 import SnapshotTesting
 import SnapshotTestingCustomDump
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 import Testing
 
 @testable import DemoSupport
@@ -97,7 +96,7 @@ struct DecodedPropsTests {
     assertInlineSnapshot(of: result.props, as: .customDump) {
       """
       [
-        [0]: #"text {cite: name(pill), lineLimit: 3, measure: name(prose), sources: true, text: spans("Hello"), truncationMode: name(tail), wrap: name(char)}"#,
+        [0]: #"text {cite: name(pill), lineLimit: 3, measure: name(prose), sources: true, text: spans("Hello"), truncationMode: name(tail), wrap: name(character)}"#,
         [1]: #"code {language: "swift", numbers: true, overview: true, path: "a.swift", start: 10, text: "let x = 1", wrap: true}"#,
         [2]: #"doc {comment: true, comments: [{at: 3, id: "c1", note: "Rename it.", quote: "greet"}, {id: "c2", note: "Say why.", quote: "greet"}], edit: true, jump: {heading: 0, n: 2}, text: "Write greet"}"#
       ]
@@ -209,8 +208,8 @@ struct DecodedPropsTests {
         [0]: #"badge {text: "beta"}"#,
         [1]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
         [2]: #"kbd {keys: ["ctrl", "c"]}"#,
-        [3]: #"kv {items: [{icon: name(xCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
-        [4]: #"tree {nodes: [{icon: name(xCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
+        [3]: #"kv {items: [{icon: name(xmarkCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
+        [4]: #"tree {nodes: [{icon: name(xmarkCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
       ]
       """
     }

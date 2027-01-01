@@ -4,7 +4,7 @@
 @_spi(Looks) public enum ButtonDanger: KindLook {
   /// The tint alone, and without colour the verb: a danger button draws as a default one.
   case plain
-  /// The `warn` mark before the label, on every danger button, with colour and without.
+  /// The `warning` mark before the label, on every danger button, with colour and without.
   case warnMark
 }
 

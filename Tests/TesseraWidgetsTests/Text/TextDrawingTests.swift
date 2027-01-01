@@ -1,6 +1,8 @@
 import CustomDump
 import InlineSnapshotTesting
 import TesseraCore
+import TesseraLayout
+import TesseraTerminalANSI
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -25,7 +27,52 @@ struct `Text drawing` {
     let branch = "\u{E0A0} main"
     expectNoDifference(drawnText(Text(branch), columns: 8, rows: 1), branch)
     expectNoDifference(
-      drawnText(Text(Substring(branch)), columns: 8, rows: 1), " main")
+      drawnText(Text(Substring(branch)), columns: 8, rows: 1), branch)
+    expectNoDifference(
+      drawnText(Text(words: Spans([TextSpan(branch)])), columns: 8, rows: 1), " main")
+  }
+
+  @Test
+  func `where a text is cut leaves its line breaks alone, in any order of modifiers`() {
+    let words = "one two three four five six"
+    let limit: Int? = 2
+    let color = Color.ansi(.red)
+    func rows(_ view: some View) -> Int {
+      drawnText(VStack { view }, columns: 12, rows: 9).split(separator: "\n").count
+    }
+
+    #expect(rows(Text(words).truncationMode(.middle)) == 3)
+    #expect(rows(Text(words).truncationMode(.middle).lineLimit(limit)) == 2)
+    #expect(rows(Text(words).lineLimit(limit).truncationMode(.middle)) == 2)
+    #expect(rows(VStack { Text(words).truncationMode(.middle) }.lineLimit(2)) == 2)
+    #expect(rows(Text(words).foreground(color).truncationMode(.middle)) == 3)
+    #expect(rows(Text(words).truncationMode(.middle).foreground(color)) == 3)
+    #expect(
+      rows(VStack { Text(words).truncationMode(.middle).lineLimit(nil) }.lineLimit(2))
+        == 3)
+  }
+
+  @Test
+  func `lines that find no room leave a mark and the view below in place`() {
+    let five = Text("l1\nl2\nl3\nl4\nl5")
+    for text in [five, five.truncationMode(.tail), five.wrap(.none)] {
+      let stack = VStack {
+        text
+        Text("foot")
+      }
+      expectNoDifference(drawnText(stack, columns: 8, rows: 3), "l1\nl2…\nfoot")
+      expectNoDifference(drawnText(text, columns: 8, rows: 3), "l1\nl2\nl3…")
+    }
+  }
+
+  @Test
+  func `lines a limit hides leave a mark where each source line keeps one row`() {
+    let text = Text("one two three\nl2\nl3").wrap(.none)
+    expectNoDifference(
+      drawnText(text.lineLimit(2), columns: 8, rows: 5), "one two…\nl2…\n\n\n")
+    expectNoDifference(
+      drawnText(text.lineLimit(2).truncationMode(.clip), columns: 8, rows: 5),
+      "one two\nl2\n\n\n")
   }
 
   @Test
@@ -74,7 +121,7 @@ struct `Text drawing` {
       """
     }
     assertInlineSnapshot(
-      of: drawnText(Text(long).wrap(.char), columns: 12, rows: 6), as: .lines
+      of: drawnText(Text(long).wrap(.character), columns: 12, rows: 6), as: .lines
     ) {
       """
       abcdefghijkl
@@ -110,7 +157,8 @@ struct `Text drawing` {
   @Test
   func `a path keeps its name and a middle cut drops whole directories first`() {
     let path = Text(
-      span("Edited ", .muted), span("app/src/routes/seeds.ts", .path), span(" +12", .ins)
+      span("Edited ", .muted), span("app/src/routes/seeds.ts", .path),
+      span(" +12", .inserted)
     ).truncationMode(.middle).lineLimit(1)
     assertInlineSnapshot(of: drawnText(path, columns: 40, rows: 1), as: .lines) {
       """
@@ -194,7 +242,7 @@ struct `Text drawing` {
     #expect(rows.first?.count ?? 0 > 40)
   }
 
-  @Test(arguments: [TextWrap.none, .char])
+  @Test(arguments: [TextWrap.none, .character])
   func `a line or paragraph separator starts a line however the text wraps`(
     wrap: TextWrap
   ) {

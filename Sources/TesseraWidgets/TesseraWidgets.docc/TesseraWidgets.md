@@ -5,9 +5,11 @@
     @PageImage(purpose: card, source: "widgets-card", alt: "Mosaic of an octopus with eight curling arms.")
 }
 
-Views that scroll, split, and navigate, a legend of keys, and views that follow the time.
+Text, icons, and badges, views that scroll, split, and navigate, a legend of keys, and views that follow the time.
 
 ## Overview
+
+A ``Text`` draws words, wrapped or cut to fit, and an ``Icon``, a ``Badge``, and ``KeyCaps`` draw a sign, a state, and a shortcut beside them.
 
 A ``NavigationStack`` shows one screen at a time from a path the program holds: its root, then the screen for each element. The screens under the top one keep their state, and Esc goes back. A page with room for two views lays them out itself: it keeps the stack around the first, so a resize keeps that view's state, leaves the path empty, and draws the second beside it.
 
@@ -22,6 +24,34 @@ A ``TimelineView`` is how a program reads time: its content is evaluated at each
 The buttons, fields, menus, tables, and charts in the pictures of whole apps are in this module too, but they are not public yet.
 
 ## Topics
+
+### Text and signs
+
+- ``Text``
+- ``Icon``
+- ``Badge``
+- ``KeyCaps``
+
+### Size and color of any view
+
+- ``TesseraCore/View/tone(_:)``
+- ``TesseraCore/View/hidden(_:)``
+- ``TesseraCore/View/grow(_:)``
+- ``TesseraCore/View/shrink(_:)``
+- ``TesseraCore/View/basis(_:)``
+- ``TesseraCore/View/frame(minWidth:maxWidth:minHeight:maxHeight:)``
+- ``Tone``
+- ``Basis``
+- ``Extent``
+
+### What a view says about itself
+
+- ``TesseraCore/View/accessibilityLabel(_:)``
+- ``TesseraCore/View/help(_:)``
+- ``TesseraCore/View/link(_:)``
+- ``TesseraCore/View/role(_:)``
+- ``TesseraCore/View/mark(_:)``
+- ``Mark``
 
 ### Screens and panes
 

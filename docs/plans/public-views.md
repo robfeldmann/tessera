@@ -107,10 +107,12 @@ A view held back from its group becomes `package`, and its catalogue page moves 
 - One type for each view: no pair of types that differ in what they can do.
 - Tessera's API is not shaped by a host's vocabulary; a host's names are translated on the way out.
 - A merged type's new members stay hidden until its group, so no value is public without a page and a line in the listing.
+- A product's icon is named by text, `Icon(.app("docker"))`, so the API lists no products and no host.
+- A scroll view that keeps up with its end is `.followsEnd()`, and `.followsEnd($isFollowing)` for a program that turns it on or off or reads it. They replace `stick` and `pinned`.
 
 ## Unattended execution
 
-- Base and delivery: the checks, the four merges, and the names are built on the branch `public-views`, from `main`, one logical commit per change. They go to the owner as one pull request; nothing merges without approval of it.
+- Base and delivery: the checks, the four merges, and the names are built on the branch `public-views`, from `main`, one logical commit per change. They go to the owner as one pull request; nothing merges without approval of it. Each group is built on the branch before it, without waiting for that approval, and goes to the owner as a pull request of its own.
 - Agents work in throwaway copies of that branch's worktree; the parent cherry-picks each change that its reviewer ships and is the only one to edit this plan.
 - Checks: `swift test --filter` for the types touched while working, `mise run ci:gate` on the branch before the pull request, and CI green before asking for approval.
 - Names in the public API that this plan does not give, and the choice about an icon's tone, are asked of the owner; only the groups below them wait.

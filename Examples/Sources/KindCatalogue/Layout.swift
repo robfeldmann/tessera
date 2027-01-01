@@ -394,7 +394,7 @@ extension LayoutPage {
         Image(builtin: .omp, alt: "omp")
         VStack {
           Text(span("omp", .strong)).wrap(.none)
-          Text(span("v19.0.1", .dim, .mono)).wrap(.none)
+          Text(span("v19.0.1", .dim, .monospaced)).wrap(.none)
         }
       }
       HStack(alignment: .start, spacing: .sm) {
@@ -704,7 +704,7 @@ extension LayoutPage {
       }
       .framed()
       .emptyStyle(.inline)
-      Empty(span("Offline", .strong), icon: .warn, text: "Could not reach vale-api") {
+      Empty(span("Offline", .strong), icon: .warning, text: "Could not reach vale-api") {
         Button("Retry", icon: .repeat).controlSize(.sm)
       }
       .emptyStyle(.inline)
@@ -725,7 +725,8 @@ extension LayoutPage {
   /// The section `blank pane`: an error pane that takes the height it is offered.
   private static func blankPane() -> some View {
     Empty(
-      "Could not load releases", icon: .warn, text: "The API said 503 Service Unavailable"
+      "Could not load releases", icon: .warning,
+      text: "The API said 503 Service Unavailable"
     ) {
       Button("Try again", role: .primary)
       Button("Open logs").buttonStyle(.plain)
@@ -770,7 +771,7 @@ extension LayoutPage {
       Rule("Yesterday")
       Rule([span("Yesterday", .strong), span("  12 files", .muted)])
       Rule("Save point 3", icon: .history, time: "14:02")
-      Rule("History trimmed · 96k → 22k", icon: .warn).tone(.warning)
+      Rule("History trimmed · 96k → 22k", icon: .warning).tone(.warning)
       Rule("Checkpoint 4", time: "14:10") {
         Button("Open").controlSize(.sm).buttonStyle(.plain)
       }

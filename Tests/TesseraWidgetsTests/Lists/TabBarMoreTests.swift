@@ -325,8 +325,8 @@ struct `A tab bar's More` {
         let app = SectionsApp()
         app.items = [
           TabBarItem("General", value: "general"),
-          TabBarItem("Deploys", value: "deploys").icon(.warn),
-          TabBarItem("Files", value: "files").icon(.warn),
+          TabBarItem("Deploys", value: "deploys").icon(.warning),
+          TabBarItem("Files", value: "files").icon(.warning),
         ]
         return app
       }, columns: 18, rows: 6, keys: [.key(Key(code: .character("0")))])

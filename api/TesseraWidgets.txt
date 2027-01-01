@@ -1,10 +1,240 @@
+Array  : SpansConvertible where Element == TextSpan
+Array  var spans: Spans { get } where Element == TextSpan
+Badge  : View
+Badge  init(_ text: String)
+Badge  struct Badge
+Badge  var body: some View { get }
+Basis  : Equatable
+Basis  : Hashable
+Basis  : Sendable
+Basis  case content
+Basis  case fraction(Double)
+Basis  enum Basis
 Box  init(title: String, border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == Text
+Extent  : Equatable
+Extent  : Hashable
+Extent  : Sendable
+Extent  case characters(Int)
+Extent  case fraction(Double)
+Extent  case lines(Int)
+Extent  enum Extent
+Icon  : View
+Icon  init(_ name: IconName)
+Icon  struct Icon
+Icon  var body: some View { get }
+IconName  : Equatable
+IconName  : Hashable
+IconName  : Sendable
+IconName  case `repeat`
+IconName  case activity
+IconName  case alignCenter
+IconName  case alignJustify
+IconName  case alignLeft
+IconName  case alignRight
+IconName  case app(String)
+IconName  case arrowDown
+IconName  case arrowLeft
+IconName  case arrowRight
+IconName  case arrowUp
+IconName  case back
+IconName  case bell
+IconName  case binary
+IconName  case blur
+IconName  case bold
+IconName  case bolt
+IconName  case box
+IconName  case braces
+IconName  case brain
+IconName  case branch
+IconName  case broadcast
+IconName  case bug
+IconName  case canvas
+IconName  case cart
+IconName  case chart
+IconName  case check
+IconName  case cherry
+IconName  case chevronDown
+IconName  case chevronRight
+IconName  case chevronUp
+IconName  case clipboard
+IconName  case clock
+IconName  case code
+IconName  case columns
+IconName  case commit
+IconName  case compass
+IconName  case copy
+IconName  case cornerDownRight
+IconName  case cpu
+IconName  case cursor
+IconName  case database
+IconName  case diagram
+IconName  case diff
+IconName  case dockDown
+IconName  case dockLeft
+IconName  case dockRight
+IconName  case dockUp
+IconName  case document
+IconName  case download
+IconName  case enabled
+IconName  case eraser
+IconName  case expand
+IconName  case eye
+IconName  case eyeOff
+IconName  case fastForward
+IconName  case fetch
+IconName  case file
+IconName  case fileCode
+IconName  case fileDiff
+IconName  case fileImage
+IconName  case filePDF
+IconName  case filePlus
+IconName  case files
+IconName  case fit
+IconName  case flame
+IconName  case flow
+IconName  case folder
+IconName  case folderGo
+IconName  case folderMinus
+IconName  case folderOpen
+IconName  case folderPlus
+IconName  case footprints
+IconName  case forward
+IconName  case frameNext
+IconName  case framePrevious
+IconName  case funnel
+IconName  case funnelXmark
+IconName  case gauge
+IconName  case gear
+IconName  case globe
+IconName  case grid
+IconName  case grip
+IconName  case hash
+IconName  case help
+IconName  case history
+IconName  case home
+IconName  case idle
+IconName  case image
+IconName  case inbox
+IconName  case info
+IconName  case ink
+IconName  case italic
+IconName  case kanban
+IconName  case key
+IconName  case keyRound
+IconName  case keyboard
+IconName  case laptop
+IconName  case layers
+IconName  case lightbulb
+IconName  case link
+IconName  case list
+IconName  case listChecks
+IconName  case lock
+IconName  case logIn
+IconName  case logOut
+IconName  case mail
+IconName  case markdown
+IconName  case material(String)
+IconName  case merge
+IconName  case message
+IconName  case microphone
+IconName  case minimize
+IconName  case minus
+IconName  case monitor
+IconName  case moon
+IconName  case more
+IconName  case newspaper
+IconName  case note
+IconName  case open
+IconName  case palette
+IconName  case parked
+IconName  case pathInsert
+IconName  case pause
+IconName  case peek
+IconName  case pen
+IconName  case pictureInPicture
+IconName  case pictureInPictureBottomLeft
+IconName  case pictureInPictureExit
+IconName  case pictureInPictureTopLeft
+IconName  case pictureInPictureTopRight
+IconName  case pin
+IconName  case play
+IconName  case plug
+IconName  case plus
+IconName  case power
+IconName  case prompt
+IconName  case provider(String)
+IconName  case pull
+IconName  case push
+IconName  case puzzle
+IconName  case rebase
+IconName  case redo
+IconName  case reel
+IconName  case revert
+IconName  case rewind
+IconName  case rocket
+IconName  case run
+IconName  case save
+IconName  case scale
+IconName  case scissors
+IconName  case search
+IconName  case secret
+IconName  case selection
+IconName  case send
+IconName  case server
+IconName  case share
+IconName  case shield
+IconName  case shieldAlert
+IconName  case shrink
+IconName  case sidebar
+IconName  case slash
+IconName  case slashCircle
+IconName  case sliders
+IconName  case sortXmark
+IconName  case sparkle
+IconName  case split
+IconName  case splitDown
+IconName  case stack
+IconName  case stash
+IconName  case stethoscope
+IconName  case stop
+IconName  case stopped
+IconName  case sun
+IconName  case swap
+IconName  case tabsHorizontal
+IconName  case tabsVertical
+IconName  case tag
+IconName  case terminal
+IconName  case timer
+IconName  case trash
+IconName  case tree
+IconName  case type
+IconName  case underline
+IconName  case undo
+IconName  case unified
+IconName  case user
+IconName  case users
+IconName  case vector
+IconName  case vibrate
+IconName  case wand
+IconName  case warning
+IconName  case wave
+IconName  case wrench
+IconName  case xmark
+IconName  case xmarkCircle
+IconName  case zoomIn
+IconName  case zoomOut
+IconName  enum IconName
 KeyBindingScope  : Equatable
 KeyBindingScope  : Hashable
 KeyBindingScope  : Sendable
 KeyBindingScope  case always
 KeyBindingScope  case focused
 KeyBindingScope  enum KeyBindingScope
+KeyCaps  : View
+KeyCaps  init(_ first: String, _ more: String...)
+KeyCaps  init(_ keys: [String])
+KeyCaps  struct KeyCaps
+KeyCaps  var body: some View { get }
 KeyLegend  : View
 KeyLegend  init()
 KeyLegend  struct KeyLegend
@@ -14,6 +244,13 @@ KeyLegendStyle  : Sendable
 KeyLegendStyle  static let automatic: KeyLegendStyle
 KeyLegendStyle  static let keycaps: KeyLegendStyle
 KeyLegendStyle  struct KeyLegendStyle
+Mark  : CaseIterable
+Mark  : Equatable
+Mark  : Hashable
+Mark  : Sendable
+Mark  case drop
+Mark  case pick
+Mark  enum Mark
 NavigationStack  : View
 NavigationStack  init(path: Binding<[Element]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Element) -> Destination)
 NavigationStack  struct NavigationStack<Element, Root, Destination> where Element : Hashable, Root : View, Destination : View
@@ -63,6 +300,52 @@ ScrollView  : View
 ScrollView  init(_ axes: Axis.Set = .vertical, offset: Binding<TerminalPosition>? = nil, @ViewBuilder content: () -> Content)
 ScrollView  struct ScrollView<Content> where Content : View
 ScrollView  var body: some View { get }
+SpanToken  : Equatable
+SpanToken  : ExpressibleByExtendedGraphemeClusterLiteral
+SpanToken  : ExpressibleByStringLiteral
+SpanToken  : ExpressibleByUnicodeScalarLiteral
+SpanToken  : Hashable
+SpanToken  : Sendable
+SpanToken  init(_ name: String)
+SpanToken  init(stringLiteral value: String)
+SpanToken  let name: String
+SpanToken  static let accent: SpanToken
+SpanToken  static let code: SpanToken
+SpanToken  static let deleted: SpanToken
+SpanToken  static let dim: SpanToken
+SpanToken  static let emphasis: SpanToken
+SpanToken  static let error: SpanToken
+SpanToken  static let hide: SpanToken
+SpanToken  static let info: SpanToken
+SpanToken  static let inserted: SpanToken
+SpanToken  static let key: SpanToken
+SpanToken  static let link: SpanToken
+SpanToken  static let mark: SpanToken
+SpanToken  static let muted: SpanToken
+SpanToken  static let number: SpanToken
+SpanToken  static let path: SpanToken
+SpanToken  static let pending: SpanToken
+SpanToken  static let strong: SpanToken
+SpanToken  static let success: SpanToken
+SpanToken  static let title: SpanToken
+SpanToken  static let typo: SpanToken
+SpanToken  static let warning: SpanToken
+SpanToken  struct SpanToken
+Spans  : Equatable
+Spans  : ExpressibleByExtendedGraphemeClusterLiteral
+Spans  : ExpressibleByStringInterpolation
+Spans  : ExpressibleByStringLiteral
+Spans  : ExpressibleByUnicodeScalarLiteral
+Spans  : Sendable
+Spans  : SpansConvertible
+Spans  init(_ runs: [TextSpan])
+Spans  init(stringLiteral value: String)
+Spans  struct Spans
+Spans  var plainText: String { get }
+Spans  var runs: [TextSpan]
+Spans  var spans: Spans { get }
+SpansConvertible  protocol SpansConvertible
+SpansConvertible  requirement var spans: Spans { get }
 SplitView  : View
 SplitView  init(axis: Binding<Axis> = .constant(.horizontal), panes: Binding<[SplitViewPane]>, @ViewBuilder content: () -> Content)
 SplitView  struct SplitView<Content> where Content : View
@@ -92,18 +375,45 @@ SplitViewPaneSizing.Minimum  case cells(Int)
 SplitViewPaneSizing.Minimum  case content
 SplitViewPaneSizing.Minimum  enum Minimum
 SplitViewPaneSizing.Minimum  init(integerLiteral value: Int)
+String  : SpansConvertible
+String  var spans: Spans { get }
+Substring  : SpansConvertible
+Substring  var spans: Spans { get }
 Text  : Equatable
 Text  : LeafView
 Text  : View
+Text  func lineLimit(_ limit: Int?) -> Text
+Text  func measure(_ measure: TextMeasure) -> Text
 Text  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
 Text  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
+Text  func truncationMode(_ mode: TruncationMode) -> Text
+Text  func wrap(_ wrap: TextWrap) -> Text
 Text  init(_ content: String, style: Style = Style())
 Text  init(_ spans: TextSpan...)
 Text  init(_ spans: [TextSpan])
+Text  init(_ text: some SpansConvertible)
 Text  struct Text
 Text  typealias Body = Never
 Text  var content: String { get }
 Text  var spans: [TextSpan] { get }
+TextMeasure  : CaseIterable
+TextMeasure  : Equatable
+TextMeasure  : Hashable
+TextMeasure  : Sendable
+TextMeasure  case prose
+TextMeasure  enum TextMeasure
+TextSpan  : SpansConvertible
+TextSpan  init(_ content: String, ascii: String, tokens: [SpanToken] = [])
+TextSpan  init(_ content: String, tokens: [SpanToken])
+TextSpan  var spans: Spans { get }
+TextWrap  : CaseIterable
+TextWrap  : Equatable
+TextWrap  : Hashable
+TextWrap  : Sendable
+TextWrap  case character
+TextWrap  case none
+TextWrap  case word
+TextWrap  enum TextWrap
 TimelineContext  : Equatable
 TimelineContext  : Sendable
 TimelineContext  let appeared: Duration
@@ -113,9 +423,34 @@ TimelineView  : View
 TimelineView  init(_ schedule: TickRequirement, @ViewBuilder content: @escaping (TimelineContext) -> Content)
 TimelineView  struct TimelineView<Content> where Content : View
 TimelineView  var body: some View { get }
+Tone  : CaseIterable
+Tone  : Equatable
+Tone  : Hashable
+Tone  : Sendable
+Tone  case accent
+Tone  case error
+Tone  case info
+Tone  case muted
+Tone  case neutral
+Tone  case pending
+Tone  case success
+Tone  case user
+Tone  case warning
+Tone  enum Tone
+View  func accessibilityLabel(_ label: String) -> some View
+View  func basis(_ basis: Basis) -> some View
+View  func frame(minWidth: Extent? = nil, maxWidth: Extent? = nil, minHeight: Extent? = nil, maxHeight: Extent? = nil) -> some View
+View  func grow(_ grow: Double = 1) -> some View
+View  func help(_ text: String) -> some View
+View  func hidden(_ hidden: Bool = true) -> some View
 View  func keyBinding(_ first: String, _ more: String..., label: String, priority: Double = 0, when scope: KeyBindingScope = .always, isEnabled: Bool = true, action: @escaping () -> Void) -> some View
 View  func keyLegendStyle(_ style: KeyLegendStyle) -> some View
+View  func link(_ link: String) -> some View
+View  func mark(_ mark: Mark?) -> some View
 View  func onScrollGeometryChange<T>(for type: T.Type, of transform: @escaping (ScrollGeometry) -> T, action: @escaping (T, T) -> Void) -> some View where T : Equatable
+View  func role(_ role: String) -> some View
 View  func scrollIndicatorPlacement(_ placement: ScrollIndicatorPlacement) -> some View
 View  func scrollIndicatorStyle(_ style: ScrollIndicatorStyle) -> some View
 View  func scrollIndicators(_ visibility: ScrollIndicatorVisibility) -> some View
+View  func shrink(_ shrink: Double = 1) -> some View
+View  func tone(_ tone: Tone?) -> some View

@@ -38,7 +38,7 @@ private func tokens() -> some View {
       span("closed"))
     Text(
       span("~/src/views/", .path), span("Text.swift", .path), span(" "),
-      span("-removed", .del), span(" "), span("+added", .ins))
+      span("-removed", .deleted), span(" "), span("+added", .inserted))
   }
 }
 

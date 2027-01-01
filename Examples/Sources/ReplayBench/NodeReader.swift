@@ -1,6 +1,5 @@
 import TernWire
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 
 /// A node as the wire carries it.
 typealias WireNode = TernWire.Node
@@ -180,8 +179,8 @@ final class NodeReader {
     if min != nil || max != nil {
       view = AnyView(
         view.frame(
-          minWidth: min?.width, minHeight: min?.height,
-          maxWidth: max?.width, maxHeight: max?.height))
+          minWidth: min?.width, maxWidth: max?.width,
+          minHeight: min?.height, maxHeight: max?.height))
     }
     if !taken.contains("key"), let key = raw("key") {
       switch key {

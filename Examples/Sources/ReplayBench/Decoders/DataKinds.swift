@@ -57,25 +57,19 @@ extension KindDecoders {
 
   static func badge() -> KindDecoder {
     KindDecoder("badge") { r in
-      var v = Badge("")
-      r.set(&v, "text", \.text)
-      return AnyView(v)
+      AnyView(Badge(r.take("text") ?? ""))
     }
   }
 
   static func keyCaps() -> KindDecoder {
     KindDecoder("kbd") { r in
-      var v = KeyCaps([])
-      r.set(&v, "keys", \.keys)
-      return AnyView(v)
+      AnyView(KeyCaps(r.take("keys") ?? []))
     }
   }
 
   static func icon() -> KindDecoder {
     KindDecoder("icon") { r in
-      var v = Icon(.box)
-      r.set(&v, "name", \.name)
-      return AnyView(v)
+      AnyView(Icon(r.take("name") ?? .box))
     }
   }
 

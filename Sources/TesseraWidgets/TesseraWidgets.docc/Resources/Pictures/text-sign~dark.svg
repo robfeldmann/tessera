@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="72" viewBox="-16 -16 192 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="192" height="72" rx="8" fill="#11262d"/>
+<text x="0" y="15" fill="#b8e1c1">●</text>
+<text x="20" y="15" textLength="60" fill="#d8d4cd">Aviary</text>
+<text x="90" y="15" textLength="60" fill="#d8d4cd">closed</text>
+<text x="0" y="35" fill="#fac5c7">○</text>
+<text x="20" y="35" textLength="40" fill="#d8d4cd">Goat</text>
+<text x="70" y="35" textLength="30" fill="#d8d4cd">pen</text>
+<text x="110" y="35" textLength="40" fill="#d8d4cd">open</text>
+</svg>

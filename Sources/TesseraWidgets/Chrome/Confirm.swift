@@ -73,7 +73,7 @@ import TesseraTerminalInput
   public var body: some View {
     EnvironmentReader { environment in
       Status {
-        StatusItem(question, icon: .warn)
+        StatusItem(question, icon: .warning)
           .tone(tone)
         StatusItem {
           HStack(alignment: .top, spacing: 1) {

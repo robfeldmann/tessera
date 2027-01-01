@@ -2583,7 +2583,7 @@ private func textFixture() -> Table {
           ),
           "usage": .meter(
             parts: [
-              MeterPart(0.5, token: "toolDiffAdded", label: "used"),
+              MeterPart(0.5, token: .inserted, label: "used"),
               MeterPart(0.2, token: .error, label: "cache", hatch: true),
             ],
             tone: .info,

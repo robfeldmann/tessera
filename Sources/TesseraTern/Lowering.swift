@@ -214,7 +214,9 @@ extension Lowering {
       // `lines` and `areas` are a line and an area chart of several series.
       let kind = name.hasSuffix("s") && name != "bars" ? String(name.dropLast()) : name
       props["kind"] = .string(kind)
-      props[kind == "heatmap" ? "cells" : "series"] = json(data, names: ["none": "null"])
+      let tokens = KindLowering.fieldNames(KindLowering.tokenNames, of: "token")
+      props[kind == "heatmap" ? "cells" : "series"] = json(
+        data, names: .merged(tokens, ["none": "null"]))
     case .prop(let name, let names, let fields):
       let json = json(value, names: names, fields: fields, owner: owner, usage: usage)
       let path = name.split(separator: ".", maxSplits: 1).map(String.init)

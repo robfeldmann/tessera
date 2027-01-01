@@ -133,11 +133,10 @@ package enum AvatarFace: Equatable, Sendable {
 
 extension IconName {
   /// The name a tile with no glyph for this icon takes its initials from: the id of a
-  /// provider or a Material icon, else the name of the icon.
+  /// program, a provider or a Material icon, else the name of the icon.
   fileprivate var nameForInitials: String {
     switch self {
-    case .provider(let id), .material(let id): id
-    case .app(let program): String(describing: program)
+    case .app(let id), .material(let id), .provider(let id): id
     default: String(describing: self)
     }
   }

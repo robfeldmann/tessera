@@ -4,7 +4,6 @@ import Tessera
 // Every named option of the kind layer is spelled on the wire by the name of its Swift
 // case, so a conformance is the whole decoder; `TableSortDirection` is the one that is not.
 extension ItemAlignment: WireCases {}
-extension AppIcon: WireCases {}
 extension AttachmentState: WireCases {}
 extension AvatarSize: WireCases {}
 extension BuiltinImage: WireCases {}
@@ -40,9 +39,19 @@ extension Spacing: WireCases {}
 extension SpanEffect: WireCases {}
 extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
-extension TextWrap: WireCases {}
 extension Tone: WireCases {}
 extension WorkStatus: WireCases {}
+
+extension TextWrap: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("char"): self = .character
+    case .string("none"): self = .none
+    case .string("word"): self = .word
+    default: throw .expected("`char`, `none` or `word`", got: wire)
+    }
+  }
+}
 
 extension TruncationMode: WireDecodable {
   init(wire: WireValue) throws(WireFault) {

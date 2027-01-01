@@ -47,7 +47,11 @@ ROOT = Path(__file__).resolve().parent.parent
 FACADE_PRODUCT = "Tessera"
 # Imports an example cannot declare, since the module is no product of the root package.
 UNDECLARABLE_EXAMPLE_IMPORTS: frozenset[tuple[str, str]] = frozenset(
-    {("Phase3ProtocolsDemo", "TesseraTerminalANSI")}
+    {
+        ("Phase3ProtocolsDemo", "TesseraTerminalANSI"),
+        # Imported under `#if canImport`, where the root package compiles the example's sources.
+        ("ReplayBench", "KindCatalogueStates"),
+    }
 )
 IMPORT_RE = re.compile(
     r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?"

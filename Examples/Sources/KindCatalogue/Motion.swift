@@ -143,7 +143,7 @@ extension MotionPage {
       .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent))
       .shimmerStyle(.kitt)
     Shimmer([span("Compacting ", .strong), span("history", .muted)])
-    Shimmer("Applying patch...").palette(ShimmerPalette(high: "toolDiffAdded"))
+    Shimmer("Applying patch...").palette(ShimmerPalette(high: .host("toolDiffAdded")))
   }
 }
 
@@ -175,7 +175,7 @@ extension MotionPage {
     Skeleton(.block)
       .skeletonStyle(.shimmer)
       .tone(.accent)
-      .frame(minHeight: .lines(5), maxWidth: .fraction(0.3))
+      .frame(maxWidth: .fraction(0.3), minHeight: .lines(5))
     Skeleton(.text).lines(1)
     Skeleton(.text).lines(6).skeletonStyle(.pulse).tone(.muted)
     Skeleton(.card).tiles(8).skeletonStyle(.pulse).accessibilityLabel("Loading stats")

@@ -239,7 +239,7 @@ extension InputPage {
       .buttons([
         EditorButton("attach", icon: .plus).help("Attach file"),
         EditorButton("copy", icon: .copy, style: .plain).help("Copy draft"),
-        EditorButton("stop", icon: .x, role: .danger).help("Stop")
+        EditorButton("stop", icon: .xmark, role: .danger).help("Stop")
           .disabled(reason: "Nothing running"),
         EditorButton("run", text: "Run", role: .primary).busy(),
         EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
@@ -330,7 +330,7 @@ extension InputPage {
         .buttons([
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
-          EditorButton("clear", icon: .x, style: .plain).help("Clear"),
+          EditorButton("clear", icon: .xmark, style: .plain).help("Clear"),
           EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
@@ -1705,12 +1705,12 @@ extension InputPage {
       HStack(spacing: .lg) {
         Buttons {
           Button("Deploy", icon: .rocket, role: .primary)
-          Button(icon: .chev, role: .primary).help("Release options")
+          Button(icon: .chevronDown, role: .primary).help("Release options")
         }
         .split()
         Buttons {
           Button("Run", icon: .run)
-          Button(icon: .chev).help("Run options")
+          Button(icon: .chevronDown).help("Run options")
         }
         .split()
         .controlSize(.sm)
@@ -1753,7 +1753,7 @@ extension InputPage {
     }
     Buttons {
       Button("Deploy", icon: .rocket, role: .primary)
-      Button(icon: .chev, role: .primary).help("Deploy options")
+      Button(icon: .chevronDown, role: .primary).help("Deploy options")
     }
     .split()
     Buttons(label: "View") {
