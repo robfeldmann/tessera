@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 // MARK: - Cells
 
@@ -47,22 +47,22 @@ private func removal(end: some View) -> some View {
   .modal().onDismiss {}
 }
 
-/// The cells of `overlay` in `rows` and `columns`, over a blank page which, when `docked`
-/// and 15 rows tall, has a rule and a prompt docked to the bottom.
+/// The cells of `overlay` in `rows` and `columns`, over a blank page which, when it
+/// `hasFooter` and is 15 rows tall, has a rule and a prompt as its bottom inset.
 @MainActor
 private func cells<Layered: View>(
   _ overlay: Layered, rows: ClosedRange<Int>, columns: ClosedRange<Int>,
-  in size: TerminalSize, docked: Bool = true
+  in size: TerminalSize, hasFooter: Bool = true
 ) async throws -> String {
   let picture = try await drawnPicture(
     VStack(alignment: .leading, spacing: 0) {
       overlay
-      if size.rows == 15, docked {
-        Spacer()
-        VStack(alignment: .leading, spacing: 0) {
-          line(String(repeating: "─", count: size.columns))
-          line("> /re")
-        }.dock()
+      Spacer()
+    }
+    .safeAreaInset(edge: .bottom, alignment: .leading) {
+      if size.rows == 15, hasFooter {
+        line(String(repeating: "─", count: size.columns))
+        line("> /re")
       }
     }, columns: size.columns, rows: size.rows, profile: .unicode)
   return rows.map { row in
@@ -108,10 +108,10 @@ struct `Overlay cells` {
   }
 
   @Test
-  func `a drawer and a sheet lie over the dock`() async throws {
+  func `a drawer stands on the footer, and a sheet covers it`() async throws {
     let drawer = try await cells(
       Overlay("Logs", side: .bottom) { line("GET /health") }.modal(false).onDismiss {},
-      rows: 13...14,
+      rows: 11...12,
       columns: 0...39, in: narrow)
     let sheet = try await cells(
       Overlay("Filters", side: .trailing) { line("Owner") }.modal(false).onDismiss {},
@@ -123,12 +123,12 @@ struct `Overlay cells` {
         ── Logs ───────────────────────── esc ──
          GET /health
         """)
-    // The sheet covers the whole window, so it draws no rule of its own over the dock's.
+    // The sheet covers the whole window, so it draws no rule of its own over the footer's.
     #expect(sheet == "\n")
   }
 
   @Test
-  func `an inset drawer stands a row above the docked rows`() async throws {
+  func `an inset drawer stands a row above the footer`() async throws {
     let drawn = try await cells(
       Overlay("Logs", side: .bottom) { line("GET /health") }.modal(
         false
@@ -1080,19 +1080,19 @@ struct `Overlay way out` {
   {
     let card = try await cells(
       Overlay("Details", size: .sm) { line("body") }.modal(false).onDismiss {},
-      rows: 0...14, columns: 0...79, in: wide, docked: false)
+      rows: 0...14, columns: 0...79, in: wide, hasFooter: false)
     #expect(card.contains("╭─ Details ────────────────────── esc ─╮"))
 
     let sheet = try await cells(
       Overlay("Details", side: .trailing) { line("body") }.modal(false).onDismiss {},
-      rows: 0...1, columns: 0...39, in: narrow, docked: false)
+      rows: 0...1, columns: 0...39, in: narrow, hasFooter: false)
     #expect(sheet.hasPrefix(" Details                            esc"))
 
     let cut = try await cells(
       Overlay("A title far too long for its own card", meta: "in vale-api", size: .sm) {
         line("body")
       }.modal(false).onDismiss {},
-      rows: 0...14, columns: 0...39, in: narrow, docked: false)
+      rows: 0...14, columns: 0...39, in: narrow, hasFooter: false)
     #expect(cut.contains("╭─ A title far too long for it… ─ esc ─╮"))
   }
 
@@ -1172,7 +1172,7 @@ struct `Overlay way out` {
         ForEach(1..<31, id: \.self) { line("replica \($0)") }
         Button("Cancel") {}.keyboardShortcut("esc")
       }.modal(false).onDismiss {},
-      rows: 0...14, columns: 0...79, in: wide, docked: false)
+      rows: 0...14, columns: 0...79, in: wide, hasFooter: false)
 
     #expect(!drawn.contains("Cancel"))
     #expect(drawn.contains("─ esc ─╮"))
@@ -1463,23 +1463,21 @@ struct `The page behind a modal card` {
     raised.tabBarChip = .neutralRaised
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
-        Picker(
-          selection: "log",
-          options: [
-            PickerOption("Files", value: "files"), PickerOption("Log", value: "log"),
-          ]
-        )
+        Picker(selection: "log") {
+          Text("Files").tag("files")
+          Text("Log").tag("log")
+        }
         .pickerStyle(.segmented)
         PaginationControl(page: 2, pages: 3).paginationStyle(.pages)
-        TabBar(
-          selection: "home",
-          items: [TabBarItem("Home", value: "home"), TabBarItem("Logs", value: "logs")]
-        )
+        TabBar(selection: "home") {
+          Text("Home").tag("home")
+          Text("Logs").tag("logs")
+        }
         .tabBarStyle(.filled)
-        TabBar(
-          selection: "keys",
-          items: [TabBarItem("Docs", value: "docs"), TabBarItem("Keys", value: "keys")]
-        )
+        TabBar(selection: "keys") {
+          Text("Docs").tag("docs")
+          Text("Keys").tag("keys")
+        }
         .tabBarStyle(.filled)
         .environment(\.kindLooks, raised)
         CalendarView(.day("2026-10-21"))
@@ -1652,7 +1650,9 @@ struct `The page behind a modal card` {
     async throws
   {
     let (open, behind) = try await openAndBehind(
-      Picker(selection: "ada", options: [PickerOption("Ada", value: "ada")]).searchable()
+      Picker(selection: "ada") {
+        Text("Ada").tag("ada")
+      }.searchable()
         .open(),
       columns: 20, profile: profile)
     let bars = profile == .ascii ? (">", "<") : ("▌", "▐")
@@ -1732,12 +1732,10 @@ struct `The page behind a modal card` {
   func `leaves the brackets and cut marks of an ASCII page as they are`() async throws {
     let row = HStack(alignment: .top, spacing: .sm) {
       VStack(spacing: .none) {
-        Picker(
-          selection: "log",
-          options: [
-            PickerOption("Files", value: "files"), PickerOption("Log", value: "log"),
-          ]
-        )
+        Picker(selection: "log") {
+          Text("Files").tag("files")
+          Text("Log").tag("log")
+        }
         .pickerStyle(.segmented)
         line("three")
       }

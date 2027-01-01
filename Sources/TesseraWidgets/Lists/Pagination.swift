@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 
 /// Moves through a long collection one page at a time. It can say which items are on screen
 /// between two arrows, list the page numbers, or offer to load further items.

@@ -21,7 +21,7 @@ Deploys from  main            │                                               
       Alerts   Off [On]
               An email on each failed deploy
 
-Freeze until   No freeze            ▾
+Freeze until   No freeze (YYYY-MM-DD)
               No deploys before this day
 
        Notes   What should the next person know?
@@ -52,7 +52,7 @@ AAAAAAA.AAAA..AAAA............A.................................................
 ......AAAAAA...AAA.AAAA
 ..............AA.AAAAA.AA.AAAA.AAAAAA.AAAAAA
 
-AAAAAA.AAAAA...AA.AAAAAA............A
+AAAAAA.AAAAA...AA.AAAAAA.AAAAAAAAAAAA
 ..............AA.AAAAAAA.AAAAAA.AAAA.AAA
 
 .......AAAAA...AAAA.AAAAAA.AAA.AAAA.AAAAAA.AAAAA

@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
+@testable import TesseraHarness
 @testable import TesseraWidgets
 
 private struct Job: Identifiable {

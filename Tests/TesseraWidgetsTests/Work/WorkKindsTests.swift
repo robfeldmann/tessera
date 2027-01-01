@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Work page's kinds as the reference lists them, in its order, each prop under its wire
 /// name beside the kind's.

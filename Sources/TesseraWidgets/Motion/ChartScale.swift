@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 
 /// The value domain of a chart, and how far up it a value stands.
 ///

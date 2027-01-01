@@ -7,7 +7,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 @MainActor
 private final class LookApp: @MainActor Application {

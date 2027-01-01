@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 
 /// A page of text that a person reads and comments on, or edits in place (`doc`): Markdown in
 /// omp's dialect drawn rich, or plain text, with a margin for comments.
@@ -27,19 +27,19 @@ public struct DocumentView: InteractiveKind, SizeAwareView, StyledView {
   @TaskLocal package static var onLayout: (@Sendable () -> Void)?
 
   /// The source; a document with none is empty.
-  @_spi(Kinds) public var text: String?
+  package var text: String?
   /// What ``text`` is written in.
-  @_spi(Kinds) public var format: DocumentFormat
+  package var format: DocumentFormat
   /// Whether a double click, or Enter at a word, enters the document for editing in place,
   /// as a binding makes it.
-  @_spi(Kinds) public var isEditable = false
+  package var isEditable = false
   /// Whether selected words offer a Comment button and a comment opens for writing, as
   /// ``onComment(_:)`` sets.
-  @_spi(Kinds) public var isCommentable = false
+  package var isCommentable = false
   /// The comments drawn in the margin.
-  @_spi(Kinds) public var comments: [DocumentComment] = []
+  package var comments: [DocumentComment] = []
   /// The heading to scroll to the top.
-  @_spi(Kinds) public var jump: DocumentHeadingJump?
+  package var jump: DocumentHeadingJump?
   /// Whether a reader who comes to the document is at its last word, and not at the first in
   /// view.
   private(set) var isStartingAtEnd = false
@@ -92,7 +92,7 @@ public struct DocumentView: InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// A document with no text, for a host that states it afterwards.
-  @_spi(Kinds) public init() {
+  package init() {
     format = .markdown
   }
 

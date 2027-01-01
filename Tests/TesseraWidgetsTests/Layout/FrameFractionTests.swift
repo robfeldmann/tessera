@@ -3,7 +3,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@testable @_spi(Kinds) import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Thirty rows, each its own number.
 private var long: some View {

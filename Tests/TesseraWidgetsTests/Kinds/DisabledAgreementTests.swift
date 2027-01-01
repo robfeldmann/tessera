@@ -1,6 +1,6 @@
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The kind a toggle builds once its style is known.
 private func toggle(disabled: Disabling?) -> ToggleControl {

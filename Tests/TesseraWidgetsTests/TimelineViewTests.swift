@@ -4,7 +4,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// What the program holds, and what its timelines were evaluated with.
 private final class Page {

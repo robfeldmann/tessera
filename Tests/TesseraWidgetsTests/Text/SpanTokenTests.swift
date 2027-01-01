@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraTerminalBuffer
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @Suite
 struct SpanTokenTests {

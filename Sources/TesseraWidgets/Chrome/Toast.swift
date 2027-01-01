@@ -6,10 +6,10 @@ import TesseraTerminalCore
 /// One notice of a ``Toasts``, low on the screen (`toast`). A frame in the color of its tone
 /// holds that tone's mark, the message, and optionally extra detail and a button.
 ///
-/// The node takes no cells: the notice is in a passive layer, centred above the window's
-/// dock, so the page never moves, and it takes no focus. While the view with focus is under
-/// that place, the notice is on the window's second row. Several stack, the last opened
-/// nearest the edge.
+/// The node takes no cells: the notice is in a passive layer, centred above the insets at
+/// the window's bottom edge, so the page never moves, and it takes no focus. While the view
+/// with focus is under that place, the notice is near the top instead, one row below the
+/// window's edge or the insets there. Several stack, the last opened nearest the edge.
 ///
 /// The toast tells its owner once why it is to leave, and is drawn until the owner removes
 /// it: its time is up, counted from when it was first in sight, a press on the notice, or
@@ -25,7 +25,7 @@ import TesseraTerminalCore
 /// under it, cut with `…`, and a message that does not fit wraps to at most three rows. A
 /// button that would leave the message less than 16 columns goes under them, at the right,
 /// and only one wider than the notice is cut. The notice keeps a row clear above itself
-/// even in a short window, where it then stands without its ring directly above the dock.
+/// even in a short window, where it then stands without its ring on the row above the insets.
 /// The tone is ``Tone/success`` unless the view's tone says otherwise.
 package struct Toast: KindView, StatefulView, SightAwareView {
   /// How long a toast stays once it is in sight.
@@ -147,8 +147,8 @@ package struct Toast: KindView, StatefulView, SightAwareView {
       EmptyView().layer(
         isOpen: !hasLeft(at: environment.now),
         policy: .passive, placement: .screen(.bottom), avoidsFocus: true,
-        margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0), clearsDock: true,
-        group: "toast",
+        margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0),
+        clearsSafeArea: true, group: "toast",
         closeEvent: { reason in
           // A toast whose owner is out of sight, or that has no room, is shown when it can
           // be.

@@ -4,7 +4,7 @@ import TesseraCore
 import TesseraTern
 import Testing
 
-@_spi(Kinds) import struct TesseraWidgets.Rate
+import struct TesseraWidgets.Rate
 
 /// The wire's JSON, which the view layer has a value of the same name for.
 private typealias JSONValue = TernWire.JSONValue

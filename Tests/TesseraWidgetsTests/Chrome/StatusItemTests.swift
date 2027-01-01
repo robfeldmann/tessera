@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The seg page's `tones` state: a segment on its own, then a strip with one in each tone.
 @MainActor

@@ -8,7 +8,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 // MARK: - The dashboard's tabs, declared as the deploy dashboard declares them
 
@@ -61,14 +61,12 @@ private struct Dashboard: View {
       Buttons {
         Button("Refresh", icon: .repeat) {}.keyboardShortcut("r")
       }
-      TabBar(
-        selection: tab.rawValue,
-        items: [
-          TabBarItem("Deploys", value: "deploys"), TabBarItem("Pods", value: "pods"),
-          TabBarItem("Activity", value: "activity"),
-          TabBarItem("Config", value: "config"),
-        ]
-      )
+      TabBar(selection: tab.rawValue) {
+        Text("Deploys").tag("deploys")
+        Text("Pods").tag("pods")
+        Text("Activity").tag("activity")
+        Text("Config").tag("config")
+      }
       .onSelect { _ in }
       content
       ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 540)])
@@ -141,12 +139,10 @@ private struct Dashboard: View {
       .onSelect { _ in }
       .onActivate { _ in }
     case .config:
-      TabBar(
-        selection: "general",
-        items: [
-          TabBarItem("General", value: "general"), TabBarItem("Hooks", value: "hooks"),
-        ]
-      )
+      TabBar(selection: "general") {
+        Text("General").tag("general")
+        Text("Hooks").tag("hooks")
+      }
       .keys(.digits)
       .onSelect { _ in }
       .tabBarStyle(.filled)

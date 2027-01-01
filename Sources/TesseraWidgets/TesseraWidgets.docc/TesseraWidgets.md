@@ -90,7 +90,6 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 - ``BuiltInToggleStyle``
 - ``TesseraCore/View/toggleStyle(_:)``
 - ``Picker``
-- ``PickerOption``
 - ``PickerStyle``
 - ``TesseraCore/View/pickerStyle(_:)``
 - ``ControlSize``
@@ -351,8 +350,6 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 ### Places and pages
 
 - ``TabBar``
-- ``TabBarItem``
-- ``TabBarMenuItem``
 - ``TabBarKeys``
 - ``TabBarStyle``
 - ``TesseraCore/View/tabBarStyle(_:)``

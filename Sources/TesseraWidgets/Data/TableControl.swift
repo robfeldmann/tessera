@@ -36,7 +36,7 @@ import TesseraTerminalInput
 /// of a button in the selection bar while rows are picked, press that button. A view is the
 /// rows of the table in view and on screen, and a button cell's key is bound while its
 /// column shows at the table's width.
-@_spi(Kinds) public struct TableControl: InteractiveKind, SizeAwareView, StyledView {
+package struct TableControl: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "table" }
 
   package static var cells: KindCells { .drawn }
@@ -58,25 +58,25 @@ import TesseraTerminalInput
   }
 
   /// The columns, left to right.
-  public var columns: [TableControlColumn]
+  package var columns: [TableControlColumn]
   /// The rows, top to bottom.
-  public var rows: [TableControlRow]
+  package var rows: [TableControlRow]
   /// Whether rows take clicks.
-  public var isSelectable = false
+  package var isSelectable = false
   /// Which row is highlighted, by its id.
-  public var selected: String?
+  package var selected: String?
   /// A quiet note that stands in for the rows of an empty table.
-  public var empty: Spans?
+  package var empty: Spans?
   /// Which column orders the rows, and in which direction.
-  public var sort: TableControlSort?
+  package var sort: TableControlSort?
   /// Whether a reader can pick more than one row.
-  public var isMulti = false
+  package var isMulti = false
   /// The ids of the picked rows.
-  public var picked: [String] = []
+  package var picked: [String] = []
   /// The buttons of the selection bar, left to right.
-  public var bar: [TableControlButton] = []
+  package var bar: [TableControlButton] = []
   /// A quiet remark in the selection bar, following the number of rows picked.
-  public var hint: Spans?
+  package var hint: Spans?
 
   /// What the table keeps for itself between events: its cursor, the row picked last
   /// and how far its rows are scrolled. The graph holds it for the node and writes it
@@ -207,7 +207,7 @@ import TesseraTerminalInput
     return description
   }
 
-  public var body: some View {
+  package var body: some View {
     EnvironmentReader { environment in
       TableLeaf(
         drawing: TableDrawing(self, state: viewState, isFocused: environment.isFocused))
@@ -216,7 +216,7 @@ import TesseraTerminalInput
 
   /// A table with `columns` across and `rows` down, each in the order given. It has a
   /// header row if at least one column is headed.
-  public init(columns: [TableControlColumn], rows: [TableControlRow]) {
+  package init(columns: [TableControlColumn], rows: [TableControlRow]) {
     self.columns = columns
     self.rows = rows
   }
@@ -256,7 +256,7 @@ import TesseraTerminalInput
 
   /// This table calling `action` with the id of the row a reader selects, by a click or a
   /// move, when it is not the row already selected.
-  public func onSelect(_ action: @escaping (_ id: String) -> Void) -> Self {
+  package func onSelect(_ action: @escaping (_ id: String) -> Void) -> Self {
     var copy = self
     copy.handlers.selection = action
     return copy
@@ -267,7 +267,7 @@ import TesseraTerminalInput
   /// not ``multi(_:)``, the release of a single press under ``RowActivation/firstPress``
   /// (`rowActivates(on:)`). A row that is not selected is selected first, so
   /// ``onSelect(_:)`` hears it before `action` does.
-  public func onActivate(_ action: @escaping (_ id: String) -> Void) -> Self {
+  package func onActivate(_ action: @escaping (_ id: String) -> Void) -> Self {
     var copy = self
     copy.handlers.activation = action
     return copy
@@ -275,7 +275,7 @@ import TesseraTerminalInput
 
   /// This table calling `action` with the ids of the rows that should now be picked, in row
   /// order, when a reader picks or unpicks one, picks a range, or clears the picks.
-  public func onChange(_ action: @escaping (_ picked: [String]) -> Void) -> Self {
+  package func onChange(_ action: @escaping (_ picked: [String]) -> Void) -> Self {
     var copy = self
     copy.handlers.change = action
     return copy
@@ -283,7 +283,7 @@ import TesseraTerminalInput
 
   /// This table calling `action` with the act of a button a reader presses and the ids of
   /// the rows it is for: the row of a button cell, or the picked rows of a bar button.
-  public func onAction(
+  package func onAction(
     _ action: @escaping (_ action: ActionName, _ rows: [String]) -> Void
   ) -> Self {
     var copy = self
@@ -293,39 +293,39 @@ import TesseraTerminalInput
 
   /// This table calling `action` with the sort a reader asks for by clicking a sortable
   /// header: the other direction when the column is sorted, else ascending.
-  public func onSort(_ action: @escaping (_ sort: TableControlSort) -> Void) -> Self {
+  package func onSort(_ action: @escaping (_ sort: TableControlSort) -> Void) -> Self {
     var copy = self
     copy.handlers.sorting = action
     return copy
   }
 
   /// This table whose rows take clicks when `selectable` is true.
-  public func selectable(_ selectable: Bool = true) -> Self {
+  package func selectable(_ selectable: Bool = true) -> Self {
     setting(\.isSelectable, selectable)
   }
 
   /// This table with the row whose id is `id` drawn selected.
-  public func selected(_ id: String?) -> Self {
+  package func selected(_ id: String?) -> Self {
     setting(\.selected, id)
   }
 
   /// This table saying `text`, quietly and in the middle, in place of missing rows.
-  public func empty(_ text: some SpansConvertible) -> Self {
+  package func empty(_ text: some SpansConvertible) -> Self {
     setting(\.empty, text.spans)
   }
 
   /// This table sorted by `sort`, the column's header drawn with its arrow.
-  public func sort(_ sort: TableControlSort?) -> Self {
+  package func sort(_ sort: TableControlSort?) -> Self {
     setting(\.sort, sort)
   }
 
   /// This table with any number of rows pickable, or none when `false`.
-  public func multi(_ multi: Bool = true) -> Self {
+  package func multi(_ multi: Bool = true) -> Self {
     setting(\.isMulti, multi)
   }
 
   /// This table with the rows whose ids are `ids` picked.
-  public func picked(_ ids: [String]) -> Self {
+  package func picked(_ ids: [String]) -> Self {
     setting(\.picked, ids)
   }
 
@@ -336,12 +336,12 @@ import TesseraTerminalInput
   }
 
   /// This table with `buttons` in its selection bar, left to right.
-  public func bar(_ buttons: [TableControlButton]) -> Self {
+  package func bar(_ buttons: [TableControlButton]) -> Self {
     setting(\.bar, buttons)
   }
 
   /// This table with `hint` after the count in its selection bar, muted.
-  public func hint(_ hint: some SpansConvertible) -> Self {
+  package func hint(_ hint: some SpansConvertible) -> Self {
     setting(\.hint, hint.spans)
   }
 
@@ -437,7 +437,7 @@ import TesseraTerminalInput
   /// A press chooses a row, or picks it, only in a table that is ``selectable(_:)`` or
   /// ``multi(_:)``; the rows of any other table are only read, so they draw no hover.
   package func drawsHover(in environment: EnvironmentValues) -> Bool {
-    environment.rowHover && choosesRows
+    choosesRows
   }
 
   /// The index of the enabled row under the pointer, whichever of its cells the pointer is

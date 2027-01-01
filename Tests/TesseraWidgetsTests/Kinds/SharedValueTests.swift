@@ -1,7 +1,7 @@
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The case name of each reference spelling in `names`: `zoom-in` describes as `zoomIn`.
 private func spelledInKebabCase(_ names: String...) -> [String: String] {

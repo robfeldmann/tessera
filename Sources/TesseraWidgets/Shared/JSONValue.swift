@@ -5,8 +5,7 @@ import TesseraCore
 /// It is data, so it describes as itself rather than as its cases: an array as a list, an
 /// object as a record keyed by its own keys, `null` as the name `null`, and a scalar as the
 /// scalar.
-@_spi(Kinds)
-public indirect enum JSONValue: Hashable, PropValue, Sendable {
+package indirect enum JSONValue: Hashable, PropValue, Sendable {
   /// A JSON array.
   case array([Self])
   /// `true` or `false`.
@@ -44,37 +43,37 @@ public indirect enum JSONValue: Hashable, PropValue, Sendable {
 }
 
 extension JSONValue: ExpressibleByArrayLiteral {
-  public init(arrayLiteral elements: Self...) {
+  package init(arrayLiteral elements: Self...) {
     self = .array(elements)
   }
 }
 
 extension JSONValue: ExpressibleByBooleanLiteral {
-  public init(booleanLiteral value: Bool) {
+  package init(booleanLiteral value: Bool) {
     self = .bool(value)
   }
 }
 
 extension JSONValue: ExpressibleByDictionaryLiteral {
-  public init(dictionaryLiteral elements: (String, Self)...) {
+  package init(dictionaryLiteral elements: (String, Self)...) {
     self = .object(Dictionary(elements) { _, last in last })
   }
 }
 
 extension JSONValue: ExpressibleByFloatLiteral {
-  public init(floatLiteral value: Double) {
+  package init(floatLiteral value: Double) {
     self = .number(value)
   }
 }
 
 extension JSONValue: ExpressibleByIntegerLiteral {
-  public init(integerLiteral value: Int) {
+  package init(integerLiteral value: Int) {
     self = .integer(value)
   }
 }
 
 extension JSONValue: ExpressibleByStringLiteral {
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self = .string(value)
   }
 }

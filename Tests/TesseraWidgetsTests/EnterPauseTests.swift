@@ -3,8 +3,8 @@ import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraCore
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraCore
+@_spi(Looks) @testable import TesseraWidgets
 
 /// A question and what was done about it.
 @Observable

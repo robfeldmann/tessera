@@ -1,6 +1,6 @@
 import InlineSnapshotTesting
 import SnapshotTesting
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -9,7 +9,7 @@ import TesseraTerminalInput
 import TesseraTerminalSnapshotSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
   TextSpan(text, tokens: tokens)

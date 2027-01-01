@@ -9,13 +9,11 @@ extension LooksPages {
       sentence: "In an underlined bar the current entry is marked by a heavy line under "
         + "it on a hairline, or by a solid chip behind it, which takes no second row."
     ) {
-      TabBar(
-        selection: "commits",
-        items: [
-          TabBarItem("Files", value: "files"),
-          TabBarItem("Commits", value: "commits").count(12),
-          TabBarItem("Checks", value: "checks"),
-        ])
+      TabBar(selection: "commits") {
+        Text("Files").tag("files")
+        Text("Commits").tag("commits").count(12)
+        Text("Checks").tag("checks")
+      }
     },
     LooksPage(
       id: "tabBarChip", \.tabBarChip, kind: "nav", title: "The current entry's chip",

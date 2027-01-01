@@ -112,9 +112,11 @@ final class DemoShelf: @MainActor Demo {
         Spacer()
         toLook
       }
-      TabBar(
-        selection: tab,
-        items: Shown.allCases.map { TabBarItem($0.rawValue, value: $0).count(count($0)) })
+      TabBar(selection: tab) {
+        for shown in Shown.allCases {
+          Text(shown.rawValue).tag(shown).count(count(shown))
+        }
+      }
       if isWide {
         HStack(alignment: .top, spacing: 2) {
           listView.frame(maxWidth: Int.max, maxHeight: Int.max, alignment: .topLeading)

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Motion page's states, with the sample data of the reference's `motion` elements module
 // and the Motion previews of its preview catalogue.

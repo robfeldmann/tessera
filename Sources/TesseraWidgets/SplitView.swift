@@ -287,7 +287,7 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
   /// This split showing handle number `handle` as grabbed, or no handle for `nil`. Handles
   /// count from 0, which lies between the first and second child; a hidden child still
   /// counts.
-  @_spi(Kinds) public func active(_ handle: Int?) -> Self {
+  package func active(_ handle: Int?) -> Self {
     setting(\.activeHandle, handle)
   }
 

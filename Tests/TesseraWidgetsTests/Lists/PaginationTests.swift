@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 // MARK: - The page's stacks
 

@@ -6,13 +6,13 @@ import TesseraTerminalInput
 import TesseraTerminalSnapshotSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// One picker, the program holding its value and what it was told.
 @MainActor
 private final class PickerApp: @MainActor Application {
-  var options: [PickerOption<String>]
+  var options: [Choice<String>]
   var selection: String?
   var isSearchable = false
   var style = PickerStyle.automatic
@@ -50,9 +50,13 @@ private final class PickerApp: @MainActor Application {
   private(set) var presses = 0
 
   private var control: some View {
-    var control = Picker(label, selection: selection, options: options)
-      .searchable(isSearchable)
-      .disabled(isDisabled)
+    var control = Picker(label, selection: selection) {
+      for option in options {
+        option
+      }
+    }
+    .searchable(isSearchable)
+    .disabled(isDisabled)
     if let reason {
       control = control.disabled(reason: reason)
     }
@@ -127,7 +131,7 @@ private final class PickerApp: @MainActor Application {
   }
 
   init(
-    _ options: [PickerOption<String>] = ["alpha", "beta", "gamma"],
+    _ options: [Choice<String>] = ["alpha", "beta", "gamma"].map { Text($0).tag($0) },
     selection: String? = "beta"
   ) {
     self.options = options
@@ -195,10 +199,11 @@ private final class ActiveApp<Value: Hashable>: @MainActor Application {
   var body: some View {
     let shown = values.indices.filter { isWhole || $0 != changing }
     VStack(alignment: .leading, spacing: 0) {
-      let picker = Picker(
-        selection: values[selection],
-        options: shown.map { PickerOption(texts[$0], value: values[$0]) }
-      ).onChange { _ in }
+      let picker = Picker(selection: values[selection]) {
+        for value in shown {
+          Text(texts[value]).tag(values[value])
+        }
+      }.onChange { _ in }
       if let active {
         picker.active(values[active])
       } else {
@@ -242,13 +247,11 @@ private final class PeopleApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Picker(
-        selection: people[0],
-        options: (isTurned ? people.reversed() : people).map { person in
-          PickerOption(
-            renames && isTurned ? "new \(person.name)" : person.name, value: person)
+      Picker(selection: people[0]) {
+        for person in (isTurned ? people.reversed() : people) {
+          Text(renames && isTurned ? "new \(person.name)" : person.name).tag(person)
         }
-      ).onChange { _ in }.active(people[1])
+      }.onChange { _ in }.active(people[1])
       Spacer()
     }
   }
@@ -276,10 +279,10 @@ private final class TwinsApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Picker(
-        selection: selection,
-        options: [PickerOption("Work", value: 1), PickerOption("Work", value: 2)]
-      ).onChange {
+      Picker(selection: selection) {
+        Text("Work").tag(1)
+        Text("Work").tag(2)
+      }.onChange {
         self.asked.append($0)
         self.selection = $0
       }
@@ -424,8 +427,9 @@ struct PickerTests {
 
   @Test
   func `the arrows pass a disabled option and go round the ends`() async throws {
-    let options: [PickerOption<String>] = [
-      "alpha", PickerOption("beta", value: "beta").disabled(), "gamma",
+    let options: [Choice<String>] = [
+      Text("alpha").tag("alpha"), Text("beta").tag("beta").disabled(),
+      Text("gamma").tag("gamma"),
     ]
     for key in [down, up] {
       let app = PickerApp(options, selection: "alpha")
@@ -549,7 +553,9 @@ struct PickerTests {
     }
     let input = try await well { Input(text: "api").disabled() }
     let select = try await well {
-      Picker(selection: "api", options: ["api"]).disabled()
+      Picker(selection: "api") {
+        Text("api").tag("api")
+      }.disabled()
     }
 
     #expect(select == input)
@@ -587,7 +593,7 @@ struct PickerTests {
   func `a menu under a short hugging select keeps its count beside the query`(
     look: String
   ) async throws {
-    let app = PickerApp(["eu", "us"], selection: "eu")
+    let app = PickerApp([Text("eu").tag("eu"), Text("us").tag("us")], selection: "eu")
     app.isSearchable = true
     app.style = look == "quiet" ? .quietMenu : .automatic
     app.size = look == "sm" ? .sm : nil
@@ -606,9 +612,9 @@ struct PickerTests {
     app.changes = [
       {
         $0.active = "beta"
-        $0.options = ["x"]
+        $0.options = [Text("x").tag("x")]
       },
-      { $0.options = ["x", "beta"] },
+      { $0.options = [Text("x").tag("x"), Text("beta").tag("beta")] },
     ]
     let rows = try await screen(app, [tab, enter, listKey("b"), change(1), change(2)])
 
@@ -670,7 +676,7 @@ struct PickerTests {
 
   @Test
   func `a list longer than the screen shows the cursor`() async throws {
-    let options = (1...20).map { PickerOption("option \($0)", value: "option \($0)") }
+    let options = (1...20).map { Text("option \($0)").tag("option \($0)") }
     let app = PickerApp(options, selection: "option 15")
     let opened = try await screen(app, [tab, enter], rows: 8)
     #expect(current(opened) == "option 15")
@@ -682,7 +688,7 @@ struct PickerTests {
 
   @Test
   func `wide characters are cut whole in a narrow menu`() async throws {
-    let app = PickerApp(["東京リージョン東京リージョン"], selection: nil)
+    let app = PickerApp([Text("東京リージョン東京リージョン").tag("東京リージョン東京リージョン")], selection: nil)
     let rows = try await screen(app, [tab, enter], columns: 16)
     #expect(current(rows)?.hasSuffix("…") == true)
     #expect(rows[2].hasSuffix("│"))
@@ -1049,7 +1055,9 @@ struct PickerTests {
   @Test
   func `a letter typed again moves to the next option that starts with it`() async throws
   {
-    let app = PickerApp(["ant", "ape", "bee"], selection: "bee")
+    let app = PickerApp(
+      [Text("ant").tag("ant"), Text("ape").tag("ape"), Text("bee").tag("bee")],
+      selection: "bee")
     let rows = try await screen(app, [tab, enter, listKey("a"), listKey("a")])
 
     #expect(current(rows) == "ape")
@@ -1058,7 +1066,9 @@ struct PickerTests {
   @Test
   func `a digit of the number pad moves to the option that starts with it`() async throws
   {
-    let app = PickerApp(["1st", "2nd", "3rd"], selection: "1st")
+    let app = PickerApp(
+      [Text("1st").tag("1st"), Text("2nd").tag("2nd"), Text("3rd").tag("3rd")],
+      selection: "1st")
     let digit = InputEvent.key(Key(code: .keypad(.three), modifiers: .numLock))
     let rows = try await screen(app, [tab, enter, digit])
 
@@ -1067,8 +1077,11 @@ struct PickerTests {
 
   @Test
   func `the cursor keeps its place when its option is disabled`() async throws {
-    let app = PickerApp(["alpha", "beta", "gamma", "delta"])
-    app.changes = [{ $0.options[2] = PickerOption("gamma", value: "gamma").disabled() }]
+    let app = PickerApp([
+      Text("alpha").tag("alpha"), Text("beta").tag("beta"), Text("gamma").tag("gamma"),
+      Text("delta").tag("delta"),
+    ])
+    app.changes = [{ $0.options[2] = Text("gamma").tag("gamma").disabled() }]
     let rows = try await screen(app, [tab, enter, down, change()])
 
     #expect(current(rows) == "delta")
@@ -1148,7 +1161,7 @@ struct PickerTests {
   @Test
   func `a small searchable select types its query at the head of its menu`() async throws
   {
-    let app = PickerApp(["eu", "us"], selection: "eu")
+    let app = PickerApp([Text("eu").tag("eu"), Text("us").tag("us")], selection: "eu")
     app.isSearchable = true
     app.size = .sm
     app.isFollowed = true
@@ -1179,7 +1192,7 @@ struct PickerTests {
 
   @Test
   func `a detail wider than a narrow menu leaves the ring whole`() async throws {
-    let option = PickerOption("opus", value: "opus").hint("$3 / $15")
+    let option = Text("opus").tag("opus").hint("$3 / $15")
     let app = PickerApp([option], selection: "opus")
     let rows = try await screen(app, [tab, enter], columns: 10)
 

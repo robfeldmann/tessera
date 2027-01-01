@@ -1,6 +1,6 @@
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func steps(_ statuses: WorkStatus?...) -> [ChecklistControlStep] {
   statuses.enumerated().map {

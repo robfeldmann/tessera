@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension KindDecoders {
   static func editor() -> KindDecoder {
@@ -92,8 +92,15 @@ extension KindDecoders {
     KindDecoder("select") { r in
       let selection: String? = r.take("value")
       let options: [SelectOption] = r.take("options") ?? []
-      var v = Picker(
-        r.take("label"), selection: selection, options: options.map(\.option))
+      var v = Picker(r.take("label"), selection: selection) {
+        for option in options {
+          if let group = option.group {
+            Section(group) { option.choice }
+          } else {
+            option.choice
+          }
+        }
+      }
       if let placeholder: String = r.take("placeholder") {
         v = v.placeholder(placeholder)
       }

@@ -8,7 +8,7 @@ booking-api settings   ▐1 unsaved change▌             ▐More  ⌃ o ▾▌ 
       Alerts   Off ▐On▌                                                        █
               An email on each failed deploy                                   █
                                                                                █
-Freeze until   No freeze            ▾                                          █
+Freeze until   No freeze (YYYY-MM-DD)                                          █
               No deploys before this day                                       █
                                                                                █
        Notes  ▌What should the next person know?                             ▐ │

@@ -11,7 +11,7 @@
   import Testing
 
   @testable import TesseraHarness
-  @_spi(Kinds) import TesseraWidgets
+  import TesseraWidgets
 
   /// What a program `launch` runs does in a terminal of its own: how it starts, and the keys
   /// that end it.

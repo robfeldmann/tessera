@@ -7,7 +7,7 @@ import TesseraTerminalSnapshotSupport
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let columns = 24
 
@@ -55,7 +55,12 @@ private struct FieldSample: View {
   @ViewBuilder private var field: some View {
     switch kind {
     case .input: Input(text: "booking-api")
-    case .select: Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+    case .select:
+      Picker(selection: "eu-west-1") {
+        for name in ["eu-west-1", "us-east-1"] {
+          Text(name).tag(name)
+        }
+      }
     case .date: DateView(.day("2026-10-30")).onChange { _ in }
     case .editor: Editor(text: "one\ntwo")
     }
@@ -171,7 +176,11 @@ private struct SelectedSampleView: View {
     case .input: Input(text: "booking-api")
     case .editor: Editor(text: "one\ntwo")
     case .selectSearch:
-      Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"]).searchable()
+      Picker(selection: "eu-west-1") {
+        for name in ["eu-west-1", "us-east-1"] {
+          Text(name).tag(name)
+        }
+      }.searchable()
     }
   }
 }

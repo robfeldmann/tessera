@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The item page's `tones` state: a row in each tone and a row of styled spans, then three
 /// items outside a list.
@@ -226,7 +226,7 @@ struct `Item kind` {
     #expect(itemInterests { Item("Roll back") } == [[]])
     #expect(itemInterests { Item("Stop").disabled().onSelect {} } == [[]])
     #expect(itemInterests { List { Item("Stop").disabled() } } == [[]])
-    #expect(itemInterests { List { Item("Deploy") }.rowHover(false) } == [[]])
+    #expect(itemInterests { List { Item("Deploy") }.hoverEffectDisabled() } == [[]])
   }
 
   @Test

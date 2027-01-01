@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension KindDecoders {
   static func list() -> KindDecoder {
@@ -73,17 +73,19 @@ extension KindDecoders {
       case .segmented:
         // A row of tabs that filters is a picker.
         return AnyView(
-          Picker(
-            selection: selection,
-            options: items.map { PickerOption($0.label.plainText, value: $0.id) }
-          )
+          Picker(selection: selection) {
+            for item in items {
+              Text(item.label.plainText).tag(item.id)
+            }
+          }
           .pickerStyle(.segmented))
       case .underline, nil:
         return AnyView(
-          TabBar(
-            selection: selection,
-            items: items.map { TabBarItem($0.label, value: $0.id) }
-          )
+          TabBar(selection: selection) {
+            for item in items {
+              Text(item.label).tag(item.id)
+            }
+          }
           .tabBarStyle(look == nil ? .automatic : .underlined))
       }
     }
@@ -91,15 +93,19 @@ extension KindDecoders {
 
   static func nav() -> KindDecoder {
     KindDecoder("nav") { r in
-      let items: [TabBarItem<String>] = r.take("items") ?? []
+      let items: [NavItem] = r.take("items") ?? []
       let active: String? = r.take("active")
       let open: String? = r.take("open")
       let look: NavVariant? = r.take("variant")
       return AnyView(
-        TabBar(selection: active, items: items)
-          .keys(.digits)
-          .open(open)
-          .tabBarStyle(look?.style ?? .filled))
+        TabBar(selection: active) {
+          for item in items {
+            item.choice
+          }
+        }
+        .keys(.digits)
+        .open(open)
+        .tabBarStyle(look?.style ?? .filled))
     }
   }
 

@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 
 /// What a ``Diff`` draws: its patch as read, the lines of each column as a block of code that

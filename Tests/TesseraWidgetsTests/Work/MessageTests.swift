@@ -7,8 +7,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// A binding that draws `reactions` as a person can press them and takes no write, telling
 /// `heard` of the one a press would have changed.

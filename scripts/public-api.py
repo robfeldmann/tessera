@@ -3,7 +3,7 @@
 
 Each module `Tessera` re-exports has a listing, `api/<Module>.txt`: one sorted line for
 each public type, member, and conformance, read from the symbol graphs that
-`mise run docs:targets` leaves under `.build`, so what is behind `@_spi` is not in it.
+`mise run docs:targets` leaves under `.build`, so what is `package` or behind `@_spi` is not in it.
 `TesseraTerminal` is a facade, so its listing holds what the modules it re-exports declare.
 A line begins with the type it belongs to (a global's own name), then two spaces and the
 declaration, or `: Protocol` for a conformance. A protocol's requirement starts with

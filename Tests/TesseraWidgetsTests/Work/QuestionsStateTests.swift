@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// One answer of three, and no line.
 private let report = QuestionsControlItem(

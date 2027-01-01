@@ -5,8 +5,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 private let tab = listKey(.tab)
 private let enter = listKey(.enter)
@@ -18,33 +18,35 @@ private func type(_ text: String) -> [InputEvent] {
 
 // MARK: - Options
 
-private let models: [PickerOption<String>] = [
-  PickerOption("Heron 4.5", value: "sonnet")
-    .hint("$3 / $15").icon(.provider("anthropic")).group("Anthropic"),
-  PickerOption("Opus 4.1", value: "opus")
-    .hint("$15 / $75").icon(.provider("anthropic")).group("Anthropic"),
-  PickerOption("Haiku 4.5", value: "haiku").hint("$1 / $5").group("Anthropic"),
-  PickerOption("Sonnet 3", value: "legacy").hint("retired").group("Anthropic")
-    .disabled(),
-  "auto",
-]
+@ChoiceBuilder<String>
+private var models: ChoiceGroup<String> {
+  Section("Anthropic") {
+    Text("Heron 4.5").tag("sonnet").hint("$3 / $15").icon(.provider("anthropic"))
+    Text("Opus 4.1").tag("opus").hint("$15 / $75").icon(.provider("anthropic"))
+    Text("Haiku 4.5").tag("haiku").hint("$1 / $5")
+    Text("Sonnet 3").tag("legacy").hint("retired").disabled()
+  }
+  Text("auto").tag("auto")
+}
 
-private let matches: [PickerOption<String>] = [
-  PickerOption("Heron 4.5", value: "sonnet")
-    .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
-  PickerOption("Sonnet 4", value: "sonnet4")
-    .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
-  PickerOption("Sonar Pro", value: "sonar")
-    .hint("200k").icon(.provider("perplexity")).group("Perplexity"),
-]
+@ChoiceBuilder<String>
+private var matches: ChoiceGroup<String> {
+  Section("Anthropic") {
+    Text("Heron 4.5").tag("sonnet").hint("200k").icon(.provider("anthropic"))
+    Text("Sonnet 4").tag("sonnet4").hint("200k").icon(.provider("anthropic"))
+  }
+  Section("Perplexity") {
+    Text("Sonar Pro").tag("sonar").hint("200k").icon(.provider("perplexity"))
+  }
+}
 
-private let regions: [PickerOption<String>] = [
+private let regions = [
   "af-south-1", "ap-east-1", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3",
   "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3",
   "ap-southeast-4", "ca-central-1", "eu-central-1", "eu-north-1", "eu-south-1",
   "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "me-south-1",
   "sa-east-1", "us-east-1", "us-west-2",
-]
+].map { Text($0).tag($0) }
 
 // MARK: - The settings form
 
@@ -79,12 +81,24 @@ private func field(_ label: String, @ViewBuilder _ control: () -> some View) -> 
 
 @MainActor
 private func notify() -> some View {
-  field("Notify") { Picker(selection: "#deploys", options: ["#deploys", "#alerts"]) }
+  field("Notify") {
+    Picker(selection: "#deploys") {
+      for name in ["#deploys", "#alerts"] {
+        Text(name).tag(name)
+      }
+    }
+  }
 }
 
 @MainActor
 private func logLevel() -> some View {
-  field("Log level") { Picker(selection: "info", options: ["info", "debug"]) }
+  field("Log level") {
+    Picker(selection: "info") {
+      for name in ["info", "debug"] {
+        Text(name).tag(name)
+      }
+    }
+  }
 }
 
 @MainActor
@@ -100,13 +114,25 @@ private func timeout() -> some View {
 @MainActor
 private func defaultForm() -> some View {
   PickerForm {
-    field("Review") { Picker("Model", selection: "sonnet", options: models) }
+    field("Review") {
+      Picker("Model", selection: "sonnet") {
+        models
+      }
+    }
     field("Zone") {
-      Picker(selection: nil, options: ["us-east-1", "eu-west-1"])
-        .controlSize(.sm).placeholder("Select a zone…")
+      Picker(selection: nil) {
+        for name in ["us-east-1", "eu-west-1"] {
+          Text(name).tag(name)
+        }
+      }
+      .controlSize(.sm).placeholder("Select a zone…")
     }
     field("Fallback") {
-      Picker(selection: "haiku", options: ["haiku", "sonnet"]).disabled()
+      Picker(selection: "haiku") {
+        for name in ["haiku", "sonnet"] {
+          Text(name).tag(name)
+        }
+      }.disabled()
     }
     timeout()
     notify()
@@ -119,9 +145,15 @@ private func defaultForm() -> some View {
 private func modelForm(_ style: PickerStyle) -> some View {
   PickerForm {
     field("Review") {
-      Picker("Model", selection: "sonnet", options: models).pickerStyle(style)
+      Picker("Model", selection: "sonnet") {
+        models
+      }.pickerStyle(style)
     }
-    field("Region") { Picker(selection: "eu-west-1", options: ["eu-west-1"]) }
+    field("Region") {
+      Picker(selection: "eu-west-1") {
+        Text("eu-west-1").tag("eu-west-1")
+      }
+    }
     owner()
     timeout()
     notify()
@@ -132,9 +164,15 @@ private func modelForm(_ style: PickerStyle) -> some View {
 @MainActor
 private func chosenForm() -> some View {
   PickerForm {
-    field("Review") { Picker("Model", selection: "opus", options: models) }
+    field("Review") {
+      Picker("Model", selection: "opus") {
+        models
+      }
+    }
     field("Draft") {
-      Picker("Model", selection: "opus", options: models).pickerStyle(.quietMenu)
+      Picker("Model", selection: "opus") {
+        models
+      }.pickerStyle(.quietMenu)
     }
     owner()
     timeout()
@@ -148,7 +186,11 @@ private func chosenForm() -> some View {
 private func searchForm(@ViewBuilder _ first: () -> some View) -> some View {
   PickerForm {
     first()
-    field("Region") { Picker(selection: "eu-west-1", options: ["eu-west-1"]) }
+    field("Region") {
+      Picker(selection: "eu-west-1") {
+        Text("eu-west-1").tag("eu-west-1")
+      }
+    }
     owner()
     timeout()
     notify()
@@ -159,7 +201,9 @@ private func searchForm(@ViewBuilder _ first: () -> some View) -> some View {
 private func modelSearch() -> some View {
   searchForm {
     field("Review") {
-      Picker("Model", selection: "sonnet", options: matches).searchable().total(24)
+      Picker("Model", selection: "sonnet") {
+        matches
+      }.searchable().total(24)
     }
   }
 }
@@ -168,7 +212,11 @@ private func modelSearch() -> some View {
 @MainActor
 private func emptySearch() -> some View {
   searchForm {
-    field("Review") { Picker("Model", selection: "sonnet", options: models).searchable() }
+    field("Review") {
+      Picker("Model", selection: "sonnet") {
+        models
+      }.searchable()
+    }
   }
 }
 
@@ -176,9 +224,11 @@ private func emptySearch() -> some View {
 private func projectSearch() -> some View {
   searchForm {
     field("Project") {
-      Picker(
-        "Repo", selection: "acme-api", options: ["acme-api", "acme-web", "acme-docs"]
-      )
+      Picker("Repo", selection: "acme-api") {
+        for name in ["acme-api", "acme-web", "acme-docs"] {
+          Text(name).tag(name)
+        }
+      }
       .searchable()
       .placeholder("Find a project…")
       .pickerStyle(.quietMenu)
@@ -190,8 +240,10 @@ private func projectSearch() -> some View {
 private func noMatchSearch() -> some View {
   searchForm {
     field("Review") {
-      Picker("Model", selection: String?.none, options: [])
-        .searchable().total(24).emptyText("Nothing found")
+      Picker("Model", selection: String?.none) {
+
+      }
+      .searchable().total(24).emptyText("Nothing found")
     }
   }
 }
@@ -200,29 +252,36 @@ private func noMatchSearch() -> some View {
 private func statesForm() -> some View {
   PickerForm {
     field("Branch") {
-      Picker(
-        "Branch", selection: "feature/very-long-branch-name-for-the-release-train",
-        options: ["feature/very-long-branch-name-for-the-release-train", "main"]
-      )
+      Picker("Branch", selection: "feature/very-long-branch-name-for-the-release-train") {
+        for name in ["feature/very-long-branch-name-for-the-release-train", "main"] {
+          Text(name).tag(name)
+        }
+      }
       .controlSize(.sm)
     }
     field("Effort") {
-      Picker("Effort", selection: "high", options: ["low", "high"])
-        .controlSize(.sm)
-        .disabled(reason: "Locked by the plan")
-        .pickerStyle(.quietMenu)
+      Picker("Effort", selection: "high") {
+        for name in ["low", "high"] {
+          Text(name).tag(name)
+        }
+      }
+      .controlSize(.sm)
+      .disabled(reason: "Locked by the plan")
+      .pickerStyle(.quietMenu)
     }
     field("Base") {
-      Picker(
-        selection: "main", options: [PickerOption("main", value: "main").icon(.branch)]
-      )
+      Picker(selection: "main") {
+        Text("main").tag("main").icon(.branch)
+      }
       .controlSize(.sm)
       .pickerStyle(.quietMenu)
     }
     field("Host") {
-      Picker(selection: String?.none, options: [])
-        .placeholder("Pick a host")
-        .pickerStyle(.quietMenu)
+      Picker(selection: String?.none) {
+
+      }
+      .placeholder("Pick a host")
+      .pickerStyle(.quietMenu)
     }
     notify()
     logLevel()
@@ -233,11 +292,17 @@ private func statesForm() -> some View {
 private func emptyForm() -> some View {
   PickerForm {
     field("Host") {
-      Picker(selection: String?.none, options: [])
-        .placeholder("Pick a host")
-        .pickerStyle(.quietMenu)
+      Picker(selection: String?.none) {
+
+      }
+      .placeholder("Pick a host")
+      .pickerStyle(.quietMenu)
     }
-    field("Region") { Picker(selection: "eu-west-1", options: ["eu-west-1"]) }
+    field("Region") {
+      Picker(selection: "eu-west-1") {
+        Text("eu-west-1").tag("eu-west-1")
+      }
+    }
     owner()
     timeout()
   }
@@ -247,23 +312,24 @@ private func emptyForm() -> some View {
 private func previewForm() -> some View {
   PickerForm {
     field("Region") {
-      Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+      Picker(selection: "eu-west-1") {
+        for name in ["eu-west-1", "us-east-1"] {
+          Text(name).tag(name)
+        }
+      }
     }
     field("Review") {
-      Picker(
-        "Model", selection: "sonnet",
-        options: [PickerOption("Sonnet 4.5", value: "sonnet")]
-      )
+      Picker("Model", selection: "sonnet") {
+        Text("Sonnet 4.5").tag("sonnet")
+      }
       .pickerStyle(.quietMenu)
     }
     field("Model") {
-      Picker(
-        selection: "sonnet",
-        options: [
-          PickerOption("Sonnet 4.5", value: "sonnet").hint("default"),
-          PickerOption("Opus 4.1", value: "opus").hint("deep"),
-          PickerOption("Haiku 4.5", value: "haiku").hint("fast"),
-        ])
+      Picker(selection: "sonnet") {
+        Text("Sonnet 4.5").tag("sonnet").hint("default")
+        Text("Opus 4.1").tag("opus").hint("deep")
+        Text("Haiku 4.5").tag("haiku").hint("fast")
+      }
     }
     timeout()
     notify()
@@ -274,8 +340,18 @@ private func previewForm() -> some View {
 @MainActor
 private func longForm() -> some View {
   PickerForm {
-    field("Region") { Picker(selection: "eu-west-1", options: regions) }
-    field("Zone") { Picker(selection: "eu-west-1a", options: ["eu-west-1a"]) }
+    field("Region") {
+      Picker(selection: "eu-west-1") {
+        for option in regions {
+          option
+        }
+      }
+    }
+    field("Zone") {
+      Picker(selection: "eu-west-1a") {
+        Text("eu-west-1a").tag("eu-west-1a")
+      }
+    }
     owner()
     timeout()
     notify()
@@ -288,13 +364,19 @@ private func longForm() -> some View {
 private func lowForm() -> some View {
   PickerForm {
     field("Name") { Input(text: "acme-api") }
-    field("Region") { Picker(selection: "eu-west-1", options: ["eu-west-1"]) }
+    field("Region") {
+      Picker(selection: "eu-west-1") {
+        Text("eu-west-1").tag("eu-west-1")
+      }
+    }
     owner()
     timeout()
     field("Notify") {
-      Picker(
-        selection: "#deploys",
-        options: ["#alerts", "#deploys", "#incidents", "#random", "nobody"])
+      Picker(selection: "#deploys") {
+        for name in ["#alerts", "#deploys", "#incidents", "#random", "nobody"] {
+          Text(name).tag(name)
+        }
+      }
     }
   }
 }
@@ -308,7 +390,11 @@ private struct Triggers: View {
   var showsQuiet: Bool
 
   private var picker: Picker<String> {
-    Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+    Picker(selection: "eu-west-1") {
+      for name in ["eu-west-1", "us-east-1"] {
+        Text(name).tag(name)
+      }
+    }
   }
 
   private var error: some View {

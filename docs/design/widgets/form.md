@@ -34,13 +34,18 @@ public struct Form<Content: View>: View {
 // strict, region, name, slug, theme, replicas, and scopes are bindings from the app's model.
 Form {
     Toggle("Strict", isOn: strict)
-    Picker("Region", selection: region, options: ["eu", "ap"])
-        .pickerStyle(.segmented)
+    Picker("Region", selection: region) {
+        Text("eu").tag("eu")
+        Text("ap").tag("ap")
+    }
+    .pickerStyle(.segmented)
     TextField("Name", text: name)
         .required("Enter a name")
     TextField("Slug", text: slug)
         .pattern("[a-z0-9-]+", message: "Use 0-9, a-z, and -")
-    Picker("Theme", selection: theme, options: ["dark", "light", "nord"])
+    Picker("Theme", selection: theme) {
+        for name in ["dark", "light", "nord"] { Text(name).tag(name) }
+    }
     MultiPicker("Scopes", selection: scopes) { /* Binding<Set<Scope>>: repo, issues, actions */ }
     Stepper("Replicas", value: replicas, in: 1...8)
 }

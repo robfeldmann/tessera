@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let window = TerminalSize(columns: 16, rows: 4)
 

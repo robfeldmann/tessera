@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 extension OverlayAnchor: WireDecodable {
   /// `"top"`, `"center"`, `"bottom"`, `{caret: id}`, or `{node: id, side}`.

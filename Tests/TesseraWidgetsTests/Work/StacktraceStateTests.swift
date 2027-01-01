@@ -3,7 +3,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func own(_ name: String) -> StackFrame {
   StackFrame(function: name, file: "app/draw.py", line: 23, column: 18).library(false)

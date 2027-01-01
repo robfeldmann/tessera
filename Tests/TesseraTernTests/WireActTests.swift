@@ -4,7 +4,7 @@ import Tessera
 import TesseraCore
 import TesseraRuntime
 import TesseraTern
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 /// A terminal names an action by its act, where a scenario's `event` statement writes an

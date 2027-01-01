@@ -1,6 +1,6 @@
 import TesseraCore
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The sheets of the page with parts around their rows, or rows laid out another way.
 extension SearchPanels {

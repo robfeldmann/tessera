@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension WorkPage {
   /// A short conversation with Noor about `Water`, to read, to react to and to answer, with

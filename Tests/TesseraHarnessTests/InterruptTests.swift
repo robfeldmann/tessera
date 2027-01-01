@@ -5,7 +5,7 @@ import TesseraTerminal
 import TesseraTerminalCore
 import TesseraTerminalInMemory
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness

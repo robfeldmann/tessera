@@ -44,9 +44,12 @@ extension View {
   /// modifiers that belong to ``TabBar`` come before it.
   ///
   /// ```swift
-  /// TabBar(selection: $section, items: sections)
-  ///   .keys(.digits)
-  ///   .tabBarStyle(.filled)
+  /// TabBar(selection: $section) {
+  ///   Text("Files").tag(.files)
+  ///   Text("Checks").tag(.checks)
+  /// }
+  /// .keys(.digits)
+  /// .tabBarStyle(.filled)
   /// ```
   public func tabBarStyle(_ style: TabBarStyle) -> some View {
     environment(\.tabBarStyle, style)

@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -46,26 +46,26 @@ public struct Attachment: InteractiveKind, StatefulView, StyledView {
   }
 
   /// The file's name.
-  @_spi(Kinds) public var name: String
+  package var name: String
   /// The extension it shows as its type; by default the name's, else the media type's.
-  @_spi(Kinds) public var fileExtension: String?
+  package var fileExtension: String?
   /// The file's media type, which tells its type when neither the extension nor the name
   /// does.
-  @_spi(Kinds) public var mime: String?
+  package var mime: String?
   /// The size in bytes.
-  @_spi(Kinds) public var size: Int?
+  package var size: Int?
   /// The words in place of the size.
-  @_spi(Kinds) public var detail: String?
+  package var detail: String?
   /// The SHA-256 of an image to draw as its thumbnail.
-  @_spi(Kinds) public var blob: String?
+  package var blob: String?
   /// The file it stands for, in the program's files.
-  @_spi(Kinds) public var path: String?
+  package var path: String?
   /// How its upload stands.
   private var upload: AttachmentState?
   /// Whether it draws a × without ``onRemove(_:)``, for a host that removes it.
-  @_spi(Kinds) public var isRemovable = false
+  package var isRemovable = false
   /// The icon buttons a host is asked to run, before those of the program.
-  @_spi(Kinds) public var actions: [IconAct] = []
+  package var actions: [IconAct] = []
 
   private var programButtons: [AttachedButton] = []
   private var onAction: ((ActionName) -> Void)?
@@ -304,7 +304,7 @@ public struct Attachment: InteractiveKind, StatefulView, StyledView {
   }
 
   /// The file `name`, `size` bytes long, of the media type `mime`.
-  @_spi(Kinds) public init(_ name: String, size: Int? = nil, mime: String?) {
+  package init(_ name: String, size: Int? = nil, mime: String?) {
     self.name = name
     self.size = size
     self.mime = mime
@@ -422,34 +422,34 @@ public struct Attachment: InteractiveKind, StatefulView, StyledView {
 
   /// This attachment with `ext` as the extension it shows and uses for its file family; a
   /// leading dot is dropped.
-  @_spi(Kinds) public func fileExtension(_ ext: String?) -> Self {
+  package func fileExtension(_ ext: String?) -> Self {
     setting(\.fileExtension, ext)
   }
 
   /// This attachment with the image blob id `blob` as its thumbnail.
-  @_spi(Kinds) public func blob(_ blob: String?) -> Self {
+  package func blob(_ blob: String?) -> Self {
     setting(\.blob, blob)
   }
 
   /// This attachment with the file `path` it stands for.
-  @_spi(Kinds) public func path(_ path: String?) -> Self {
+  package func path(_ path: String?) -> Self {
     setting(\.path, path)
   }
 
   /// This attachment with a × a host answers, when `removable` is true.
-  @_spi(Kinds) public func removable(_ removable: Bool = true) -> Self {
+  package func removable(_ removable: Bool = true) -> Self {
     setting(\.isRemovable, removable)
   }
 
   /// This attachment with the icon buttons `actions` before its ×, in order.
-  @_spi(Kinds) public func actions(_ actions: [IconAct]) -> Self {
+  package func actions(_ actions: [IconAct]) -> Self {
     setting(\.actions, actions)
   }
 
   /// This attachment calling `action` with the act a reader runs: `remove` for the × of a
   /// removable one, `retry` for the Retry of a failed one, or that of one of its actions.
   /// `remove` and `retry` are reserved: an action of the program takes another name.
-  @_spi(Kinds) public func onAction(
+  package func onAction(
     _ action: @escaping (_ action: ActionName) -> Void
   ) -> Self {
     setting(\.onAction, action)

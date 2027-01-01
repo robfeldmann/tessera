@@ -1,4 +1,4 @@
-@_spi(Kinds) import Tessera
+import Tessera
 import TesseraWidgets
 
 // MARK: - The pages with one view

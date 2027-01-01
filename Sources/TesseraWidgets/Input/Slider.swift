@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalInput
 
 /// Sets a number, or both ends of a range, by sliding along a line (`slider`).
@@ -40,25 +40,25 @@ public struct Slider: Disablable, InteractiveKind, StatefulView, StyledView {
   }
 
   /// The value, or the two ends of a range.
-  @_spi(Kinds) public var value: SliderValue {
+  package var value: SliderValue {
     get { read() }
     set { read = { newValue } }
   }
   /// The ends of the track; 0 to 100 without.
-  @_spi(Kinds) public var bounds: SliderBounds?
+  package var bounds: SliderBounds?
   /// How far apart the values it can take are. By default this is the largest power of ten
   /// no greater than the span, divided by 100.
-  @_spi(Kinds) public var step: Double?
+  package var step: Double?
   /// The slider's name.
-  @_spi(Kinds) public var label: String?
+  package var label: String?
   /// The text after a number.
-  @_spi(Kinds) public var unit: String?
+  package var unit: String?
   /// How the value reads.
-  @_spi(Kinds) public var format: SliderFormat?
+  package var format: SliderFormat?
   /// The ticks on the track.
-  @_spi(Kinds) public var ticks: SliderTicks?
+  package var ticks: SliderTicks?
   /// Whether the slider is dimmed and inert, and why.
-  @_spi(Kinds) public var disabled: Disabling?
+  package var disabled: Disabling?
 
   /// Reads the program's value.
   private var read: () -> SliderValue

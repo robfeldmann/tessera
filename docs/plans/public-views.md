@@ -8,7 +8,7 @@ description: A program that imports Tessera can use all 63 finished views, and e
 
 # Every finished view is public
 
-A program with a plain `import Tessera` writes any of the 63 finished views and finds a page with a picture for each. Today they are drawn and tested but hidden behind `@_spi(Kinds)`, and `Text`, `ScrollView`, `SplitView`, and the stacks each have a hidden twin that does more. The twins become one type, then the views open a group at a time.
+A program with a plain `import Tessera` writes any of the 63 finished views and finds a page with a picture for each. The views open a group at a time, each with its demos; `CalendarView` and `DateView` wait for the calendar's languages.
 
 ## Steps
 
@@ -23,7 +23,7 @@ A program with a plain `import Tessera` writes any of the 63 finished views and 
 - [ ] Lists, menus, and navigation are public
 - [ ] Values, tables, trees, and progress are public
 - [ ] Documents, work, windows, and notices are public
-- [ ] `@_spi(Kinds)` is gone from the repository
+- [x] `@_spi(Kinds)` is gone from the repository
 
 ## Calls
 
@@ -98,10 +98,6 @@ Samples show a control in use by pressing its keys: `picture(..., after: ["key E
 - Documents: `MarkdownView`, `Code`, `Diff`, `DocumentView`, `ANSIText`, and `SyntaxHighlighter`. [Highlighting code](../../Sources/TesseraWidgets/TesseraWidgets.docc/HighlightingCode.md) is in the documentation catalog.
 - Windows and notices: `Overlay`, `Toast`, `Status`, `StatusItem`, `Confirm`.
 - Work: `Checklist`, `Message`, `Questions`, `Stacktrace`.
-
-### `@_spi(Kinds)` is gone from the repository
-
-A view held back from its group becomes `package`, and its catalogue page moves from `Examples/` into the tests. The tests, `Sources/TesseraTern/Lowering.swift`, and `Sources/TesseraHarness/ApplicationRegistry.swift` drop the import. `scripts/spi-importers.txt` goes, and the import check forbids the attribute. The guides that tell a contributor to hide a new kind say `package` instead: [Adding a kind](../guides/adding-a-kind.md), [Adding a catalogue page](../guides/adding-a-catalogue-page.md), and the [design guide](../design/guide.md).
 
 ## Decided
 

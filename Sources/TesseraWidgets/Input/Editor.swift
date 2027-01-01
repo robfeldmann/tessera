@@ -181,7 +181,7 @@ public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This editor calling `action` with a button's act when the button is pressed.
-  @_spi(Kinds) public func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
+  package func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
     setting(\.onAction, action)
   }
 
@@ -196,7 +196,7 @@ public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This editor using the program's own decoration colors when `highlight` is false.
-  @_spi(Kinds) public func highlight(_ highlight: Bool) -> Self {
+  package func highlight(_ highlight: Bool) -> Self {
     setting(\.isHighlighted, highlight)
   }
 
@@ -214,12 +214,12 @@ public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This editor scrolled so line `line`, counted from 0, sits at its top.
-  @_spi(Kinds) public func topline(_ line: Int) -> Self {
+  package func topline(_ line: Int) -> Self {
     setting(\.topline, line)
   }
 
   /// This editor leaving its scroll alone when the caret moves, when `follow` is false.
-  @_spi(Kinds) public func followCursor(_ follow: Bool) -> Self {
+  package func followCursor(_ follow: Bool) -> Self {
     setting(\.followsCursor, follow)
   }
 
@@ -232,28 +232,28 @@ public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This editor with `gutter` as a column of spans, one entry per line, outside its text.
-  @_spi(Kinds) public func gutter(_ gutter: [Spans]) -> Self {
+  package func gutter(_ gutter: [Spans]) -> Self {
     setting(\.gutter, gutter)
   }
 
   /// This editor with `virtual` spans at the end of each line, one entry per line, for
   /// inlay hints and diagnostics, outside its text.
-  @_spi(Kinds) public func virtualText(_ virtual: [Spans]) -> Self {
+  package func virtualText(_ virtual: [Spans]) -> Self {
     setting(\.virtualText, virtual)
   }
 
   /// This editor with its caret at `cursor`, a UTF-16 offset.
-  @_spi(Kinds) public func cursor(_ cursor: Int) -> Self {
+  package func cursor(_ cursor: Int) -> Self {
     setting(\.cursor, cursor)
   }
 
   /// This editor with the selection running from `anchor`, a UTF-16 offset, to the caret.
-  @_spi(Kinds) public func anchor(_ anchor: Int?) -> Self {
+  package func anchor(_ anchor: Int?) -> Self {
     setting(\.anchor, anchor)
   }
 
   /// This editor with `decorations` styling ranges of its text.
-  @_spi(Kinds) public func decor(_ decorations: [EditorDecor]) -> Self {
+  package func decor(_ decorations: [EditorDecor]) -> Self {
     setting(\.decorations, decorations)
   }
 
@@ -272,17 +272,17 @@ public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This editor with `prompt` before its first line.
-  @_spi(Kinds) public func prompt(_ prompt: some SpansConvertible) -> Self {
+  package func prompt(_ prompt: some SpansConvertible) -> Self {
     setting(\.prompt, prompt.spans)
   }
 
   /// This editor showing `mode` in a mode chip.
-  @_spi(Kinds) public func mode(_ mode: String) -> Self {
+  package func mode(_ mode: String) -> Self {
     setting(\.mode, mode)
   }
 
   /// This editor's text as code in `language`.
-  @_spi(Kinds) public func language(_ language: String) -> Self {
+  package func language(_ language: String) -> Self {
     setting(\.language, language)
   }
 
@@ -292,12 +292,12 @@ public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This editor accepting an atomic send from its owner when `sendable` is true.
-  @_spi(Kinds) public func sendable(_ sendable: Bool = true) -> Self {
+  package func sendable(_ sendable: Bool = true) -> Self {
     setting(\.isSendable, sendable)
   }
 
   /// This editor keeping the text typed into it while the program cannot read input yet.
-  @_spi(Kinds) public func typeahead(_ typeahead: Bool = true) -> Self {
+  package func typeahead(_ typeahead: Bool = true) -> Self {
     setting(\.hasTypeahead, typeahead)
   }
 
@@ -308,7 +308,7 @@ public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This editor with `buttons` attached, in order.
-  @_spi(Kinds) public func buttons(_ buttons: [EditorButton]) -> Self {
+  package func buttons(_ buttons: [EditorButton]) -> Self {
     setting(\.buttons, AttachedButton.sent(buttons))
   }
 

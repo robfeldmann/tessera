@@ -3,15 +3,14 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let sections = [
-  TabBarItem("Home", value: "home"),
-  TabBarItem("Docs", value: "docs")
-    .menu([
-      TabBarMenuItem("Guide", value: "guide"),
-      TabBarMenuItem("Reference", value: "reference"),
-    ]),
+  Text("Home").tag("home"),
+  Text("Docs").tag("docs").menu {
+    Text("Guide").tag("guide")
+    Text("Reference").tag("reference")
+  },
 ]
 
 @Observable
@@ -23,9 +22,13 @@ private final class Model {
 @MainActor
 private func screen(_ model: Model, columns: Int) -> StyledScreen {
   StyledScreen(columns: columns, rows: 10) {
-    TabBar(selection: "home", items: sections)
-      .keys(.digits).onSelect { model.selected.append($0) }
-      .tabBarStyle(model.style)
+    TabBar(selection: "home") {
+      for option in sections {
+        option
+      }
+    }
+    .keys(.digits).onSelect { model.selected.append($0) }
+    .tabBarStyle(model.style)
   }
 }
 
@@ -35,10 +38,28 @@ struct `Tab bar styles` {
   @Test
   func `a style reaches every bar under it, and the nearest one wins`() {
     let view = VStack {
-      TabBar(selection: nil, items: sections)
-      Card("Runs") { TabBar(selection: nil, items: sections) }
-      TabBar(selection: nil, items: sections).tabBarStyle(.underlined)
-      TabBar(selection: nil, items: sections).tabBarStyle(.automatic)
+      TabBar(selection: nil) {
+        for option in sections {
+          option
+        }
+      }
+      Card("Runs") {
+        TabBar(selection: nil) {
+          for option in sections {
+            option
+          }
+        }
+      }
+      TabBar(selection: nil) {
+        for option in sections {
+          option
+        }
+      }.tabBarStyle(.underlined)
+      TabBar(selection: nil) {
+        for option in sections {
+          option
+        }
+      }.tabBarStyle(.automatic)
     }
     .tabBarStyle(.filled)
 
@@ -56,8 +77,12 @@ struct `Tab bar styles` {
   func `a bar draws the look it is sent as`(
     style: TabBarStyle, sent: String?, ruled: Bool
   ) {
-    let view = TabBar(selection: "home", items: sections)
-      .keys(.digits).tabBarStyle(style)
+    let view = TabBar(selection: "home") {
+      for option in sections {
+        option
+      }
+    }
+    .keys(.digits).tabBarStyle(style)
 
     #expect(sentLooks(of: "nav", in: view) == [sent.map { .name($0) }])
     #expect(drawnText(view, columns: 40, rows: 3).contains("━") == ruled)
@@ -101,12 +126,16 @@ struct `Tab bar styles` {
   func `an open More keeps its cursor as the bar turns into navigation`(change: String)
     throws
   {
-    var items = ["Alpha", "Bravo", "Charlie", "Delta"].map { TabBarItem($0, value: $0) }
+    var items = ["Alpha", "Bravo", "Charlie", "Delta"].map { Text($0).tag($0) }
     var style = TabBarStyle.underlined
     var selected: [String] = []
     let bar = StyledScreen(columns: 24, rows: 10) {
-      TabBar(selection: "Alpha", items: items)
-        .onSelect { selected.append($0) }.tabBarStyle(style)
+      TabBar(selection: "Alpha") {
+        for option in items {
+          option
+        }
+      }
+      .onSelect { selected.append($0) }.tabBarStyle(style)
     }
     try bar.click("More")
     bar.press(.down)
@@ -115,7 +144,7 @@ struct `Tab bar styles` {
 
     switch change {
     case "icon": items[1] = items[1].icon(.eye)
-    case "menu": items[1] = items[1].menu([TabBarMenuItem("Row", value: "row")])
+    case "menu": items[1] = items[1].menu { Text("Row").tag("row") }
     default: style = .filled
     }
 

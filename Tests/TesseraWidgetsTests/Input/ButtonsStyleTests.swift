@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 @Suite

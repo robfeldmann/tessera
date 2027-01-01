@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension DataPage {
   /// The files of a message, checked before it is sent. One failed to upload and its

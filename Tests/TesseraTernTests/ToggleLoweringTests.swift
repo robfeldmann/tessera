@@ -2,7 +2,7 @@ import TernWire
 import Tessera
 import TesseraCore
 import TesseraTern
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @MainActor

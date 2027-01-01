@@ -7,9 +7,9 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
-/// The kinds whose rows show hover until a program turns it off.
+/// The kinds whose rows show hover until a program disables it.
 enum RowKind: String, CaseIterable, CustomTestStringConvertible {
   case list
   case table
@@ -130,6 +130,13 @@ private final class Screens {
 private func screens<Content: View>(
   _ app: @escaping @MainActor () -> SwitchApp<Content>, after events: InputEvent...
 ) async throws -> [Screen] {
+  try await screens(app, after: events)
+}
+
+@MainActor
+private func screens<Content: View>(
+  _ app: @escaping @MainActor () -> SwitchApp<Content>, after events: [InputEvent]
+) async throws -> [Screen] {
   var registry = ApplicationRegistry()
   registry.register("rows", viewports: [.desktop]) { app() }
   let screens = Screens()
@@ -159,21 +166,32 @@ private func press(_ column: Int, _ row: Int) -> InputEvent {
       kind: .press(.left), position: TerminalPosition(column: column, row: row)))
 }
 
+private func drag(_ column: Int, _ row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(kind: .drag(.left), position: TerminalPosition(column: column, row: row)))
+}
+
+private func release(_ column: Int, _ row: Int) -> InputEvent {
+  .mouse(
+    MouseEvent(
+      kind: .release(.left), position: TerminalPosition(column: column, row: row)))
+}
+
 private let down = InputEvent.key(Key(code: .down))
 
-/// A key no kind here declares.
-private let flip = InputEvent.key(Key(code: .character("z")))
+/// A key let go, which no kind here declares and which leaves the hover, as a press does not.
+private let flip = InputEvent.key(Key(code: .character("z"), kind: .release))
 
 @MainActor
 @Suite
-struct RowHoverTests {
+struct HoverEffectTests {
   @Test(arguments: RowKind.allCases)
-  func `rows show the pointer until rowHover turns it off, and the request goes with it`(
+  func `rows show the pointer until the effect is disabled, and the request goes with it`(
     kind: RowKind
   ) async throws {
     let on = try await screens({ SwitchApp { _ in kind.view } }, after: move(2, 1))
     let off = try await screens(
-      { SwitchApp { _ in kind.view.rowHover(false) } }, after: move(2, 1))
+      { SwitchApp { _ in kind.view.hoverEffectDisabled() } }, after: move(2, 1))
 
     #expect(on.map(\.tracking) == [.motion, .motion])
     #expect(on[1].grid.contains("bg=hover"))
@@ -364,29 +382,138 @@ struct RowHoverTests {
     #expect(taken[1].grid == taken[0].grid)
   }
 
-  @Test
-  func `turning rowHover off ends the look under a still pointer, and on brings it back`()
-    async throws
-  {
+  @Test(arguments: RowKind.allCases)
+  func `the effect ends and comes back under a still pointer`(
+    kind: RowKind
+  ) async throws {
     let taken = try await screens(
-      { SwitchApp { isOn in RowKind.list.view.rowHover(isOn) } }, after: move(2, 1),
-      flip, flip, move(2, 1))
+      { SwitchApp { isOn in kind.view.hoverEffectDisabled(!isOn) } },
+      after: move(2, 1), flip, flip)
 
-    #expect(taken.map(\.tracking) == [.motion, .motion, .buttons, .motion, .motion])
+    #expect(taken.map(\.tracking) == [.motion, .motion, .buttons, .motion])
+    #expect(taken[1].grid.contains("bg=hover"))
     #expect(taken[2].grid == taken[0].grid)
-    #expect(taken[4].grid == taken[1].grid)
+    #expect(taken[3].grid == taken[1].grid)
   }
 
   @Test
-  func `the nearest rowHover decides, and a button does not read it`() async throws {
+  func `enabling the effect inside a view that disables it leaves it disabled`()
+    async throws
+  {
     let inner = try await screens(
-      { SwitchApp { _ in RowKind.list.view.rowHover(true).rowHover(false) } },
-      after: move(2, 1))
-    let button = try await screens(
-      { SwitchApp { _ in Button("Save") {}.rowHover(false) } }, after: move(2, 0))
+      {
+        SwitchApp { _ in
+          RowKind.list.view.hoverEffectDisabled(false).hoverEffectDisabled()
+        }
+      }, after: move(2, 1))
+    let outer = try await screens(
+      {
+        SwitchApp { _ in
+          RowKind.list.view.hoverEffectDisabled().hoverEffectDisabled(false)
+        }
+      }, after: move(2, 1))
 
-    #expect(inner[1].grid.contains("bg=hover"))
-    #expect(button[1].grid.contains("underline"))
+    for taken in [inner, outer] {
+      #expect(taken.map(\.tracking) == [.buttons, .buttons])
+      #expect(taken[1].grid == taken[0].grid)
+    }
+  }
+
+  @Test
+  func `only the views inside it are disabled`() async throws {
+    let taken = try await screens(
+      {
+        SwitchApp { _ in
+          VStack(alignment: .leading, spacing: 0) {
+            Button("Save") {}.hoverEffectDisabled()
+            Button("Open") {}
+          }
+        }
+      }, after: move(2, 0), move(2, 1))
+
+    #expect(taken.map(\.tracking) == [.motion, .motion, .motion])
+    #expect(taken[1].grid == taken[0].grid)
+    #expect(taken[2].grid != taken[0].grid)
+  }
+
+  @Test
+  func `a menu opened where the effect is disabled does not follow the pointer`()
+    async throws
+  {
+    // The button below keeps the terminal reporting movements, so they reach the menu.
+    func menu(isDisabled: Bool) async throws -> [Screen] {
+      try await screens(
+        {
+          SwitchApp { _ in
+            VStack(alignment: .leading, spacing: 0) {
+              MenuBar([
+                MenuBarMenu(
+                  "File", id: "file",
+                  items: [MenuItem(act: "new"), MenuItem(act: "open")])
+              ])
+              .hoverEffectDisabled(isDisabled)
+              Button("Save") {}
+            }
+          }
+        }, after: press(2, 0), release(2, 0), move(4, 3), move(4, 4))
+    }
+    let on = try await menu(isDisabled: false)
+    let off = try await menu(isDisabled: true)
+
+    #expect(on[1].grid != on[0].grid)
+    #expect(on[4].grid != on[3].grid)
+    #expect(off[2].grid != off[0].grid)
+    #expect(off[3].grid == off[2].grid)
+    #expect(off[4].grid == off[2].grid)
+  }
+
+  @Test
+  func `a toast and its button follow the view that shows the toasts`() async throws {
+    let toasts = Toasts()
+    toasts.show("Deleted") { Button("Undo") {} }
+    let taken = try await screens(
+      { SwitchApp { _ in Text("page").toasts(toasts).hoverEffectDisabled() } },
+      after: (0..<24).map { move($0, 4) })
+
+    #expect(taken[0].grid.contains("Undo"))
+    #expect(taken.allSatisfy { $0 == taken[0] })
+    #expect(taken[0].tracking == .buttons)
+  }
+
+  @Test
+  func `a slider is dragged where the effect is disabled`() async throws {
+    var values: [SliderValue] = []
+    let taken = try await screens(
+      {
+        SwitchApp { _ in
+          Slider(value: 0, in: 0...16, step: 1)
+            .onChange { values.append($0) }
+            .hoverEffectDisabled()
+        }
+      }, after: press(10, 1), drag(14, 1), drag(18, 1), release(18, 1))
+
+    #expect(taken.allSatisfy { $0.tracking == .buttons })
+    #expect(values.count == 1)
+    #expect(Set(taken[1...3].map(\.grid)).count == 3)
+  }
+
+  @Test
+  func `a split divider is dragged where the effect is disabled`() async throws {
+    let taken = try await screens(
+      {
+        SwitchApp { _ in
+          SplitView(.horizontal) {
+            Text("a")
+            Text("b")
+          }
+          .onChange { _ in }
+          .hoverEffectDisabled()
+        }
+      }, after: press(12, 1), drag(15, 1), drag(17, 1), release(17, 1))
+
+    #expect(taken.allSatisfy { $0.tracking == .buttons })
+    #expect(taken[2].grid != taken[1].grid)
+    #expect(taken[3].grid != taken[2].grid)
   }
 
   @Test
@@ -416,10 +543,10 @@ struct RowHoverTests {
     let taken = try await screens(
       {
         SwitchApp { _ in
-          TabBar(
-            selection: "one",
-            items: [TabBarItem("One", value: "one"), TabBarItem("Two", value: "two")]
-          )
+          TabBar(selection: "one") {
+            Text("One").tag("one")
+            Text("Two").tag("two")
+          }
           .tabBarStyle(.underlined)
         }
       }, after: move(1, 0), move(7, 0))

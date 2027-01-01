@@ -38,7 +38,7 @@ import TesseraTerminalCore
 /// Dropping a segment does not disable it: the strip binds the keys of all enabled buttons
 /// in its segments. When such a button's segment is gone, its key still presses it, and
 /// the key legend names it.
-public struct Status<Content: View>: _DockView, InteractiveKind {
+public struct Status<Content: View>: _SafeAreaInsetView, InteractiveKind {
   package static var role: String { "status" }
 
   package static var cells: KindCells { .drawn }
@@ -48,7 +48,7 @@ public struct Status<Content: View>: _DockView, InteractiveKind {
   }
 
   /// Whether the strip has no fill, so it shows what is behind it.
-  @_spi(Kinds) public var isTransparent = false
+  package var isTransparent = false
 
   /// The fill of the segment row in place of the page's background, which its segments
   /// draw on, as a ``Confirm`` fills its row in its tone.
@@ -84,8 +84,11 @@ public struct Status<Content: View>: _DockView, InteractiveKind {
     self.content = content()
   }
 
+  /// The strip runs along whichever edge it reaches.
+  package func _isInset(on edge: VerticalEdge) -> Bool { true }
+
   /// This strip with no fill, so it shows what is behind it.
-  @_spi(Kinds) public func transparent(_ transparent: Bool = true) -> Self {
+  package func transparent(_ transparent: Bool = true) -> Self {
     setting(\.isTransparent, transparent)
   }
 

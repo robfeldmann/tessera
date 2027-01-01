@@ -404,7 +404,7 @@ Settings  vale-api
 
 ### anchor
 
-On the top and bottom anchors the card keeps one row clear of that edge or of the dock.
+On the top and bottom anchors the card keeps one row clear of that edge or of what `safeAreaInset` holds there, the dock at the bottom.
 
 #### top
 
@@ -819,7 +819,7 @@ v  fg=secondary bg=surface -- a key or a marker on a raised control or a field
 
 #### bottom, not modal
 
-A drawer of 0.55 of the rows. Its top edge is a rule across the window.
+A drawer of 0.55 of the rows. Its top edge is a rule across the window. Over a dock its last row is the one above the dock. A side sheet covers the dock, being as tall as the window.
 
 ```wireframe 80x15 id=sheet-bottom-80
 Settings  vale-api

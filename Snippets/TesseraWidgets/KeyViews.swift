@@ -31,8 +31,12 @@ struct Supper: View {
     VStack(spacing: 1) {
       Toggle("Owl fed", isOn: isOwlFed)
         .tabStopName("owl")
-      Picker("Supper", selection: food, options: ["Mice", "Plums"])
-        .tabStopName("supper")
+      Picker("Supper", selection: food) {
+        for name in ["Mice", "Plums"] {
+          Text(name).tag(name)
+        }
+      }
+      .tabStopName("supper")
       KeyLegend()
     }
   }

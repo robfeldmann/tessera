@@ -4,9 +4,9 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraCore
+@testable import TesseraCore
 @testable import TesseraHarness
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 /// Rows that leave as they are acted on, and what was acted on.
 @Observable
@@ -174,15 +174,17 @@ private func confirming(_ rows: Rows) -> some View {
 }
 
 @MainActor
-private func options(_ rows: Rows) -> [PickerOption<String>] {
-  rows.items.map { PickerOption($0, value: $0) }
+private func options(_ rows: Rows) -> [Choice<String>] {
+  rows.items.map { Text($0).tag($0) }
 }
 
 @MainActor
 private func picker(_ rows: Rows) -> Picker<String> {
-  Picker(
-    "P", selection: Binding(get: { rows.picked }, set: { rows.picked = $0 }),
-    options: options(rows))
+  Picker("P", selection: Binding(get: { rows.picked }, set: { rows.picked = $0 })) {
+    for option in options(rows) {
+      option
+    }
+  }
 }
 
 /// A view with a key that acts once a press, by the name of each.
@@ -594,11 +596,13 @@ struct ActsOnceTests {
     let rows = Rows()
     var page = TimedPage(reportsReleases: releases) {
       VStack {
-        TabBar(
-          selection: "general",
-          items: ["general", "environments", "hooks", "secrets", "access", "billing"]
-            .map { TabBarItem($0, value: $0) }
-        )
+        TabBar(selection: "general") {
+          for name in [
+            "general", "environments", "hooks", "secrets", "access", "billing",
+          ] {
+            Text(name).tag(name)
+          }
+        }
         .keys(.digits)
         .onSelect { rows.log.append($0) }
         list(rows)
@@ -617,11 +621,13 @@ struct ActsOnceTests {
     var page = TimedPage {
       VStack {
         KeyHolder(held: held, isPlain: true)
-        TabBar(
-          selection: "general",
-          items: ["general", "environments", "hooks", "secrets", "access", "billing"]
-            .map { TabBarItem($0, value: $0) }
-        )
+        TabBar(selection: "general") {
+          for name in [
+            "general", "environments", "hooks", "secrets", "access", "billing",
+          ] {
+            Text(name).tag(name)
+          }
+        }
         .keys(.digits)
         .onSelect { _ in }
       }

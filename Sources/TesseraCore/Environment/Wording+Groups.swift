@@ -1,7 +1,7 @@
 // Every word, with its English. A comment says where the word is drawn, and what it means
 // where the English alone could be read two ways: whoever translates sees nothing else.
 //
-// A word is `@_spi(Kinds)` while every view that draws it is, and becomes public with the first
+// A word is `package` while every view that draws it is, and becomes public with the first
 // one that does.
 
 // MARK: - Shared
@@ -62,7 +62,7 @@ extension Wording {
     /// Opens the comment under the cursor in a document, or a new one on the selected words.
     public var comment = "comment"
     /// Goes to the day before or after.
-    @_spi(Kinds) public var day = "day"
+    package var day = "day"
     /// Makes the number in an input smaller.
     public var decrease = "decrease"
     /// Ends the changing of a document's text, which keeps what was written.
@@ -89,9 +89,9 @@ extension Wording {
     /// Goes to the menus of a menu bar.
     public var menus = "menus"
     /// Turns to the month before or after.
-    @_spi(Kinds) public var month = "month"
+    package var month = "month"
     /// Opens the menu of the filters there is no room for.
-    @_spi(Kinds) public var moreFilters = "more filters"
+    package var moreFilters = "more filters"
     /// Asks a pagination for more items.
     public var moreItems = "more"
     /// Opens the menu of the folded tabs, which a tab bar has no room for.
@@ -123,11 +123,11 @@ extension Wording {
     /// Moves by a screenful.
     public var page = "page"
     /// Picks the day under the cursor.
-    @_spi(Kinds) public var pickDay = "pick"
+    package var pickDay = "pick"
     /// Selects the row under the cursor, or takes it out of the selection.
     public var pickRow = "pick"
     /// Goes to the range of days before or after in the list beside a calendar.
-    @_spi(Kinds) public var preset = "preset"
+    package var preset = "preset"
     /// Presses the button under the cursor.
     public var press = "press"
     /// Goes to the slide or the menu before.
@@ -164,15 +164,15 @@ extension Wording {
     /// Ticks a choice of a question that takes several.
     public var tick = "tick"
     /// Goes to today in a calendar.
-    @_spi(Kinds) public var today = "today"
+    package var today = "today"
     /// Turns a toggle on or off.
     public var toggle = "toggle"
     /// Turns a filter on or off.
-    @_spi(Kinds) public var turnOnOrOff = "turn on or off"
+    package var turnOnOrOff = "turn on or off"
     /// Unfolds a phase of a checklist, or a run of library calls in a stack trace.
     public var unfold = "unfold"
     /// Goes to the week before or after.
-    @_spi(Kinds) public var week = "week"
+    package var week = "week"
   }
 
   /// Lines a kind counts, folds or hides.
@@ -570,15 +570,15 @@ extension Wording {
 extension Wording {
   /// The words of a calendar and of the field that opens one, but for the names of its months
   /// and days, which stay English.
-  @_spi(Kinds) public struct Date: Equatable, Sendable {
+  package struct Date: Equatable, Sendable {
     /// The name of the arrow to the month after.
-    public var nextMonth = "next"
+    package var nextMonth = "next"
     /// A field with no day yet.
-    public var pickDate = "Pick a date"
+    package var pickDate = "Pick a date"
     /// A field for a range with no day yet.
-    public var pickDates = "Pick dates"
+    package var pickDates = "Pick dates"
     /// The name of the arrow to the month before.
-    public var previousMonth = "previous"
+    package var previousMonth = "previous"
   }
 
   /// The words of an input, and the names of the marks at its end.
@@ -611,7 +611,7 @@ extension Wording {
 
   public struct Picker: Equatable, Sendable {
     /// How many options match the search among `total`.
-    @_spi(Kinds) @_WordingSentence public var matches:
+    @_WordingSentence package var matches:
       @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
         "\(count) of \(total)"
       }
@@ -647,11 +647,11 @@ extension Wording {
     }
     @_WordingOverride private var countSentence: (@Sendable (_ count: Int) -> String)?
     /// The control that opens the menu of the filters.
-    @_spi(Kinds) public var filter = "Filter"
+    package var filter = "Filter"
     /// The head over the filters in a menu.
-    @_spi(Kinds) public var filters = "Filters"
+    package var filters = "Filters"
     /// A price of nothing.
-    @_spi(Kinds) public var free = "free"
+    package var free = "free"
     /// The button that answers the question of an action with no.
     public var keep = "Keep"
     /// How many rows match the search among `total`.
@@ -666,7 +666,7 @@ extension Wording {
     @_WordingOverride private var matchesSentence:
       (@Sendable (_ count: Int, _ total: Int) -> String)?
     /// The name of the control that opens the menu of the filters there is no room for.
-    @_spi(Kinds) public var moreFilters = "More filters"
+    package var moreFilters = "More filters"
     /// The tab that holds those there is no room for, before their count.
     public var moreTabs = "More"
     /// The panel where no row matches `query`.
@@ -687,7 +687,7 @@ extension Wording {
       "No \($0 ?? "rows") yet"
     }
     /// The button that removes a row, beside ``keep``, where the program names none.
-    @_spi(Kinds) public var remove = "Remove"
+    package var remove = "Remove"
     /// The control that opens the menu of the scopes, and the head over them in a menu.
     public var scopes = "Scopes"
     /// The head over the tabs in a menu.

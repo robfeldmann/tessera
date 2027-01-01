@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Nerd Font codepoint of the check icon, a listed icon an `icon` span can name.
 private let checkIcon = "\u{F00C}"
@@ -60,7 +60,7 @@ struct IconSpanLabelTests {
   @Test
   func `a tab led by an icon span is named by its text alone`() {
     let tabs = tabBarControl(
-      [TabBarItem(podLabel, value: "pod"), TabBarItem("Logs", value: "logs")],
+      [Text(podLabel).tag("pod"), Text("Logs").tag("logs")],
       selection: "pod")
     #expect(partNames(of: tabs) == ["tab checkout-7d9f-8mzp", "tab Logs"])
   }
@@ -68,7 +68,7 @@ struct IconSpanLabelTests {
   @Test
   func `tabs that hold only an icon are named by their ids`() {
     let tabs = tabBarControl(
-      [TabBarItem(iconOnly, value: "ok"), TabBarItem(iconOnly, value: "bad")],
+      [Text(iconOnly).tag("ok"), Text(iconOnly).tag("bad")],
       selection: "ok")
     #expect(partNames(of: tabs) == ["tab ok", "tab bad"])
   }
@@ -170,7 +170,7 @@ struct MarkSpanTests {
     let alone = Spans([TextSpan("●", ascii: "*")])
     #expect(Item(label).viewDescription.label == "booking-api")
     let tabs = tabBarControl(
-      [TabBarItem(label, value: "api"), TabBarItem(alone, value: "up")], selection: "api")
+      [Text(label).tag("api"), Text(alone).tag("up")], selection: "api")
     let table = TableControl(
       columns: [TableControlColumn("state", head: label, grow: 1)],
       rows: [TableControlRow("a", cells: ["state": "a"])])
@@ -532,7 +532,7 @@ struct IconSpanFilterTests {
 /// Each kind that draws a run of spans, built around `spans` as the one run it shows.
 @MainActor
 private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
-  ("tabs", { AnyView(TabBar(selection: "a", items: [TabBarItem($0, value: "a")])) }),
+  ("tabs", { spans in AnyView(TabBar(selection: "a") { Text(spans).tag("a") }) }),
   ("card title", { AnyView(Card($0) { Text("body") }) }),
   ("card meta", { AnyView(Card("t", meta: $0) { Text("body") }) }),
   ("kv key", { AnyView(KeyValueView([KeyValueItem($0, "v")])) }),
@@ -705,12 +705,11 @@ private func kindRows(
   ) async throws {
     let first = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
     let tabs: @MainActor @Sendable () -> TabBar<String> = {
-      TabBar(
-        selection: "a",
-        items: [
-          TabBarItem(first, value: "a"), TabBarItem("Logs", value: "b"),
-          TabBarItem("Changelog", value: "c"),
-        ])
+      TabBar(selection: "a") {
+        Text(first).tag("a")
+        Text("Logs").tag("b")
+        Text("Changelog").tag("c")
+      }
     }
     // The two tabs and ` More 1 ˅ `, ten cells.
     let both = labelWidth("ok", glyphs: glyphs) + 2 + 6 + 10
@@ -728,12 +727,10 @@ private func kindRows(
     let charset = charset(of: glyphs)
     let tabs = tabBarControl(
       [
-        TabBarItem(
-          Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" pod")]), value: "pod"),
-        TabBarItem(Spans([TextSpan("ctrl+r", tokens: [.key])]), value: "key"),
-        TabBarItem(
-          Spans([TextSpan("\u{F121}", tokens: [.icon]), TextSpan(" nf")]), value: "nf"),
-        TabBarItem("Logs", value: "logs"),
+        Text(Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" pod")])).tag("pod"),
+        Text(Spans([TextSpan("ctrl+r", tokens: [.key])])).tag("key"),
+        Text(Spans([TextSpan("\u{F121}", tokens: [.icon]), TextSpan(" nf")])).tag("nf"),
+        Text("Logs").tag("logs"),
       ], selection: "pod")
     let size = TerminalSize(columns: 40, rows: 1)
     let parts = tabs.describedParts(in: size, charset: charset)

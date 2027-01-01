@@ -1,7 +1,7 @@
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let acts = [
   MessageAct(action: .copy, title: "Copy"), MessageAct(action: "reply", title: "Reply"),

@@ -4,20 +4,20 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let names = ["Alpha", "Bravo", "Charlie", "Delta"]
 
-private let pages = names.map { TabBarItem($0, value: $0) }
+private let pages = names.map { Text($0).tag($0) }
 
 /// What the program holds: its entries, the current one and the keys of the bar.
 private final class Model {
-  var items: [TabBarItem<String>]
+  var items: [Choice<String>]
   var selection: String?
   let keys: TabBarKeys
 
   init(
-    _ items: [TabBarItem<String>] = pages, selection: String? = "Bravo",
+    _ items: [Choice<String>] = pages, selection: String? = "Bravo",
     keys: TabBarKeys = .digits
   ) {
     self.items = items
@@ -30,9 +30,13 @@ private final class Model {
 private func screen(_ model: Model, columns: Int) -> ViewGraph {
   let graph = ViewGraph(
     root: {
-      TabBar(selection: model.selection, items: model.items)
-        .keys(model.keys).onSelect { model.selection = $0 }
-        .tabBarStyle(.underlined)
+      TabBar(selection: model.selection) {
+        for option in model.items {
+          option
+        }
+      }
+      .keys(model.keys).onSelect { model.selection = $0 }
+      .tabBarStyle(.underlined)
     }, size: TerminalSize(columns: columns, rows: 8))
   graph.layoutIfNeeded()
   return graph
@@ -79,7 +83,13 @@ struct `A tab bar with little room` {
   @Test
   func `a filled bar cuts the entry it draws alone inside its caps`() {
     let graph = ViewGraph(
-      root: { TabBar(selection: "Bravo", items: pages).tabBarStyle(.filled) },
+      root: {
+        TabBar(selection: "Bravo") {
+          for option in pages {
+            option
+          }
+        }.tabBarStyle(.filled)
+      },
       size: TerminalSize(columns: 6, rows: 8))
     graph.layoutIfNeeded()
 
@@ -145,9 +155,11 @@ struct `A tab bar with little room` {
   func `More counts an entry its open menu leaves no cells`() {
     let model = Model(
       [
-        TabBarItem("Home", value: "Home"),
-        TabBarItem("Logs", value: "Logs").menu([TabBarMenuItem("Today", value: "Today")]),
-        TabBarItem("Config", value: "Config"),
+        Text("Home").tag("Home"),
+        Text("Logs").tag("Logs").menu {
+          Text("Today").tag("Today")
+        },
+        Text("Config").tag("Config"),
       ], selection: "Home")
     let graph = screen(model, columns: 24)
     _ = graph.dispatch(
@@ -166,7 +178,7 @@ struct `A tab bar with little room` {
   @Test
   func `an entry beside More shows a letter after its icon`() {
     let icon = Model(
-      [TabBarItem("Bravo", value: "Bravo").icon(.rocket)] + [pages[0], pages[2]])
+      [Text("Bravo").tag("Bravo").icon(.rocket)] + [pages[0], pages[2]])
     let named = screen(icon, columns: 16)
     #expect(
       [16, 15, 14].map { rows(named, columns: $0)[0] }
@@ -174,18 +186,18 @@ struct `A tab bar with little room` {
 
     let glyph = Spans([TextSpan("\u{F00C}", tokens: [.icon]), TextSpan(" Bravo")])
     let inLabel = screen(
-      Model([TabBarItem(glyph, value: "Bravo"), pages[0], pages[2]]), columns: 15)
+      Model([Text(glyph).tag("Bravo"), pages[0], pages[2]]), columns: 15)
     #expect(rows(inLabel, columns: 15)[0] == " ✔ Bravo")
 
     let only = Model(
-      [TabBarItem("", value: "Bravo").icon(.rocket).count(12_345), pages[0], pages[2]])
+      [Text("").tag("Bravo").icon(.rocket).count(12_345), pages[0], pages[2]])
     #expect(rows(screen(only, columns: 14), columns: 14)[0] == " ⇑…  More 2 ˅")
   }
 
   @Test
   func `a wide character that does not fit whole before the cut mark is left out`() {
     let graph = screen(
-      Model([TabBarItem("日本語", value: "a"), pages[2]], selection: "a"), columns: 16)
+      Model([Text("日本語").tag("a"), pages[2]], selection: "a"), columns: 16)
 
     #expect(rows(graph, columns: 16)[0].filter { $0 != " " } == "日…More1˅")
     // One cell before the mark holds none of the label.
@@ -216,9 +228,9 @@ struct `A tab bar with little room` {
     keys: TabBarKeys, ninth: Bool, tenth: Bool
   ) {
     let items = (1...10).map { number in
-      let item = TabBarItem("\(number)", value: "\(number)")
+      let item = Text("\(number)").tag("\(number)")
       return number < 9
-        ? item : item.menu([TabBarMenuItem("Row", value: "row \(number)")])
+        ? item : item.menu { Text("Row").tag("row \(number)") }
     }
     let parts = tabBarControl(items, selection: "1", keys: keys)
       .describedParts(in: TerminalSize(columns: 80, rows: 2), charset: .unicode)

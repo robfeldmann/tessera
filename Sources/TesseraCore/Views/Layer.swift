@@ -91,8 +91,8 @@ package struct OpenLayer: Equatable, Sendable {
 package protocol _LayerView: View {
   /// Whether the layer stays clear of the focused view.
   var avoidsFocus: Bool { get }
-  /// Whether a layer on an edge of the screen stays off the window's dock.
-  var clearsDock: Bool { get }
+  /// Whether a layer on the screen stays off the insets along the window's edges.
+  var clearsSafeArea: Bool { get }
   /// Makes the event that asks the layer's owner to close it.
   var closeEvent: (LayerCloseReason) -> DescribedEvent { get }
   /// Whether the owner closes the layer when asked, so that Escape is listed as a way out.
@@ -139,7 +139,7 @@ struct LayerView<Content: View, Layered: View>: _LayerView, _StructuralView {
   var margin: EdgeInsets
   var marginMinimumColumns: Int
   var marginMinimumRows: Int
-  var clearsDock: Bool
+  var clearsSafeArea: Bool
   var group: String?
   var closeEvent: (LayerCloseReason) -> DescribedEvent
   var closes: Bool
@@ -199,8 +199,8 @@ extension View {
   /// this view, as on a screen under another: it then takes no input until this view is
   /// shown, and starts at its default focus again.
   ///
-  /// A `screen` placement covers the whole surface, edges and dock included, unless
-  /// `margin` or `clearsDock` says otherwise. A layer on the bottom edge that stays clear
+  /// A `screen` placement covers the whole surface, edges and insets included, unless
+  /// `margin` or `clearsSafeArea` says otherwise. A layer on the bottom edge that stays clear
   /// of the focused view goes to the top one and stays there.
   ///
   /// A layer's content is clipped to the layer's frame.
@@ -217,17 +217,18 @@ extension View {
   ///     without its fills, while the layer is open.
   ///   - margin: The cells a layer with a `screen` placement keeps free of each edge of
   ///     the surface. They are no part of the layer, so a press there is a press outside
-  ///     it. The bottom margin counts from the window's dock where the layer clears it,
-  ///     else from the edge. A surface too small for the margins and one row or column of
+  ///     it. They count from the window's insets where the layer clears them, else from
+  ///     the edges. A surface too small for the margins and one row or column of
   ///     the layer takes it from the margins, the bottom and trailing ones first. A layer
   ///     that opens beside a control or at a caret has no margin.
   ///   - marginMinimumColumns: The columns the surface has at least for `margin` to apply;
-  ///     on a narrower one the layer has no margin. It leaves `clearsDock` as it is.
+  ///     on a narrower one the layer has no margin. It leaves `clearsSafeArea` as it is.
   ///   - marginMinimumRows: The rows the surface has at least for `margin` to apply, as
   ///     `marginMinimumColumns` says the columns.
-  ///   - clearsDock: Whether a layer with a `screen` placement stays off the window's dock,
-  ///     which a view marks with ``dock()``. Without it the layer covers the dock. A dock
-  ///     that takes every row is covered all the same, as is one the layer itself holds.
+  ///   - clearsSafeArea: Whether a layer with a `screen` placement stays off the insets
+  ///     along the window's edges, each a ``_SafeAreaInsetView``. Without it the layer
+  ///     covers them. An inset that would leave no row free is covered all the same, as is
+  ///     one the layer itself holds.
   ///   - group: A name for `passive` layers on the top or the bottom edge of the screen
   ///     that stack: the last opened is nearest the edge, and each other one stands beside
   ///     the next, off its rows. One that closes leaves its rows to the others. One left
@@ -256,7 +257,7 @@ extension View {
     margin: EdgeInsets = .zero,
     marginMinimumColumns: Int = 0,
     marginMinimumRows: Int = 0,
-    clearsDock: Bool = false,
+    clearsSafeArea: Bool = false,
     group: String? = nil,
     closes: Bool = true,
     asksQuestion: Bool = false,
@@ -281,7 +282,7 @@ extension View {
       margin: margin,
       marginMinimumColumns: marginMinimumColumns,
       marginMinimumRows: marginMinimumRows,
-      clearsDock: clearsDock,
+      clearsSafeArea: clearsSafeArea,
       group: group,
       closeEvent: closeEvent,
       closes: closes,

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The states of `doc` that its design page draws: Noor's report on Harbour Lights with her
 // teacher's comments, and the two sections of it that are commented on and edited.

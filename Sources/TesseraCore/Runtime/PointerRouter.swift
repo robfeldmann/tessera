@@ -147,12 +147,17 @@ final class PointerRouter {
     /// another comes before it.
     fileprivate var outside: [RuntimeNode] = []
 
+    /// Whether a view would ask for ``PointerInterest/hover`` were it not inside
+    /// ``View/hoverEffectDisabled(_:)``, which a program can undo under a still pointer.
+    fileprivate var isHoverDisabled = false
+
     /// Collects `node`, whose visible view asks for `interest`.
     mutating func collect(_ node: RuntimeNode, asking interest: PointerInterest) {
       self.interest.formUnion(interest)
       if !interest.isDisjoint(with: [.outsidePresses, .outsideWheel, .watchedPresses]) {
         outside.append(node)
       }
+      noteDisabledHover(of: node)
     }
 
     /// Collects `node`, which a scroll view or a frame clips away entirely or an open layer
@@ -163,6 +168,15 @@ final class PointerRouter {
         view.pointerInterest(in: node.environment).contains(.hover)
       {
         interest.insert(.hover)
+      }
+      noteDisabledHover(of: node)
+    }
+
+    private mutating func noteDisabledHover(of node: RuntimeNode) {
+      if !isHoverDisabled, node.environment.isHoverEffectDisabled, node.isDescribed,
+        let view = node.view as? any DescribedView, view.pointerInterest.contains(.hover)
+      {
+        isHoverDisabled = true
       }
     }
 
@@ -195,6 +209,8 @@ final class PointerRouter {
   /// The pointer input the views ask for together, as of the last collection: the visible
   /// ones, and for ``PointerInterest/hover`` those scrolled out of sight too.
   private(set) var interest: PointerInterest = []
+  /// Whether a view would ask for hover were it not disabled, as of the last collection.
+  private var isHoverDisabled = false
   /// Whether typing took the hover away, as ``dismissHover()`` says, so nothing is hovered
   /// wherever the pointer is until the terminal reports it again.
   private var isHoverDismissed = false
@@ -209,7 +225,8 @@ final class PointerRouter {
   /// presses, in document order, as of the last collection.
   private var outside: [RuntimeNode] = []
   /// Where the pointer last was, from the first move on while a view asks for
-  /// ``PointerInterest/hover``; `nil` before that, and once it is known to have left.
+  /// ``PointerInterest/hover`` or would were it not disabled; `nil` before that, and once it
+  /// is known to have left.
   ///
   /// A press alone does not set it: a terminal that reports no movement would leave what
   /// was last pressed drawn as under the pointer for good.
@@ -235,6 +252,10 @@ final class PointerRouter {
   var hasSettlingNodes: Bool {
     !settlingNodes.isEmpty
   }
+
+  /// Whether where the pointer is stays known: while a view asks for hover, and while one
+  /// would were it not disabled, so that enabling it shows what a still pointer rests on.
+  private var followsPointer: Bool { interest.contains(.hover) || isHoverDisabled }
 
   /// The button of the press being held, or `nil` when no press is held.
   var heldButton: MouseButton? {
@@ -268,7 +289,8 @@ extension PointerRouter {
       // The host stops the terminal reporting the pointer, so the release never comes.
       capture = nil
     }
-    if !targets.interest.contains(.hover) {
+    isHoverDisabled = targets.isHoverDisabled
+    if !followsPointer {
       // The terminal may report no movement from now on, so where the pointer is grows old.
       pointer = nil
     }
@@ -411,7 +433,7 @@ extension PointerRouter {
   func followWheel(
     _ mouse: MouseEvent, surface: (TerminalPosition) -> PointerSurface
   ) {
-    guard interest.contains(.hover), pointer != nil else {
+    guard followsPointer, pointer != nil else {
       return
     }
     pointer = mouse.position
@@ -427,7 +449,7 @@ extension PointerRouter {
   private func follow(
     _ mouse: MouseEvent, along chain: [RuntimeNode], on surface: PointerSurface
   ) {
-    guard interest.contains(.hover) else {
+    guard followsPointer else {
       return
     }
     switch mouse.kind {
@@ -991,7 +1013,7 @@ extension PointerRouter {
     var offered = 0
     for node in chain {
       guard let view = node.view as? any DescribedView,
-        view.pointerInterest.contains(interest)
+        view.pointerInterest(in: node.environment).contains(interest)
       else {
         continue
       }

@@ -10,7 +10,7 @@ import TesseraTerminalInput
 import TesseraWidgets
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
+@testable import TesseraHarness
 
 /// Four rows that scroll, the last of which counts the keys no view took.
 private final class ChoresApp: Application {

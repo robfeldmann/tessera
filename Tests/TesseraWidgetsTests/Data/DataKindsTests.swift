@@ -2,7 +2,7 @@ import InlineSnapshotTesting
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Data page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.

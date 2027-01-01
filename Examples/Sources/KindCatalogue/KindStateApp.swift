@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraHarness
+import TesseraHarness
 
 /// One state of the kind catalogue as an app: the state's view and nothing else, quitting
 /// on `q`.

@@ -1,6 +1,6 @@
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Rows 0, 2, 3 and 5 have words when each line of the source is a row.
 private let report = """

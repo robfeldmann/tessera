@@ -78,9 +78,9 @@ extension WorkPage {
           Text("No").tag(.no)
         }
         Question("What do you drink from?", selection: binding(\.cup)) {
-          Text("A glass").tag(.glass).help("250 ml")
-          Text("A mug").tag(.mug).help("350 ml")
-          Text("A bottle").tag(.bottle).help("500 ml")
+          Text("A glass").tag(.glass).hint("250 ml")
+          Text("A mug").tag(.mug).hint("350 ml")
+          Text("A bottle").tag(.bottle).hint("500 ml")
         }
         .description("Water counts one of these for each drink.")
         .written(binding(\.ownCup), prompt: "A jar, a flask")

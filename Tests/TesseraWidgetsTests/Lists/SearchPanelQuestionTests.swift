@@ -1,7 +1,7 @@
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// How a program answers a picker that asks before it removes a row.
 private struct Manner: Sendable, CustomTestStringConvertible {

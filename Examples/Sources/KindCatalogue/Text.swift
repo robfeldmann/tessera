@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Text page's states, with the sample data of the reference's `text` elements module and
 // the previews of its kinds: `text`, `md`, `code`, `diff`, `ansi`, and `doc`,

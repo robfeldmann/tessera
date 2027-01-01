@@ -5,7 +5,7 @@ import TesseraTerminalBuffer
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Five lines of different length cut to `rows` rows, beside a word, in a row.
 @MainActor

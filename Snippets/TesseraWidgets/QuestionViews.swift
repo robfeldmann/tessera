@@ -18,7 +18,7 @@ struct MorningPlan: View {
   var body: some View {
     Questions(step: step) {
       Question("What do you do first?", selection: first) {
-        Text("Deliveries").tag(.deliveries).help("Book a rider")
+        Text("Deliveries").tag(.deliveries).hint("Book a rider")
         Text("Phone").tag(.phone)
         Text("Rounds").tag(.rounds)
       }
@@ -48,7 +48,7 @@ struct FeedingRound: View {
           Text(animal).tag(animal)
         }
         if hasPond {
-          Text("The pond").tag("pond").help("Bring the bucket")
+          Text("The pond").tag("pond").hint("Bring the bucket")
         }
       }
     }

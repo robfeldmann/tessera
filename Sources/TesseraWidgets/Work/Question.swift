@@ -7,7 +7,7 @@ import TesseraCore
 ///
 /// ```swift
 /// Question("What do you do first?", selection: $first) {
-///   Text("Deliveries").tag(.deliveries).help("Book a rider")
+///   Text("Deliveries").tag(.deliveries).hint("Book a rider")
 ///   Text("Phone").tag(.phone)
 /// }
 /// Question("Which days?", selection: $days) {
@@ -125,14 +125,14 @@ private struct OfferedChoices<Value: Hashable> {
   init(_ offered: [Choice<Value>]) {
     choices.reserveCapacity(offered.count)
     for choice in offered where name[choice.value] == nil {
-      var id = String(describing: choice.value)
+      var id = choice.id ?? String(describing: choice.value)
       while value[id] != nil {
         id += "'"
       }
       name[choice.value] = id
       value[id] = choice.value
       choices.append(
-        QuestionsControlChoice(value: id, label: choice.label, detail: choice.detail))
+        QuestionsControlChoice(value: id, label: choice.name, detail: choice.hint))
       choices[choices.count - 1].key = ValueKey(value: AnyHashable(choice.value))
     }
   }

@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 // MARK: - The page behind
 
@@ -31,11 +31,20 @@ struct SearchPanelForm<Sheet: View>: View {
           Field(label) {
             switch label {
             case "Name": Input(text: "vale-api")
-            case "Region": Picker(selection: "eu-west-1", options: ["eu-west-1"])
+            case "Region":
+              Picker(selection: "eu-west-1") {
+                Text("eu-west-1").tag("eu-west-1")
+              }
             case "Owner": Input(text: "platform")
             case "Timeout": Input(text: "30 s")
-            case "Notify": Picker(selection: "#deploys", options: ["#deploys"])
-            case "Log level": Picker(selection: "info", options: ["info"])
+            case "Notify":
+              Picker(selection: "#deploys") {
+                Text("#deploys").tag("#deploys")
+              }
+            case "Log level":
+              Picker(selection: "info") {
+                Text("info").tag("info")
+              }
             default: Input(text: "3")
             }
           }.labelWidth(.characters(12)).fieldStyle(.grid)

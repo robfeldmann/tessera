@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Two cards side by side that may shrink, each no narrower than 30 cells.
 @MainActor

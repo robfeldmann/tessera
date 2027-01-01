@@ -13,10 +13,10 @@ public struct CodeFold: Equatable, PropValue, Sendable {
   /// The last line.
   package var to: Int
   package var label: String?
-  @_spi(Kinds) public var note: Spans?
+  package var note: Spans?
   package var tone: Tone?
   // swiftlint:disable:next discouraged_optional_boolean
-  @_spi(Kinds) public var isOpen: Bool?
+  package var isOpen: Bool?
 
   /// The lines folded, in the gutter's numbering.
   public var lines: ClosedRange<Int> { from...to }
@@ -64,12 +64,12 @@ public struct CodeMark: Hashable, PropValue, Sendable {
   }
 
   /// The line, as the gutter numbers it.
-  @_spi(Kinds) public var line: Int
-  @_spi(Kinds) public var tone: Tone?
+  package var line: Int
+  package var tone: Tone?
   /// Scores from zero to one that a host tints the row by: one tints the whole row,
   /// several are spread from left to right. Cells draw neither.
-  @_spi(Kinds) public var heat: [Double] = []
-  @_spi(Kinds) public var ranges: [Range<Int>]
+  package var heat: [Double] = []
+  package var ranges: [Range<Int>]
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["line": .integer(line)]
@@ -108,11 +108,11 @@ public struct DiffHunk: Hashable, PropValue, Sendable {
   package static var fields: Set<String> { ["lines", "newStart", "oldStart"] }
 
   /// The first old line's number.
-  @_spi(Kinds) public var oldStart: Int?
+  package var oldStart: Int?
   /// The first new line's number.
-  @_spi(Kinds) public var newStart: Int?
+  package var newStart: Int?
   /// The hunk's lines.
-  @_spi(Kinds) public var lines: [String]
+  package var lines: [String]
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
@@ -141,7 +141,7 @@ public struct DiffHunk: Hashable, PropValue, Sendable {
 }
 
 /// How a diff is laid out.
-@_spi(Kinds) public enum DiffMode: NamedOption {
+package enum DiffMode: NamedOption {
   /// Two columns in a block of 112 cells or more, one in a narrower block. A diff is
   /// laid out this way unless the program names another mode.
   case auto
@@ -172,22 +172,22 @@ public struct DocumentFormat: Hashable, PropValue, Sendable {
 }
 
 /// A heading a document scrolls to its top.
-@_spi(Kinds) public struct DocumentHeadingJump: Hashable, PropValue, Sendable {
+package struct DocumentHeadingJump: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["heading", "n"] }
 
   /// The heading's number: counted from 0, in document order, every level counted.
-  public let heading: Int
+  package let heading: Int
   /// The request's number: each new one scrolls again.
-  public let n: Int
+  package let n: Int
 
   package var descriptionValue: DescriptionValue {
     .record(["heading": .integer(heading), "n": .integer(n)])
   }
 
   /// A jump to the heading numbered `heading`, asked for as request `n`.
-  public init(heading: Int, n: Int) {
+  package init(heading: Int, n: Int) {
     self.heading = heading
     self.n = n
   }
@@ -237,7 +237,7 @@ public struct DocumentComment: Hashable, Identifiable, PropValue, Sendable {
 }
 
 /// How a text asks for the spans that cite a source to look. A ``Text`` draws no citation.
-@_spi(Kinds) public enum TextCite: NamedOption {
+package enum TextCite: NamedOption {
   /// Each source gets a little numbered tag that follows the cited words. Used when no
   /// style is chosen.
   case chip
@@ -254,16 +254,16 @@ public enum TextMeasure: NamedOption {
 }
 
 /// The lines a block of text shows before the rest is folded behind a button.
-@_spi(Kinds) public struct TextPreview: Hashable, PropValue, Sendable {
+package struct TextPreview: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["lines", "open"] }
 
   /// The number of lines shown.
-  public var lines: Int
+  package var lines: Int
   /// Whether the lines past them show. The program's choice is followed whenever it
   /// changes; without one they start folded.
-  public var open: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var open: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["lines": .cells(lines)]
@@ -272,7 +272,7 @@ public enum TextMeasure: NamedOption {
   }
 
   /// A preview of the first `lines` lines, with the rest showing when `open` is true.
-  public init(
+  package init(
     lines: Int,
     open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
   ) {

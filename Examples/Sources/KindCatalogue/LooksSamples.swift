@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// A small button above a medium one, which the `looks` app draws under two looks.
 public struct ButtonSizesSample: View {

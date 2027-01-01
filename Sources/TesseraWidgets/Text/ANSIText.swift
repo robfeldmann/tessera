@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -21,13 +21,13 @@ public struct ANSIText: InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// The output, with its escape sequences.
-  @_spi(Kinds) public var text: String
+  package var text: String
   /// The most columns a line takes before it wraps.
-  @_spi(Kinds) public var cols: Int?
+  package var cols: Int?
   /// The lines shown before the rest is folded behind a button.
-  @_spi(Kinds) public var preview: TextPreview?
+  package var preview: TextPreview?
   /// Whether the output keeps its tail in view.
-  @_spi(Kinds) public var follows = false
+  package var follows = false
 
   package var previewBinding: Binding<Bool>?
   package var viewState = ANSITextState()

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import _KindCatalogue
 
 /// Parts of a wire value the kind layer's type has no place for, noted while a value is read.

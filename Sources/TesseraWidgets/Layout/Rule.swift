@@ -1,5 +1,5 @@
 import TesseraCore
-@_spi(Kinds) import TesseraLayout
+import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 

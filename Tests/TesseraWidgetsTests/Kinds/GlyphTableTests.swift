@@ -3,7 +3,7 @@ import TesseraCore
 import TesseraTerminalBuffer
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The cells the buffer gives `text`, one grapheme at a time.
 private func measured(_ text: String) -> Int {

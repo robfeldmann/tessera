@@ -7,12 +7,12 @@ shot opens
 wheel down 30 type=ScrollView
 expect node type=Editor visible
 shot bottom
-click type=DateView
-shot calendar
-key Enter
+click type=Input nth=4
+type "2026-10-28"
+shot date
 expect text "1 unsaved"
 click role=button label=Clear
-expect text "No freeze"
+expect text "No freeze (YYYY"
 click type=Input nth=3
 paste "a b"
 click role=button label=Save

@@ -2,8 +2,8 @@ import TesseraCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// How far the program gets.
 private let reach = QuestionsControlItem(

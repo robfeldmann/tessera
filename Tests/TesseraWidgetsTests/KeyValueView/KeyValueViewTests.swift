@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let pairs = [
   KeyValueItem("context", "prod"),

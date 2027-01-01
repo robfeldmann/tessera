@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Lists page's states, with the sample data of the reference's `lists` elements module
 // and the previews of its kinds in the preview catalogue.
@@ -608,12 +608,11 @@ extension ListsPage {
 extension ListsPage {
   /// The entries of the underlined bar: two plain ones and one with a muted number in its
   /// label.
-  private static var underlinedItems: [TabBarItem<String>] {
-    [
-      TabBarItem("Files", value: "files"),
-      TabBarItem([span("Commits "), span("12", .muted)], value: "commits"),
-      TabBarItem("Checks", value: "checks"),
-    ]
+  @ChoiceBuilder<String>
+  private static var underlinedItems: ChoiceGroup<String> {
+    Text("Files").tag("files")
+    Text([span("Commits "), span("12", .muted)]).tag("commits")
+    Text("Checks").tag("checks")
   }
 
   /// The states `tabs default`: an underlined bar whose program answers a choice in
@@ -629,7 +628,9 @@ extension ListsPage {
   private static func underlinedBar(
     selection: String, onSelect: ((String) -> Void)? = nil
   ) -> some View {
-    let bar = TabBar(selection: selection, items: underlinedItems)
+    let bar = TabBar(selection: selection) {
+      underlinedItems
+    }
     if let onSelect {
       bar.onSelect(onSelect).tabBarStyle(.underlined)
     } else {
@@ -640,12 +641,11 @@ extension ListsPage {
   /// The state `tabs segmented`: a filter, which chooses a value rather than a place and so
   /// is a segmented picker.
   private static func segmentedFilter() -> some View {
-    Picker(
-      selection: "failed",
-      options: ["all", "failed", "running"].map {
-        PickerOption($0.capitalized, value: $0)
+    Picker(selection: "failed") {
+      for name in ["all", "failed", "running"] {
+        Text(name.capitalized).tag(name)
       }
-    )
+    }
     .pickerStyle(.segmented)
   }
 
@@ -653,7 +653,9 @@ extension ListsPage {
   @ViewBuilder
   private static func tabsPreview() -> some View {
     VStack(spacing: .sm) {
-      TabBar(selection: "files", items: underlinedItems)
+      TabBar(selection: "files") {
+        underlinedItems
+      }
       segmentedFilter()
     }
   }
@@ -662,57 +664,23 @@ extension ListsPage {
 // MARK: - Tab bar with icons and menus
 
 extension ListsPage {
-  /// The sections of the preview: a group of two sub-items, a count, and an icon.
-  private static var previewNavItems: [TabBarItem<String>] {
-    [
-      TabBarItem("Overview", value: "overview").icon(.eye),
-      TabBarItem("Deploys", value: "deploys")
-        .menu([
-          TabBarMenuItem("Production", value: "production")
-            .detail("Live in each region")
-            .icon(.rocket),
-          TabBarMenuItem("History", value: "history")
-            .detail("Full history, undos")
-            .icon(.history),
-        ]),
-      TabBarItem("Usage", value: "usage").count("new"),
-      TabBarItem("Issues", value: "issues").count(3),
-    ]
-  }
-
-  /// The sections of the preview with the icon the links form shows on `Issues`.
-  private static var previewLinkItems: [TabBarItem<String>] {
-    previewNavItems.dropLast()
-      + [TabBarItem("Issues", value: "issues").icon(.warning).count(3)]
-  }
-
   /// The deploys group of the nav sections, with its four sub-items.
-  private static var deploysItem: TabBarItem<String> {
-    TabBarItem("Deploys", value: "deploys")
-      .menu([
-        TabBarMenuItem("Production", value: "production")
-          .detail("Live in each region")
-          .icon(.rocket),
-        TabBarMenuItem("History", value: "history")
-          .detail("Full history, undos")
-          .icon(.history),
-        TabBarMenuItem("Previews", value: "previews")
-          .detail(12)
-          .icon(.eye),
-        TabBarMenuItem("Hooks", value: "hooks")
-          .detail("Smoke tests before a push")
-          .icon(.bolt),
-      ])
+  private static var deploysItem: Choice<String> {
+    Text("Deploys").tag("deploys").menu {
+      Text("Production").tag("production").hint("Live in each region").icon(.rocket)
+      Text("History").tag("history").hint("Full history, undos").icon(.history)
+      Text("Previews").tag("previews").count(12).icon(.eye)
+      Text("Hooks").tag("hooks").hint("Smoke tests before a push").icon(.bolt)
+    }
   }
 
   /// The items of `nav pills`.
-  fileprivate static var pillsNavItems: [TabBarItem<String>] {
-    [
-      TabBarItem("Overview", value: "overview").icon(.eye),
-      deploysItem,
-      TabBarItem("Usage", value: "usage").count("new"),
-      TabBarItem("Issues", value: "issues").count(3),
-    ]
+  @ChoiceBuilder<String>
+  fileprivate static var pillsNavItems: ChoiceGroup<String> {
+    Text("Overview").tag("overview").icon(.eye)
+    deploysItem
+    Text("Usage").tag("usage").count("new")
+    Text("Issues").tag("issues").count(3)
   }
 
   /// The section `nav pills`: items in a well, with a group open on its sub-items, then a
@@ -731,11 +699,13 @@ extension ListsPage {
   /// `select "<id>"` for a click on an item or on a row of the open menu.
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
-    TabBar(selection: active, items: pillsNavItems)
-      .keys(.digits)
-      .open(open)
-      .inert()
-      .tabBarStyle(.filled)
+    TabBar(selection: active) {
+      pillsNavItems
+    }
+    .keys(.digits)
+    .open(open)
+    .inert()
+    .tabBarStyle(.filled)
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
@@ -743,16 +713,13 @@ extension ListsPage {
   /// A picture, like `nav pills`. The keys and described events are those of `nav pills`.
   @ViewBuilder
   private static func linksNav() -> some View {
-    TabBar(
-      selection: "production",
-      items: [
-        TabBarItem("Overview", value: "overview").icon(.eye),
-        deploysItem,
-        TabBarItem("Usage", value: "usage"),
-        TabBarItem("Issues", value: "issues").icon(.warning).count(3),
-        TabBarItem("Settings", value: "settings").icon(.run),
-      ]
-    )
+    TabBar(selection: "production") {
+      Text("Overview").tag("overview").icon(.eye)
+      deploysItem
+      Text("Usage").tag("usage")
+      Text("Issues").tag("issues").icon(.warning).count(3)
+      Text("Settings").tag("settings").icon(.run)
+    }
     .keys(.digits)
     .open("deploys")
     .inert()
@@ -763,11 +730,33 @@ extension ListsPage {
   @ViewBuilder
   private static func navPreview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      TabBar(selection: "usage", items: previewNavItems)
-        .keys(.digits)
-      TabBar(selection: "production", items: previewLinkItems)
-        .keys(.digits)
-        .tabBarStyle(.underlined)
+      TabBar(selection: "usage") {
+        previewNavItems(warns: false)
+      }
+      .keys(.digits)
+      TabBar(selection: "production") {
+        previewNavItems(warns: true)
+      }
+      .keys(.digits)
+      .tabBarStyle(.underlined)
+    }
+  }
+
+  /// The sections of the preview: a group of two sub-items, a count, and an icon.
+  ///
+  /// The links form shows an icon on `Issues`, which `warns` asks for.
+  @ChoiceBuilder<String>
+  private static func previewNavItems(warns: Bool) -> ChoiceGroup<String> {
+    Text("Overview").tag("overview").icon(.eye)
+    Text("Deploys").tag("deploys").menu {
+      Text("Production").tag("production").hint("Live in each region").icon(.rocket)
+      Text("History").tag("history").hint("Full history, undos").icon(.history)
+    }
+    Text("Usage").tag("usage").count("new")
+    if warns {
+      Text("Issues").tag("issues").icon(.warning).count(3)
+    } else {
+      Text("Issues").tag("issues").count(3)
     }
   }
 }
@@ -1759,14 +1748,16 @@ extension ListsPage {
     private var open: String? = "deploys"
 
     package var body: some View {
-      TabBar(selection: active, items: ListsPage.pillsNavItems)
-        .keys(.digits)
-        .open(open)
-        .onSelect { id in
-          self.active = id
-          self.open = nil
-        }
-        .tabBarStyle(.filled)
+      TabBar(selection: active) {
+        ListsPage.pillsNavItems
+      }
+      .keys(.digits)
+      .open(open)
+      .onSelect { id in
+        self.active = id
+        self.open = nil
+      }
+      .tabBarStyle(.filled)
     }
 
     package init() {}

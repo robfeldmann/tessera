@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -35,24 +35,24 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// The unified diff.
-  @_spi(Kinds) public var text: String?
+  package var text: String?
   /// The hunks, given directly; they win over the text.
-  @_spi(Kinds) public var hunks: [DiffHunk] = []
+  package var hunks: [DiffHunk] = []
   /// The file the diff is of, whose name picks the grammar. It is not drawn.
-  @_spi(Kinds) public var path: String?
+  package var path: String?
   /// The grammar that highlights the diff, which wins over the path's.
-  @_spi(Kinds) public var language: String?
+  package var language: String?
   /// How the diff is laid out.
-  @_spi(Kinds) public var mode = DiffMode.auto
+  package var mode = DiffMode.auto
   /// Whether long lines wrap instead of leaving the edge.
-  @_spi(Kinds) public var wraps = true
+  package var wraps = true
   // swiftlint:disable discouraged_optional_boolean
   /// Whether lines too long for the width scroll sideways when they do not wrap; they do
   /// without a value.
-  @_spi(Kinds) public var scrollsSideways: Bool?
+  package var scrollsSideways: Bool?
   // swiftlint:enable discouraged_optional_boolean
   /// Whether a button puts the diff on the clipboard.
-  @_spi(Kinds) public var isCopyable = false
+  package var isCopyable = false
 
   package var viewState = DiffState()
   /// The words of the environment the view sits in.

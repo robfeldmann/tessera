@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 
 /// What a ``JSON`` keeps for itself, and the lines it shows of its tree: which values are

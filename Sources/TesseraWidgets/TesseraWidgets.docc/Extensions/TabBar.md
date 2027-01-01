@@ -13,7 +13,7 @@ A row of the places of an app or of a page, one of them current.
 
 A tab bar says where a person is and takes them elsewhere. It draws the row and nothing
 else: your app draws the page of the current value beside it. Give it a binding to that
-value and an entry for each place:
+value and, for each place, a ``Choice``, which is a `Text` tagged with the value:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/BarViews", slice: "places")
 
@@ -34,6 +34,9 @@ itself: pressing it opens the menu, where the arrows move, Enter chooses, and Es
 closes. A key held down chooses one place. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/BarViews", slice: "filled")
+
+Entries are built as the views of a stack are, with `if`, `switch`, `for`, and `ForEach`. A
+bar draws no heading, so the entries of a ``Section`` stand among the others.
 
 ### Change its look
 
@@ -65,11 +68,11 @@ A bar over a `.constant` binding shows its selection and takes no key or press. 
 
 ### Creating a tab bar
 
-- ``init(selection:items:)-(Value?,_)``
-- ``init(selection:items:)-(Binding<Value>,_)``
-- ``init(selection:items:)-(Binding<Value?>,_)``
-- ``TabBarItem``
-- ``TabBarMenuItem``
+- ``init(selection:tabs:)-(Value?,_)``
+- ``init(selection:tabs:)-(Binding<Value>,_)``
+- ``init(selection:tabs:)-(Binding<Value?>,_)``
+- ``Choice``
+- ``ChoiceBuilder``
 
 ### Choosing
 

@@ -172,7 +172,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a calendar and the field that opens one.
-  @_spi(Kinds) public var date: Date {
+  package var date: Date {
     _read { yield storage.groups.date }
     _modify {
       ensureUniqueStorage()
@@ -499,9 +499,8 @@ extension View {
 
 /// A function that writes a sentence, held so that a group of words can be compared: a
 /// function equals only itself.
-@_spi(Kinds)
 @propertyWrapper
-public struct _WordingSentence<Function: Sendable>: Equatable, Sendable {
+package struct _WordingSentence<Function: Sendable>: Equatable, Sendable {
   private final class Box: Sendable {
     let function: Function
 
@@ -512,16 +511,16 @@ public struct _WordingSentence<Function: Sendable>: Equatable, Sendable {
 
   private var box: Box
 
-  public var wrappedValue: Function {
+  package var wrappedValue: Function {
     get { box.function }
     set { box = Box(newValue) }
   }
 
-  public init(wrappedValue: Function) {
+  package init(wrappedValue: Function) {
     box = Box(wrappedValue)
   }
 
-  public static func == (one: Self, other: Self) -> Bool {
+  package static func == (one: Self, other: Self) -> Bool {
     one.box === other.box
   }
 }

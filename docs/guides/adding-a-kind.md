@@ -42,13 +42,17 @@ A new kind also needs its states in `Examples/Sources/KindCatalogue` and their g
 
 ## Access
 
-Kinds are `@_spi(Kinds) public`: `Examples/` is a separate package and builds them, while ordinary importers of `Tessera` do not see them. A caller writes `@_spi(Kinds) import TesseraWidgets`.
+A kind starts out hidden, which means `package`: the targets of the library's own package see it, the catalogue and the replay bench among them, and a program that imports `Tessera` does not. Code in `Examples/` outside those two, and the samples in `Snippets/`, compile with public names only.
 
-- The kind and every value type it takes are `@_spi(Kinds) public`, with `public` members.
-- The `KindView` and `PropValue` witnesses (`role`, `cells`, `props`, `descriptionLabel`, `propKinds`, `names`, `fields`, `descriptionValue`) and the page index stay `package`.
-- A conformance of a type Tessera does not own to an SPI protocol is an `@_spi(Kinds) extension`.
-- A new file under `Examples/` or `Snippets/` that imports the SPI gets a line in `scripts/spi-importers.txt`, which `python3 scripts/check-target-imports.py --write-spi-importers` writes. Only a file that needs a hidden kind joins the list.
-- A kind that is SPI leaves `api/<Module>.txt` as it is. A change there means that something became public, or that a public declaration changed; `mise run quality:api` writes the listings.
+- The kind, every value type it takes, and their members are `package`.
+- The `KindView` and `PropValue` witnesses (`role`, `cells`, `props`, `descriptionLabel`, `propKinds`, `names`, `fields`, `descriptionValue`) and the page index are `package` whether the kind is public or not.
+- A hidden kind leaves `api/<Module>.txt` as it is. A change there means that something became public, or that a public declaration changed; `mise run quality:api` writes the listings.
+
+A kind becomes public in one change:
+
+1. Change `package` to `public` on what a program writes: the kind, its value types, initializers, and modifiers, and the group of [words](#words) it draws. Members that a public protocol requires, such as `body`, are `public` too.
+2. Give it a page, as [Writing a view page](writing-a-view-page.md) describes: the sample, the page, its picture, and its place in the module's landing page and the gallery.
+3. Run `mise run quality:api` and review the new lines of `api/<Module>.txt`: each one is a name a program may now write.
 
 ## Names
 
@@ -99,9 +103,9 @@ A kind measures its cells with stacks, the text leaf, and the layout that fits b
 
 A stack tells what it holds its axis through `_stackAxis` in the environment. A `Divider` and a `Spacer` follow it, a column in a row marks its cut by it, and a child that would fill a carousel's slide reads it. A kind that draws children in a container of its own sets it, usually to `nil`; one that forgets changes how they draw in a row.
 
-- `@_spi(Kinds) public struct <Kind><Slots…>: KindView`, one generic parameter per slot (`Content` for the children, `Head`, `End`, …); none for a kind with no slots.
+- `package struct <Kind><Slots…>: KindView` (`public` once the kind is), one generic parameter per slot (`Content` for the children, `Head`, `End`, …); none for a kind with no slots.
 - `static var role`, `static var cells` (`.fallback` until the kind draws), and `static var props`: one `KindProp("<Swift label>", \.<stored>)` per prop, in the reference's order.
-- Stored props are `public var` with a one-line doc each; slots are `private let`.
+- Stored props have the kind's access and are `var` with a one-line doc each; slots are `private let`.
 - `body` is `FallbackBox(Self.role, title: descriptionLabel) { … }` until the kind draws: `Slot(content)` for the default slot and `LabeledSlot("<Swift label>", slot)` for a named one, in reading order. A kind with no slots writes `FallbackBox(Self.role, title: descriptionLabel) {}`.
 - Initializers mirror the SDK builder's labels and defaults. A slot the SDK defaults to empty gets a constrained extension (`where End == EmptyView`) that passes `{}`. Where the SDK's default is "unset", split it into an initializer without the argument and one with it non-optional rather than adding a `none` case.
 - Modifiers mirror the SDK's, one line each: `setting(\.x, value)`.
@@ -154,7 +158,7 @@ A `Glyph` carries its `text` and its `cells`. A Nerd Font icon is its private-us
 A kind never writes an English word that it draws, names a part with, or gives a listed key as its label. It reads the word from `environment.wording`, so a program can say it in its own language:
 
 - Add the word to the kind's group in `Sources/TesseraCore/Environment/Wording+Groups.swift`, or to `legend` for a key's action, with the English one as its value. A new group also gets its place in `Wording` itself.
-- Mark the group and its property `@_spi(Kinds)`, and so a word in a public group such as `legend`, while every view that draws it is `@_spi(Kinds)`. The word becomes public together with the first such view.
+- Mark the group and its property `package`, and so a word in a public group such as `legend`, while every view that draws it is `package`. The word becomes public together with the first such view.
 - A count that stands alone is a sentence too, as `searchPanel.count` is, since languages group its digits differently.
 - A sentence with a value in it is a function of the value, marked `@_WordingSentence`, never two words with the value between them.
 - Measure the word with `cellWidth(of:)`. Another language's is longer, and its letters may be two cells wide.
@@ -178,7 +182,7 @@ The `Prop coverage` suite checks the tables against the design pages. A page lis
 
 ## Names the core also uses
 
-No name a kind uses is a public name of another Tessera module, so a file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` writes each name bare. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
+No name a kind uses is a public name of another Tessera module, so a file that imports `Tessera` and `TesseraWidgets` writes each name bare. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
 
 ## Checks
 

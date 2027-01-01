@@ -5,7 +5,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// xterm's default slots, the palette the harness's themes report.
 private let xtermSlots: [Int: TerminalRGBColor] = Dictionary(

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 // Every named option of the kind layer is spelled on the wire by the name of its Swift
 // case, so a conformance is the whole decoder; the ones that are not are written out below.

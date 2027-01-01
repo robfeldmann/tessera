@@ -9,7 +9,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The kinds of field whose text the tests edit.
 enum UndoField: CaseIterable, Sendable {

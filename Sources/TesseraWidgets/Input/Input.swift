@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -189,7 +189,7 @@ public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
 
   /// This input calling `action` with `clear` when its clear mark is pressed, `inc` or `dec`
   /// when its value is stepped, and a button's act when the button is.
-  @_spi(Kinds) public func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
+  package func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
     setting(\.onAction, action)
   }
 
@@ -230,7 +230,7 @@ public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This input keeping the mono face for its text in a region that is not mono.
-  @_spi(Kinds) public func mono(_ mono: Bool = true) -> Self {
+  package func mono(_ mono: Bool = true) -> Self {
     setting(\.isMono, mono)
   }
 
@@ -268,7 +268,7 @@ public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This input with an attached segment of two arrows that step its value.
-  @_spi(Kinds) public func stepper(_ stepper: Bool = true) -> Self {
+  package func stepper(_ stepper: Bool = true) -> Self {
     setting(\.hasStepper, stepper)
   }
 
@@ -284,17 +284,17 @@ public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This input with its caret at `cursor`, a UTF-16 offset.
-  @_spi(Kinds) public func cursor(_ cursor: Int) -> Self {
+  package func cursor(_ cursor: Int) -> Self {
     setting(\.cursor, cursor)
   }
 
   /// This input with the selection running from `anchor`, a UTF-16 offset, to the caret.
-  @_spi(Kinds) public func anchor(_ anchor: Int?) -> Self {
+  package func anchor(_ anchor: Int?) -> Self {
     setting(\.anchor, anchor)
   }
 
   /// This input with `decorations` styling ranges of its text.
-  @_spi(Kinds) public func decor(_ decorations: [EditorDecor]) -> Self {
+  package func decor(_ decorations: [EditorDecor]) -> Self {
     setting(\.decorations, decorations)
   }
 
@@ -312,17 +312,17 @@ public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This input with `prompt` before its text.
-  @_spi(Kinds) public func prompt(_ prompt: some SpansConvertible) -> Self {
+  package func prompt(_ prompt: some SpansConvertible) -> Self {
     setting(\.prompt, prompt.spans)
   }
 
   /// This input showing `mode` in a mode chip.
-  @_spi(Kinds) public func mode(_ mode: String) -> Self {
+  package func mode(_ mode: String) -> Self {
     setting(\.mode, mode)
   }
 
   /// This input's text as code in `language`.
-  @_spi(Kinds) public func language(_ language: String) -> Self {
+  package func language(_ language: String) -> Self {
     setting(\.language, language)
   }
 
@@ -332,7 +332,7 @@ public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This input accepting an atomic send from its owner when `sendable` is true.
-  @_spi(Kinds) public func sendable(_ sendable: Bool = true) -> Self {
+  package func sendable(_ sendable: Bool = true) -> Self {
     setting(\.isSendable, sendable)
   }
 
@@ -343,7 +343,7 @@ public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This input with `buttons` attached, in order.
-  @_spi(Kinds) public func buttons(_ buttons: [EditorButton]) -> Self {
+  package func buttons(_ buttons: [EditorButton]) -> Self {
     setting(\.buttons, AttachedButton.sent(buttons))
   }
 

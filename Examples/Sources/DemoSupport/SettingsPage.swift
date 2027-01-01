@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 // MARK: - The page
 
@@ -140,7 +140,9 @@ extension SettingsDemo {
       warning: draft.region == SettingsChoices.crowdedRegion
         ? "\(draft.region) is nearly at capacity" : nil
     ) {
-      Picker(selection: binding(\.region), options: SettingsChoices.regions)
+      Picker(selection: binding(\.region)) {
+        SettingsChoices.regions
+      }
     }
   }
 
@@ -181,16 +183,12 @@ extension SettingsDemo {
     field(.freeze, hint: "No deploys before this day") {
       HStack(alignment: .center, spacing: .sm) {
         VStack(alignment: .leading, spacing: .none) {
-          DateView(draft.freezeUntil)
-            .today(SettingsChoices.today)
-            .earliest(SettingsChoices.today)
-            .placeholder("No freeze")
-            .onChange { self.set(\.freezeUntil, to: $0) }
-          if isCompact, draft.freezeUntil != nil {
+          Input(text: binding(\.freezeUntil)).placeholder("No freeze (YYYY-MM-DD)")
+          if isCompact, !draft.freezeUntil.isEmpty {
             clearFreeze
           }
         }
-        if !isCompact, draft.freezeUntil != nil {
+        if !isCompact, !draft.freezeUntil.isEmpty {
           clearFreeze
         }
       }
@@ -203,7 +201,7 @@ extension SettingsDemo {
   }
 
   private var clearFreeze: some View {
-    Button("Clear") { self.set(\.freezeUntil, to: nil) }.keyboardShortcut("ctrl", "l")
+    Button("Clear") { self.set(\.freezeUntil, to: "") }.keyboardShortcut("ctrl", "l")
   }
 
   /// The row of `field`, which says what is wrong with it, or else its `warning` or `hint`,

@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -8,7 +8,7 @@ import TesseraTerminalSnapshotSupport
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 // MARK: - The page behind
 
@@ -136,8 +136,8 @@ let formFields: [(label: String, value: String, isSelect: Bool)] = [
 ]
 
 /// The settings form the wireframes of a layer's page are drawn over, `rows` tall, with
-/// `layer` above it. `isDocked` docks an editor on its last rows in place of its buttons,
-/// `docksButtons` docks the buttons, and `focused` names the field that is an input with
+/// `layer` above it. `isDocked` has an editor as its bottom inset in place of its buttons,
+/// `docksButtons` has the buttons there, and `focused` names the field that is an input with
 /// focus.
 struct SettingsForm<Layer: View>: View {
   var rows: Int
@@ -163,14 +163,17 @@ struct SettingsForm<Layer: View>: View {
         }
       }
       layer
-      if isDocked {
+      if isDocked || docksButtons {
         Spacer(minLength: 0)
-        Prompt().overlayAnchor("draft").dock()
-      } else if docksButtons {
-        Spacer(minLength: 0)
-        buttons.dock()
       } else {
         FormWords("")
+        buttons
+      }
+    }
+    .safeAreaInset(edge: .bottom, alignment: .leading) {
+      if isDocked {
+        Prompt().overlayAnchor("draft")
+      } else if docksButtons {
         buttons
       }
     }

@@ -1,12 +1,12 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraHarness
+@_spi(Looks) @testable import TesseraWidgets
 
 /// The items the capsule's popover reported.
 @MainActor

@@ -23,6 +23,8 @@ The `tone` gives the toast its mark and its color, and `detail` adds more in a q
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/ToastViews", slice: "tones")
 
+Toasts stay above a ``Status``, a ``Confirm``, or a footer added with `safeAreaInset(edge:alignment:spacing:content:)` at the bottom of the window. It makes no difference whether `toasts(_:)` comes before or after the footer.
+
 ### Replace a toast
 
 ![A toast that says Sending the log, with an information mark.](toasts-sending)

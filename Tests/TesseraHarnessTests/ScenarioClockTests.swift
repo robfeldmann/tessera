@@ -8,7 +8,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
+@testable import TesseraHarness
 
 // MARK: Ticking views
 

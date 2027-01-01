@@ -1,6 +1,6 @@
 import Tessera
-@_spi(Kinds) import TesseraCore
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+import TesseraCore
+@_spi(Looks) import TesseraWidgets
 
 // The Chrome page's states, with the sample data of the reference's `chrome` elements module
 // and the Chrome previews of its preview catalogue. A section's `main`, `dock`, and `layer`
@@ -193,12 +193,12 @@ extension ChromePage {
       .overlayAnchor("main.\(frame).target").buttonStyle(.plain)
   }
 
-  /// The dock of the section `overlay anchor`, on the window's last row: an editor holding
-  /// the start of a command.
-  @ViewBuilder
-  private static func anchorDock(_ frame: String) -> some View {
-    Spacer()
-    Editor(text: "/re").id("draft").overlayAnchor("dock.\(frame).draft").dock()
+  /// The rest of the section `overlay anchor`, with an editor holding the start of a command
+  /// as its bottom inset.
+  private static func anchorFooter(_ frame: String) -> some View {
+    Spacer().safeAreaInset(edge: .bottom, alignment: .leading) {
+      Editor(text: "/re").id("draft").overlayAnchor("footer.\(frame).draft")
+    }
   }
 
   /// The section `overlay center`: a modal confirmation dialog with an end control and a
@@ -246,7 +246,7 @@ extension ChromePage {
   @ViewBuilder
   private static func overlayAnchorTop() -> some View {
     anchorMain("top")
-    anchorDock("top")
+    anchorFooter("top")
     Overlay("Top", size: .sm) {
       Text("24 px from the top")
     }
@@ -259,7 +259,7 @@ extension ChromePage {
   @ViewBuilder
   private static func overlayAnchorBottom() -> some View {
     anchorMain("bottom")
-    anchorDock("bottom")
+    anchorFooter("bottom")
     Overlay("Bottom") {
       Text("12 px from the bottom")
     }
@@ -276,7 +276,7 @@ extension ChromePage {
     Text(" ")
     Text(" ")
     anchorMain("above")
-    anchorDock("above")
+    anchorFooter("above")
     Overlay(size: .sm) {
       Text("above the target")
     }
@@ -289,7 +289,7 @@ extension ChromePage {
   @ViewBuilder
   private static func overlayAnchorBelow() -> some View {
     anchorMain("below")
-    anchorDock("below")
+    anchorFooter("below")
     Overlay("Below") {
       Text("below the target")
     }
@@ -303,7 +303,7 @@ extension ChromePage {
   @ViewBuilder
   private static func overlayAnchorCaret() -> some View {
     anchorMain("caret")
-    anchorDock("caret")
+    anchorFooter("caret")
     Overlay {
       List(selection: "recipe") {
         Item("/recipe").detail("look up a saved recipe").id("recipe")
@@ -311,7 +311,7 @@ extension ChromePage {
         Item("/remind").detail("ping the next guest").id("remind")
       }
     }
-    .anchored(at: .caret("dock.caret.draft"))
+    .anchored(at: .caret("footer.caret.draft"))
     .modal(false)
     .onDismiss {}
   }

@@ -6,8 +6,8 @@ import TesseraTerminalInput
 import TesseraTerminalSnapshotSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// One changed line between two that did not change. `let b = ` puts the changed word in
 /// column 12 of a row with a one-digit number.

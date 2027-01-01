@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTestSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 // MARK: - Fixtures
 

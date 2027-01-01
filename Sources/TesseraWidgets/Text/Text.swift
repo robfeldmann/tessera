@@ -109,7 +109,7 @@ public struct Text: Equatable, KindView, LeafView {
 
   /// Creates the text a kind draws for its own words, which lose the private-use
   /// characters no icon draws.
-  @_spi(Kinds) public init(words: Spans) {
+  package init(words: Spans) {
     text = words
     keepsPrivateUse = false
   }
@@ -231,13 +231,13 @@ public struct Text: Equatable, KindView, LeafView {
 
   /// This text asking for the sources its spans cite as `look`: a chip by default. A span
   /// carries no citation, so the text draws the same either way.
-  @_spi(Kinds) public func cite(_ look: TextCite) -> Self {
+  package func cite(_ look: TextCite) -> Self {
     setting(\.cite, look)
   }
 
   /// This text asking for the numbered list of the sources its spans cite under it, or not.
   /// A span carries no citation, so the text draws no list either way.
-  @_spi(Kinds) public func sources(_ show: Bool = true) -> Self {
+  package func sources(_ show: Bool = true) -> Self {
     setting(\.showsSources, show)
   }
 

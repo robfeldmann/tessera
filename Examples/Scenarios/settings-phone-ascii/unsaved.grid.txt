@@ -21,7 +21,7 @@ Deploys from  releas  [Change  ctrl-p] |
               An email on each failed  #
               deploy                   #
                                        #
-Freeze until   Oct 21, 2026         v  #
+Freeze until   2026-10-21              #
               [Clear  ctrl-l]          #
               No deploys before this   #
               day                      #
@@ -52,7 +52,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAA..BBBBBBBBBBBB
 ..............JJJJJJJJJJJJJJJJJJJJJJJ..E
 ..............JJJJJJ...................E
 .......................................E
-..............CCCCCCCCCCCCCCCCCCCCCCDC.E
+..............CCCCCCCCCCCCCCCCCCCCCCCC.E
 ..............CCCCCCDDDDDDDDC..........E
 ..............JJJJJJJJJJJJJJJJJJJJJJ...E
 ..............JJJ......................E

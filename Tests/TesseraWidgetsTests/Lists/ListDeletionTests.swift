@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A list whose selected row goes away selects its neighbor and says so.
 @MainActor

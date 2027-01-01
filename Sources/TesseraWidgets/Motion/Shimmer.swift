@@ -62,7 +62,7 @@ public struct Shimmer: KindView, StyledView {
   }
 
   /// This shimmer with the three colors of its sweep.
-  @_spi(Kinds) public func palette(_ palette: ShimmerPalette) -> Self {
+  package func palette(_ palette: ShimmerPalette) -> Self {
     setting(\.palette, palette)
   }
 }

@@ -1,6 +1,6 @@
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Objects and lists have a chevron, and a string longer than ten characters takes its key's
 /// line and one line for every ten characters. Nothing else does.

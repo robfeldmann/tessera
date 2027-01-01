@@ -1,7 +1,7 @@
 import InlineSnapshotTesting
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The diff as a listing: old and new numbers, the sign, and the text with its changed words
 /// between `‹` and `›`.

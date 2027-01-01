@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// The three harbors the `image` and `split` demos show.
 public enum Harbor: String, Sendable {

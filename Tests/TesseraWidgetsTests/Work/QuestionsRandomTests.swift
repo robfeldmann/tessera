@@ -1,7 +1,7 @@
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// One answer of two, or one written; several answers and a text; a text alone.
 private let questions = [

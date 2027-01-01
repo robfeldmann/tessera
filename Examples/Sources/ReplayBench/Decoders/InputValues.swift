@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension CalendarValue: WireDecodable {
   /// A day, or `[from, to]` with a `null` `to` while the range is open.
@@ -130,27 +130,27 @@ struct ShortcutKeys: WireDecodable {
 
 /// An option of a `select`.
 struct SelectOption: WireDecodable {
-  let option: PickerOption<String>
+  let choice: Choice<String>
+  let group: String?
 
   /// A bare value, or `{value, label, detail, icon, group, disabled}`.
   init(wire: WireValue) throws(WireFault) {
     if case .string(let value) = wire {
-      option = PickerOption(value, value: value)
+      choice = Text(value).tag(value)
+      group = nil
       return
     }
     var f = try Fields(wire)
     let value: String = try f.required("value")
-    var option = PickerOption(try f.optional("label") ?? value, value: value)
+    var choice = Text(try f.optional("label") ?? value).tag(value)
     if let detail: String = try f.optional("detail") {
-      option = option.hint(detail)
+      choice = choice.hint(detail)
     }
     if let icon = f.icon() {
-      option = option.icon(icon)
+      choice = choice.icon(icon)
     }
-    if let group: String = try f.optional("group") {
-      option = option.group(group)
-    }
-    self.option = option.disabled(try f.optional("disabled") ?? false)
+    group = try f.optional("group")
+    self.choice = choice.disabled(try f.optional("disabled") ?? false)
     try f.finish()
   }
 }

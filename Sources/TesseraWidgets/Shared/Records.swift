@@ -29,17 +29,17 @@ public struct Chip: Hashable, PropValue, Sendable {
 }
 
 /// An icon button that runs an act.
-@_spi(Kinds) public struct IconAct: Hashable, PropValue, Sendable {
+package struct IconAct: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["act", "help", "icon"] }
 
   /// The act a click runs.
-  public var action: ActionName
+  package var action: ActionName
   /// Its icon.
-  public var icon: IconName?
+  package var icon: IconName?
   /// Its tooltip and accessible name.
-  public var help: String?
+  package var help: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["act": action.descriptionValue]
@@ -49,7 +49,7 @@ public struct Chip: Hashable, PropValue, Sendable {
   }
 
   /// A button running `action`, drawn as `icon`, with `help` as its tooltip.
-  public init(_ action: ActionName, icon: IconName? = nil, help: String? = nil) {
+  package init(_ action: ActionName, icon: IconName? = nil, help: String? = nil) {
     self.action = action
     self.icon = icon
     self.help = help
@@ -90,7 +90,7 @@ public struct GaugePart: Hashable, PropValue, Sendable {
   }
 
   /// A part named `label` in the tooltip a host shows.
-  @_spi(Kinds) public init(
+  package init(
     _ value: Double, token: SpanToken? = nil, label: String?, hatch: Bool = false
   ) {
     self.init(value, token: token, hatch: hatch)

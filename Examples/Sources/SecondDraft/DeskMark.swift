@@ -143,13 +143,15 @@ extension SecondDraftApp {
     let count =
       desk.canEdit(student)
       ? desk.tickedFiles(for: student, at: now).count : sending.count
-    return TabBar(
-      selection: place.part,
-      items: MarkPart.allCases.map { part in
-        let item = TabBarItem(part.title, value: part)
-        return part == .goesBack ? item.count(count) : item
+    return TabBar(selection: place.part) {
+      for part in MarkPart.allCases {
+        if part == .goesBack {
+          Text(part.title).tag(part).count(count)
+        } else {
+          Text(part.title).tag(part)
+        }
       }
-    )
+    }
     .onSelect { self.openPart($0, at: now) }
     .tabBarStyle(.underlined)
   }

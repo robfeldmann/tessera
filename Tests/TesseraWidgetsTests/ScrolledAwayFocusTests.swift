@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 /// A one-row view that takes focus and draws its name, in brackets while it has focus.

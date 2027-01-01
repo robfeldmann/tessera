@@ -1,11 +1,11 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
 /// A calendar on the page (`calendar`), for choosing one date or a span of them. It shows
 /// either a whole month as a grid or a single week, with the shortcuts the program gives, if
 /// any, in a list beside it.
-@_spi(Kinds) public struct CalendarView: InteractiveKind, StatefulView, StyledView {
+package struct CalendarView: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "calendarView" }
 
   package static var cells: KindCells { .drawn }
@@ -29,32 +29,32 @@ import TesseraTerminalInput
   }
 
   /// Whether the calendar shows one week instead of a month's grid.
-  public var isWeek = false
+  package var isWeek = false
   /// The selected day, or the ends of the selected range.
-  public var selection: CalendarValue?
+  package var selection: CalendarValue?
   /// Whether the calendar picks a range of two days instead of one.
-  public var isRange = false
+  package var isRange = false
   /// The month shown, `YYYY-MM`.
-  public var month: String?
+  package var month: String?
   /// The date shown as today, written `YYYY-MM-DD`.
-  public var today: String?
+  package var today: String?
   /// Dates before this one cannot be chosen.
-  public var earliest: String?
+  package var earliest: String?
   /// Dates after this one cannot be chosen.
-  public var latest: String?
+  package var latest: String?
   /// The weekday that heads the leftmost column of the grid.
-  public var weekStart: CalendarWeekStart?
+  package var weekStart: CalendarWeekStart?
   /// The days carrying a dot.
-  public var marks: [CalendarMark] = []
+  package var marks: [CalendarMark] = []
   /// The date the arrow keys currently point at. Its ring shows only while the calendar is
   /// focused, except on a read-only calendar, which always shows it.
-  public var cursor: String?
+  package var cursor: String?
   /// The presets in the week form's column; none hides the column.
-  public var presets: [CalendarPreset] = []
+  package var presets: [CalendarPreset] = []
   /// The id of the active preset.
-  public var preset: String?
+  package var preset: String?
   /// A quiet remark below the calendar's days.
-  public var note: String?
+  package var note: String?
 
   private var changeAction: ((CalendarValue) -> Void)?
   private var selectAction: ((String) -> Void)?
@@ -79,7 +79,7 @@ import TesseraTerminalInput
     changeAction == nil ? [] : [.presses, .hover]
   }
 
-  public var body: some View {
+  package var body: some View {
     leaf
   }
 
@@ -92,86 +92,86 @@ import TesseraTerminalInput
   }
 
   /// A calendar whose selection is `selection`.
-  public init(_ selection: CalendarValue? = nil) {
+  package init(_ selection: CalendarValue? = nil) {
     self.selection = selection
   }
 
   /// This calendar showing one week in a line instead of a month's grid. The two offer
   /// different days, so the choice is not a style.
-  public func week(_ week: Bool = true) -> Self {
+  package func week(_ week: Bool = true) -> Self {
     setting(\.isWeek, week)
   }
 
   /// This week calendar with `presets` in the column beside its strip; an empty list hides
   /// the column.
-  public func presets(_ presets: [CalendarPreset]) -> Self {
+  package func presets(_ presets: [CalendarPreset]) -> Self {
     setting(\.presets, presets)
   }
 
   /// This calendar with the preset whose id is `id` active.
-  public func preset(_ id: String?) -> Self {
+  package func preset(_ id: String?) -> Self {
     setting(\.preset, id)
   }
 
   /// This calendar choosing a range of two days instead of one.
-  public func range(_ range: Bool = true) -> Self {
+  package func range(_ range: Bool = true) -> Self {
     setting(\.isRange, range)
   }
 
   /// This calendar showing `month`, `YYYY-MM`.
-  public func month(_ month: String) -> Self {
+  package func month(_ month: String) -> Self {
     setting(\.month, month)
   }
 
   /// This calendar ringing `day` as today. The key `t` moves the cursor to it, unless the
   /// limits or a week's strip leave it out.
-  public func today(_ day: String) -> Self {
+  package func today(_ day: String) -> Self {
     setting(\.today, day)
   }
 
   /// This calendar refusing days before `day`, which it dims.
-  public func earliest(_ day: String?) -> Self {
+  package func earliest(_ day: String?) -> Self {
     setting(\.earliest, day)
   }
 
   /// This calendar refusing days after `day`, which it dims.
-  public func latest(_ day: String?) -> Self {
+  package func latest(_ day: String?) -> Self {
     setting(\.latest, day)
   }
 
   /// This calendar's month grid starting its weeks on `day`.
-  public func weekStart(_ day: CalendarWeekStart) -> Self {
+  package func weekStart(_ day: CalendarWeekStart) -> Self {
     setting(\.weekStart, day)
   }
 
   /// This calendar with a dot on each of `marks`.
-  public func marks(_ marks: [CalendarMark]) -> Self {
+  package func marks(_ marks: [CalendarMark]) -> Self {
     setting(\.marks, marks)
   }
 
   /// This calendar with its keyboard position at `day`, ringed whenever the calendar is
   /// focused. Without input the position never moves: a read-only calendar rings `day` at
   /// all times, and rings nothing if none was passed.
-  public func cursor(_ day: String) -> Self {
+  package func cursor(_ day: String) -> Self {
     setting(\.cursor, day)
   }
 
   /// This calendar with `note` as a muted line under its days.
-  public func note(_ note: String) -> Self {
+  package func note(_ note: String) -> Self {
     setting(\.note, note)
   }
 
   /// This calendar reporting a day or a range a person picked to `action`. A calendar with
   /// no such action is read-only: it takes no focus and no input. The value drawn changes
   /// when the program sets it.
-  public func onChange(_ action: @escaping (CalendarValue) -> Void) -> Self {
+  package func onChange(_ action: @escaping (CalendarValue) -> Void) -> Self {
     var calendar = self
     calendar.changeAction = action
     return calendar
   }
 
   /// This calendar reporting the id of another preset a person chose to `action`.
-  public func onSelect(_ action: @escaping (String) -> Void) -> Self {
+  package func onSelect(_ action: @escaping (String) -> Void) -> Self {
     var calendar = self
     calendar.selectAction = action
     return calendar
@@ -179,7 +179,7 @@ import TesseraTerminalInput
 
   /// This calendar reporting the month, `YYYY-MM`, that a step, a key or the cursor turned
   /// it to. The calendar turns the page whether or not `action` sets ``month``.
-  public func onMonth(_ action: @escaping (String) -> Void) -> Self {
+  package func onMonth(_ action: @escaping (String) -> Void) -> Self {
     var calendar = self
     calendar.monthAction = action
     return calendar

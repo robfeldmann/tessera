@@ -1,5 +1,5 @@
 import TesseraCore
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension View {
   /// `disabled(_:)` as any view takes it, from around. Written on a control, `disabled(_:)` is

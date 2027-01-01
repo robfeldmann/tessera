@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -52,23 +52,23 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
   }
 
   /// Which side the message is on; `nil` is the leading one.
-  @_spi(Kinds) public var side: MessageSide?
+  package var side: MessageSide?
   /// The name above the body.
-  @_spi(Kinds) public var author: String?
+  package var author: String?
   /// When it was said: above the body, or under your own.
-  @_spi(Kinds) public var time: String?
+  package var time: String?
   /// Whether the message continues the one before by the same author.
-  @_spi(Kinds) public var isContinued = false
+  package var isContinued = false
   /// The reaction chips.
-  @_spi(Kinds) public var reactions: [MessageReaction] = []
+  package var reactions: [MessageReaction] = []
   /// The buttons a host is asked to run, before those of the program.
-  @_spi(Kinds) public var actions: [IconAct] = []
+  package var actions: [IconAct] = []
   /// When the actions show.
-  @_spi(Kinds) public var reveal: MessageReveal?
+  package var reveal: MessageReveal?
   /// A short quiet line under the body.
-  @_spi(Kinds) public var status: String?
+  package var status: String?
   /// Whether delivery is not finished yet.
-  @_spi(Kinds) public var isPending = false
+  package var isPending = false
 
   private var isCopyable = false
   private var programButtons: [AttachedButton] = []

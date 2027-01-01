@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// What a `chart` sends as `last`: whether to show the value, or the text in its place.
 private enum ChartLastValue: WireDecodable {

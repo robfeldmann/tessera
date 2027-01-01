@@ -15,7 +15,7 @@ A finished page is five changes: the sample, the page, its pictures, a line in t
 
 - A public view a reader places in a `body`, such as `Box` or `ScrollView`.
 - Not the types that only make the view builder work, such as `TupleView` and `ConditionalView`. Their doc comments are enough.
-- Not a kind that is still `@_spi(Kinds)`. DocC leaves SPI out, so a page for one shows nothing. Write its page in the change that makes it public, starting from its page in the [design catalog](../design.md).
+- Not a kind that is still `package`. DocC leaves it out, so a page for one shows nothing. Write its page in the change that makes it public, starting from its page in the [design catalog](../design.md).
 - A modifier gets a page of its own only when it takes more than a sentence or two to explain. Otherwise it is listed under the views it goes with.
 
 ## How it fits together

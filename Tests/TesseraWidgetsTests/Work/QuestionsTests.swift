@@ -1,12 +1,12 @@
 import Observation
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalANSI
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// What a questionnaire told its program, with the text of its line, which the program owns.
 @MainActor
@@ -111,10 +111,10 @@ private final class Shown {
 @MainActor
 private func besideTabs(_ shown: Shown, _ variant: QuestionsStyle) -> some View {
   VStack {
-    TabBar(
-      selection: shown.tab,
-      items: [TabBarItem("A", value: "A"), TabBarItem("B", value: "B")]
-    )
+    TabBar(selection: shown.tab) {
+      Text("A").tag("A")
+      Text("B").tag("B")
+    }
     .onSelect { shown.tab = $0 }
     QuestionsControl(
       items: [

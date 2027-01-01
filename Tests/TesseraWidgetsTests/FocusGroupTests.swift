@@ -6,7 +6,7 @@ import TesseraRuntime
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 /// What the screens under test show, and what their views took.

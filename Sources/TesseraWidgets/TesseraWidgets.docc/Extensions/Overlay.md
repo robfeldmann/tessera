@@ -23,7 +23,7 @@ An overlay has no default button. A ``Button`` takes no focus, so give each one 
 
 ![A sheet down the right side of a page, titled Rota, with three lines. The page beside it stays bright.](overlay-side)
 
-`side:` docks the overlay to an edge: ``OverlaySide/leading`` or ``OverlaySide/trailing`` for a sheet as tall as the window, ``OverlaySide/bottom`` for a drawer. A sheet that stands beside the page rather than over it is ``modal(_:)`` `false`: the page stays bright, Tab moves on to it, and Esc closes the sheet only while it has focus. A sheet with no view that takes focus can't have it, so Esc closes that one whenever the page leaves Esc alone.
+`side:` docks the overlay to an edge: ``OverlaySide/leading`` or ``OverlaySide/trailing`` for a sheet as tall as the window, ``OverlaySide/bottom`` for a drawer. A drawer stands above a ``Status`` or a footer added with `safeAreaInset(edge:alignment:spacing:content:)`; a sheet covers it. A sheet that stands beside the page rather than over it is ``modal(_:)`` `false`: the page stays bright, Tab moves on to it, and Esc closes the sheet only while it has focus. A sheet with no view that takes focus can't have it, so Esc closes that one whenever the page leaves Esc alone.
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/OverlayViews", slice: "side")
 

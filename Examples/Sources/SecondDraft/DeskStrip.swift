@@ -11,7 +11,7 @@ extension SecondDraftApp {
     Words(Content.briefSentence).lineLimit(1)
   }
 
-  /// What stands under the report and the run, down to the dock: the newest message and the
+  /// What stands under the report and the run, down to the legend: the newest message and the
   /// field to answer in, or on the run what comes next.
   ///
   /// The field has one place in it, on both pages and at both widths, so that a message that
@@ -47,8 +47,8 @@ extension SecondDraftApp {
     }
   }
 
-  /// How many rows ``foot(_:at:)`` has with its rule. The field of the narrow screen has
-  /// three at most, which are counted while something is written.
+  /// How many rows ``foot(_:at:)`` has at most with its rule: the field of the narrow screen
+  /// has one to three.
   func footRows(_ place: Place, at now: Duration) -> Int {
     guard let student = place.student else {
       return 0

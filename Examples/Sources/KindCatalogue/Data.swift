@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Data page's states, with the sample data of the reference's `data` elements module and
 // the Data previews of its preview catalogue. The sample pictures are named by blob ids; the

@@ -4,7 +4,7 @@ import TesseraRuntime
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The wireframes of other pages that draw a `Button`: each is the kind drawn as the page
 /// shows it, with the real button in the action's place.

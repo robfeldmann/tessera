@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let overview = [
   StatsItem("Services", value: "24", sub: "2 lagging"),

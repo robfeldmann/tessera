@@ -6,8 +6,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// A form the program locks and unlocks with `x`.
 @MainActor
@@ -353,20 +353,20 @@ struct DisabledOrderTests {
     func body() -> some View {
       VStack {
         VStack {
-          Picker(
-            selection: 1,
-            options: [PickerOption("a", value: 1), PickerOption("b", value: 2)]
-          )
+          Picker(selection: 1) {
+            Text("a").tag(1)
+            Text("b").tag(2)
+          }
           .disabled(false).onChange { _ in asked.append("picker around") }
           Slider(value: 4, in: 0...10).disabled(false)
             .onChange { _ in asked.append("slider around") }
         }
         .disabled()
         .disabled(false)
-        Picker(
-          selection: 1,
-          options: [PickerOption("a", value: 1), PickerOption("b", value: 2)]
-        )
+        Picker(selection: 1) {
+          Text("a").tag(1)
+          Text("b").tag(2)
+        }
         .disabled().disabled(false)
         .onChange { _ in asked.append("picker own") }
         .pickerStyle(.segmented)

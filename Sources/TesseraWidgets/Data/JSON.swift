@@ -1,5 +1,5 @@
 import Synchronization
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -283,7 +283,7 @@ public struct JSON: InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// A tree of `value`, its objects and arrays folded.
-  @_spi(Kinds) public init(_ value: JSONValue) {
+  package init(_ value: JSONValue) {
     source = Source(.value(value))
   }
 
@@ -406,10 +406,6 @@ public struct JSON: InteractiveKind, SizeAwareView, StyledView {
       return JSONEvent.fold(value).described
     }
     return JSONEvent.cursor(value).described
-  }
-
-  package func drawsHover(in environment: EnvironmentValues) -> Bool {
-    environment.rowHover
   }
 
   /// The index of the row under the pointer, outside the scroll mark's column.

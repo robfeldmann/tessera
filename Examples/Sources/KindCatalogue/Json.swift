@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension DataPage {
   /// Three JSON files to look through: the harbours as a tree that folds, a file with a

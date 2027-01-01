@@ -14,7 +14,7 @@ private struct WorkFields {
 // MARK: - Checklist
 
 /// How a checklist presents itself.
-@_spi(Kinds) public enum ChecklistMode: NamedOption {
+package enum ChecklistMode: NamedOption {
   /// The whole list, in phases.
   case full
   /// A pill with the open items in a popover.
@@ -24,19 +24,19 @@ private struct WorkFields {
 }
 
 /// One item of a checklist phase.
-@_spi(Kinds) public struct ChecklistControlStep: Equatable, PropValue, Sendable {
+package struct ChecklistControlStep: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["id", "note", "status", "text"] }
 
   /// The item's id, which keys its completion animation.
-  public var id: String
+  package var id: String
   /// The item's text.
-  public var text: Spans
+  package var text: Spans
   /// The item's state.
-  public var status: WorkStatus?
+  package var status: WorkStatus?
   /// A remark shown below the entry.
-  public var note: Spans?
+  package var note: Spans?
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
@@ -49,7 +49,7 @@ private struct WorkFields {
 
   /// An item with id `id` reading `text`, in state `status`, with `note` as a line under
   /// it.
-  public init(
+  package init(
     _ text: some SpansConvertible,
     id: String,
     status: WorkStatus? = nil,
@@ -63,23 +63,23 @@ private struct WorkFields {
 }
 
 /// One phase of a checklist: a titled group of items that folds.
-@_spi(Kinds) public struct ChecklistControlPhase: Equatable, PropValue, Sendable {
+package struct ChecklistControlPhase: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["collapsed", "id", "items", "title"] }
 
   /// The phase's id, which keys its fold.
-  public var id: String
+  package var id: String
   /// The program's own id, where ``id`` is only the text of it.
   var key: ValueKey?
   /// What tells the phase apart from the others.
   var foldKey: ValueKey { key ?? ValueKey(value: id) }
   /// The phase's title.
-  public var title: Spans?
+  package var title: Spans?
   /// Whether it starts folded.
-  public var collapsed: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var collapsed: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The phase's items.
-  public var items: [ChecklistControlStep]
+  package var items: [ChecklistControlStep]
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
@@ -91,7 +91,7 @@ private struct WorkFields {
   }
 
   /// A phase with id `id` holding `items`, titled `title`.
-  public init(
+  package init(
     _ id: String,
     title: (any SpansConvertible)? = nil,
     items: [ChecklistControlStep]
@@ -103,7 +103,7 @@ private struct WorkFields {
 
   /// This phase starting folded when `collapsed` is true and open when it is false; a phase
   /// that never says folds once it is complete.
-  public func collapsed(_ collapsed: Bool = true) -> Self {
+  package func collapsed(_ collapsed: Bool = true) -> Self {
     var copy = self
     copy.collapsed = collapsed
     return copy
@@ -153,7 +153,7 @@ public struct MessageActionsVisibility: Equatable, Hashable, Sendable {
 }
 
 /// When a message's actions show.
-@_spi(Kinds) public enum MessageReveal: NamedOption {
+package enum MessageReveal: NamedOption {
   /// Kept up, for the latest answer.
   case always
   /// On the pointer.
@@ -171,8 +171,7 @@ public struct MessageReaction: Hashable, PropValue, Sendable {
   /// How many reacted, hidden at 0 and when `nil`.
   public var count: Int?
   /// Whether the local user reacted, as a host sends it: `nil` when it does not say.
-  @_spi(Kinds)
-  public var on: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var on: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   /// Whether the person at the program reacted.
   public var isOn: Bool {
@@ -283,9 +282,7 @@ public struct StackFrame: Hashable, PropValue, Sendable {
   public var source: StackSource?
   /// Whether the call is in the program's own code; `nil` when it has not said, which
   /// counts as its own.
-  @_spi(Kinds)
-  // swiftlint:disable:next discouraged_optional_boolean
-  public var app: Bool?
+  package var app: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   /// Whether the call is a library's, set with ``library(_:)``.
   public var isLibrary: Bool { app == false }
@@ -342,8 +339,7 @@ package enum QuestionsVariant: NamedOption {
 
 /// A choice of a question: a value that is also its label, or a value with its own label
 /// and a second line.
-@_spi(Kinds)
-public struct QuestionsControlChoice: Hashable, PropValue, ExpressibleByStringLiteral,
+package struct QuestionsControlChoice: Hashable, PropValue, ExpressibleByStringLiteral,
   Sendable
 {
   package static var propKinds: PropKinds { .record }
@@ -351,11 +347,11 @@ public struct QuestionsControlChoice: Hashable, PropValue, ExpressibleByStringLi
   package static var fields: Set<String> { ["detail", "label", "value"] }
 
   /// The choice's answer.
-  public var value: String
+  package var value: String
   /// What the choice reads as; the value when `nil`.
-  public var label: String?
+  package var label: String?
   /// Further explanation of the choice, below its name on a card.
-  public var detail: String?
+  package var detail: String?
   /// The tag of a choice a ``Questions`` built, which tells it apart wherever it moves.
   var key: ValueKey?
 
@@ -368,17 +364,17 @@ public struct QuestionsControlChoice: Hashable, PropValue, ExpressibleByStringLi
   }
 
   /// A choice whose answer is `value`, which is also its label.
-  public init(_ value: String) {
+  package init(_ value: String) {
     self.value = value
   }
 
   /// A choice whose answer is `value`, which is also its label.
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self.init(value)
   }
 
   /// A choice whose answer is `value`, drawn as `label` with a second line `detail`.
-  public init(value: String, label: String? = nil, detail: String? = nil) {
+  package init(value: String, label: String? = nil, detail: String? = nil) {
     self.value = value
     self.label = label
     self.detail = detail
@@ -386,16 +382,16 @@ public struct QuestionsControlChoice: Hashable, PropValue, ExpressibleByStringLi
 }
 
 /// A question's free-text answer, taken from an input view of the questionnaire.
-@_spi(Kinds) public struct QuestionsControlOther: Hashable, PropValue, Sendable {
+package struct QuestionsControlOther: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["placeholder"] }
 
   /// A free-text answer with no placeholder.
-  public static let enabled = Self(placeholder: nil)
+  package static let enabled = Self(placeholder: nil)
 
   /// The field's placeholder.
-  public var placeholder: String?
+  package var placeholder: String?
 
   /// A record holding the placeholder, empty when there is none.
   package var descriptionValue: DescriptionValue {
@@ -403,14 +399,13 @@ public struct QuestionsControlChoice: Hashable, PropValue, ExpressibleByStringLi
   }
 
   /// A free-text answer whose field says `placeholder`.
-  public static func placeholder(_ placeholder: String) -> Self {
+  package static func placeholder(_ placeholder: String) -> Self {
     Self(placeholder: placeholder)
   }
 }
 
 /// A question's answer: a choice value or text, or the values of a multiple choice.
-@_spi(Kinds)
-public enum QuestionsControlAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
+package enum QuestionsControlAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
   ExpressibleByStringLiteral, Sendable
 {
   /// The values of a multiple choice's picks.
@@ -430,40 +425,40 @@ public enum QuestionsControlAnswer: Hashable, PropValue, ExpressibleByArrayLiter
   }
 
   /// The picks `values` of a multiple choice.
-  public init(arrayLiteral values: String...) {
+  package init(arrayLiteral values: String...) {
     self = .many(values)
   }
 
   /// The answer `value`.
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self = .one(value)
   }
 }
 
 /// The answer to one question of a questionnaire, by the question's id.
-@_spi(Kinds) public struct QuestionsControlResponse: Hashable, PropValue, Sendable {
+package struct QuestionsControlResponse: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["answer", "question"] }
 
   /// The id of the question.
-  public var question: String
+  package var question: String
   /// Its answer.
-  public var answer: QuestionsControlAnswer
+  package var answer: QuestionsControlAnswer
 
   package var descriptionValue: DescriptionValue {
     .record(["question": .string(question), "answer": answer.descriptionValue])
   }
 
   /// The answer `answer` to the question `question`.
-  public init(question: String, answer: QuestionsControlAnswer) {
+  package init(question: String, answer: QuestionsControlAnswer) {
     self.question = question
     self.answer = answer
   }
 }
 
 /// One question of a questionnaire.
-@_spi(Kinds) public struct QuestionsControlItem: Hashable, PropValue, Sendable {
+package struct QuestionsControlItem: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -471,19 +466,19 @@ public enum QuestionsControlAnswer: Hashable, PropValue, ExpressibleByArrayLiter
   }
 
   /// Identifies the question: events name it, and the answers are keyed by it.
-  public var id: String
+  package var id: String
   /// The question.
-  public var prompt: String?
+  package var prompt: String?
   /// Extra explanation that follows the question.
-  public var description: String?
+  package var description: String?
   /// The choices.
-  public var choices: [QuestionsControlChoice]
+  package var choices: [QuestionsControlChoice]
   /// Whether several choices may be picked.
-  public var multi: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var multi: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The free-text answer.
-  public var other: QuestionsControlOther?
+  package var other: QuestionsControlOther?
   /// Whether the question has no Skip.
-  public var required: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var required: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
@@ -498,28 +493,29 @@ public enum QuestionsControlAnswer: Hashable, PropValue, ExpressibleByArrayLiter
   }
 
   /// A question identified by `id`, asking `prompt`, with `choices`.
-  public init(id: String, prompt: String? = nil, choices: [QuestionsControlChoice] = []) {
+  package init(id: String, prompt: String? = nil, choices: [QuestionsControlChoice] = [])
+  {
     self.id = id
     self.prompt = prompt
     self.choices = choices
   }
 
   /// This question with a line `description` under the prompt.
-  public func description(_ description: String) -> Self {
+  package func description(_ description: String) -> Self {
     var copy = self
     copy.description = description
     return copy
   }
 
   /// This question taking several picks: its answer is a list of values.
-  public func multi(_ multi: Bool = true) -> Self {
+  package func multi(_ multi: Bool = true) -> Self {
     var copy = self
     copy.multi = multi
     return copy
   }
 
   /// This question taking a free-text answer.
-  public func other(_ other: QuestionsControlOther) -> Self {
+  package func other(_ other: QuestionsControlOther) -> Self {
     var copy = self
     copy.other = other
     return copy
@@ -527,7 +523,7 @@ public enum QuestionsControlAnswer: Hashable, PropValue, ExpressibleByArrayLiter
 
   /// This question made mandatory or optional. A required one offers no Skip, holds Next
   /// until it is answered, and holds Submit until every required question is.
-  public func required(_ required: Bool = true) -> Self {
+  package func required(_ required: Bool = true) -> Self {
     var copy = self
     copy.required = required
     return copy

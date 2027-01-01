@@ -1,5 +1,5 @@
-@_spi(Kinds) import TesseraCore
-@_spi(Kinds) import TesseraLayout
+import TesseraCore
+import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -156,7 +156,7 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
         dimsPage: isModal && !isAtCaret,
         margin: margin,
         marginMinimumColumns: marginMinimumColumns,
-        clearsDock: clearsDock,
+        clearsSafeArea: clearsSafeArea,
         closes: isDismissable,
         answersWhileDisabled: true,
         leavesFocus: !isModal,
@@ -443,8 +443,10 @@ extension Overlay {
     standsClear ? _overlayNarrowColumns + 1 : 0
   }
 
-  private var clearsDock: Bool {
-    side == nil ? anchor == .bottom : side == .bottom && variant == .inset
+  /// Whether the overlay opens at the top or the bottom edge, where it stays off the insets
+  /// of the page. One in the middle or as tall as the window covers them.
+  private var clearsSafeArea: Bool {
+    side == nil ? anchor == .bottom || anchor == .top : side == .bottom
   }
 
   private var sizing: _OverlaySizing {

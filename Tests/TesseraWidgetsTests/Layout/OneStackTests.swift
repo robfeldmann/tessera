@@ -1,9 +1,9 @@
 import TesseraCore
-@_spi(Kinds) import TesseraLayout
+import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@testable @_spi(Kinds) import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 @Suite

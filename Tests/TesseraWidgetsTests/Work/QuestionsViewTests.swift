@@ -1,9 +1,9 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 private enum Plan: String, CaseIterable, Identifiable {
   case deliveries
@@ -55,7 +55,7 @@ private final class Answers {
 private func errands(_ answers: Answers, step: Binding<Int>? = nil) -> Questions {
   Questions(step: step) {
     Question("What first?", selection: answers.binding(\.first)) {
-      Text("Deliveries").tag(.deliveries).help("Book a rider")
+      Text("Deliveries").tag(.deliveries).hint("Book a rider")
       Text("Phone").tag(.phone)
     }
     .required()
@@ -138,7 +138,7 @@ private func everyForm(
       ForEach(extras) { extra in Text(extra.id).tag(extra.plan) }
       ForEach(Plan.allCases, id: \.self) { plan in Text(plan.rawValue).tag(plan) }
       if #available(macOS 10.15, *) {
-        Text("available").tag(.web).help("sometimes")
+        Text("available").tag(.web).hint("sometimes")
       }
     }
     if flag {
@@ -596,7 +596,7 @@ struct `Questions from a builder` {
     let screen = StyledScreen(columns: 60, rows: 20) {
       Questions {
         Question("What first?", selection: .constant(Plan?.none)) {
-          Text("Pho\nne").tag(.phone).help("by\nvoice")
+          Text("Pho\nne").tag(.phone).hint("by\nvoice")
         }
       }
     }

@@ -1,4 +1,4 @@
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A tree's internals as tests of a tree of nodes name them: by the ids of the nodes.
 extension TreeName: ExpressibleByStringLiteral {

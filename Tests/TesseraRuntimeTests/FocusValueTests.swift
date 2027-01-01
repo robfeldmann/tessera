@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalInput
 import Testing
 

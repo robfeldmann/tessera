@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -246,7 +246,7 @@ public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
   /// This strip treated, when `docked` is true, as sitting at the foot of the window, so
   /// that its menus pop up above it. The edge belongs to the bar's row in the window, which
   /// a menu bar does not yet learn, so this is how a fixture places one.
-  @_spi(Kinds) public func docked(_ docked: Bool = true) -> Self {
+  package func docked(_ docked: Bool = true) -> Self {
     setting(\.isDocked, docked)
   }
 
@@ -267,7 +267,7 @@ public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
 
   /// This menu bar with the menu whose id is `open` showing. It wins over what a person did
   /// when it changes; until then a person opens and closes the menus.
-  @_spi(Kinds) public func open(_ open: String?) -> Self {
+  package func open(_ open: String?) -> Self {
     var copy = self
     copy.shownBinding = nil
     copy.shownID = open
@@ -275,12 +275,12 @@ public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This menu bar with the row whose id is `active` highlighted in the open menu.
-  @_spi(Kinds) public func active(_ active: String?) -> Self {
+  package func active(_ active: String?) -> Self {
     setting(\.active, active)
   }
 
   /// This menu bar calling `perform` with a row's id when a person chooses the row.
-  @_spi(Kinds) public func onAction(_ perform: @escaping (String) -> Void) -> Self {
+  package func onAction(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.acted = perform
     return copy
@@ -478,7 +478,7 @@ public struct MenuBarMenu {
   }
 
   /// A menu with id `id`, which is its title too.
-  @_spi(Kinds) public init(id: String, items: [MenuItem]) {
+  package init(id: String, items: [MenuItem]) {
     self.id = id
     isNamedByTitle = false
     label = nil

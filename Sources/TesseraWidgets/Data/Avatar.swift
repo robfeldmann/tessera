@@ -37,20 +37,20 @@ public struct Avatar: KindView {
 
   /// Whether the avatar stands for a bot, an organization or a repository, rather than a
   /// person or a model vendor.
-  @_spi(Kinds) public var isSquare = false
+  package var isSquare = false
   /// Who or what this is.
-  @_spi(Kinds) public var text: String?
+  package var text: String?
   /// The stable id the avatar stands for; it draws nothing, since every tile has the same
   /// fill.
-  @_spi(Kinds) public var seed: String?
+  package var seed: String?
   /// A symbol or a provider's mark that replaces the initials.
-  @_spi(Kinds) public var icon: IconName?
+  package var icon: IconName?
   /// The id a host knows its picture by.
-  @_spi(Kinds) public var blob: String?
+  package var blob: String?
   /// The avatar's size, `nil` for the standard one.
-  @_spi(Kinds) public var controlSize: ControlSize?
+  package var controlSize: ControlSize?
   /// The tone of the status mark in the cell after the tile.
-  @_spi(Kinds) public var status: Tone?
+  package var status: Tone?
 
   /// The look the avatar is sent as, `nil` for a circle.
   package var variant: AvatarVariant? {
@@ -77,7 +77,7 @@ public struct Avatar: KindView {
 
   /// An avatar with what a host takes besides: `seed`, a stable id with no visible effect,
   /// and `blob`, which names a picture that cells do not draw.
-  @_spi(Kinds) public init(
+  package init(
     _ name: String? = nil, seed: String?, icon: IconName? = nil, blob: String? = nil
   ) {
     self.init(name, icon: icon)

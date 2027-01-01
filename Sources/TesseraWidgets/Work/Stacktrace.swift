@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -36,13 +36,13 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
   }
 
   /// The error the head shows.
-  @_spi(Kinds) public var error: StackError?
+  package var error: StackError?
   /// The stack, innermost first.
-  @_spi(Kinds) public var frames: [StackFrame] = []
+  package var frames: [StackFrame] = []
   /// The number of the chosen frame, as the program states it.
-  @_spi(Kinds) public var selected: Int?
+  package var selected: Int?
   /// The language the excerpts are highlighted as.
-  @_spi(Kinds) public var language: String?
+  package var language: String?
   /// Writes a person's choice to the program's selection; `nil` for a trace made without
   /// one, which keeps the choice itself.
   private var write: ((Int?) -> Void)?

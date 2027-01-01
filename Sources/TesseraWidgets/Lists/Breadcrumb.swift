@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 
 /// The path to where the user is, the current place last.
 ///
@@ -69,12 +69,12 @@ public struct Breadcrumb<Value: Hashable>: View {
   }
 
   /// This trail with the menu of its folded crumbs open when `open` is true.
-  @_spi(Kinds) public func open(_ open: Bool = true) -> Self {
+  package func open(_ open: Bool = true) -> Self {
     setting(\.openFlag, open)
   }
 
   /// This trail with the row whose id is `active` highlighted in the open menu.
-  @_spi(Kinds) public func active(_ active: String?) -> Self {
+  package func active(_ active: String?) -> Self {
     setting(\.activeID, active)
   }
 
@@ -138,7 +138,7 @@ public struct BreadcrumbItem<Value: Hashable> {
 
   /// A crumb as a recording writes one: `id` is its value, and it shows `label`, or `id`
   /// when `nil`.
-  @_spi(Kinds) public init(
+  package init(
     _ label: String?, id: BreadcrumbID, icon: IconName? = nil, href: String? = nil
   ) where Value == BreadcrumbID {
     self.label = label

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Layout page's states, with the sample data of the reference's `layout` elements module
 // and the Layout previews of its preview catalogue.

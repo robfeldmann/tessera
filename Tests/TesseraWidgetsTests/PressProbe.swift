@@ -4,7 +4,7 @@ import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A button 60 columns wide that counts the presses it hears: the view a test puts under a
 /// menu, or over a row as the card the row opens.

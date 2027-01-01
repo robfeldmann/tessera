@@ -1,6 +1,6 @@
 import TesseraCore
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// `draw.py`, the file the design page of `code` shows: it draws the harbours of a map.
 enum DrawFile {

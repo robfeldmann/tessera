@@ -1,12 +1,12 @@
 import InlineSnapshotTesting
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Words longer than the English ones they stand in for, and two that are two cells a letter.
 extension Wording {

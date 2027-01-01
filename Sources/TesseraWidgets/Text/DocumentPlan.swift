@@ -1,5 +1,5 @@
 import Synchronization
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 

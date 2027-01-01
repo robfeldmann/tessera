@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -748,8 +748,9 @@ struct `Button looks` {
     #expect(Button("Feed").controlSize(.sm).controlSize == .sm)
     #expect(Buttons { Button("Feed") }.controlSize(.lg).controlSize == .md)
     #expect(Menu("Pets", items: []).controlSize(.lg).controlSize == .md)
-    let picker = Picker(
-      "Pet", selection: "dog", options: [PickerOption("Dog", value: "dog")])
+    let picker = Picker("Pet", selection: "dog") {
+      Text("Dog").tag("dog")
+    }
     #expect(picker.controlSize(.lg).controlSize == .md)
 
     // An extra small control is the small one, which only an avatar tells apart.

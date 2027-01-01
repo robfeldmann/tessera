@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -14,8 +14,7 @@ import TesseraTerminalInput
 ///   .today("2026-10-21")
 ///   .onChange { expires = $0 }
 /// ```
-@_spi(Kinds)
-public struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView {
+package struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "dateView" }
 
   package static var cells: KindCells { .drawn }
@@ -39,32 +38,32 @@ public struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// The selected day, or the ends of the selected range.
-  public var selection: CalendarValue?
+  package var selection: CalendarValue?
   /// Whether the field picks a range of two days instead of one.
-  public var isRange = false
+  package var isRange = false
   /// Whether the popover shows.
-  public var isOpen = false
+  package var isOpen = false
   /// What the field reads while no date is chosen.
-  public var placeholder: String?
+  package var placeholder: String?
   /// The month the popover shows, `YYYY-MM`.
-  public var month: String?
+  package var month: String?
   /// The date shown as today, written `YYYY-MM-DD`.
-  public var today: String?
+  package var today: String?
   /// Dates before this one cannot be chosen.
-  public var earliest: String?
+  package var earliest: String?
   /// Dates after this one cannot be chosen.
-  public var latest: String?
+  package var latest: String?
   /// The weekday that heads the leftmost column of the grid.
-  public var weekStart: CalendarWeekStart?
+  package var weekStart: CalendarWeekStart?
   /// The days carrying a dot.
-  public var marks: [CalendarMark] = []
+  package var marks: [CalendarMark] = []
   /// The date the arrow keys point at in the open month, marked with a ring.
-  public var cursor: String?
+  package var cursor: String?
   /// A quiet remark below the calendar's days.
-  public var note: String?
+  package var note: String?
 
   /// Whether the field is dimmed and inert, and why.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
 
   private var changeAction: ((CalendarValue) -> Void)?
   private var toggleAction: ((Bool) -> Void)?
@@ -83,7 +82,7 @@ public struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView {
     changeAction == nil ? [] : [.presses]
   }
 
-  public var body: some View {
+  package var body: some View {
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
       let isDisabled = drawn.disabled != nil
@@ -107,28 +106,28 @@ public struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// A date field whose selection is `selection`.
-  public init(_ selection: CalendarValue? = nil) {
+  package init(_ selection: CalendarValue? = nil) {
     self.selection = selection
   }
 
   /// This date field with its popover showing when `on` is true. The field opens and closes
   /// the popover itself, and takes `on` whenever it changes.
-  public func open(_ on: Bool = true) -> Self {
+  package func open(_ on: Bool = true) -> Self {
     setting(\.isOpen, on)
   }
 
   /// This date field showing `placeholder` without a selection.
-  public func placeholder(_ placeholder: String) -> Self {
+  package func placeholder(_ placeholder: String) -> Self {
     setting(\.placeholder, placeholder)
   }
 
   /// This date field choosing a range of two days instead of one.
-  public func range(_ range: Bool = true) -> Self {
+  package func range(_ range: Bool = true) -> Self {
     setting(\.isRange, range)
   }
 
   /// This date field showing `month`, `YYYY-MM`.
-  public func month(_ month: String) -> Self {
+  package func month(_ month: String) -> Self {
     setting(\.month, month)
   }
 
@@ -140,55 +139,55 @@ public struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView {
   /// no month to show: it does not open, and takes no Enter, Space or down arrow; a press
   /// only focuses it. A field that can be empty, with no month or limit of its own, needs
   /// today, which the program owns.
-  public func today(_ day: String) -> Self {
+  package func today(_ day: String) -> Self {
     setting(\.today, day)
   }
 
   /// This date field refusing days before `day`, which it dims.
-  public func earliest(_ day: String?) -> Self {
+  package func earliest(_ day: String?) -> Self {
     setting(\.earliest, day)
   }
 
   /// This date field refusing days after `day`, which it dims.
-  public func latest(_ day: String?) -> Self {
+  package func latest(_ day: String?) -> Self {
     setting(\.latest, day)
   }
 
   /// This date field's month grid starting its weeks on `day`.
-  public func weekStart(_ day: CalendarWeekStart) -> Self {
+  package func weekStart(_ day: CalendarWeekStart) -> Self {
     setting(\.weekStart, day)
   }
 
   /// This date field with a dot on each of `marks`.
-  public func marks(_ marks: [CalendarMark]) -> Self {
+  package func marks(_ marks: [CalendarMark]) -> Self {
     setting(\.marks, marks)
   }
 
   /// This date field dimmed and inert when `disabled` is true. A calendar it had open
   /// closes.
-  public func disabled(_ disabled: Bool = true) -> Self {
+  package func disabled(_ disabled: Bool = true) -> Self {
     setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This date field dimmed and inert, with `reason` in italics under it, within its width.
-  public func disabled(reason: String) -> Self {
+  package func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
 
   /// This date field with the keyboard position of its month at `day`, marked with a ring.
-  public func cursor(_ day: String) -> Self {
+  package func cursor(_ day: String) -> Self {
     setting(\.cursor, day)
   }
 
   /// This date field with `note` as a muted line under its days.
-  public func note(_ note: String) -> Self {
+  package func note(_ note: String) -> Self {
     setting(\.note, note)
   }
 
   /// This date field reporting a day or a range a person picked to `action`. A field with
   /// no such action is read-only: it takes no focus and no input. The value shown changes
   /// when the program sets it.
-  public func onChange(_ action: @escaping (CalendarValue) -> Void) -> Self {
+  package func onChange(_ action: @escaping (CalendarValue) -> Void) -> Self {
     var field = self
     field.changeAction = action
     return field
@@ -197,14 +196,14 @@ public struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView {
   /// This date field telling `action` that a key, a press or a pick showed its calendar,
   /// with `false`, or closed it, with `true`. The field opens and closes whether or not
   /// `action` sets ``isOpen``.
-  public func onToggle(_ action: @escaping (Bool) -> Void) -> Self {
+  package func onToggle(_ action: @escaping (Bool) -> Void) -> Self {
     var field = self
     field.toggleAction = action
     return field
   }
 
   /// This date field reporting the month, `YYYY-MM`, its calendar was turned to.
-  public func onMonth(_ action: @escaping (String) -> Void) -> Self {
+  package func onMonth(_ action: @escaping (String) -> Void) -> Self {
     var field = self
     field.monthAction = action
     return field

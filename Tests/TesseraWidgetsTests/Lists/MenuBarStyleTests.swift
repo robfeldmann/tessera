@@ -3,7 +3,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor private let menus = [
   MenuBarMenu("File", id: "file", items: [MenuItem(act: "new"), MenuItem(act: "open")]),

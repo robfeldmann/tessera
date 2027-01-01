@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Each distinct listed entry of `keys`, as `label tier`, in declaration order.
 private func tiers(_ keys: [KeyDeclaration]) -> [String] {
@@ -98,7 +98,7 @@ struct KeyLegendTiersTests {
   @Test
   func `tabs declare view 540`() {
     let tabs = tabBarControl(
-      [TabBarItem("A", value: "a"), TabBarItem("B", value: "b")], selection: "a",
+      [Text("A").tag("a"), Text("B").tag("b")], selection: "a",
       keys: .brackets)
 
     #expect(tiers(tabs.declaredKeys) == ["view 540"])
@@ -124,10 +124,10 @@ struct KeyLegendTiersTests {
     `a tab bar on digits declares section 500, and an open group move 520, close 530, choose 540`()
   {
     let items = [
-      TabBarItem("Overview", value: "overview"),
-      TabBarItem("Deploys", value: "deploys").menu([
-        TabBarMenuItem("Production", value: "production")
-      ]),
+      Text("Overview").tag("overview"),
+      Text("Deploys").tag("deploys").menu {
+        Text("Production").tag("production")
+      },
     ]
     let closed = tabBarControl(items, selection: "overview")
     let open = tabBarControl(items, selection: "overview", open: "deploys")

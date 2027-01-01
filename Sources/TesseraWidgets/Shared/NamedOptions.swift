@@ -3,29 +3,28 @@ import TesseraCore
 /// A name a handler answers: the act a pointer action or a menu row runs. `copy` and `open`
 /// are the surface's own; an app names its own acts with a string literal, and an act
 /// describes as its name.
-@_spi(Kinds)
-public struct ActionName: ExpressibleByStringLiteral, Hashable, PropValue, Sendable {
+package struct ActionName: ExpressibleByStringLiteral, Hashable, PropValue, Sendable {
   /// Copies the node's text, or its link.
-  public static let copy = Self("copy")
+  package static let copy = Self("copy")
   /// Opens the node's link.
-  public static let open = Self("open")
+  package static let open = Self("open")
 
   package static var propKinds: PropKinds { .name }
 
   package static var names: Set<String> { ["copy", "open"] }
 
   /// The name.
-  public let name: String
+  package let name: String
 
   package var descriptionValue: DescriptionValue { .name(name) }
 
   /// The act named `name`.
-  public init(_ name: String) {
+  package init(_ name: String) {
     self.name = name
   }
 
   /// The act named `value`.
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self.init(value)
   }
 }
@@ -106,7 +105,7 @@ public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendab
   /// Hidden: the run draws nothing.
   public static let hide = Self("hide")
   /// A Nerd Font codepoint, drawn as the icon it names.
-  @_spi(Kinds) public static let icon = Self("icon")
+  package static let icon = Self("icon")
   /// The info color.
   public static let info = Self("info")
   /// Inserted text: the success color.
@@ -118,7 +117,7 @@ public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendab
   /// Highlighted.
   public static let mark = Self("mark")
   /// Monospaced, as every cell of a terminal is.
-  @_spi(Kinds) public static let monospaced = Self("monospaced")
+  package static let monospaced = Self("monospaced")
   /// Muted.
   public static let muted = Self("muted")
   /// A number.
@@ -163,7 +162,7 @@ public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendab
   }
 
   /// A token named `name` that draws as `token` does.
-  @_spi(Kinds) public init(_ name: String, drawnAs token: Self) {
+  package init(_ name: String, drawnAs token: Self) {
     self.name = name
     drawnName = token.drawnName
   }

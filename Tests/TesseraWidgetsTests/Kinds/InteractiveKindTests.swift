@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A kind that takes focus, declares `+` to bump and `r` to reset, bumps for a primary
 /// click on its count and resets for a secondary click, and changes the app's state only

@@ -113,9 +113,11 @@ final class WorldsDemo: Demo {
         }
       }
       if hasRoom { Text("") }
-      TabBar(selection: tab, items: tabs)
-        .keys(setup.keys == .brackets ? .brackets : .digits)
-        .tabBarStyle(setup.tabs == .line ? .underlined : .filled)
+      TabBar(selection: tab) {
+        tabs
+      }
+      .keys(setup.keys == .brackets ? .brackets : .digits)
+      .tabBarStyle(setup.tabs == .line ? .underlined : .filled)
       if hasRoom, setup.tabs == .fill { Text("") }
       trail
       album
@@ -135,21 +137,20 @@ final class WorldsDemo: Demo {
       set: { self.open($0, at: self.setup.pictures[$0] ?? 0) })
   }
 
-  private var tabs: [TabBarItem<Collection>] {
+  @ChoiceBuilder<Collection>
+  private var tabs: ChoiceGroup<Collection> {
     let planets = World.planets.map(\.name).filter {
       !Collection.moons(of: $0).worlds.isEmpty
     }
-    let moons = ([nil] + planets).map { planet in
-      let moons = Collection.moons(of: planet)
-      return TabBarMenuItem(planet ?? "Every moon", value: moons).detail(
-        moons.worlds.count)
+    Text("Planets").tag(.planets).count(World.planets.count)
+    Text("Moons").tag(.moons(of: nil)).count(World.moons.count).menu {
+      for planet in [nil] + planets {
+        let moons = Collection.moons(of: planet)
+        Text(planet ?? "Every moon").tag(moons).count(moons.worlds.count)
+      }
     }
-    return [
-      TabBarItem("Planets", value: .planets).count(World.planets.count),
-      TabBarItem("Moons", value: .moons(of: nil)).count(World.moons.count).menu(moons),
-      TabBarItem("Dwarfs", value: .dwarfs).count(World.dwarfs.count),
-      TabBarItem("Far out", value: .far).count(World.far.count),
-    ]
+    Text("Dwarfs").tag(.dwarfs).count(World.dwarfs.count)
+    Text("Far out").tag(.far).count(World.far.count)
   }
 
   private var trail: some View {

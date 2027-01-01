@@ -1,6 +1,6 @@
 import TesseraCore
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 // The worked example of the kind-state contract, kept here so it compiles as written.
 

@@ -129,7 +129,7 @@ extension LayerPlacement {
   ///   - anchor: The control or caret cell the layer follows, of which only the part on the
   ///     surface counts; nil when there is none. A `screen` placement ignores it.
   ///   - surface: The cells layers may cover. A `screen` layer that stays clear of an edge
-  ///     or of a dock is given the surface without those rows.
+  ///     or of the window's insets is given the surface without those rows.
   ///   - coversAnchorWhenShort: When neither side of the anchor has the rows, the layer
   ///     keeps its height and lies over the anchor instead of getting shorter.
   ///   - avoiding: Cells that a layer on the bottom edge must not cover; it goes to the top

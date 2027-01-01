@@ -5,7 +5,7 @@ import TesseraCore
 /// ```swift
 /// Questions(step: $step) {
 ///   Question("What do you do first?", selection: $first) {
-///     Text("Deliveries").tag(.deliveries).help("Book a rider")
+///     Text("Deliveries").tag(.deliveries).hint("Book a rider")
 ///     Text("Phone").tag(.phone)
 ///   }
 ///   .required()

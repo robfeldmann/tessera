@@ -4,7 +4,7 @@ import TesseraCore
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))

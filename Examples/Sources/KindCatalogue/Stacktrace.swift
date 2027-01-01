@@ -1,6 +1,6 @@
 import Tessera
-@_spi(Kinds) import TesseraCore
-@_spi(Kinds) import TesseraWidgets
+import TesseraCore
+import TesseraWidgets
 
 // The states of `stacktrace` that its design page draws: `draw.py`, which draws the harbours
 // of a map and stops at the harbour that has no lamp. The demo is a crash of `Water`.

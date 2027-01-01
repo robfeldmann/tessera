@@ -3,7 +3,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Lists page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
@@ -305,17 +305,15 @@ private var samples: [any View] {
       .menuBarStyle(.pill),
     TabsElement(
       contents: tabBarContents(
-        [TabBarItem("One", value: "1"), TabBarItem("Two", value: "2")], selection: "1",
+        [Text("One").tag("1"), Text("Two").tag("2")], selection: "1",
         look: .underlined)),
     NavElement(
       contents: tabBarContents(
         [
-          TabBarItem("Docs", value: "docs")
-            .icon(.folder)
-            .count(3)
-            .menu([TabBarMenuItem("Guide", value: "guide").detail("start").icon(.folder)]
-            ),
-          TabBarItem("Home", value: "home").count("new"),
+          Text("Docs").tag("docs").icon(.folder).count(3).menu {
+            Text("Guide").tag("guide").hint("start").icon(.folder)
+          },
+          Text("Home").tag("home").count("new"),
         ], selection: "docs", open: "docs", look: .filled)),
     Breadcrumb([
       BreadcrumbItem("Home", id: "home", icon: .folder, href: "/"),

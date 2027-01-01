@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 
 /// Shows its children one at a time, each as a slide, which may be a picture or any other
 /// view.
@@ -90,7 +90,7 @@ public struct Carousel<Content: View>: View {
   }
 
   /// This carousel with the slide height a description states.
-  @_spi(Kinds) public func slideHeight(_ height: CarouselHeight) -> Self {
+  package func slideHeight(_ height: CarouselHeight) -> Self {
     var carousel = self
     carousel.height = height
     return carousel

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Input page's states, with the sample data of the reference's `input` elements
 // module and the Input previews of its preview catalogue.
@@ -584,52 +584,65 @@ extension InputPage {
 
 extension InputPage {
   /// The models of the sections `select` and `select menu`.
-  private static let models: [PickerOption<String>] = [
-    PickerOption("Heron 4.5", value: "sonnet")
-      .hint("$3 / $15").icon(.provider("anthropic")).group("Anthropic"),
-    PickerOption("Opus 4.1", value: "opus")
-      .hint("$15 / $75").icon(.provider("anthropic")).group("Anthropic"),
-    PickerOption("Haiku 4.5", value: "haiku").hint("$1 / $5").group("Anthropic"),
-    PickerOption("Sonnet 3", value: "legacy")
-      .hint("retired").group("Anthropic").disabled(),
-    "auto",
-  ]
+  @ChoiceBuilder<String>
+  private static var models: ChoiceGroup<String> {
+    Section("Anthropic") {
+      Text("Heron 4.5").tag("sonnet").hint("$3 / $15").icon(.provider("anthropic"))
+      Text("Opus 4.1").tag("opus").hint("$15 / $75").icon(.provider("anthropic"))
+      Text("Haiku 4.5").tag("haiku").hint("$1 / $5")
+      Text("Sonnet 3").tag("legacy").hint("retired").disabled()
+    }
+    Text("auto").tag("auto")
+  }
 
   /// The matches of the section `select search`.
-  private static let matches: [PickerOption<String>] = [
-    PickerOption("Heron 4.5", value: "sonnet")
-      .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
-    PickerOption("Sonnet 4", value: "sonnet4")
-      .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
-    PickerOption("Sonar Pro", value: "sonar")
-      .hint("200k").icon(.provider("perplexity")).group("Perplexity"),
-  ]
+  @ChoiceBuilder<String>
+  private static var matches: ChoiceGroup<String> {
+    Section("Anthropic") {
+      Text("Heron 4.5").tag("sonnet").hint("200k").icon(.provider("anthropic"))
+      Text("Sonnet 4").tag("sonnet4").hint("200k").icon(.provider("anthropic"))
+    }
+    Section("Perplexity") {
+      Text("Sonar Pro").tag("sonar").hint("200k").icon(.provider("perplexity"))
+    }
+  }
 
   /// How long logs are kept.
-  private static let terms = [
-    PickerOption("For a week", value: "week").hint("Enough to look into a failure"),
-    PickerOption("For a month", value: "month"),
-    PickerOption("For ever", value: "ever").disabled(reason: "Your plan keeps 30 days"),
-    PickerOption("For a day", value: "day"),
-  ]
+  @ChoiceBuilder<String>
+  private static var terms: ChoiceGroup<String> {
+    Text("For a week").tag("week").hint("Enough to look into a failure")
+    Text("For a month").tag("month")
+    Text("For ever").tag("ever").disabled(reason: "Your plan keeps 30 days")
+    Text("For a day").tag("day")
+  }
 
   /// The section `select`: the menu's field with a current model, a placeholder, and a
   /// disabled picker.
   @ViewBuilder
   private static func select() -> some View {
     VStack(spacing: .md) {
-      Picker("Model", selection: "sonnet", options: models)
-        .controlSize(.md)
-        .open(false)
-        .active("sonnet")
-        .pickerStyle(.menu)
-        .tone(.accent)
-        .help("Model")
-      Picker(selection: nil, options: ["us-east-1", "eu-west-1", "ap-south-1"])
-        .controlSize(.sm)
-        .placeholder("Select a zone…")
-      Picker(selection: "haiku", options: ["haiku", "sonnet"])
-        .disabled(reason: "Set by your plan")
+      Picker("Model", selection: "sonnet") {
+        models
+      }
+      .controlSize(.md)
+      .open(false)
+      .active("sonnet")
+      .pickerStyle(.menu)
+      .tone(.accent)
+      .help("Model")
+      Picker(selection: nil) {
+        for name in ["us-east-1", "eu-west-1", "ap-south-1"] {
+          Text(name).tag(name)
+        }
+      }
+      .controlSize(.sm)
+      .placeholder("Select a zone…")
+      Picker(selection: "haiku") {
+        for name in ["haiku", "sonnet"] {
+          Text(name).tag(name)
+        }
+      }
+      .disabled(reason: "Set by your plan")
     }
   }
 
@@ -638,16 +651,24 @@ extension InputPage {
   private static func selectMenu(step: Int) -> some View {
     VStack(spacing: .md) {
       if step == 0 {
-        Picker("Model", selection: "sonnet", options: models).open().active("opus")
-        Picker("Model", selection: "sonnet", options: models)
-          .open()
-          .active("haiku")
-          .pickerStyle(.quietMenu)
+        Picker("Model", selection: "sonnet") {
+          models
+        }.open().active("opus")
+        Picker("Model", selection: "sonnet") {
+          models
+        }
+        .open()
+        .active("haiku")
+        .pickerStyle(.quietMenu)
       } else {
-        Picker("Model", selection: "opus", options: models).open(false).active("opus")
-        Picker("Model", selection: "opus", options: models)
-          .open(false)
-          .pickerStyle(.quietMenu)
+        Picker("Model", selection: "opus") {
+          models
+        }.open(false).active("opus")
+        Picker("Model", selection: "opus") {
+          models
+        }
+        .open(false)
+        .pickerStyle(.quietMenu)
       }
     }
   }
@@ -656,24 +677,32 @@ extension InputPage {
   @ViewBuilder
   private static func selectSearch() -> some View {
     VStack(spacing: .md) {
-      Picker(selection: "sonnet", options: matches)
-        .searchable()
-        .query("son")
-        .cursor(3)
-        .total(24)
-        .open()
-        .active("sonnet")
-        .placeholder("Filter models…")
-        .accessibilityLabel("Model search")
-      Picker("Repo", selection: nil, options: ["acme-api", "acme-web", "acme-docs"])
-        .searchable()
-        .query("")
-        .cursor(0)
-        .placeholder("Find a project…")
-        .open()
-        .pickerStyle(.quietMenu)
-      Picker(selection: String?.none, options: [])
-        .searchable().query("gpt-9").total(24).open().emptyText("Nothing found")
+      Picker(selection: "sonnet") {
+        matches
+      }
+      .searchable()
+      .query("son")
+      .cursor(3)
+      .total(24)
+      .open()
+      .active("sonnet")
+      .placeholder("Filter models…")
+      .accessibilityLabel("Model search")
+      Picker("Repo", selection: nil) {
+        for name in ["acme-api", "acme-web", "acme-docs"] {
+          Text(name).tag(name)
+        }
+      }
+      .searchable()
+      .query("")
+      .cursor(0)
+      .placeholder("Find a project…")
+      .open()
+      .pickerStyle(.quietMenu)
+      Picker(selection: String?.none) {
+
+      }
+      .searchable().query("gpt-9").total(24).open().emptyText("Nothing found")
     }
   }
 
@@ -682,21 +711,29 @@ extension InputPage {
   @ViewBuilder
   private static func selectStates() -> some View {
     VStack(spacing: .md) {
-      Picker(
-        "Branch", selection: "feature/very-long-branch-name-for-the-release-train",
-        options: ["feature/very-long-branch-name-for-the-release-train", "main"]
-      )
+      Picker("Branch", selection: "feature/very-long-branch-name-for-the-release-train") {
+        for name in ["feature/very-long-branch-name-for-the-release-train", "main"] {
+          Text(name).tag(name)
+        }
+      }
       .controlSize(.sm)
       VStack(spacing: .md) {
-        Picker("Effort", selection: "high", options: ["low", "high"])
-          .controlSize(.sm)
-          .disabled(reason: "Locked by the plan")
-        Picker(
-          selection: "main",
-          options: ["main", "dev"].map { PickerOption($0, value: $0).icon(.branch) }
-        )
+        Picker("Effort", selection: "high") {
+          for name in ["low", "high"] {
+            Text(name).tag(name)
+          }
+        }
         .controlSize(.sm)
-        Picker(selection: String?.none, options: []).placeholder("Pick a host")
+        .disabled(reason: "Locked by the plan")
+        Picker(selection: "main") {
+          for name in ["main", "dev"] {
+            Text(name).tag(name).icon(.branch)
+          }
+        }
+        .controlSize(.sm)
+        Picker(selection: String?.none) {
+
+        }.placeholder("Pick a host")
       }
       .pickerStyle(.quietMenu)
     }
@@ -707,15 +744,29 @@ extension InputPage {
   @ViewBuilder
   private static func selectRadio() -> some View {
     VStack(spacing: .md) {
-      Picker("Keep logs", selection: "week", options: terms)
-      Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
-        .axis(.horizontal)
+      Picker("Keep logs", selection: "week") {
+        terms
+      }
+      Picker("Theme", selection: "Dark") {
+        for name in ["Light", "Dark", "System"] {
+          Text(name).tag(name)
+        }
+      }
+      .axis(.horizontal)
       Field("Channel") {
-        Picker(selection: String?.none, options: ["Stable", "Preview"])
+        Picker(selection: String?.none) {
+          for name in ["Stable", "Preview"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .required().error("Choose a channel")
-      Picker("Region", selection: "Europe", options: ["Europe", "Asia"])
-        .disabled(reason: "Set by your team")
+      Picker("Region", selection: "Europe") {
+        for name in ["Europe", "Asia"] {
+          Text(name).tag(name)
+        }
+      }
+      .disabled(reason: "Set by your team")
     }
     .pickerStyle(.radioGroup)
   }
@@ -725,20 +776,34 @@ extension InputPage {
   @ViewBuilder
   private static func selectSegments() -> some View {
     VStack(spacing: .md) {
-      Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
-      Picker(
-        "Channel", selection: String?.none,
-        options: [
-          "Stable", "Preview", PickerOption("Nightly", value: "Nightly").disabled(),
-        ])
-      Field("Density") {
-        Picker(selection: "Cosy", options: ["Cosy", "Compact"])
+      Picker("Theme", selection: "Dark") {
+        for name in ["Light", "Dark", "System"] {
+          Text(name).tag(name)
+        }
       }
-      Picker("Region", selection: "Europe", options: ["Europe", "Asia"])
-        .disabled(reason: "Set by your team")
-      Picker(
-        "Zone", selection: "Frankfurt",
-        options: ["Frankfurt", "Stockholm", "Singapore", "Sydney"])
+      Picker("Channel", selection: String?.none) {
+        Text("Stable").tag("Stable")
+        Text("Preview").tag("Preview")
+        Text("Nightly").tag("Nightly").disabled()
+      }
+      Field("Density") {
+        Picker(selection: "Cosy") {
+          for name in ["Cosy", "Compact"] {
+            Text(name).tag(name)
+          }
+        }
+      }
+      Picker("Region", selection: "Europe") {
+        for name in ["Europe", "Asia"] {
+          Text(name).tag(name)
+        }
+      }
+      .disabled(reason: "Set by your team")
+      Picker("Zone", selection: "Frankfurt") {
+        for name in ["Frankfurt", "Stockholm", "Singapore", "Sydney"] {
+          Text(name).tag(name)
+        }
+      }
     }
     .pickerStyle(.segmented)
   }
@@ -747,23 +812,21 @@ extension InputPage {
   /// checked.
   @ViewBuilder
   private static func selectPreview() -> some View {
-    Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
-    Picker(
-      "Model", selection: "sonnet",
-      options: [
-        PickerOption("Sonnet 4.5", value: "sonnet").hint("$3 / $15"),
-        PickerOption("Opus 4.1", value: "opus").hint("$15 / $75"),
-      ]
-    )
+    Picker(selection: "eu-west-1") {
+      for name in ["eu-west-1", "us-east-1"] {
+        Text(name).tag(name)
+      }
+    }
+    Picker("Model", selection: "sonnet") {
+      Text("Sonnet 4.5").tag("sonnet").hint("$3 / $15")
+      Text("Opus 4.1").tag("opus").hint("$15 / $75")
+    }
     .pickerStyle(.quietMenu)
-    Picker(
-      selection: "sonnet",
-      options: [
-        PickerOption("Sonnet 4.5", value: "sonnet").hint("default"),
-        PickerOption("Opus 4.1", value: "opus").hint("deep"),
-        PickerOption("Haiku 4.5", value: "haiku").hint("fast"),
-      ]
-    )
+    Picker(selection: "sonnet") {
+      Text("Sonnet 4.5").tag("sonnet").hint("default")
+      Text("Opus 4.1").tag("opus").hint("deep")
+      Text("Haiku 4.5").tag("haiku").hint("fast")
+    }
     .open()
     .active("opus")
   }
@@ -1009,15 +1072,6 @@ extension InputPage {
   /// open.
   @MainActor
   package final class DrivenPickerMenu: Application {
-    private static let models = (1...14).map {
-      PickerOption("Model \($0)", value: "m\($0)")
-    }
-    private static let regions = [
-      PickerOption("東京 Tokyo", value: "tokyo"),
-      PickerOption("大阪 Osaka", value: "osaka"),
-      PickerOption("Zürich", value: "zurich"),
-    ]
-
     private var model = "m2"
     private var region: String?
     private var theme = "dark"
@@ -1030,18 +1084,30 @@ extension InputPage {
           Text("model \(model), region \(region ?? "-"), theme \(theme)")
           Text("toggles: \(toggles) query: \(query)")
         }
-        Picker("Model", selection: model, options: Self.models)
-          .onToggle { _ in self.toggles += 1 }
-          .onChange { self.model = $0 }
-        Picker("Region", selection: region, options: Self.regions)
-          .searchable()
-          .disabled(query.contains("!"))
-          .onToggle { _ in self.toggles += 1 }
-          .onEdit { text, _ in self.query = text }
-          .onChange { self.region = $0 }
-        Picker("Theme", selection: theme, options: ["light", "dark", "system"])
-          .onToggle { _ in self.toggles += 1 }
-          .onChange { self.theme = $0 }
+        Picker("Model", selection: model) {
+          for number in 1...14 {
+            Text("Model \(number)").tag("m\(number)")
+          }
+        }
+        .onToggle { _ in self.toggles += 1 }
+        .onChange { self.model = $0 }
+        Picker("Region", selection: region) {
+          Text("東京 Tokyo").tag("tokyo")
+          Text("大阪 Osaka").tag("osaka")
+          Text("Zürich").tag("zurich")
+        }
+        .searchable()
+        .disabled(query.contains("!"))
+        .onToggle { _ in self.toggles += 1 }
+        .onEdit { text, _ in self.query = text }
+        .onChange { self.region = $0 }
+        Picker("Theme", selection: theme) {
+          for name in ["light", "dark", "system"] {
+            Text(name).tag(name)
+          }
+        }
+        .onToggle { _ in self.toggles += 1 }
+        .onChange { self.theme = $0 }
       }
     }
 
@@ -1066,18 +1132,24 @@ extension InputPage {
           Text("changes: \(changes)")
         }
         Field("Keep logs") {
-          Picker(selection: term, options: terms)
-            .onChange {
-              self.term = $0
-              self.changes += 1
-            }
-        }
-        Picker("Theme", selection: theme, options: ["Light", "Dark", "System"])
-          .axis(.horizontal)
+          Picker(selection: term) {
+            terms
+          }
           .onChange {
-            self.theme = $0
+            self.term = $0
             self.changes += 1
           }
+        }
+        Picker("Theme", selection: theme) {
+          for name in ["Light", "Dark", "System"] {
+            Text(name).tag(name)
+          }
+        }
+        .axis(.horizontal)
+        .onChange {
+          self.theme = $0
+          self.changes += 1
+        }
       }
       .pickerStyle(.radioGroup)
     }
@@ -1103,22 +1175,25 @@ extension InputPage {
           Text("changes: \(changes)")
         }
         Field("Channel") {
-          Picker(
-            selection: channel,
-            options: [
-              "Stable", PickerOption("Preview", value: "Preview").disabled(), "Nightly",
-            ]
-          )
+          Picker(selection: channel) {
+            Text("Stable").tag("Stable")
+            Text("Preview").tag("Preview").disabled()
+            Text("Nightly").tag("Nightly")
+          }
           .onChange {
             self.channel = $0
             self.changes += 1
           }
         }
-        Picker("Theme", selection: theme, options: ["Light", "Dark", "System"])
-          .onChange {
-            self.theme = $0
-            self.changes += 1
+        Picker("Theme", selection: theme) {
+          for name in ["Light", "Dark", "System"] {
+            Text(name).tag(name)
           }
+        }
+        .onChange {
+          self.theme = $0
+          self.changes += 1
+        }
       }
       .pickerStyle(.segmented)
     }
@@ -1146,9 +1221,13 @@ extension InputPage {
           VStack(alignment: .leading, spacing: 0) {
             Text("1. Merge the open pull requests")
             Text("2. Update the changelog")
-            Picker("Branch", selection: branch, options: ["main", "release/2.0"])
-              .onToggle { _ in self.toggles += 1 }
-              .onChange { self.branch = $0 }
+            Picker("Branch", selection: branch) {
+              for name in ["main", "release/2.0"] {
+                Text(name).tag(name)
+              }
+            }
+            .onToggle { _ in self.toggles += 1 }
+            .onChange { self.branch = $0 }
             Text("3. Tag the new version")
             Text("4. Build the archives")
             Text("5. Publish the release notes")
@@ -1791,7 +1870,11 @@ extension InputPage {
       .error("Enter a valid port number")
       .fieldStyle(.stacked)
       Field("Region") {
-        Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+        Picker(selection: "eu-west-1") {
+          for name in ["eu-west-1", "us-east-1"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .warning("eu-west-1 is nearly at capacity")
       Field("Token") {
@@ -1815,7 +1898,11 @@ extension InputPage {
   private static func fieldRow() -> some View {
     VStack(spacing: .none) {
       Field("Auto-update") {
-        Picker(selection: "daily", options: ["never", "daily", "weekly"])
+        Picker(selection: "daily") {
+          for name in ["never", "daily", "weekly"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .hint("Looks each day, updates at boot")
       .fieldStyle(.row)
@@ -1851,7 +1938,9 @@ extension InputPage {
       .labelWidth(.characters(14))
       .fieldStyle(.grid)
       Field("Region") {
-        Picker(selection: "eu-west-1", options: ["eu-west-1"])
+        Picker(selection: "eu-west-1") {
+          Text("eu-west-1").tag("eu-west-1")
+        }
       }
       .labelWidth(.characters(14))
       .warning("Almost at its limit")
@@ -1912,11 +2001,19 @@ extension InputPage {
       }
       .error("Only 1 to 65535")
       Field("Region") {
-        Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+        Picker(selection: "eu-west-1") {
+          for name in ["eu-west-1", "us-east-1"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .warning("Near the limit")
       Field("Auto-update") {
-        Picker(selection: "Daily", options: ["Never", "Daily", "Weekly"])
+        Picker(selection: "Daily") {
+          for name in ["Never", "Daily", "Weekly"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .hint("Look nightly, apply on close")
       .fieldStyle(.row)

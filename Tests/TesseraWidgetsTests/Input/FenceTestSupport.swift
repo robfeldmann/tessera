@@ -5,7 +5,7 @@ import TesseraTerminalInput
 import TesseraTerminalSnapshotSupport
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The screen `app` shows in `rows` rows. Under them the app holds one row more, for a
 /// field that takes the focus from a drawn view that is not to have it: unless the view

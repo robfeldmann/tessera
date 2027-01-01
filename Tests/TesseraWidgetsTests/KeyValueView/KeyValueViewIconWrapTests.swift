@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The drawn rows of `content` at `columns`, trailing blanks trimmed.
 @MainActor
