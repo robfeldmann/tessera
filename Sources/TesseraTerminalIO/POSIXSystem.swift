@@ -31,6 +31,7 @@
     /// to this type's own stored properties instead of the global syscalls.
     package static let live = Self(
       close: posixClose,
+      duplicate: posixDuplicate,
       fcntlGet: posixFcntlGet,
       fcntlSet: posixFcntlSet,
       pipe: posixPipe,
@@ -40,6 +41,8 @@
     )
 
     package var close: @Sendable (CInt) -> CInt
+    /// Another descriptor of the same open file, which no child process inherits.
+    package var duplicate: @Sendable (CInt) -> CInt
     package var fcntlGet: @Sendable (CInt, CInt) -> CInt
     package var fcntlSet: @Sendable (CInt, CInt, CInt) -> CInt
     package var pipe: @Sendable (UnsafeMutablePointer<CInt>) -> CInt
@@ -49,6 +52,7 @@
 
     package init(
       close: @escaping @Sendable (CInt) -> CInt,
+      duplicate: @escaping @Sendable (CInt) -> CInt,
       fcntlGet: @escaping @Sendable (CInt, CInt) -> CInt,
       fcntlSet: @escaping @Sendable (CInt, CInt, CInt) -> CInt,
       pipe: @escaping @Sendable (UnsafeMutablePointer<CInt>) -> CInt,
@@ -57,6 +61,7 @@
       write: @escaping @Sendable (CInt, UnsafeRawPointer?, Int) -> Int
     ) {
       self.close = close
+      self.duplicate = duplicate
       self.fcntlGet = fcntlGet
       self.fcntlSet = fcntlSet
       self.pipe = pipe
@@ -68,6 +73,10 @@
 
   private func posixClose(_ descriptor: CInt) -> CInt {
     close(descriptor)
+  }
+
+  private func posixDuplicate(_ descriptor: CInt) -> CInt {
+    fcntl(descriptor, F_DUPFD_CLOEXEC, 0)
   }
 
   private func posixFcntlGet(_ descriptor: CInt, _ command: CInt) -> CInt {

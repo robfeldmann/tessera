@@ -2,10 +2,10 @@
   @testable import TesseraTerminalIO
 
   extension POSIXSystem {
-    static func pipeStub(
-      _ pipe: @escaping @Sendable (UnsafeMutablePointer<CInt>) -> CInt
+    static func duplicateStub(
+      _ duplicate: @escaping @Sendable (CInt) -> CInt
     ) -> Self {
-      stub(pipe: pipe)
+      stub(duplicate: duplicate)
     }
 
     static func pollStub(
@@ -29,6 +29,7 @@
     /// A syscall surface whose calls default to harmless no-ops for tests.
     static func stub(
       close: @escaping @Sendable (CInt) -> CInt = { _ in 0 },
+      duplicate: @escaping @Sendable (CInt) -> CInt = \.self,
       fcntlGet: @escaping @Sendable (CInt, CInt) -> CInt = { _, _ in -1 },
       fcntlSet: @escaping @Sendable (CInt, CInt, CInt) -> CInt = { _, _, _ in 0 },
       pipe: @escaping @Sendable (UnsafeMutablePointer<CInt>) -> CInt = { descriptors in
@@ -51,6 +52,7 @@
     ) -> Self {
       Self(
         close: close,
+        duplicate: duplicate,
         fcntlGet: fcntlGet,
         fcntlSet: fcntlSet,
         pipe: pipe,
