@@ -2,8 +2,17 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 
-/// Several figures side by side (`stats`), each with its name above and a remark below.
-@_spi(Kinds) public struct Stats: KindView {
+/// Headline figures side by side, each with its name above and a remark below.
+///
+/// ```swift
+/// Stats([
+///   StatsItem("Visitors", value: "412", sub: "since noon"),
+///   StatsItem("Missing keepers", value: "1", tone: .warning),
+/// ])
+/// ```
+///
+/// Tiles that do not fit one row wrap whole onto more, in columns that every row shares.
+public struct Stats: KindView {
   package static var role: String { "stats" }
 
   package static var cells: KindCells { .drawn }
@@ -15,7 +24,7 @@ import TesseraTerminalBuffer
   }
 
   /// The tiles, in order.
-  public var items: [StatsItem]
+  package var items: [StatsItem]
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -33,7 +42,7 @@ import TesseraTerminalBuffer
     }
   }
 
-  /// The tiles `items` in order.
+  /// The tiles `items`, in order.
   public init(_ items: [StatsItem]) {
     self.items = items
   }

@@ -1621,14 +1621,16 @@ struct `The page behind a modal card` {
   ) async throws {
     // The chips are on a row the selection is not on, whose reverse video brackets them all.
     let (_, behind) = try await openAndBehind(
-      SearchPanel(
+      SearchPanelControl(
         items: [
-          SearchPanelItem("bee", id: "bee"),
-          SearchPanelItem("ant", id: "ant")
+          SearchPanelRow("bee", id: "bee"),
+          SearchPanelRow("ant", id: "ant")
             .chips([SearchPanelChip("main").on(), SearchPanelChip("dev")]),
         ], selection: "bee"
       )
-      .tabs([SearchPanelTab("New", id: "new"), SearchPanelTab("Star", id: "star")])
+      .tabs([
+        SearchPanelTabRecord("New", id: "new"), SearchPanelTabRecord("Star", id: "star"),
+      ])
       .tab("star")
       .strip(
         SearchPanelStrip(
@@ -1769,8 +1771,11 @@ private final class SearchPanelPage: Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      SearchPanel(items: [SearchPanelItem("ant", id: "ant")], selection: "ant")
-        .tabs([SearchPanelTab("New", id: "new"), SearchPanelTab("Star", id: "star")])
+      SearchPanelControl(items: [SearchPanelRow("ant", id: "ant")], selection: "ant")
+        .tabs([
+          SearchPanelTabRecord("New", id: "new"),
+          SearchPanelTabRecord("Star", id: "star"),
+        ])
         .tab("star")
         .strip(
           SearchPanelStrip(

@@ -143,6 +143,6 @@ enum SettingsChoices {
     ("feature/usage-export", "last week"),
     ("chore/update-certificates", "last month"),
   ].map { name, age in
-    SearchPanelItem("\(name)", id: name).detail("\(age)")
+    SearchPanelItem(name, value: name).detail(age)
   }
 }

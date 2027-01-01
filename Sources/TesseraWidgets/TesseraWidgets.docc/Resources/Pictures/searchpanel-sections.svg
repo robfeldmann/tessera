@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="312" viewBox="-16 -16 672 312" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="672" height="312" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="30" y="120" width="580" height="20" fill="#b9cdd1"/>
+<rect x="30" y="120" width="5" height="20" fill="#005657"/>
+</g>
+<rect x="29" y="49" width="11" height="1" fill="#7e807f"/>
+<rect x="110" y="49" width="450" height="1" fill="#7e807f"/>
+<rect x="24" y="54" width="1" height="171" fill="#7e807f"/>
+<rect x="614" y="54" width="1" height="171" fill="#7e807f"/>
+<rect x="24" y="89" width="591" height="1" fill="#7e807f"/>
+<rect x="29" y="229" width="581" height="1" fill="#7e807f"/>
+<path d="M24.5 54A4.5 4.5 0 0 1 29 49.5" fill="none" stroke="#7e807f"/>
+<path d="M614.5 54A4.5 4.5 0 0 0 610 49.5" fill="none" stroke="#7e807f"/>
+<path d="M24.5 225A4.5 4.5 0 0 0 29 229.5" fill="none" stroke="#7e807f"/>
+<path d="M614.5 225A4.5 4.5 0 0 1 610 229.5" fill="none" stroke="#7e807f"/>
+<text x="50" y="55" textLength="50" fill="#312e29" font-weight="bold">Homes</text>
+<text x="570" y="55" textLength="30" fill="#646562">esc</text>
+<text x="40" y="75" textLength="60" fill="#646562">Search</text>
+<text x="110" y="75" textLength="90" fill="#646562">residents</text>
+<text x="590" y="75" fill="#646562">4</text>
+<text x="50" y="115" textLength="50" fill="#646562">Water</text>
+<text x="110" y="115" fill="#646562">2</text>
+<text x="50" y="135" textLength="50" fill="#312e29">Otter</text>
+<text x="50" y="155" textLength="40" fill="#312e29">Newt</text>
+<text x="50" y="175" textLength="30" fill="#646562">Air</text>
+<text x="90" y="175" fill="#646562">2</text>
+<text x="50" y="195" textLength="30" fill="#312e29">Owl</text>
+<text x="50" y="215" textLength="30" fill="#312e29">Bat</text>
+</svg>

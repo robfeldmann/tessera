@@ -53,6 +53,21 @@ struct PublicControlsTests {
   }
 
   @Test
+  func `every public form of the facts and figures compiles`() {
+    let facts = KeyValueView([
+      KeyValueItem("Species", "Red panda"),
+      KeyValueItem("Health", "Good", icon: .check, tone: .success),
+      KeyValueItem("Snack", TextSpan("apples", tokens: [.strong])),
+    ])
+    let figures = Stats([
+      StatsItem("Visitors", value: "412"),
+      StatsItem("Animals fed", value: "38", sub: "of 41", tone: .warning),
+    ])
+    _ = (facts, figures, KeyValueViewStyle.automatic)
+    _ = facts.keyValueViewStyle(.grid).keyValueViewStyle(.inline)
+  }
+
+  @Test
   func `the words of the controls are the program's to change`() {
     var wording = Wording()
     wording.legend.press = "appuyer"
@@ -170,6 +185,64 @@ struct PublicChoiceControlsTests {
 @MainActor
 struct PublicTextEntryTests {
   @Test
+  func `a command palette, a file finder and a recipe picker are written without SPI`() {
+    enum Command: Hashable { case open, reload, quit }
+    struct File: Hashable { var path: String }
+    var (command, file, query) = (Command.open, File?.none, "")
+    let palette = SearchPanel(items: [
+      SearchPanelItem("Open…", value: Command.open).icon(.file).badges([Chip("ctrl o")]),
+      SearchPanelItem("Reload", value: .reload).disabled(reason: "Nothing is open"),
+      SearchPanelItem("Quit", value: .quit).tone(.error).help("Leaves the app"),
+    ])
+    .placeholder("Type a command").noun("commands")
+    .onActivate { command = $0 }.onClose {}
+    let files = [File(path: "Package.swift"), File(path: "README.md")]
+    let finder = SearchPanel(
+      items: files.map { SearchPanelItem($0.path, value: $0) },
+      selection: Binding {
+        file
+      } set: {
+        file = $0
+      }
+    ) {
+      Text(file?.path ?? "")
+    }
+    .title("Files").icon(.file).size(.lg).preview(.side)
+    .query(
+      Binding {
+        query
+      } set: {
+        query = $0
+      }
+    ).matched(to: query)
+    .state(.failed).message("The disk is away").onEdit { _ in }.onSelect { _ in }
+    let recipes = SearchPanel(
+      items: [
+        SearchPanelItem("Soup", value: 1).detail("Starter").mark(SearchPanelMark("Soup"))
+          .chips([SearchPanelChip("vegan").on()]),
+        SearchPanelItem("Cake", value: 2).dot(.warning).disabled(),
+      ], selection: 1
+    )
+    .subtitle("Tonight").layout(.cards).current([1]).empty("No recipes")
+    .actions([
+      SearchPanelAction("Cook", role: .primary) { (id: Int) in _ = id }
+        .keyboardShortcut("enter"),
+      SearchPanelAction("Delete", role: .destructive) { (id: Int) in _ = id }
+        .keyboardShortcut("ctrl", "d"),
+      SearchPanelAction("New") {}.keyboardShortcut(["ctrl", "n"]).trailing().pressed(),
+      SearchPanelAction("Import") {}.disabled(reason: "Offline").disabled(false),
+    ])
+    var wording = Wording()
+    wording.searchPanel.actions = "Actions"
+    wording.searchPanel.clearSearch = "Effacer"
+    wording.searchPanel.count = { "\($0)" }
+    wording.searchPanel.matches = { "\($0) sur \($1)" }
+    wording.searchPanel.noMatches = { _, query in "Rien pour \(query)" }
+    wording.searchPanel.none = { _ in "Rien" }
+    _ = (palette, finder, recipes, wording, command)
+  }
+
+  @Test
   func `a sign-in form is written without SPI`() {
     var email = ""
     var password = ""
@@ -248,5 +321,19 @@ struct PublicTextEntryTests {
       .onChange { _ in }.onSubmit {}
     _ = editor.readOnly().disabled().disabled(reason: "Archived")
       .editorStyle(.automatic).editorStyle(.field).editorStyle(.well).characterLimit(500)
+  }
+
+  @Test
+  func `a reply is explored as JSON without SPI`() {
+    let reply = JSON(text: #"{"animal": "owl"}"#).expanded(depth: 2)
+    _ = reply.partial().partial(false)
+
+    var wording = Wording()
+    wording.json.mistake = { "\($0):\($1) \($2)" }
+    wording.json.commaMissing = "virgule manquante"
+    wording.lines.inText = { "(\($0) lignes)" }
+    wording.legend.openBranch = "ouvrir"
+    wording.legend.out = "sortir"
+    #expect(wording != Wording())
   }
 }

@@ -40,6 +40,13 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Badge``
 }
 
+### State facts and figures
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/KeyValueView``
+    - ``/TesseraWidgets/Stats``
+}
+
 ### Scroll and split
 
 @Links(visualStyle: detailedGrid) {
@@ -79,6 +86,13 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
 @Links(visualStyle: detailedGrid) {
     - ``/TesseraWidgets/List``
     - ``/TesseraWidgets/Item``
+    - ``/TesseraWidgets/SearchPanel``
+}
+
+### Explore data
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/JSON``
 }
 
 ### Move between places

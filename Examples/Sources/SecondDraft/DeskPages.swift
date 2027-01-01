@@ -90,7 +90,7 @@ extension SecondDraftApp {
   func dataPages(_ place: Place) -> some View {
     ForEach(dataPages, id: \.self) { student in
       self.focused(
-        JSON(text: Content.harbours, open: 1)
+        JSON(text: Content.harbours).expanded(depth: 1)
           .frame(height: self.pageRows)
           .hidden(place.page != .data || place.student != student),
         .data(student))

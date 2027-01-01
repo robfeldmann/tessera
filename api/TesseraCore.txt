@@ -264,12 +264,15 @@ Wording  var card: Wording.Card { get set }
 Wording  var carousel: Wording.Carousel { get set }
 Wording  var empty: Wording.Empty { get set }
 Wording  var input: Wording.Input { get set }
+Wording  var json: Wording.JSON { get set }
 Wording  var keys: Wording.Keys { get set }
 Wording  var legend: Wording.Legend { get set }
+Wording  var lines: Wording.Lines { get set }
 Wording  var oneTimeCodeField: Wording.OneTimeCodeField { get set }
 Wording  var pagination: Wording.Pagination { get set }
 Wording  var picker: Wording.Picker { get set }
 Wording  var scroll: Wording.Scroll { get set }
+Wording  var searchPanel: Wording.SearchPanel { get set }
 Wording  var splitView: Wording.SplitView { get set }
 Wording  var tabBar: Wording.TabBar { get set }
 Wording  var toggle: Wording.Toggle { get set }
@@ -306,6 +309,21 @@ Wording.Input  var hide: String
 Wording.Input  var increaseMark: String
 Wording.Input  var revealMark: String
 Wording.Input  var show: String
+Wording.JSON  : Equatable
+Wording.JSON  : Sendable
+Wording.JSON  struct JSON
+Wording.JSON  var bracketMismatch: String
+Wording.JSON  var colonMissing: String
+Wording.JSON  var commaExtra: String
+Wording.JSON  var commaMissing: String
+Wording.JSON  var mistake: @Sendable (Int, Int, String) -> String { get set }
+Wording.JSON  var notAValue: String
+Wording.JSON  var quoteMissing: String
+Wording.JSON  var textAfterEnd: String
+Wording.JSON  var tooDeep: String
+Wording.JSON  var unclosed: String
+Wording.JSON  var unexpected: String
+Wording.JSON  var valueMissing: String
 Wording.Keys  : Equatable
 Wording.Keys  : Sendable
 Wording.Keys  struct Keys
@@ -336,9 +354,11 @@ Wording.Legend  var cancel: String
 Wording.Legend  var choose: String
 Wording.Legend  var clear: String
 Wording.Legend  var close: String
+Wording.Legend  var closeBranch: String
 Wording.Legend  var decrease: String
 Wording.Legend  var higher: String
 Wording.Legend  var increase: String
+Wording.Legend  var keep: String
 Wording.Legend  var lower: String
 Wording.Legend  var moreItems: String
 Wording.Legend  var moreTabs: String
@@ -346,19 +366,29 @@ Wording.Legend  var move: String
 Wording.Legend  var moveDivider: String
 Wording.Legend  var newLine: String
 Wording.Legend  var next: String
+Wording.Legend  var nextPart: String
 Wording.Legend  var open: String
+Wording.Legend  var openBranch: String
 Wording.Legend  var openOrSearch: String
 Wording.Legend  var otherThumb: String
+Wording.Legend  var out: String
 Wording.Legend  var page: String
 Wording.Legend  var press: String
 Wording.Legend  var previous: String
 Wording.Legend  var resetDivider: String
+Wording.Legend  var scopes: String
 Wording.Legend  var scroll: String
 Wording.Legend  var showOrHide: String
 Wording.Legend  var submit: String
+Wording.Legend  var switchScope: String
 Wording.Legend  var switchSection: String
+Wording.Legend  var switchTab: String
 Wording.Legend  var switchView: String
 Wording.Legend  var toggle: String
+Wording.Lines  : Equatable
+Wording.Lines  : Sendable
+Wording.Lines  struct Lines
+Wording.Lines  var inText: @Sendable (Int) -> String { get set }
 Wording.OneTimeCodeField  : Equatable
 Wording.OneTimeCodeField  : Sendable
 Wording.OneTimeCodeField  struct OneTimeCodeField
@@ -392,6 +422,19 @@ Wording.Scroll  var more: String
 Wording.Scroll  var moreBelow: @Sendable (Int, String?) -> String { get set }
 Wording.Scroll  var newBelow: @Sendable (Int, String?) -> String { get set }
 Wording.Scroll  var pageDown: @Sendable (Int, String?) -> String { get set }
+Wording.SearchPanel  : Equatable
+Wording.SearchPanel  : Sendable
+Wording.SearchPanel  struct SearchPanel
+Wording.SearchPanel  var actions: String
+Wording.SearchPanel  var clearSearch: String
+Wording.SearchPanel  var count: @Sendable (Int) -> String { get set }
+Wording.SearchPanel  var keep: String
+Wording.SearchPanel  var matches: @Sendable (Int, Int) -> String { get set }
+Wording.SearchPanel  var moreTabs: String
+Wording.SearchPanel  var noMatches: @Sendable (String?, String) -> String { get set }
+Wording.SearchPanel  var none: @Sendable (String?) -> String { get set }
+Wording.SearchPanel  var scopes: String
+Wording.SearchPanel  var tabs: String
 Wording.SplitView  : Equatable
 Wording.SplitView  : Sendable
 Wording.SplitView  struct SplitView

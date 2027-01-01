@@ -37,7 +37,7 @@ struct LetterView: Sendable, CustomTestStringConvertible {
       ])
     },
     Self("json", leading: [[], [.down], [.right], [.end]]) { _ in
-      JSON(text: #"{"a":{"b":1},"c":[1,2],"d":3}"#, open: 1)
+      JSON(text: #"{"a":{"b":1},"c":[1,2],"d":3}"#).expanded(depth: 1)
     },
     Self("stacktrace", leading: [[], [.down], [.end]]) { heard in
       Stacktrace(

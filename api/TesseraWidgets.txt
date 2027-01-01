@@ -113,6 +113,21 @@ CarouselStyle  static let automatic: CarouselStyle
 CarouselStyle  static let peek: CarouselStyle
 CarouselStyle  static let strip: CarouselStyle
 CarouselStyle  struct CarouselStyle
+Chip  : Equatable
+Chip  : Hashable
+Chip  : Sendable
+Chip  init(_ text: String, tone: Tone? = nil, help: String? = nil)
+Chip  struct Chip
+Chip  var help: String?
+Chip  var text: String
+Chip  var tone: Tone?
+ColumnBuilder  @resultBuilder enum ColumnBuilder<Column>
+ColumnBuilder  static func buildArray(_ columns: [[Column]]) -> [Column]
+ColumnBuilder  static func buildBlock(_ columns: [Column]...) -> [Column]
+ColumnBuilder  static func buildEither(first columns: [Column]) -> [Column]
+ColumnBuilder  static func buildEither(second columns: [Column]) -> [Column]
+ColumnBuilder  static func buildExpression(_ column: Column) -> [Column]
+ColumnBuilder  static func buildOptional(_ columns: [Column]?) -> [Column]
 ConditionalView  : ButtonContent where FalseContent: ButtonContent, TrueContent: ButtonContent
 ConditionalView  : View where FalseContent: ButtonContent, TrueContent: ButtonContent
 ControlSize  : CaseIterable
@@ -438,6 +453,12 @@ Item  func value(_ value: (any SpansConvertible)?) -> Item
 Item  init(_ label: some SpansConvertible)
 Item  struct Item
 Item  var body: some View { get }
+JSON  : View
+JSON  func expanded(depth: Int) -> JSON
+JSON  func partial(_ partial: Bool = true) -> JSON
+JSON  init(text: String)
+JSON  struct JSON
+JSON  var body: some View { get }
 Justification  : CaseIterable
 Justification  : Equatable
 Justification  : Hashable
@@ -465,6 +486,21 @@ KeyLegendStyle  : Sendable
 KeyLegendStyle  static let automatic: KeyLegendStyle
 KeyLegendStyle  static let keycaps: KeyLegendStyle
 KeyLegendStyle  struct KeyLegendStyle
+KeyValueItem  : Equatable
+KeyValueItem  : Sendable
+KeyValueItem  init(_ key: some SpansConvertible, _ value: some SpansConvertible, icon: IconName? = nil, tone: Tone? = nil)
+KeyValueItem  struct KeyValueItem
+KeyValueView  : View
+KeyValueView  init(_ items: [KeyValueItem])
+KeyValueView  struct KeyValueView
+KeyValueView  var body: some View { get }
+KeyValueViewStyle  : Equatable
+KeyValueViewStyle  : Hashable
+KeyValueViewStyle  : Sendable
+KeyValueViewStyle  static let automatic: KeyValueViewStyle
+KeyValueViewStyle  static let grid: KeyValueViewStyle
+KeyValueViewStyle  static let inline: KeyValueViewStyle
+KeyValueViewStyle  struct KeyValueViewStyle
 List  : View
 List  func empty(_ text: some SpansConvertible) -> List<Value, Content>
 List  func max(lines: Int) -> List<Value, Content>
@@ -704,6 +740,131 @@ ScrollViewStyle  static let automatic: ScrollViewStyle
 ScrollViewStyle  static let bar: ScrollViewStyle
 ScrollViewStyle  static let fade: ScrollViewStyle
 ScrollViewStyle  struct ScrollViewStyle
+SearchPanel  : View
+SearchPanel  func actions(_ actions: [SearchPanelAction<Value>]) -> SearchPanel<Value, Preview>
+SearchPanel  func columns(@ColumnBuilder<SearchPanelColumn> _ columns: () -> [SearchPanelColumn]) -> SearchPanel<Value, Preview>
+SearchPanel  func current(_ values: [Value]) -> SearchPanel<Value, Preview>
+SearchPanel  func empty(_ text: some SpansConvertible) -> SearchPanel<Value, Preview>
+SearchPanel  func expanded(_ values: Binding<Set<Value>>) -> SearchPanel<Value, Preview>
+SearchPanel  func icon(_ icon: IconName) -> SearchPanel<Value, Preview>
+SearchPanel  func layout(_ layout: SearchPanelLayout) -> SearchPanel<Value, Preview>
+SearchPanel  func matched(to query: String) -> SearchPanel<Value, Preview>
+SearchPanel  func message(_ message: some SpansConvertible) -> SearchPanel<Value, Preview>
+SearchPanel  func noun(_ noun: String) -> SearchPanel<Value, Preview>
+SearchPanel  func onActivate(_ perform: @escaping (Value) -> Void) -> SearchPanel<Value, Preview>
+SearchPanel  func onClose(_ perform: @escaping () -> Void) -> SearchPanel<Value, Preview>
+SearchPanel  func onEdit(_ perform: @escaping (String) -> Void) -> SearchPanel<Value, Preview>
+SearchPanel  func onSelect(_ perform: @escaping (Value) -> Void) -> SearchPanel<Value, Preview>
+SearchPanel  func placeholder(_ text: String) -> SearchPanel<Value, Preview>
+SearchPanel  func preview(_ preview: SearchPanelPreview) -> SearchPanel<Value, Preview>
+SearchPanel  func query(_ query: Binding<String>) -> SearchPanel<Value, Preview>
+SearchPanel  func scopes<Scope>(selection: Binding<Scope>, items: [SearchPanelScope<Scope>]) -> SearchPanel<Value, Preview> where Scope : Hashable
+SearchPanel  func size(_ size: SearchPanelSize) -> SearchPanel<Value, Preview>
+SearchPanel  func state(_ state: SearchPanelState) -> SearchPanel<Value, Preview>
+SearchPanel  func subtitle(_ subtitle: some SpansConvertible) -> SearchPanel<Value, Preview>
+SearchPanel  func tabs<Tab>(selection: Binding<Tab>, items: [SearchPanelTab<Tab>]) -> SearchPanel<Value, Preview> where Tab : Hashable
+SearchPanel  func title(_ title: some SpansConvertible) -> SearchPanel<Value, Preview>
+SearchPanel  init(items: [SearchPanelItem<Value>]) where Preview == EmptyView, Value: Hashable
+SearchPanel  init(items: [SearchPanelItem<Value>], @ViewBuilder preview: () -> Preview)
+SearchPanel  init(items: [SearchPanelItem<Value>], selection: Binding<Value>) where Preview == EmptyView, Value: Hashable
+SearchPanel  init(items: [SearchPanelItem<Value>], selection: Binding<Value>, @ViewBuilder preview: () -> Preview)
+SearchPanel  init(items: [SearchPanelItem<Value>], selection: Binding<Value?>) where Preview == EmptyView, Value: Hashable
+SearchPanel  init(items: [SearchPanelItem<Value>], selection: Binding<Value?>, @ViewBuilder preview: () -> Preview)
+SearchPanel  init(items: [SearchPanelItem<Value>], selection: Value?) where Preview == EmptyView, Value: Hashable
+SearchPanel  init(items: [SearchPanelItem<Value>], selection: Value?, @ViewBuilder preview: () -> Preview)
+SearchPanel  struct SearchPanel<Value, Preview> where Value : Hashable, Preview : View
+SearchPanel  var body: some View { get }
+SearchPanelAction  func disabled(_ disabled: Bool = true) -> SearchPanelAction<Value>
+SearchPanelAction  func disabled(reason: String) -> SearchPanelAction<Value>
+SearchPanelAction  func keyboardShortcut(_ first: String, _ more: String...) -> SearchPanelAction<Value>
+SearchPanelAction  func keyboardShortcut(_ keys: [String]) -> SearchPanelAction<Value>
+SearchPanelAction  func pressed(_ pressed: Bool = true) -> SearchPanelAction<Value>
+SearchPanelAction  func trailing(_ trailing: Bool = true) -> SearchPanelAction<Value>
+SearchPanelAction  init(_ label: String, role: ButtonRole? = nil, action: @escaping () -> Void)
+SearchPanelAction  init(_ label: String, role: ButtonRole? = nil, confirm: ((Value) -> String)? = nil, action: @escaping (Value) -> Void)
+SearchPanelAction  struct SearchPanelAction<Value> where Value : Hashable
+SearchPanelChip  : Equatable
+SearchPanelChip  : Hashable
+SearchPanelChip  : Sendable
+SearchPanelChip  func on(_ on: Bool = true) -> SearchPanelChip
+SearchPanelChip  init(_ text: String)
+SearchPanelChip  struct SearchPanelChip
+SearchPanelChip  var isOn: Bool
+SearchPanelChip  var text: String
+SearchPanelColumn  : Equatable
+SearchPanelColumn  : Hashable
+SearchPanelColumn  : Sendable
+SearchPanelColumn  func priority(_ priority: Int) -> SearchPanelColumn
+SearchPanelColumn  func trailing(_ trailing: Bool = true) -> SearchPanelColumn
+SearchPanelColumn  init(_ head: String)
+SearchPanelColumn  struct SearchPanelColumn
+SearchPanelItem  : Equatable
+SearchPanelItem  : Sendable where Value: Copyable, Value: Escapable, Value: Hashable, Value: Sendable
+SearchPanelItem  func badges(_ badges: [Chip]) -> SearchPanelItem<Value>
+SearchPanelItem  func children(_ children: [SearchPanelItem<Value>]) -> SearchPanelItem<Value>
+SearchPanelItem  func chips(_ chips: [SearchPanelChip]) -> SearchPanelItem<Value>
+SearchPanelItem  func detail(_ detail: some SpansConvertible) -> SearchPanelItem<Value>
+SearchPanelItem  func disabled(_ disabled: Bool = true) -> SearchPanelItem<Value>
+SearchPanelItem  func disabled(reason: String) -> SearchPanelItem<Value>
+SearchPanelItem  func dot(_ tone: Tone) -> SearchPanelItem<Value>
+SearchPanelItem  func facts(_ facts: any SpansConvertible...) -> SearchPanelItem<Value>
+SearchPanelItem  func help(_ text: String) -> SearchPanelItem<Value>
+SearchPanelItem  func icon(_ icon: IconName) -> SearchPanelItem<Value>
+SearchPanelItem  func mark(_ mark: SearchPanelMark) -> SearchPanelItem<Value>
+SearchPanelItem  func section(_ title: String) -> SearchPanelItem<Value>
+SearchPanelItem  func tone(_ tone: Tone) -> SearchPanelItem<Value>
+SearchPanelItem  init(_ label: some SpansConvertible, value: Value)
+SearchPanelItem  struct SearchPanelItem<Value> where Value : Hashable
+SearchPanelLayout  : CaseIterable
+SearchPanelLayout  : Equatable
+SearchPanelLayout  : Hashable
+SearchPanelLayout  : Sendable
+SearchPanelLayout  case cards
+SearchPanelLayout  case rows
+SearchPanelLayout  enum SearchPanelLayout
+SearchPanelMark  : Equatable
+SearchPanelMark  : Hashable
+SearchPanelMark  : Sendable
+SearchPanelMark  init(_ text: String, icon: IconName? = nil)
+SearchPanelMark  struct SearchPanelMark
+SearchPanelMark  var icon: IconName?
+SearchPanelMark  var text: String
+SearchPanelPreview  : CaseIterable
+SearchPanelPreview  : Equatable
+SearchPanelPreview  : Hashable
+SearchPanelPreview  : Sendable
+SearchPanelPreview  case below
+SearchPanelPreview  case none
+SearchPanelPreview  case side
+SearchPanelPreview  enum SearchPanelPreview
+SearchPanelScope  : Sendable where Scope: Copyable, Scope: Escapable, Scope: Hashable, Scope: Sendable
+SearchPanelScope  func count(_ count: Int) -> SearchPanelScope<Scope>
+SearchPanelScope  func disabled(_ disabled: Bool = true) -> SearchPanelScope<Scope>
+SearchPanelScope  func disabled(reason: String) -> SearchPanelScope<Scope>
+SearchPanelScope  func icon(_ icon: IconName) -> SearchPanelScope<Scope>
+SearchPanelScope  func section(_ title: String) -> SearchPanelScope<Scope>
+SearchPanelScope  init(_ label: some SpansConvertible, value: Scope)
+SearchPanelScope  struct SearchPanelScope<Scope> where Scope : Hashable
+SearchPanelSize  : CaseIterable
+SearchPanelSize  : Equatable
+SearchPanelSize  : Hashable
+SearchPanelSize  : Sendable
+SearchPanelSize  case lg
+SearchPanelSize  case md
+SearchPanelSize  case screen
+SearchPanelSize  enum SearchPanelSize
+SearchPanelState  : CaseIterable
+SearchPanelState  : Equatable
+SearchPanelState  : Hashable
+SearchPanelState  : Sendable
+SearchPanelState  case failed
+SearchPanelState  case loading
+SearchPanelState  case ready
+SearchPanelState  enum SearchPanelState
+SearchPanelTab  : Sendable where Tab: Copyable, Tab: Escapable, Tab: Hashable, Tab: Sendable
+SearchPanelTab  func count(_ count: Int) -> SearchPanelTab<Tab>
+SearchPanelTab  init(_ label: some SpansConvertible, value: Tab)
+SearchPanelTab  struct SearchPanelTab<Tab> where Tab : Hashable
 Section  : View
 Section  func collapsed(_ collapsed: Bool = true) -> Section<Content, Head>
 Section  func collapsible(_ collapsible: Bool = true) -> Section<Content, Head>
@@ -841,6 +1002,14 @@ SplitViewStyle  static let gutter: SplitViewStyle
 SplitViewStyle  static let hairline: SplitViewStyle
 SplitViewStyle  static let tiles: SplitViewStyle
 SplitViewStyle  struct SplitViewStyle
+Stats  : View
+Stats  init(_ items: [StatsItem])
+Stats  struct Stats
+Stats  var body: some View { get }
+StatsItem  : Equatable
+StatsItem  : Sendable
+StatsItem  init(_ label: some SpansConvertible, value: some SpansConvertible, sub: (any SpansConvertible)? = nil, tone: Tone? = nil)
+StatsItem  struct StatsItem
 String  : SpansConvertible
 String  var spans: Spans { get }
 Substring  : SpansConvertible
@@ -991,6 +1160,7 @@ View  func hidden(_ hidden: Bool = true) -> some View
 View  func inputStyle(_ style: InputStyle) -> some View
 View  func keyBinding(_ first: String, _ more: String..., label: String, priority: KeyLegendPriority = .standard, when scope: KeyBindingScope = .always, isEnabled: Bool = true, action: @escaping () -> Void) -> some View
 View  func keyLegendStyle(_ style: KeyLegendStyle) -> some View
+View  func keyValueViewStyle(_ style: KeyValueViewStyle) -> some View
 View  func link(_ link: String) -> some View
 View  func mark(_ mark: Mark?) -> some View
 View  func menuBarStyle(_ style: MenuBarStyle) -> some View

@@ -14,12 +14,14 @@ private let log = (1...30).map { "line \($0)" }
 @MainActor
 @Suite
 struct `KeyValueView cut by height` {
-  @Test(arguments: [KVLayout.grid, .inline], [1, 2])
+  @Test(arguments: [KeyValueViewStyle.grid, .inline], [1, 2])
   func `a pair cut by height ends in a mark on its own line`(
-    layout: KVLayout, rows: Int
+    style: KeyValueViewStyle, rows: Int
   ) {
-    let view = KeyValueView(
-      [KeyValueItem("Home", story), KeyValueItem("Naps", "3")], layout: layout)
+    let view = KeyValueView([
+      KeyValueItem("Home", story), KeyValueItem("Naps", "3"),
+    ])
+    .keyValueViewStyle(style)
 
     let lines = drawnText(view, columns: 30, rows: rows)
       .split(separator: "\n", omittingEmptySubsequences: false)
@@ -31,10 +33,10 @@ struct `KeyValueView cut by height` {
     }
   }
 
-  @Test(arguments: [KVLayout.grid, .inline])
-  func `a list short of rows in a stack marks its cut`(layout: KVLayout) {
+  @Test(arguments: [KeyValueViewStyle.grid, .inline])
+  func `a list short of rows in a stack marks its cut`(style: KeyValueViewStyle) {
     let view = VStack(alignment: .leading) {
-      KeyValueView([KeyValueItem("Home", story)], layout: layout)
+      KeyValueView([KeyValueItem("Home", story)]).keyValueViewStyle(style)
       Text("after")
     }
 
@@ -43,12 +45,12 @@ struct `KeyValueView cut by height` {
     #expect(text.contains("…"), "\(text)")
   }
 
-  @Test(arguments: [KVLayout.grid, .inline], [10, 12])
+  @Test(arguments: [KeyValueViewStyle.grid, .inline], [10, 12])
   func `a list above a scrolling view keeps every pair`(
-    layout: KVLayout, rows: Int
+    style: KeyValueViewStyle, rows: Int
   ) {
     let view = VStack(alignment: .leading) {
-      KeyValueView(pairs, layout: layout)
+      KeyValueView(pairs).keyValueViewStyle(style)
       ScrollView {
         VStack(alignment: .leading) {
           ForEach(log, id: \.self) { Text($0) }
@@ -63,12 +65,12 @@ struct `KeyValueView cut by height` {
     }
   }
 
-  @Test(arguments: [KVLayout.grid, .inline], [10, 12])
+  @Test(arguments: [KeyValueViewStyle.grid, .inline], [10, 12])
   func `a list beside a card with a long list keeps every pair`(
-    layout: KVLayout, rows: Int
+    style: KeyValueViewStyle, rows: Int
   ) {
     let view = VStack(alignment: .leading) {
-      KeyValueView(pairs, layout: layout)
+      KeyValueView(pairs).keyValueViewStyle(style)
       Card("Log") {
         VStack(alignment: .leading) {
           ForEach(log, id: \.self) { Text($0) }

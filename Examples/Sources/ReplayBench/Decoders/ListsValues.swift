@@ -194,7 +194,7 @@ extension TabBarItem: WireDecodable where Value == String {
   }
 }
 
-extension SearchPanelAction: WireDecodable {
+extension SearchPanelButton: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.optional("label"), id: try f.required("id"))
@@ -209,7 +209,7 @@ extension SearchPanelAction: WireDecodable {
   }
 }
 
-extension SearchPanelColumn: WireDecodable {
+extension SearchPanelColumnRecord: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(id: try f.required("id"))
@@ -270,7 +270,7 @@ extension SearchPanelChip: WireDecodable {
   }
 }
 
-extension SearchPanelItem: WireDecodable {
+extension SearchPanelRow: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -310,7 +310,7 @@ extension SearchPanelOrder: WireDecodable {
   }
 }
 
-extension SearchPanelScope: WireDecodable {
+extension SearchPanelScopeRecord: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -346,7 +346,7 @@ extension SearchPanelStrip: WireDecodable {
   }
 }
 
-extension SearchPanelTab: WireDecodable {
+extension SearchPanelTabRecord: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(

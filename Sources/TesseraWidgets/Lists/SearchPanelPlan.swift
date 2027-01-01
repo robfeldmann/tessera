@@ -4,7 +4,7 @@ import TesseraTerminalCore
 
 // MARK: - Face
 
-/// All a ``SearchPanel``'s sheet draws, whatever its size: a value the sheet makes from what the
+/// All a ``SearchPanelControl``'s sheet draws, whatever its size: a value the sheet makes from what the
 /// program says and from its own state.
 struct SearchPanelFace: Equatable {
   var wording = Wording()
@@ -19,6 +19,25 @@ struct SearchPanelFace: Equatable {
   var offersClear = false
   var query: QueryLine?
   var focus = SearchPanelFocus.list
+  /// Whether a key can move the selection, and whether Enter chooses a row. The keys of a
+  /// sheet that cannot are taken all the same, and no key legend lists them.
+  var canMove = true
+  var canChoose = true
+  /// Whether a click on the mark of a folder opens or closes it; else it is one on its row.
+  var canFold = true
+  /// Whether the keys go into the row they are on, and out of it.
+  var canGoIn = true
+  var canGoOut = true
+  /// Whether there is another scope and another tab to choose.
+  var canSwitchScope = true
+  var canSwitchTab = true
+  /// Whether the yes of the question destroys something.
+  var isConfirmDanger = true
+  /// Whether an action of the panel's program asks it, not a host.
+  var isAskedByAction = false
+  /// The button of the question that Enter presses, marked with a cursor; `nil` where Enter
+  /// says yes.
+  var answer: SearchPanelAnswer?
   var listing = SearchPanelListing.empty
   /// The row drawn as selected.
   var selected: String?
@@ -33,15 +52,15 @@ struct SearchPanelFace: Equatable {
   /// The question that stands in the row ``questioned``.
   var confirm: SearchPanelConfirm?
   var questioned: String?
-  var actions: [SearchPanelAction] = []
+  var actions: [SearchPanelButton] = []
   var preview: SearchPanelPreview?
   /// Whether the preview holds more than it shows, so that keys can scroll it.
   var previewScrolls = false
-  var scopes: [SearchPanelScope] = []
+  var scopes: [SearchPanelScopeRecord] = []
   /// The scope chosen.
   var scope: String?
   var scopeScroll = ListScroll()
-  var tabs: [SearchPanelTab] = []
+  var tabs: [SearchPanelTabRecord] = []
   /// The tab chosen.
   var tab: String?
   var strip: SearchPanelStrip?
@@ -305,7 +324,7 @@ extension SearchPanelPlan {
       ? lineRows.lowerBound + line - linesInSight.lowerBound : nil
   }
 
-  private static func button(for action: SearchPanelAction) -> Button {
+  private static func button(for action: SearchPanelButton) -> Button {
     let isDisabled = action.disabled != nil
     let role: ButtonRole? =
       action.isPrimary ? .primary : action.isDanger && !isDisabled ? .destructive : nil
@@ -455,7 +474,8 @@ extension SearchPanelPlan {
       ),
       (
         .confirm(isOK: true),
-        Button(action, role: .destructive).keyboardShortcut("enter"), true
+        Button(action, role: face.isConfirmDanger ? .destructive : .primary)
+          .keyboardShortcut(face.answer == nil ? ["enter"] : []), true
       ),
     ]
     let textEnd = list.columns.lowerBound + 2 + cellWidth(of: confirm.text) + 1
@@ -481,7 +501,7 @@ extension SearchPanelPlan {
   }
 }
 
-extension SearchPanelAction {
+extension SearchPanelButton {
   /// Whether its key is Escape, so that it closes the sheet.
   var closes: Bool {
     KeyPattern(chord: keys) == KeyPattern(.escape)
@@ -554,7 +574,7 @@ extension SearchPanelPlan {
       return nil
     }
     let start = labelStart(at: place)
-    if !face.listing.hasOwnMatches, face.listing.isOpen(at: place) != nil,
+    if face.canFold, face.listing.isOpen(at: place) != nil,
       (start - 2..<start).contains(column)
     {
       return .folder(place)

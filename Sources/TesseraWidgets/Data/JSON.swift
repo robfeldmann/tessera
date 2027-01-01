@@ -3,8 +3,13 @@ import Synchronization
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// A JSON value to explore (`json`): objects and arrays are branches a reader can open and
+/// A JSON text to explore (`json`): objects and arrays are branches a reader can open and
 /// close, as in a web inspector.
+///
+/// ```swift
+/// JSON(text: reply)
+///   .expanded(depth: 2)
+/// ```
 ///
 /// Each value has a row: its key, then the value, which stands whole where the row holds all
 /// of it. A longer one has a chevron, shows its start, and unfolds: an object or a list into
@@ -12,13 +17,16 @@ import TesseraTerminalInput
 /// `->` unfolds or goes to the first entry, `<-` folds or goes to the value that holds this
 /// one, and `Enter` and `Space` fold or unfold. A click on a chevron or a double click on a
 /// row folds, and a turn of the wheel scrolls three rows and leaves the cursor where it is.
-/// `JSON` keeps its folds, cursor and scroll itself and sends nothing to the program.
+/// The view keeps its folds, cursor and scroll itself and sends nothing to the program.
+///
+/// JSON values have no identity, so the cursor and the folds belong to places: when the text
+/// changes, they stay with the key or the position in a list where they were.
 ///
 /// The view is as wide as it is offered and as tall as its rows unless it is offered less
 /// height, where it scrolls to keep the cursor in view, beside a scroll mark.
 ///
 /// A text that is not JSON has no tree. The view says where the first mistake is and what it
-/// is, then shows the text as ``Code`` does, numbered, with that line marked. Where the view
+/// is, then shows the text with its lines numbered and that one marked. Where the view
 /// has less height than the lines, the marked one is in view; in a view that gives it all of
 /// its height, such as a ``ScrollView``, the text starts at its top. A line too long to be
 /// shown whole is cut to the stretch around the mistake. A text of nothing but blanks draws
@@ -26,10 +34,10 @@ import TesseraTerminalInput
 ///
 /// A program that shows a text while it arrives, such as a reply from a model, says with
 /// ``partial(_:)`` that more is coming. A partial text that parses draws as its tree; one that
-/// does not is shown as ``Code`` shows it, with no word of a mistake. When the program says
+/// does not is shown as its numbered lines, with no word of a mistake. When the program says
 /// it is complete and it still does not parse, the mistake is named, under the text where
 /// the text was shown arriving, so that no line of it moves for the words.
-@_spi(Kinds) public struct JSON: InteractiveKind, SizeAwareView, StyledView {
+public struct JSON: InteractiveKind, SizeAwareView, StyledView {
   /// What the tree was made from, and what was made of it. Each is made when it is first
   /// read and then kept, and every copy of the view reads what was kept. A node keeps the
   /// one of a text while the program gives a text of the same bytes, so a body that runs
@@ -43,6 +51,7 @@ import TesseraTerminalInput
     private struct Made {
       var tree: Result<JSONTree, JSONTree.Failure>?
       var value: JSONValue?
+      var measures = JSONMeasures()
     }
 
     fileprivate let origin: Origin
@@ -99,6 +108,30 @@ import TesseraTerminalInput
     package static func == (lhs: Source, rhs: Source) -> Bool {
       lhs === rhs
     }
+
+    /// The size a view of this tree measured with these folds and words, else what `make`
+    /// reads from every row, which is then kept.
+    func measured(
+      _ measure: JSONMeasures.Measure, unfolded: Set<Int>, lines: Wording.Lines,
+      _ make: () -> Int
+    ) -> Int {
+      let kept = made.withLock { made -> Int? in
+        guard
+          made.measures.unfolded == unfolded,
+          made.measures.lines.map(lines.countsTextLines(as:)) == true
+        else {
+          made.measures = JSONMeasures(unfolded: unfolded, lines: lines)
+          return nil
+        }
+        return made.measures.sizes[measure]
+      }
+      if let kept {
+        return kept
+      }
+      let size = make()
+      made.withLock { $0.measures.sizes[measure] = size }
+      return size
+    }
   }
 
   /// Told of each parse of a text, for a test that counts them.
@@ -132,7 +165,7 @@ import TesseraTerminalInput
   /// The value the tree shows. A tree of a text reads it: a key an object has twice keeps
   /// its last value, a number is a whole one where it fits, and a text that is not JSON is
   /// the value of a string.
-  public var value: JSONValue {
+  package var value: JSONValue {
     get { read.value }
     set {
       source = Source(.value(newValue))
@@ -147,10 +180,10 @@ import TesseraTerminalInput
   }
 
   /// The depth down to which objects and arrays are already open when the tree appears.
-  public var open: Int?
+  package var open: Int?
 
   /// Whether more of the text is coming. See ``partial(_:)``.
-  public var isPartial = false
+  package var isPartial = false
 
   /// The state keeps the rows as the last layout placed them, so it is brought up to date
   /// when their size changes.
@@ -249,23 +282,30 @@ import TesseraTerminalInput
     }
   }
 
-  /// A tree of `value` with the first `open` levels of containers expanded.
-  public init(_ value: JSONValue, open: Int? = nil) {
+  /// A tree of `value`, its objects and arrays folded.
+  @_spi(Kinds) public init(_ value: JSONValue) {
     source = Source(.value(value))
-    self.open = open
   }
 
-  /// A tree of the JSON `text`, such as a server's reply or a file, with the first `open`
-  /// levels of containers expanded. Its keys stand in the order they are written and its
-  /// numbers as they are spelled. A byte order mark at its start is skipped.
-  public init(text: String, open: Int? = nil) {
+  /// A tree of the JSON `text`, such as a server's reply or a file. Its keys stand in the
+  /// order they are written and its numbers as they are spelled. A byte order mark at its
+  /// start is skipped.
+  public init(text: String) {
     source = Source(.text(text))
-    self.open = open
+  }
+
+  /// This view with the first `depth` levels of objects and arrays unfolded: 1 unfolds
+  /// those among the entries of the value at the top, 2 those inside them as well. Without
+  /// it, all are folded, and the entries of the top value show either way.
+  ///
+  /// The folds are the reader's from then on. A different `depth` starts them over.
+  public func expanded(depth: Int) -> Self {
+    setting(\.open, depth)
   }
 
   /// This view told that more of its text is coming when `partial` is true: a text that
   /// does not parse yet is shown with no word of a mistake. It is said of the text of
-  /// ``init(text:open:)``; a tree of a value is whole, and draws the same either way.
+  /// ``init(text:)``.
   public func partial(_ partial: Bool = true) -> Self {
     setting(\.isPartial, partial)
   }
@@ -292,8 +332,12 @@ import TesseraTerminalInput
       state.isSeenArriving = false
       state.source = source
     }
-    // Before the first layout there is no width to lay the rows out in.
-    if laidOut != nil {
+    // Before the first layout there is no width to lay the rows out in. Rows that return
+    // after a text with none wait for the next one too: the size is that text's, and
+    // scrolling to the cursor in it would move them.
+    let returns =
+      state.rows.failure != nil && (try? (state.source ?? source).tree.get()) != nil
+    if laidOut != nil, !returns {
       state.rows = laid(state)
     }
   }
@@ -423,8 +467,9 @@ import TesseraTerminalInput
   }
 
   private func drawing(_ state: JSONViewState, isFocused: Bool) -> JSONDrawing {
-    JSONDrawing(
-      content: (state.source ?? source).tree, open: open ?? 0, state: state.rows,
+    let source = state.source ?? source
+    return JSONDrawing(
+      source: source, content: source.tree, open: open ?? 0, state: state.rows,
       isFocused: isFocused, wording: wording)
   }
 

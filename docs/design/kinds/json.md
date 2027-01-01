@@ -24,9 +24,9 @@ TSP reference: `elements/data.md#json`.
 ## API direction
 
 ```swift
-JSON(text: reply, open: 1)
+JSON(text: reply).expanded(depth: 1)
 
-JSON(harbours, open: 1)
+JSON(harbours).expanded(depth: 1)  // a `JSONValue`, for a host (`@_spi(Kinds)`)
 ```
 
 | Prop      | Value                       | Meaning                                                                                                        |

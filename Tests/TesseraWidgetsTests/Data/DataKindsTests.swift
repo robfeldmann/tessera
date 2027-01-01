@@ -27,7 +27,6 @@ let dataTable: [KindTableRow] = [
         .list,
         fields: [
           "label": "label", "value": "value", "sub": "sub", "tone": "tone",
-          "title": "help",
         ]
       )
     ]
@@ -237,13 +236,10 @@ private let icon = TableProp(
 private var samples: [any View] {
   [
     KeyValueView(
-      [KeyValueItem("Branch", "main"), KeyValueItem("Commit", "8c5e52d")], layout: .inline
-    ),
+      [KeyValueItem("Branch", "main"), KeyValueItem("Commit", "8c5e52d")])
+      .keyValueViewStyle(.inline),
     Stats([
-      StatsItem(
-        "Error rate", value: "0.42%", sub: "past 15 min", tone: .warning,
-        help: "Of requests"
-      ),
+      StatsItem("Error rate", value: "0.42%", sub: "past 15 min", tone: .warning),
       StatsItem("Latency", value: "182 ms"),
     ]),
     Table(
@@ -292,7 +288,7 @@ private var samples: [any View] {
       .open(),
       TreeNode("README", id: "readme"),
     ]),
-    JSON(["build": 412, "ok": true, "steps": ["lint", .null]], open: 2),
+    JSON(["build": 412, "ok": true, "steps": ["lint", .null]]).expanded(depth: 2),
     JSON(text: "{").partial(),
     Badge("beta"),
     KeyCaps("⌘", "K"),

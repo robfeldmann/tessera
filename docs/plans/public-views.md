@@ -91,7 +91,7 @@ Samples show a control in use by pressing its keys: `picture(..., after: ["key E
 
 - Values: `KeyValueView`, `Stats`, `Avatar`, `Avatars`, `Image`, `Attachment`, and the `pictures(_:)` modifier.
 - Tables and trees: `Table`, `Tree`, `JSON`.
-- Progress: `Spinner`, `ProgressView`, `Meter`, `Elapsed`, `Rate`, `Skeleton`, `Shimmer`, `Chart`.
+- Progress: `ProgressView`, `Gauge`, `Elapsed`, `Rate`, `Skeleton`, `Shimmer`, `Chart`.
 
 ### Documents, work, windows, and notices are public
 

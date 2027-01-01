@@ -1,6 +1,6 @@
 import TesseraTerminalCore
 
-/// The columns and rows of one part of a ``SearchPanel``'s sheet.
+/// The columns and rows of one part of a ``SearchPanelControl``'s sheet.
 struct SearchPanelArea: Equatable {
   var columns: Range<Int>
   var rows: Range<Int>
@@ -165,7 +165,7 @@ struct SearchPanelFrame: Equatable {
   static func lines(of face: SearchPanelFace) -> Int {
     switch face.state {
     case .loading: SearchPanelPlan.skeletonColumns.count
-    case .error: fewestLines
+    case .failed: fewestLines
     case .ready:
       face.listing.rows.isEmpty
         ? 2

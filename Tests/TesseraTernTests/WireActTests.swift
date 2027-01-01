@@ -123,9 +123,11 @@ struct WireActTests {
   @Test
   func `a search panel hears a button of its bar`() throws {
     let heard = Heard()
-    let sheet = SearchPanel(items: [SearchPanelItem("Ant", id: "ant")], selection: "ant")
-      .actions([SearchPanelAction("Delete", id: "delete")])
-      .onAction { heard.note($0) }
+    let sheet = SearchPanelControl(
+      items: [SearchPanelRow("Ant", id: "ant")], selection: "ant"
+    )
+    .actions([SearchPanelButton("Delete", id: "delete")])
+    .onAction { heard.note($0) }
 
     #expect(try deliver(act("delete"), to: sheet) == .handled)
 
@@ -280,21 +282,25 @@ struct WireActTests {
     expectNoDifference(heard.calls, ["change"])
   }
 
-  private func picker(_ heard: Heard) -> SearchPanel<EmptyView> {
-    SearchPanel(
+  private func picker(_ heard: Heard) -> SearchPanelControl<EmptyView> {
+    SearchPanelControl(
       items: [
-        SearchPanelItem("src", id: "src").depth(0).open(),
-        SearchPanelItem("main", id: "main").depth(1),
+        SearchPanelRow("src", id: "src").depth(0).open(),
+        SearchPanelRow("main", id: "main").depth(1),
       ],
       selection: "main"
     )
     .scopes([
-      SearchPanelScope("All", id: "all"), SearchPanelScope("Open", id: "open"),
+      SearchPanelScopeRecord("All", id: "all"),
+      SearchPanelScopeRecord("Open", id: "open"),
     ])
-    .tabs([SearchPanelTab("Files", id: "files"), SearchPanelTab("Tags", id: "tags")])
+    .tabs([
+      SearchPanelTabRecord("Files", id: "files"),
+      SearchPanelTabRecord("Tags", id: "tags"),
+    ])
     .layout(.tree)
     .strip(SearchPanelStrip(items: [SearchPanelStripItem("Dirty", id: "dirty")]))
-    .actions([SearchPanelAction("Delete", id: "delete")])
+    .actions([SearchPanelButton("Delete", id: "delete")])
     .onAction { heard.note("action", $0) }
     .onClose { heard.note("close") }
     .onScope { heard.note("scope", $0) }

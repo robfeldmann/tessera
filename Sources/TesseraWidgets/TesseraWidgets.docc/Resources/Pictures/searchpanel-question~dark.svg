@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="312" viewBox="-16 -16 672 312" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="672" height="312" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="490" y="100" width="100" height="20" fill="#363f46"/>
+<rect x="470" y="200" width="120" height="20" fill="#363f46"/>
+<rect x="30" y="100" width="5" height="20" fill="#fac5c7"/>
+<rect x="485" y="100" width="5" height="20" fill="#363f46"/>
+<rect x="590" y="100" width="5" height="20" fill="#363f46"/>
+<rect x="465" y="200" width="5" height="20" fill="#363f46"/>
+<rect x="590" y="200" width="5" height="20" fill="#363f46"/>
+</g>
+<rect x="29" y="49" width="11" height="1" fill="#6b7475"/>
+<rect x="130" y="49" width="430" height="1" fill="#6b7475"/>
+<rect x="24" y="54" width="1" height="171" fill="#6b7475"/>
+<rect x="614" y="54" width="1" height="171" fill="#6b7475"/>
+<rect x="24" y="89" width="591" height="1" fill="#6b7475"/>
+<rect x="24" y="189" width="591" height="1" fill="#6b7475"/>
+<rect x="29" y="229" width="581" height="1" fill="#6b7475"/>
+<path d="M24.5 54A4.5 4.5 0 0 1 29 49.5" fill="none" stroke="#6b7475"/>
+<path d="M614.5 54A4.5 4.5 0 0 0 610 49.5" fill="none" stroke="#6b7475"/>
+<path d="M24.5 225A4.5 4.5 0 0 0 29 229.5" fill="none" stroke="#6b7475"/>
+<path d="M614.5 225A4.5 4.5 0 0 1 610 229.5" fill="none" stroke="#6b7475"/>
+<text x="50" y="55" textLength="70" fill="#d8d4cd" font-weight="bold">Release</text>
+<text x="570" y="55" textLength="30" fill="#888e8d">esc</text>
+<text x="40" y="75" textLength="60" fill="#888e8d">Search</text>
+<text x="110" y="75" textLength="90" fill="#888e8d">residents</text>
+<text x="590" y="75" fill="#888e8d">4</text>
+<text x="50" y="115" textLength="70" fill="#d8d4cd" font-weight="bold">Release</text>
+<text x="130" y="115" textLength="60" fill="#d8d4cd" font-weight="bold">Otter?</text>
+<text x="370" y="115" textLength="40" fill="#d8d4cd">Keep</text>
+<text x="430" y="115" textLength="30" fill="#888e8d">esc</text>
+<text x="490" y="115" textLength="70" fill="#fac5c7">Release</text>
+<text x="580" y="115" fill="#fac5c7">⏎</text>
+<text x="50" y="135" textLength="30" fill="#d8d4cd">Owl</text>
+<text x="50" y="155" textLength="60" fill="#d8d4cd">Badger</text>
+<text x="50" y="175" textLength="30" fill="#d8d4cd">Bat</text>
+<text x="470" y="215" textLength="70" fill="#fac5c7">Release</text>
+<text x="560" y="215" fill="#fac5c7">⌃</text>
+<text x="580" y="215" fill="#fac5c7">r</text>
+</svg>

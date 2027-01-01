@@ -109,7 +109,7 @@ extension KindLowering {
     "stats": Self(
       kind: "stats",
       props: [
-        "items": .prop("items", fields: ["help": "title"])
+        "items": .prop("items")
       ]
     ),
     "table": Self(

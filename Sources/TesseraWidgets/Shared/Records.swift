@@ -1,7 +1,7 @@
 import TesseraCore
 
-/// A small labeled chip: its text, its tone, and its tooltip.
-@_spi(Kinds) public struct Chip: Hashable, PropValue, Sendable {
+/// A small labeled chip: its text, its color, and its tooltip.
+public struct Chip: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["help", "text", "tone"] }
@@ -10,7 +10,7 @@ import TesseraCore
   public var text: String
   /// Its tone.
   public var tone: Tone?
-  /// Its tooltip.
+  /// Its tooltip, in a terminal that draws its own controls.
   public var help: String?
 
   package var descriptionValue: DescriptionValue {

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="100" width="380" height="20" fill="#b9cdd1"/>
+<rect x="10" y="100" width="5" height="20" fill="#005657"/>
+</g>
+<rect x="9" y="49" width="331" height="1" fill="#7e807f"/>
+<rect x="4" y="54" width="1" height="131" fill="#7e807f"/>
+<rect x="394" y="54" width="1" height="131" fill="#7e807f"/>
+<rect x="4" y="89" width="391" height="1" fill="#7e807f"/>
+<rect x="9" y="189" width="381" height="1" fill="#7e807f"/>
+<path d="M4.5 54A4.5 4.5 0 0 1 9 49.5" fill="none" stroke="#7e807f"/>
+<path d="M394.5 54A4.5 4.5 0 0 0 390 49.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 185A4.5 4.5 0 0 0 9 189.5" fill="none" stroke="#7e807f"/>
+<path d="M394.5 185A4.5 4.5 0 0 1 390 189.5" fill="none" stroke="#7e807f"/>
+<text x="350" y="55" textLength="30" fill="#646562">esc</text>
+<text x="20" y="75" textLength="60" fill="#646562">Search</text>
+<text x="90" y="75" textLength="90" fill="#646562">residents</text>
+<text x="370" y="75" fill="#646562">4</text>
+<text x="30" y="115" textLength="50" fill="#312e29">Otter</text>
+<text x="30" y="135" textLength="30" fill="#312e29">Owl</text>
+<text x="30" y="155" textLength="60" fill="#312e29">Badger</text>
+<text x="30" y="175" textLength="30" fill="#312e29">Bat</text>
+</svg>

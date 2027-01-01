@@ -262,18 +262,19 @@ extension SettingsDemo {
   }
 
   private var branchSheet: some View {
-    SearchPanel(items: SettingsChoices.branches, selection: branchCursor)
-      .title("Deploys from")
-      .placeholder("Filter branches...")
-      .noun("branches")
-      .current([draft.branch])
-      .actions([
-        SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary()
-      ])
-      .onSelect { self.branchCursor = $0 }
-      .onActivate { self.useBranch($0) }
-      .onAction { _ in self.useBranch(self.branchCursor) }
-      .onClose { self.closeSheet() }
+    SearchPanel(
+      items: SettingsChoices.branches,
+      selection: Binding(get: { self.branchCursor }, set: { self.branchCursor = $0 })
+    )
+    .title("Deploys from")
+    .placeholder("Filter branches...")
+    .noun("branches")
+    .current([draft.branch])
+    .actions([
+      SearchPanelAction("Use", role: .primary) { self.useBranch($0) }
+        .keyboardShortcut("enter")
+    ])
+    .onClose { self.closeSheet() }
   }
 
   private var leavingCard: some View {

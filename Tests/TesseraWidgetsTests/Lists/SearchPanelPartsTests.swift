@@ -25,7 +25,7 @@ private let narrow = TerminalSize(columns: 80, rows: 22)
 @MainActor
 private final class TwoViewPreviewApp: @MainActor Application {
   var body: some View {
-    SearchPanel(items: [SearchPanelItem("ant", id: "ant")], selection: "ant") {
+    SearchPanelControl(items: [SearchPanelRow("ant", id: "ant")], selection: "ant") {
       TextRows("the title")
       TextRows("the body")
     }
@@ -38,7 +38,7 @@ private final class TwoViewPreviewApp: @MainActor Application {
 /// A picker with every part around its rows, the program taking what it is told.
 @MainActor
 private final class PartsApp: @MainActor Application {
-  typealias Shown = SearchPanel<TupleView<TextRows>>
+  typealias Shown = SearchPanelControl<TupleView<TextRows>>
   typealias Change = (Shown, PartsApp) -> Shown
 
   private let change: Change
@@ -69,9 +69,9 @@ private final class PartsApp: @MainActor Application {
     VStack(alignment: .leading, spacing: 0) {
       Text("page")
       change(
-        SearchPanel(
+        SearchPanelControl(
           items: ["ant", "bee", "cat"].map {
-            SearchPanelItem(Spans(stringLiteral: $0), id: $0)
+            SearchPanelRow(Spans(stringLiteral: $0), id: $0)
           },
           selection: selection
         ) {
@@ -80,12 +80,16 @@ private final class PartsApp: @MainActor Application {
         }
         .size(.lg).placeholder("Find…").preview(.side)
         .scopes([
-          SearchPanelScope("Today", id: "today"), SearchPanelScope("Week", id: "week"),
-          SearchPanelScope("Team", id: "team").disabled(reason: "Needs a team"),
-          SearchPanelScope("Ever", id: "ever"),
+          SearchPanelScopeRecord("Today", id: "today"),
+          SearchPanelScopeRecord("Week", id: "week"),
+          SearchPanelScopeRecord("Team", id: "team").disabled(reason: "Needs a team"),
+          SearchPanelScopeRecord("Ever", id: "ever"),
         ])
         .scope(scope)
-        .tabs([SearchPanelTab("New", id: "new"), SearchPanelTab("Star", id: "star")])
+        .tabs([
+          SearchPanelTabRecord("New", id: "new"),
+          SearchPanelTabRecord("Star", id: "star"),
+        ])
         .tab(tab)
         .strip(
           SearchPanelStrip(
@@ -191,12 +195,12 @@ private func marked(_ name: String) -> Spans {
 /// A tab, a scope, a chip and a fact, each named after a status mark.
 private func markedParts(_ picker: PartsApp.Shown, _: PartsApp) -> PartsApp.Shown {
   picker.preview(.none)
-    .tabs([SearchPanelTab(marked("New"), id: "new")])
-    .scopes([SearchPanelScope(marked("Week"), id: "week")])
+    .tabs([SearchPanelTabRecord(marked("New"), id: "new")])
+    .scopes([SearchPanelScopeRecord(marked("Week"), id: "week")])
     .strip(SearchPanelStrip(items: [SearchPanelStripItem(marked("Slow"), id: "slow")]))
-    .columns([SearchPanelColumn(id: "state", head: "State")])
+    .columns([SearchPanelColumnRecord(id: "state", head: "State")])
     .itemsAdd([
-      SearchPanelItem("dog", id: "dog").facts(["state": .text(marked("up"))])
+      SearchPanelRow("dog", id: "dog").facts(["state": .text(marked("up"))])
     ])
 }
 
@@ -239,7 +243,7 @@ private func countedTabs() -> PartsApp.Change {
   { picker, app in
     picker.tabs(
       (0..<app.tabTotal).filter { "t\($0)" != app.removedTab }.map {
-        SearchPanelTab("Tab\($0) \(app.tabCount)", id: "t\($0)")
+        SearchPanelTabRecord("Tab\($0) \(app.tabCount)", id: "t\($0)")
       })
   }
 }
@@ -250,7 +254,7 @@ private func switchableScopes() -> PartsApp.Change {
   { picker, app in
     picker.scopes(
       ["today", "week", "ever"].map { id in
-        let scope = SearchPanelScope(id.capitalized, id: id)
+        let scope = SearchPanelScopeRecord(id.capitalized, id: id)
         return id == app.disabledScope ? scope.disabled(reason: "Off") : scope
       })
   }
@@ -323,7 +327,7 @@ struct `SearchPanel parts` {
   func `the rows take every key of a part a smaller window leaves out`() async throws {
     let app = PartsApp { picker, _ in
       picker.scopes([]).tabs([]).preview(.none)
-        .actions([SearchPanelAction("Copy", id: "copy").keyboardShortcut("c")])
+        .actions([SearchPanelButton("Copy", id: "copy").keyboardShortcut("c")])
     }
     let low = InputEvent.resize(TerminalSize(columns: 60, rows: 6))
     let keys = [listKey("b"), listKey("e"), tab, low]
@@ -337,7 +341,7 @@ struct `SearchPanel parts` {
   @Test
   func `an action's own Tab is the action's`() async throws {
     let app = PartsApp { picker, app in
-      picker.actions([SearchPanelAction("Next", id: "next").keyboardShortcut("tab")])
+      picker.actions([SearchPanelButton("Next", id: "next").keyboardShortcut("tab")])
         .onAction { _ in app.selection = "cat" }
     }
     _ = try await show(app, [tab, down, up])
@@ -519,7 +523,8 @@ struct `SearchPanel tabs with no room` {
 
   private func app() -> PartsApp {
     PartsApp { picker, _ in
-      picker.tabs(Self.names.map { SearchPanelTab(Spans(stringLiteral: $0), id: $0) })
+      picker.tabs(
+        Self.names.map { SearchPanelTabRecord(Spans(stringLiteral: $0), id: $0) })
     }
   }
 
@@ -556,11 +561,11 @@ struct `SearchPanel layouts` {
     let app = PartsApp { picker, app in
       var picker = picker.scopes([]).tabs([]).strip(nil).preview(.none).layout(.tree)
       picker.items = [
-        SearchPanelItem("src", id: "src").depth(0).open(),
-        SearchPanelItem("lib", id: "lib").depth(1).open(app.isLibraryOpen),
-        SearchPanelItem("main", id: "main").depth(2),
-        SearchPanelItem("docs", id: "docs").depth(0).open(false),
-        SearchPanelItem("guide", id: "guide").depth(1),
+        SearchPanelRow("src", id: "src").depth(0).open(),
+        SearchPanelRow("lib", id: "lib").depth(1).open(app.isLibraryOpen),
+        SearchPanelRow("main", id: "main").depth(2),
+        SearchPanelRow("docs", id: "docs").depth(0).open(false),
+        SearchPanelRow("guide", id: "guide").depth(1),
       ]
       return picker
     }
@@ -632,7 +637,7 @@ struct `SearchPanel layouts` {
     let app = PartsApp { picker, _ in
       var picker = picker.scopes([]).tabs([]).strip(nil).preview(.none).layout(.cards)
       picker.items = ["ant", "bee"].map {
-        SearchPanelItem(Spans(stringLiteral: $0), id: $0).detail("about \($0)")
+        SearchPanelRow(Spans(stringLiteral: $0), id: $0).detail("about \($0)")
       }
       return picker
     }
@@ -1042,9 +1047,9 @@ struct `SearchPanel focus and parts with no room` {
   func `a label and a fact have the cells their keycaps are drawn in`() async throws {
     let app = PartsApp { picker, _ in
       picker.preview(.none)
-        .columns([SearchPanelColumn(id: "key", head: "K")])
+        .columns([SearchPanelColumnRecord(id: "key", head: "K")])
         .itemsAdd([
-          SearchPanelItem(Spans([TextSpan("q", tokens: [.key])]), id: "dog")
+          SearchPanelRow(Spans([TextSpan("q", tokens: [.key])]), id: "dog")
             .facts(["key": .text(Spans([TextSpan("x", tokens: [.key])]))])
         ])
     }
@@ -1063,7 +1068,7 @@ struct `SearchPanel focus and parts with no room` {
         PartsApp { picker, _ in
           picker.tabs(
             ["New", "Starred", "Archived", "Everything", "Recent"].map {
-              SearchPanelTab($0, id: $0.lowercased())
+              SearchPanelTabRecord($0, id: $0.lowercased())
             })
         }
       case "… +1": PartsApp(sixChips(on: ["foxtrot"]))

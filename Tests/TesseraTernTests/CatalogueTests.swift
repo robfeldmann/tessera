@@ -237,10 +237,10 @@ struct LoweringRuleTests {
     },
     KindState("picker", "tokens") {
       let items = [
-        SearchPanelItem("a", id: "a")
+        SearchPanelRow("a", id: "a")
           .chips(renamedTokens.map { SearchPanelChip("chip").dot($0) })
       ]
-      SearchPanel(items: items).itemsAdd(items)
+      SearchPanelControl(items: items).itemsAdd(items)
     },
   ]
 

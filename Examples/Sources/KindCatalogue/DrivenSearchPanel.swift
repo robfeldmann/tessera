@@ -20,7 +20,7 @@ extension ListsPage {
     ]
 
     private var models = DrivenSearchPanel.names.enumerated().map { index, name in
-      let model = SearchPanelItem("\(name) \(index + 1)", id: "m\(index + 1)")
+      let model = SearchPanelRow("\(name) \(index + 1)", id: "m\(index + 1)")
         .detail(index.isMultiple(of: 2) ? "quick" : "thorough")
         .mark(SearchPanelMark(name, seed: name))
         .facts(["ctx": .number(Double(8_000 * (index + 1)))])
@@ -60,20 +60,20 @@ extension ListsPage {
     }
 
     private var sheet: some View {
-      SearchPanel(items: models, selection: selection)
+      SearchPanelControl(items: models, selection: selection)
         .title("Model")
         .placeholder("Filter models…")
         .noun("models")
         .state(isLoading ? .loading : .ready)
         .current([model])
-        .columns([SearchPanelColumn(id: "ctx", head: "ctx", format: .num)])
+        .columns([SearchPanelColumnRecord(id: "ctx", head: "ctx", format: .num)])
         .confirm(asks ? question : nil)
         .actions([
-          SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary(),
-          SearchPanelAction("Remove", id: "remove").keyboardShortcut("ctrl", "d")
+          SearchPanelButton("Use", id: "use").keyboardShortcut("enter").primary(),
+          SearchPanelButton("Remove", id: "remove").keyboardShortcut("ctrl", "d")
             .danger(),
-          SearchPanelAction("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
-          SearchPanelAction("Back", id: "back").keyboardShortcut("ctrl", "b")
+          SearchPanelButton("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
+          SearchPanelButton("Back", id: "back").keyboardShortcut("ctrl", "b")
             .disabled(reason: "Nothing to go back to"),
         ])
         .onEdit { text, _ in self.told = "edit \(text)" }
@@ -94,7 +94,7 @@ extension ListsPage {
     package func apply(_ event: InputEvent) {}
 
     private func sessions(_ browser: SessionBrowser) -> some View {
-      SearchPanel(items: browser.items, selection: browser.selection) {
+      SearchPanelControl(items: browser.items, selection: browser.selection) {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(browser.turns, id: \.self) { Text($0) }
         }
@@ -109,7 +109,7 @@ extension ListsPage {
       .tabs(SessionBrowser.tabs)
       .tab(browser.tab)
       .strip(browser.strip)
-      .columns([SearchPanelColumn(id: "turns", head: "Turns", format: .num)])
+      .columns([SearchPanelColumnRecord(id: "turns", head: "Turns", format: .num)])
       .onEdit { text, _ in self.told = "edit \(text)" }
       .onSelect {
         self.told = "select \($0)"
@@ -180,15 +180,15 @@ private struct SessionBrowser {
   }
 
   static let scopes = [
-    SearchPanelScope("Today", id: "1").group("Time"),
-    SearchPanelScope("This week", id: "7").group("Time"),
-    SearchPanelScope("Any time", id: "999").group("Time"),
-    SearchPanelScope("Team", id: "team").group("Owner")
+    SearchPanelScopeRecord("Today", id: "1").group("Time"),
+    SearchPanelScopeRecord("This week", id: "7").group("Time"),
+    SearchPanelScopeRecord("Any time", id: "999").group("Time"),
+    SearchPanelScopeRecord("Team", id: "team").group("Owner")
       .disabled(reason: "Needs a team plan"),
   ]
   static let tabs = [
-    SearchPanelTab("All", id: "all"), SearchPanelTab("Pinned", id: "pinned"),
-    SearchPanelTab("Long", id: "long"),
+    SearchPanelTabRecord("All", id: "all"), SearchPanelTabRecord("Pinned", id: "pinned"),
+    SearchPanelTabRecord("Long", id: "long"),
   ]
   private static let sessions = [
     Session(
@@ -218,9 +218,9 @@ private struct SessionBrowser {
     }
   }
 
-  var items: [SearchPanelItem] {
+  var items: [SearchPanelRow] {
     listed.map { session in
-      let item = SearchPanelItem("\(session.name)", id: session.id)
+      let item = SearchPanelRow("\(session.name)", id: session.id)
         .detail("\(session.repository)")
         .icon(session.isPinned ? .pin : .run)
         .facts(["turns": .number(Double(session.turns))])

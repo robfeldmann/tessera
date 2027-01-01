@@ -33,7 +33,7 @@ extension SecondDraftApp {
     VStack(spacing: Spacing.none) {
       title("What it was given", "harbour \(Content.givenHarbour + 1) of 5")
       focused(
-        JSON(text: Content.given, open: 1).prefersDefaultFocus(false), .given
+        JSON(text: Content.given).expanded(depth: 1).prefersDefaultFocus(false), .given
       )
       .tabStopName("given")
     }

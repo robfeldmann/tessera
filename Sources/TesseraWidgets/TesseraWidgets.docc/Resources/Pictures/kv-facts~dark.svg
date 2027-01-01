@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="92" viewBox="-16 -16 432 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="92" rx="8" fill="#11262d"/>
+<text x="0" y="15" textLength="40" fill="#888e8d">Name</text>
+<text x="90" y="15" textLength="70" fill="#d8d4cd">Juniper</text>
+<text x="0" y="35" textLength="70" fill="#888e8d">Species</text>
+<text x="90" y="35" textLength="30" fill="#d8d4cd">Red</text>
+<text x="130" y="35" textLength="50" fill="#d8d4cd">panda</text>
+<text x="0" y="55" textLength="40" fill="#888e8d">Home</text>
+<text x="90" y="55" textLength="60" fill="#d8d4cd">Bamboo</text>
+<text x="160" y="55" textLength="60" fill="#d8d4cd">house,</text>
+<text x="230" y="55" textLength="50" fill="#d8d4cd">upper</text>
+<text x="290" y="55" textLength="60" fill="#d8d4cd">branch</text>
+</svg>

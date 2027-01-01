@@ -74,7 +74,7 @@ struct `KeyValueView icon wrap` {
       """
     }
     let inline = try await rows(
-      KeyValueView([item], layout: .inline), columns: 9, glyphs: .unicode)
+      KeyValueView([item]).keyValueViewStyle(.inline), columns: 9, glyphs: .unicode)
     assertInlineSnapshot(of: inline.joined(separator: "\n"), as: .lines) {
       """
       build
@@ -139,7 +139,7 @@ struct `KeyValueView icon wrap` {
   func `a column narrower than the icon splits it by character`() async throws {
     let item = KeyValueItem("k", "word", icon: .check, tone: .success)
     let grid = try await rows(
-      KeyValueView([item], layout: .inline), columns: 3, glyphs: .ascii)
+      KeyValueView([item]).keyValueViewStyle(.inline), columns: 3, glyphs: .ascii)
     assertInlineSnapshot(of: grid.joined(separator: "\n"), as: .lines) {
       """
       k
@@ -158,7 +158,7 @@ struct `KeyValueView icon wrap` {
       KeyValueItem("f", "x", icon: .check),
     ]
     let inline = try await rows(
-      KeyValueView(items, layout: .inline), columns: 30, glyphs: .unicode)
+      KeyValueView(items).keyValueViewStyle(.inline), columns: 30, glyphs: .unicode)
     assertInlineSnapshot(of: inline.joined(separator: "\n"), as: .lines) {
       """
       e ✔ · f ✔ x

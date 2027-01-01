@@ -43,35 +43,36 @@ package enum PaginationVariant: NamedOption {
   case range
 }
 
-/// A search panel's size.
-@_spi(Kinds) public enum SearchPanelSize: NamedOption {
-  /// A sheet that is large, top-centered.
+/// How large a ``SearchPanel`` is.
+public enum SearchPanelSize: NamedOption {
+  /// A large sheet, for a panel with a preview.
   case lg
-  /// A sheet the size of a command palette whose height follows the number of rows.
+  /// A sheet the size of a command palette whose height follows the number of rows. This
+  /// applies when nothing else is set.
   case md
-  /// Covers all of the surface, so nothing is dimmed behind it.
+  /// The whole screen.
   case screen
 }
 
-/// A picker's row template.
-@_spi(Kinds) public enum SearchPanelLayout: NamedOption {
-  /// Two lines for each entry: the name, then what describes it.
+/// How a ``SearchPanel`` lays out its rows.
+public enum SearchPanelLayout: NamedOption {
+  /// Two lines for each row: the label, then the detail.
   case cards
-  /// One line a row.
+  /// One line for each row. This applies when nothing else is set.
   case rows
   /// A node a row, drawn by the item's node style.
-  case timeline
+  @_spi(Kinds) case timeline
   /// Lines show how deep an entry is nested, and a chevron opens and closes a branch.
-  case tree
+  @_spi(Kinds) case tree
 }
 
-/// Where a picker's preview pane sits.
-@_spi(Kinds) public enum SearchPanelPreview: NamedOption {
-  /// Under the list.
+/// Where the preview of a ``SearchPanel`` stands.
+public enum SearchPanelPreview: NamedOption {
+  /// Under the rows.
   case below
-  /// Hidden.
+  /// Nowhere: the preview is hidden.
   case none
-  /// Beside the list.
+  /// Beside the rows.
   case side
 }
 
@@ -92,13 +93,14 @@ package enum PaginationVariant: NamedOption {
   case tabs
 }
 
-/// What a picker shows.
-@_spi(Kinds) public enum SearchPanelState: NamedOption {
-  /// The text of what failed, after an error mark, in place of the rows.
-  case error
-  /// Skeleton rows.
+/// What a ``SearchPanel`` shows in the place of its rows.
+public enum SearchPanelState: NamedOption {
+  /// The text of ``SearchPanel/message(_:)`` after an error mark, for rows that could not be
+  /// loaded.
+  case failed
+  /// Gray bars, for rows that are still to come.
   case loading
-  /// Its rows.
+  /// The rows. This applies when nothing else is set.
   case ready
 }
 
@@ -283,9 +285,8 @@ package struct BreadcrumbCrumb: Hashable, PropValue, Sendable {
   }
 }
 
-/// An avatar of a picker item or scope: the icon when there is one, else the initials of
-/// the text, on the same fill as every ``Avatar``.
-@_spi(Kinds) public struct SearchPanelMark: Hashable, PropValue, Sendable {
+/// An avatar before the label of a ``SearchPanelItem``: an icon, or the initials of a name.
+public struct SearchPanelMark: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["icon", "seed", "text"] }
@@ -293,7 +294,7 @@ package struct BreadcrumbCrumb: Hashable, PropValue, Sendable {
   /// The initials' source.
   public var text: String
   /// The stable id it stands for; it draws nothing.
-  public var seed: String?
+  @_spi(Kinds) public var seed: String?
   /// The icon, such as `IconName.provider("anthropic")`.
   public var icon: IconName?
 
@@ -305,8 +306,13 @@ package struct BreadcrumbCrumb: Hashable, PropValue, Sendable {
   }
 
   /// An avatar showing `icon`, or else the initials of `text`: its first two characters
-  /// that are not spaces. `seed` has no visible effect.
-  public init(_ text: String, seed: String? = nil, icon: IconName? = nil) {
+  /// that are not spaces.
+  public init(_ text: String, icon: IconName? = nil) {
+    self.init(text, seed: nil, icon: icon)
+  }
+
+  /// An avatar showing `icon`, or else the initials of `text`. `seed` has no visible effect.
+  @_spi(Kinds) public init(_ text: String, seed: String?, icon: IconName? = nil) {
     self.text = text
     self.seed = seed
     self.icon = icon
@@ -351,8 +357,8 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   }
 }
 
-/// A role chip after a picker item's badges.
-@_spi(Kinds) public struct SearchPanelChip: Hashable, PropValue, Sendable {
+/// A chip after the badges of a ``SearchPanelItem``, which is on or off.
+public struct SearchPanelChip: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["auto", "dot", "on", "text"] }
@@ -362,9 +368,9 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   /// Whether it is on.
   public var isOn = false
   /// Whether it is automatic.
-  public var isAuto = false
+  @_spi(Kinds) public var isAuto = false
   /// The color of its dot.
-  public var dot: SpanToken?
+  @_spi(Kinds) public var dot: SpanToken?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["text": .string(text)]
@@ -378,12 +384,12 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
     return .record(fields)
   }
 
-  /// A chip reading `text`.
+  /// A chip that reads `text` and is off.
   public init(_ text: String) {
     self.text = text
   }
 
-  /// This chip on.
+  /// This chip on, or off when `on` is false.
   public func on(_ on: Bool = true) -> Self {
     var copy = self
     copy.isOn = on
@@ -391,14 +397,14 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   }
 
   /// This chip marked as automatic.
-  public func auto(_ auto: Bool = true) -> Self {
+  @_spi(Kinds) public func auto(_ auto: Bool = true) -> Self {
     var copy = self
     copy.isAuto = auto
     return copy
   }
 
   /// This chip with a dot colored by the span token `dot`.
-  public func dot(_ dot: SpanToken) -> Self {
+  @_spi(Kinds) public func dot(_ dot: SpanToken) -> Self {
     var copy = self
     copy.dot = dot
     return copy
@@ -406,7 +412,7 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
 }
 
 /// A row of a picker's catalog.
-@_spi(Kinds) public struct SearchPanelItem: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelRow: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -646,7 +652,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A fact column of a picker, at most eight.
-@_spi(Kinds) public struct SearchPanelColumn: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelColumnRecord: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["format", "head", "id", "min", "priority"] }
@@ -690,7 +696,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A button of a picker's action bar. Clicking it runs the act its id names.
-@_spi(Kinds) public struct SearchPanelAction: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelButton: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -713,6 +719,9 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   public var isOn = false
   /// Whether it is dimmed, its clicks running nothing.
   public var disabled: Disabling?
+  /// Whether it acts on the selected row, for a program's own panel; `nil` when a host sent
+  /// it, whose Enter alone does.
+  var needsRow: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["id": .string(id)]
@@ -810,7 +819,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// An entry of a picker's scope column. Clicking it runs the scope act with its id, even
 /// when it is disabled.
-@_spi(Kinds) public struct SearchPanelScope: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelScopeRecord: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -904,7 +913,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A tab over a picker's rows. Clicking it runs the tab act with its id.
-@_spi(Kinds) public struct SearchPanelTab: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelTabRecord: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["count", "id", "label"] }
@@ -979,7 +988,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// The line of on/off chips that a ``SearchPanel`` puts over its buttons.
+/// The line of on/off chips that a ``SearchPanelControl`` puts over its buttons.
 @_spi(Kinds) public struct SearchPanelStrip: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 

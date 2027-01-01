@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="92" viewBox="-16 -16 332 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="92" rx="8" fill="#11262d"/>
+<text x="0" y="15" textLength="60" fill="#888e8d">Health</text>
+<text x="80" y="15" fill="#b8e1c1">✔</text>
+<text x="100" y="15" textLength="40" fill="#d8d4cd">Good</text>
+<text x="0" y="35" textLength="60" fill="#888e8d">Weight</text>
+<text x="80" y="35" fill="#d9d8aa">⚠</text>
+<text x="100" y="35" fill="#d8d4cd">A</text>
+<text x="120" y="35" textLength="60" fill="#d8d4cd">little</text>
+<text x="190" y="35" textLength="30" fill="#d8d4cd">low</text>
+<text x="0" y="55" textLength="50" fill="#888e8d">Snack</text>
+<text x="80" y="55" textLength="60" fill="#d8d4cd" font-weight="bold">apples</text>
+</svg>
