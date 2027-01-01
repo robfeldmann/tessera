@@ -132,7 +132,7 @@ let dataTable: [KindTableRow] = [
       TableProp("seed", "seed", .string),
       icon,
       TableProp("blob", "blob", .string),
-      TableProp("size", "size", .name, names: size),
+      TableProp("size", "controlSize", .name, names: size),
       TableProp("status", "status", .name, names: SharedSpellings.tone),
     ],
     common: ["title"]
@@ -151,13 +151,13 @@ let dataTable: [KindTableRow] = [
         ]
       ),
       TableProp("max", "max", .integer),
-      TableProp("size", "size", .name, names: size),
+      TableProp("size", "controlSize", .name, names: size),
       TableProp("label", "label", .string),
     ]
   ),
   KindTableRow(
     "image",
-    Image<EmptyView>.self,
+    Image.self,
     props: [
       TableProp("blob", "blob", .string),
       TableProp("builtin", "builtin", .name, names: spelled("omp")),
@@ -214,7 +214,7 @@ let dataTable: [KindTableRow] = [
 ]
 
 /// The reference's spellings of an avatar's size.
-private let size = spelled("lg", "md", "sm", "xs")
+private let size = SharedSpellings.controlSize
 
 /// The reference's fields of a small button.
 private let buttonFields = [
@@ -295,10 +295,10 @@ private var samples: [any View] {
     Icon(.folder),
     Avatar("Ada Lovelace", seed: "ada", icon: .folder, blob: "0a1b")
       .square()
-      .size(.lg)
+      .controlSize(.lg)
       .status(.success),
     Avatars(
-      [
+      items: [
         AvatarsItem(
           "Ada", seed: "ada", icon: .folder, blob: "0a1b", square: true,
           status: .success, help: "Ada Lovelace"
@@ -306,9 +306,8 @@ private var samples: [any View] {
         AvatarsItem("Grace"),
       ],
       max: 3,
-      size: .sm,
       label: "2 reviewers"
-    ),
+    ).controlSize(.sm),
     Image(blob: "0a1b", alt: "Build graph") { TextRows("caption") }
       .naturalSize(width: 480, height: 240)
       .path("/tmp/graph.png"),
@@ -326,15 +325,14 @@ private var samples: [any View] {
       .slideHeight(.pixels(200)),
     Attachment("report.pdf", size: 2_400_000, mime: "application/pdf")
       .fileExtension("pdf")
-      .meta("PDF")
+      .detail("PDF")
       .blob("0a1b")
       .path("/tmp/report.pdf")
-      .state(.uploading)
-      .progress(0.62)
-      .error("Upload failed")
+      .state(.uploading(0.62))
       .removable()
       .actions([IconAct("share", icon: .folder, help: "Share")])
       .attachmentStyle(.tile),
+    Attachment("notes.csv").state(.failed("Too large")),
   ]
 }
 
@@ -360,7 +358,7 @@ struct `Data kinds` {
     let labels: [(any View, String?)] = [
       (Attachment("report.pdf"), "report.pdf"),
       (Avatar("Ada"), nil),
-      (Avatars([AvatarsItem("Ada")], label: "1 reviewer"), "1 reviewer"),
+      (Avatars([Avatar("Ada")], label: "1 reviewer"), "1 reviewer"),
       (Image(blob: "0a1b", alt: "Build graph"), nil),
       (Badge("beta"), nil),
     ]

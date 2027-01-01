@@ -645,6 +645,21 @@ struct `SearchPanel layouts` {
 
     #expect(app.reports == ["select bee", "select ant"])
   }
+
+  @Test
+  func `a card's mark shows the initials of the first and last words`() async throws {
+    let app = PartsApp { picker, _ in
+      var picker = picker.scopes([]).tabs([]).strip(nil).preview(.none).layout(.cards)
+      picker.items = [
+        SearchPanelRow("ant", id: "ant").mark(SearchPanelMark("Ivy Moe"))
+      ]
+      return picker
+    }
+    let shown = try await show(app)
+
+    #expect(shown.textRows.contains { $0.contains("IM") })
+    #expect(!shown.textRows.contains { $0.contains("IV") })
+  }
 }
 
 /// A size that leaves out some of the parts around the rows, and the keys that reach the

@@ -134,7 +134,7 @@ let motionTable: [KindTableRow] = [
 private let spinnerStyle = spelled("braille", "dots", "orbit", "starburst")
 
 /// The reference's spellings of a gauge's or a chart's size.
-private let size = spelled("lg", "md", "sm")
+private let size = SharedSpellings.controlSize
 
 /// Views that together set every prop of the page's kinds.
 @MainActor
@@ -161,32 +161,32 @@ private var samples: [any View] {
       .total("512G")
       .gaugeStyle(.blocks),
     Gauge(parts: [GaugePart(0.42, token: .info, label: "used", hatch: true)], value: 0.5),
-    Chart(bars: [ChartBar(3, label: "Mon", title: "Monday", tone: .success)])
+    Chart(bars: [ChartBar(3, label: "Mon", tone: .success).help("Monday")])
       .controlSize(.lg)
       .token(.success)
       .summary("median wait")
-      .marks([ChartMark(4, tone: .warning, title: "target")])
+      .marks([ChartMark(4, tone: .warning, label: "target")])
       .domain(min: 0, max: 10)
       .unit("ms"),
     Chart(line: [1, 2, nil, 4] as [Double?])
       .labels(["Mon", "Tue"])
-      .last(false),
+      .lastValue(false),
     Chart(
       lines: [
         ChartSeries("p50", token: .info, values: [1, 2, 3]),
-        ChartSeries(values: [ChartValue(4, label: "x", title: "y")]),
+        ChartSeries(values: [ChartValue(4, label: "x").help("y")]),
       ]
     ),
-    Chart(area: [1.0, 2.0] as [Double]).last("now"),
+    Chart(area: [1.0, 2.0] as [Double]).lastValue("now"),
     Chart(areas: [ChartSeries("p50", values: [1, 2])]),
     Chart(spark: [ChartBar(1), ChartBar(2)]),
-    Chart(donut: [ChartSegment(552, label: "api", token: .info, title: "api · 46%")])
+    Chart(donut: [ChartSegment(552, label: "api", token: .info).help("api · 46%")])
       .total("1.2k")
       .caption("requests"),
     Chart(heatmap: [[0, 0.5, nil], [1, 0.25, 0.75]])
       .rows(["Mon", ""])
-      .cols([ChartCol(at: 0, label: "Sep")])
-      .tips([["a", nil, "c"], [nil, nil, nil]]),
+      .columns([ChartColumn(at: 0, label: "Sep")])
+      .cellHelp([["a", nil, "c"], [nil, nil, nil]]),
   ]
 }
 
@@ -245,7 +245,7 @@ struct `Motion kinds` {
   @Test
   func `a heatmap describes a missing cell as none`() throws {
     let description = try #require(
-      describedRoot(Chart(heatmap: [[0.5, nil]]).tips([[nil, "b"]])).viewDescription
+      describedRoot(Chart(heatmap: [[0.5, nil]]).cellHelp([[nil, "b"]])).viewDescription
     )
     #expect(
       description.props["data"]

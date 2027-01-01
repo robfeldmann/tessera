@@ -69,7 +69,7 @@ Callouts (80x4, 0-based):
 BBBB...ppppppp..sss.ss
 BBBB...uuuuuuuuu..g.sssssss
 BBBBB..ppppppppppp..sssssssss.s.sss..aaaaaaarrrrr..s
-BBBBB..pppppppppppp..e.eee.eeee.ee.eeee.ee.ee..cBBBBBc..s
+BBBBB..pppppppppppp..e.eee.eeee.ee.eeee.ee.ee..fFFFFFf..s
 ── legend ──
 .  default
 B  fg=primary bg=surface -- the type, or a button's label
@@ -80,7 +80,8 @@ g  fg=success -- the tick
 a  fg=accent -- an accent mark
 r  fg=border -- a line or an empty track
 e  fg=error -- an error
-c  fg=surface -- the caps of a button
+f  fg=focus -- the caps of the focused button
+F  fg=contrast bg=focus bold -- its label
 ```
 
 - **Type.** The extension is the file's icon. It takes no colour from the kind of file, since in Tessera a hue says how something went.
@@ -100,9 +101,21 @@ c  fg=surface -- the caps of a button
 
 - **Style.** The three looks are styles, set with `attachmentStyle(_:)` on an attachment or on anything that holds one; `.automatic` draws `chip`.
 - **Type.** `ext` when given, else the ending of `name`, else what `mime` says. More than four letters are cut to four.
-- **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile has room for `×` and, once it has failed, for `Retry`. `×` sends `remove` and `Retry` sends `retry`. `retry` and `remove` are reserved: an action of the program takes another name.
+- **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile keeps the `×` on its name row and puts the other buttons under its state. `×` sends `remove` and `Retry` sends `retry`. `retry` and `remove` are reserved: an action of the program takes another name.
 - **Picture.** `blob` is a picture as [Image](image.md) takes it. Where that cannot be drawn, for want of pixels or of colour, the tile shows the type. A chip and a pill show the type or the name only.
 - **Name.** It wraps in a chip. In a tile and a pill it takes one row, so there it is cut in the middle and keeps its extension.
+
+`Attachment` is public:
+
+```swift
+Attachment("harbour-map.pdf", size: 2_400_000)
+  .state(.uploading(sent))
+  .actions { Button("Open") { open() }.keyboardShortcut("o") }
+  .onRetry { send() }
+  .onRemove { cancel() }
+```
+
+`state` is one value, so a share or a reason cannot contradict it: `.idle`, `.uploading` with or without a share, `.processing`, `.failed` with or without a reason, and `.done`. The buttons of `actions` are `Button`s, with their role, key, help, and reason for being disabled; `onRemove` and `onRetry` give the `×` and `Retry` what they do. Every key on an attachment acts once however long it is held, since the file after a removed one takes its place.
 
 ## State model
 
@@ -195,7 +208,7 @@ Callouts (40x7, 0-based):
 ── style ──
 BBBBB..pppppppppppp
 .......e.eee.eeee.ee.eeee.ee.ee
-.......cBBBBBc..s
+.......fFFFFFf..s
 BBBB...ppppppp
 .......e.eee.eeeeeeeeee.eee.eeee.eeeeee
 .........eee.eeee.eeee.eeeeeee
@@ -207,6 +220,8 @@ p  fg=primary -- text
 e  fg=error -- an error
 c  fg=surface -- the caps of a button
 s  fg=secondary -- quiet text
+f  fg=focus -- the caps of the focused button
+F  fg=contrast bg=focus bold -- its label
 ```
 
 Without a text of its own a failed file says `Upload failed`.
@@ -303,7 +318,7 @@ Callouts (40x4, 0-based):
 ── style ──
 cBBBBBBBBBkc.cBBBBBBBBBBBkc
 ctBBBBBBBBBBBBBBkc
-chBBBBBBBBBBBBBBBXXXXXBBkc
+chBBBBBBBBBBBBBBBFFFFFBBkc
 .eee.eeee.ee.eeee.ee.ee
 ── legend ──
 .  default
@@ -312,8 +327,8 @@ B  fg=primary bg=surface -- the name on the raised fill
 k  fg=secondary bg=surface -- `×` in the capsule
 t  fg=accent bg=surface -- the mark or the spinner on the raised fill
 h  fg=error bg=surface -- the mark of a failure on the raised fill
-X  fg=primary bg=surface bold -- an action in the capsule
 e  fg=error -- an error
+F  fg=contrast bg=focus bold -- the focused action
 ```
 
 A pill that has failed is two rows or more, and the rows of pills below it make room. A file that has arrived has the tick before its name, in a pill and under a tile.

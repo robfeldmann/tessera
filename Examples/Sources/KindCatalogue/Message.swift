@@ -99,7 +99,7 @@ extension WorkPage {
         Text(message.text)
       } avatar: {
         if !isOwn {
-          Avatar("NL").size(.sm)
+          Avatar("NL").controlSize(.sm)
         }
       }
       .status(reply ?? (isOwn ? message.time : ""))

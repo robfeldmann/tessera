@@ -42,7 +42,7 @@ struct ChartHeatmapPlan {
     switch chart.controlSize ?? .md {
     case .lg: cellWidth = 3
     case .md: cellWidth = 2
-    case .sm: cellWidth = 1
+    case .sm, .xs: cellWidth = 1
     }
     var visible = columnCount
     if let width {
@@ -55,7 +55,7 @@ struct ChartHeatmapPlan {
     self.cellWidth = cellWidth
     self.first = columnCount - visible
 
-    let top = chart.cols.isEmpty || cells.isEmpty ? 0 : 1
+    let top = chart.columns.isEmpty || cells.isEmpty ? 0 : 1
     self.top = top
     let summaryRow = chart.summary == nil ? nil : top + cells.count
     self.summaryRow = summaryRow
@@ -147,7 +147,7 @@ struct ChartHeatmapPlan {
   /// columns in the grid that leave a blank after the one before.
   private func forEachColumnLabel(_ body: (Int, String) -> Void) {
     var end = -1
-    for label in chart.cols where label.at >= first && label.at < columnCount {
+    for label in chart.columns where label.at >= first && label.at < columnCount {
       let column = gutter + (label.at - first) * cellWidth
       if column > end {
         body(column, label.label)

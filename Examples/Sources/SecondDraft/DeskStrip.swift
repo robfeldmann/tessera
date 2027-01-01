@@ -82,11 +82,11 @@ extension SecondDraftApp {
       exchange(student, at: now) { EmptyView() }
     case .uploading(let step):
       exchange(student, at: now) {
-        Attachment("draw.py").state(.uploading).progress(Double(step) / 20)
+        Attachment("draw.py").state(.uploading(Double(step) / 20))
       }
     case .here:
       exchange(student, at: now) {
-        Attachment("draw.py").state(.done).meta("Here")
+        Attachment("draw.py").state(.done).detail("Here")
         if isWide {
           Button("Run the second try", role: .primary) { self.runSecondTry(at: now) }
             .keyboardShortcut("r")
@@ -94,7 +94,7 @@ extension SecondDraftApp {
       }
     case .running:
       exchange(student, at: now) {
-        Attachment("draw.py").state(.done).meta("Here")
+        Attachment("draw.py").state(.done).detail("Here")
       }
     case .ended(let words), .asked(let words):
       step(Words(words).lineLimit(1), "Mark and return", key: "m") {
@@ -118,7 +118,7 @@ extension SecondDraftApp {
         fromTheBrief
       }
     case .here:
-      Attachment("draw.py").state(.done).meta("Here")
+      Attachment("draw.py").state(.done).detail("Here")
     case .answered, .asked, .ended, .reading, .running, .uploading, nil:
       newestMessage(student, at: now, lines: 1)
     }

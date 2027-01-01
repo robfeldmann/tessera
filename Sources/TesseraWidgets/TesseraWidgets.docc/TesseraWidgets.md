@@ -37,11 +37,11 @@ A ``TabBar`` shows the places of an app, one of them current, a ``Breadcrumb`` t
 
 While something is on its way, a ``ProgressView`` shows how far it has got, a ``Skeleton`` its shape, and a ``Shimmer`` a line about it. ``Elapsed`` counts how long it takes, and a ``Rate`` follows a changing speed.
 
-A ``KeyValueView`` states the facts about one thing, and ``Stats`` the headline figures of a page. A ``Gauge`` shows how full something is.
+A ``KeyValueView`` states the facts about one thing, and ``Stats`` the headline figures of a page. A ``Gauge`` shows how full something is. An ``Avatar`` says who, and ``Avatars`` who is in a group. A ``Chart`` shows the shape of many numbers.
+
+An ``Attachment`` shows a file with its upload and what can be done with it, and an ``Image`` a picture of your own pixels.
 
 A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the menus of an app in one row. Each row is a ``MenuItem``.
-
-The charts in the pictures of whole apps are in this module too, but they are not public yet.
 
 ## Topics
 
@@ -184,6 +184,23 @@ The charts in the pictures of whole apps are in this module too, but they are no
 - ``Stats``
 - ``StatsItem``
 
+### People
+
+- ``Avatar``
+- ``Avatars``
+
+### Charts
+
+- ``Chart``
+- ``ChartBar``
+- ``ChartValue``
+- ``ChartSeries``
+- ``ChartSegment``
+- ``ChartMark``
+- ``ChartColumn``
+- ``ChartLineStyle``
+- ``TesseraCore/View/chartLineStyle(_:)``
+
 ### Levels
 
 - ``Gauge``
@@ -192,6 +209,15 @@ The charts in the pictures of whole apps are in this module too, but they are no
 - ``Thresholds``
 - ``GaugeStyle``
 - ``TesseraCore/View/gaugeStyle(_:)``
+
+### Files and pictures
+
+- ``Attachment``
+- ``AttachmentState``
+- ``AttachmentStyle``
+- ``TesseraCore/View/attachmentStyle(_:)``
+- ``Image``
+- ``Picture``
 
 ### Stack options
 

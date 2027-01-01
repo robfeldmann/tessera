@@ -29,7 +29,7 @@ extension KindLowering {
             "app": "app-<program>", "material": "mi-<id>", "provider": "provider:<id>",
           ]),
         "seed": .prop("seed"),
-        "size": .prop("size"),
+        "controlSize": .prop("size"),
         "status": .prop("status"),
         "text": .prop("text"),
         "variant": .prop("variant"),
@@ -43,7 +43,7 @@ extension KindLowering {
           fields: .merged(KindLowering.iconFields, ["help": "title"])),
         "label": .prop("label"),
         "max": .prop("max"),
-        "size": .prop("size"),
+        "controlSize": .prop("size"),
       ]
     ),
     "badge": Self(

@@ -522,7 +522,8 @@ private func checkSwiftNames(
   case (.enum?, .record(let fields)):
     let payload = mirror.children.first
     #expect(
-      fields.keys.map(swiftLabel) == [payload?.label], "\(path) is not \(value)'s case")
+      fields.keys.map { swiftLabel($0, of: value) } == [payload?.label],
+      "\(path) is not \(value)'s case")
     if let payload, let field = fields.first?.value {
       checkSwiftNames(field, of: payload.value, at: "\(path).\(payload.label ?? "")")
     }
@@ -556,7 +557,7 @@ private func checkSwiftNames(
       }
     }
     for key in fields.keys.sorted() {
-      let label = swiftLabel(key)
+      let label = swiftLabel(key, of: value)
       let flag = "is" + label.prefix(1).uppercased() + label.dropFirst()
       if let child = children[label] ?? children[flag] ?? forms[label] {
         checkSwiftNames(fields[key] ?? .bool(false), of: child, at: "\(path).\(key)")
@@ -576,10 +577,18 @@ private func checkSwiftNames(
   }
 }
 
-/// The Swift label of what a description holds under `key`: hosts read an action's name
-/// as `act`.
-private func swiftLabel(_ key: String) -> String {
-  key == "act" ? "action" : key
+/// The Swift label of what a description of `value` holds under `key`: a host reads names of
+/// its own for some of them.
+private func swiftLabel(_ key: String, of value: Any) -> String {
+  switch (value, key) {
+  case (_, "act"): "action"
+  case (is Chart, "last"): "lastValue"
+  case (is Chart, "cols"): "columns"
+  case (is ChartMark, "title"): "label"
+  case (is ChartBar, "title"), (is ChartValue, "title"), (is ChartSegment, "title"):
+    "help"
+  default: key
+  }
 }
 
 /// Whether `mirror`, a structure, only wraps one value that `described` is made from: it has

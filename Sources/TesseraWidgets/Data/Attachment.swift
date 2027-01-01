@@ -3,29 +3,26 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 
 /// A file that goes with something else, such as work handed in or a picture beside a
-/// note: its name, its type, its size and how its upload stands (`attachment`).
+/// note: its name, its type, its size, how its upload stands, and what can be done with it.
+///
+/// ```swift
+/// Attachment("harbour-map.pdf", size: 2_400_000)
+///   .state(.uploading(sent))
+///   .onRemove { cancel() }
+/// ```
 ///
 /// It draws as ``TesseraCore/View/attachmentStyle(_:)`` says: a chip with everything on a
 /// row where that fits, a pill for a file waiting to be sent, or a tile that shows the
-/// picture. The ×, the Retry of a failed one and each of its actions run an act when the
-/// pointer is let go on them. It opens no file; with the `link` modifier its name is a
-/// link the terminal opens. The program hands a tile's picture over with
-/// ``TesseraCore/View/pictures(_:)``.
+/// file's type. Its buttons are those of ``actions(_:)``, then Retry where the upload
+/// failed and ``onRetry(_:)`` says what that does, then a × where ``onRemove(_:)`` does.
 ///
-/// One that runs acts and has a button is one Tab stop: ← and → or `h` and `l` move over
-/// its buttons, Enter and Space press the one under the cursor, and Delete and Backspace
-/// remove a removable one. The cursor never starts on the ×: with no other button it
-/// stands on the name, where Enter and Space go on to the program.
-///
-/// ```swift
-/// Attachment("harbour.png", size: 212_000)
-///   .blob(harbour.id)
-///   .state(.uploading)
-///   .progress(sent)
-///   .removable()
-///   .onAction { act in handle(act) }
-/// ```
-@_spi(Kinds) public struct Attachment: InteractiveKind, StatefulView, StyledView {
+/// An attachment with a button is one Tab stop: ← and → or `h` and `l` move over its
+/// buttons, Enter and Space press the one under the cursor, Delete and Backspace remove a
+/// removable one, and the key of a button presses it. Each of these acts once however long
+/// it is held, so that a held Delete does not go on to the file that takes this one's
+/// place. The cursor never starts on the ×: with no other button it stands on the name,
+/// where Enter and Space go on to the view around it.
+public struct Attachment: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "attachment" }
 
   package static var cells: KindCells { .drawn }
@@ -37,45 +34,46 @@ import TesseraTerminalInput
       KindProp("fileExtension", \.fileExtension),
       KindProp("mime", \.mime),
       KindProp("size", \.size),
-      KindProp("meta", \.meta),
+      KindProp("meta", \.detail),
       KindProp("blob", \.blob),
       KindProp("path", \.path),
-      KindProp("state", \.state),
-      KindProp("progress", \.progress),
-      KindProp("error", \.error),
-      KindProp("removable", \.isRemovable),
-      KindProp("actions", \.actions),
+      KindProp("state", \.phase),
+      KindProp("progress", \.stateProgress),
+      KindProp("error", \.stateReason),
+      KindProp("removable", \.canRemove),
+      KindProp("actions", \.describedActions),
     ]
   }
 
-  /// The file's name, also its tooltip and accessible name.
-  public var name: String
-  /// The extension it shows as its type; by default the name's, else the MIME type's.
-  public var fileExtension: String?
+  /// The file's name.
+  @_spi(Kinds) public var name: String
+  /// The extension it shows as its type; by default the name's, else the media type's.
+  @_spi(Kinds) public var fileExtension: String?
   /// The file's media type, which tells its type when neither the extension nor the name
   /// does.
-  public var mime: String?
+  @_spi(Kinds) public var mime: String?
   /// The size in bytes.
-  public var size: Int?
-  /// The meta line at rest, in place of the size.
-  public var meta: String?
-  /// The blob id of the thumbnail of an image file.
-  public var blob: String?
-  /// The file on the program's machine, which a surface that can open it offers.
-  public var path: String?
-  /// How the upload stands.
-  public var state: AttachmentState?
-  /// The progress while busy, from 0 to 1.
-  public var progress: Double?
-  /// What went wrong, shown in the error state.
-  public var error: String?
-  /// Whether it has a × that runs the `remove` act.
-  public var isRemovable = false
-  /// The icon buttons before the ×, in order.
-  public var actions: [IconAct] = []
+  @_spi(Kinds) public var size: Int?
+  /// The words in place of the size.
+  @_spi(Kinds) public var detail: String?
+  /// The SHA-256 of an image to draw as its thumbnail.
+  @_spi(Kinds) public var blob: String?
+  /// The file it stands for, in the program's files.
+  @_spi(Kinds) public var path: String?
+  /// How its upload stands.
+  private var upload: AttachmentState?
+  /// Whether it draws a × without ``onRemove(_:)``, for a host that removes it.
+  @_spi(Kinds) public var isRemovable = false
+  /// The icon buttons a host is asked to run, before those of the program.
+  @_spi(Kinds) public var actions: [IconAct] = []
+
+  private var programButtons: [AttachedButton] = []
+  private var onAction: ((ActionName) -> Void)?
+  private var onRemoveAction: (() -> Void)?
+  private var onRetryAction: (() -> Void)?
 
   private var style = AttachmentStyle.automatic
-  /// The words of the environment the view sits in.
+  private var buttonStyle = ButtonStyle.automatic
   private var wording = Wording()
 
   /// The look the attachment is sent as.
@@ -83,7 +81,33 @@ import TesseraTerminalInput
     style.variant
   }
 
-  private var onAction: ((ActionName) -> Void)?
+  private var phase: AttachmentPhase? {
+    upload?.phase
+  }
+
+  private var stateProgress: Double? {
+    upload?.progress
+  }
+
+  private var stateReason: String? {
+    upload?.reason
+  }
+
+  private var canRemove: Bool {
+    isRemovable || onRemoveAction != nil
+  }
+
+  private var describedActions: [IconAct] {
+    actions
+      + programButtons.compactMap { attached in
+        guard let button = attached.own, button.disabled == nil else {
+          return nil
+        }
+        return IconAct(
+          Self.action(of: attached), icon: button.icon,
+          help: button.ownHelp ?? button.title)
+      }
+  }
 
   /// Where the cursor was moved to, which the graph holds per node.
   package var viewState = AttachmentCursor()
@@ -92,38 +116,50 @@ import TesseraTerminalInput
   private var figures: AttachmentFigures {
     let shape = variant ?? .chip
     let separator = wording.decimalSeparator
-    let wording = wording.attachment
-    let state = state ?? .idle
-    let isBusy = state == .uploading || state == .processing
-    let words = meta?.isEmpty == true ? nil : meta
+    let words = wording.attachment
+    let phase = phase ?? .idle
+    let isBusy = phase == .uploading || phase == .processing
+    let written = detail?.isEmpty == true ? nil : detail
     let meta =
-      words ?? size.map { wording.written(size: $0, decimalSeparator: separator) }
-    let fraction = progress.flatMap { $0.isNaN ? nil : min(max($0, 0), 1) }
-    let error = error ?? ""
+      written ?? size.map { words.written(size: $0, decimalSeparator: separator) }
+    let fraction = stateProgress.flatMap { $0.isNaN ? nil : min(max($0, 0), 1) }
+    let reason = stateReason ?? ""
     return AttachmentFigures(
       variant: shape, name: name,
       type: AttachmentFigures.type(ext: fileExtension, name: name, mime: mime)
-        ?? wording.file,
-      state: state, meta: meta,
-      activity: state == .uploading ? wording.uploading : words ?? wording.processing,
+        ?? words.file,
+      state: phase, meta: meta,
+      activity: phase == .uploading ? words.uploading : written ?? words.processing,
       progress: isBusy ? fraction : nil,
-      error: error.isEmpty ? wording.failed : error, buttons: buttons)
+      error: reason.isEmpty ? words.failed : reason, buttons: buttons, wording: wording)
   }
 
   /// The buttons in their order: those of the program, `Retry` and the ×.
   private var buttons: [AttachmentButton] {
-    // A tile has no room for the program's actions.
-    var buttons =
-      variant == .tile
-      ? []
-      : actions.map {
-        AttachmentButton(
-          action: $0.action, title: $0.help ?? $0.action.name, icon: $0.icon)
+    var buttons = actions.map {
+      AttachmentButton(
+        action: $0.action, title: $0.help ?? $0.action.name, icon: $0.icon)
+    }
+    for attached in programButtons {
+      guard var button = attached.own else {
+        continue
       }
-    if state == .error {
+      button.ownStyle = button.ownStyle ?? buttonStyle
+      buttons.append(
+        AttachmentButton(
+          action: Self.action(of: attached),
+          title: button.title
+            ?? (button.icon == nil ? button.ownHelp ?? "" : ""),
+          icon: button.icon,
+          program: AttachmentProgramFace(
+            look: button.look, role: button.role,
+            keys: button.bindsKey ? button.keys : [],
+            help: button.ownHelp, isBusy: button.isBusy, disabled: button.disabled)))
+    }
+    if phase == .error, onRetryAction != nil || onAction != nil {
       buttons.append(AttachmentButton(action: "retry", title: wording.attachment.retry))
     }
-    if isRemovable {
+    if canRemove {
       buttons.append(
         AttachmentButton(
           action: "remove", title: wording.attachment.remove, isRemove: true))
@@ -131,13 +167,20 @@ import TesseraTerminalInput
     return buttons
   }
 
+  /// Whether anything runs when a button is pressed.
+  private var isInteractive: Bool {
+    onAction != nil || onRemoveAction != nil || onRetryAction != nil
+      || !programButtons.isEmpty
+  }
+
   package var takesFocus: Bool {
-    onAction != nil && !buttons.isEmpty
+    isInteractive && !stops(of: buttons).isEmpty
   }
 
   package var keyBindings: [KeyDeclaration] {
     let buttons = buttons
-    guard onAction != nil, !buttons.isEmpty else {
+    let stops = stops(of: buttons)
+    guard isInteractive, !stops.isEmpty else {
       return []
     }
     let cursor = cursor(among: buttons)
@@ -151,27 +194,32 @@ import TesseraTerminalInput
       priority: KeyLegendPriority,
       isListed: Bool = true
     ) {
-      keys.append(
-        KeyDeclaration(
-          KeyPattern(code), label: label, event: event(name, action), priority: priority,
-          isListed: isListed))
+      var declaration = KeyDeclaration(
+        KeyPattern(code), label: label, event: event(name, action), priority: priority,
+        isListed: isListed)
+      declaration.actsOnce = true
+      keys.append(declaration)
     }
     // Enter names what it does. The × takes the word of Delete, so the two share an entry.
     func label(of button: AttachmentButton) -> String {
-      button.isRemove ? legend.remove : legend.buttonTitle(button.title)
+      button.isRemove
+        ? legend.remove : button.spokenTitle.map(legend.buttonTitle) ?? legend.press
     }
     // The name stands before the buttons, and is passed only while it is all there is
     // besides the ×. An arrow with nowhere to go is left to the view around this one.
     var canMoveBack = false
-    if let cursor, cursor > 0 || buttons[cursor].isRemove && buttons.count == 1 {
-      let action = cursor > 0 ? buttons[cursor - 1].action : nil
+    let place = cursor.flatMap(stops.firstIndex)
+    if let cursor, let place,
+      place > 0 || buttons[cursor].isRemove && stops.count == 1
+    {
+      let action = place > 0 ? buttons[stops[place - 1]].action : nil
       keys += RowKeys.declarations(
         .left, label: legend.action, event: event("move", action), priority: 510)
       canMoveBack = true
     }
-    let next = cursor.map { $0 + 1 } ?? 0
-    if next < buttons.count {
-      let action = buttons[next].action
+    let next = place.map { $0 + 1 } ?? 0
+    if next < stops.count {
+      let action = buttons[stops[next]].action
       keys += RowKeys.declarations(
         .right, label: legend.action, event: event("move", action), priority: 510,
         isListed: !canMoveBack)
@@ -182,18 +230,44 @@ import TesseraTerminalInput
       declare(.enter, name, "action", action, priority: 530)
       declare(.character(" "), name, "action", action, priority: 530, isListed: false)
     }
-    if isRemovable {
+    if canRemove {
       // Named apart from a press of the ×, since it leaves the cursor where it is.
       declare(.delete, legend.remove, "delete", "remove", priority: 520)
       declare(
         .backspace, legend.remove, "delete", "remove", priority: 520, isListed: false)
     }
-    return keys
+    // A key the program names for a button is that button's, before the keys above.
+    let shortcuts = programShortcuts
+    guard !shortcuts.isEmpty else {
+      return keys
+    }
+    let taken = shortcuts.map(\.key)
+    return shortcuts + keys.filter { !taken.contains($0.key) }
+  }
+
+  private var programShortcuts: [KeyDeclaration] {
+    programButtons.compactMap { attached in
+      guard let button = attached.own, button.disabled == nil,
+        let pattern = button.ownedKeys.first
+      else {
+        return nil
+      }
+      let words = [button.title, button.ownHelp].compactMap(\.self).first { !$0.isEmpty }
+      var declaration = KeyDeclaration(
+        pattern,
+        label: words.map(wording.legend.buttonTitle)
+          ?? wording.legend.press,
+        event: DescribedEvent(
+          name: "action", value: .string(Self.action(of: attached).name)),
+        priority: 520, isDrawn: true, isListed: !button.isBusy)
+      declaration.actsOnce = true
+      return declaration
+    }
   }
 
   package var stateDescription: [String: DescriptionValue] {
     let buttons = buttons
-    guard onAction != nil, !buttons.isEmpty else {
+    guard takesFocus else {
       return [:]
     }
     let cursor = cursor(among: buttons)
@@ -203,7 +277,7 @@ import TesseraTerminalInput
   }
 
   package var pointerEvents: PointerInterest {
-    onAction == nil || figures.buttons.isEmpty ? [] : [.hover, .presses]
+    !isInteractive || figures.buttons.isEmpty ? [] : [.hover, .presses]
   }
 
   public var body: some View {
@@ -237,15 +311,34 @@ import TesseraTerminalInput
     }
   }
 
-  /// The file `name`, `size` bytes long, of the MIME type `mime`.
-  public init(_ name: String, size: Int? = nil, mime: String? = nil) {
+  /// A file called `name`.
+  ///
+  /// - Parameters:
+  ///   - name: The file's name, whose extension tells the type it shows. One too long for
+  ///     its place wraps, or is cut in the middle with the extension left whole.
+  ///   - size: How many bytes it holds, shown as `212 kB` or `2.4 MB`; with `nil` no size
+  ///     is shown.
+  public init(_ name: String, size: Int? = nil) {
+    self.name = name
+    self.size = size
+  }
+
+  /// The file `name`, `size` bytes long, of the media type `mime`.
+  @_spi(Kinds) public init(_ name: String, size: Int? = nil, mime: String?) {
     self.name = name
     self.size = size
     self.mime = mime
   }
 
+  /// The name a button of the builder goes by, from its place there.
+  private static func action(of attached: AttachedButton) -> ActionName {
+    let path = attached.id.base as? [_ViewSlot] ?? []
+    return ActionName("action-\(path.map(\.description).joined(separator: "/"))")
+  }
+
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.attachmentStyle
+    buttonStyle = environment.buttonStyle
     wording = environment.wording
   }
 
@@ -255,8 +348,9 @@ import TesseraTerminalInput
       return
     }
     let buttons = buttons
+    let stops = stops(of: buttons)
     switch state.place {
-    case .button(let action) where !buttons.contains { $0.action == action }:
+    case .button(let action) where !stops.contains { buttons[$0].action == action }:
       state.place = .name
     // The button the cursor is shown on stays its place, so that its going is seen.
     case nil:
@@ -290,7 +384,8 @@ import TesseraTerminalInput
     default:
       let disposition = receive(event)
       if disposition == .handled, event.name == "action",
-        let button = buttons.first(where: { event.action(among: [$0.action]) != nil })
+        let button = buttons.first(where: { event.action(among: [$0.action]) != nil }),
+        !button.isDisabled
       {
         // The chip goes where a press was; off a ×, so that no second one follows.
         state.place = button.isRemove ? .name : .button(button.action)
@@ -299,76 +394,115 @@ import TesseraTerminalInput
     }
   }
 
+  /// This attachment with `detail` in place of its size: what a reader should know about
+  /// it, such as `3 pages`.
+  ///
+  /// While a file is uploading, the words are hidden. While it is being read, they say what
+  /// is being done. A failed file says why instead.
+  ///
+  /// - Parameter detail: The words; with `nil` or none, the size stands.
+  public func detail(_ detail: String?) -> Self {
+    setting(\.detail, detail)
+  }
+
+  /// This attachment as `state` says its upload stands. Without this it is at rest.
+  ///
+  /// - Parameter state: On its way, being read, arrived, or failed and why.
+  public func state(_ state: AttachmentState) -> Self {
+    setting(\.upload, state)
+  }
+
+  /// This attachment with a × that runs `action`, and with Delete and Backspace running it
+  /// while the attachment is focused.
+  ///
+  /// The program takes the file out of what it shows; the attachment does not hide itself.
+  public func onRemove(_ action: @escaping () -> Void) -> Self {
+    setting(\.onRemoveAction, action)
+  }
+
+  /// This attachment with a Retry button, shown while its upload has failed, that runs
+  /// `action`.
+  public func onRetry(_ action: @escaping () -> Void) -> Self {
+    setting(\.onRetryAction, action)
+  }
+
+  /// This attachment with `actions` among its buttons, before Retry and the ×.
+  ///
+  /// Each is a ``Button`` as anywhere else, with its title, icon, role, key, help, and
+  /// being busy or disabled. A disabled one is dimmed and the cursor passes over it. Its
+  /// key presses it while the attachment is focused, once a press.
+  ///
+  /// ```swift
+  /// Attachment("harbour-map.pdf", size: 2_400_000)
+  ///   .actions {
+  ///     Button("Open") { open() }.keyboardShortcut("o")
+  ///   }
+  /// ```
+  ///
+  /// - Parameter actions: The buttons, in order.
+  public func actions<Actions: ButtonContent>(
+    @ViewBuilder _ actions: () -> Actions
+  ) -> Self {
+    setting(\.programButtons, _AttachedButtons(in: actions()).buttons)
+  }
+
   /// This attachment with `ext` as the extension it shows and uses for its file family; a
   /// leading dot is dropped.
-  public func fileExtension(_ ext: String?) -> Self {
+  @_spi(Kinds) public func fileExtension(_ ext: String?) -> Self {
     setting(\.fileExtension, ext)
   }
 
-  /// This attachment with `meta` as its meta line at rest.
-  public func meta(_ meta: String?) -> Self {
-    setting(\.meta, meta)
-  }
-
   /// This attachment with the image blob id `blob` as its thumbnail.
-  public func blob(_ blob: String?) -> Self {
+  @_spi(Kinds) public func blob(_ blob: String?) -> Self {
     setting(\.blob, blob)
   }
 
   /// This attachment with the file `path` it stands for.
-  public func path(_ path: String?) -> Self {
+  @_spi(Kinds) public func path(_ path: String?) -> Self {
     setting(\.path, path)
   }
 
-  /// This attachment as `state`: what is under way, that it arrived, or why it failed.
-  public func state(_ state: AttachmentState) -> Self {
-    setting(\.state, state)
-  }
-
-  /// This attachment `progress` of the way through, for the busy states; values outside 0
-  /// to 1 are clamped. With `nil` a spinner shows work whose end is not known.
-  public func progress(_ progress: Double?) -> Self {
-    setting(\.progress, progress)
-  }
-
-  /// This attachment with `message` to report a failure, shown while the state is the
-  /// error one.
-  public func error(_ message: String?) -> Self {
-    setting(\.error, message)
-  }
-
-  /// This attachment with a × that runs the `remove` act when `removable` is true.
-  public func removable(_ removable: Bool = true) -> Self {
+  /// This attachment with a × a host answers, when `removable` is true.
+  @_spi(Kinds) public func removable(_ removable: Bool = true) -> Self {
     setting(\.isRemovable, removable)
   }
 
   /// This attachment with the icon buttons `actions` before its ×, in order.
-  public func actions(_ actions: [IconAct]) -> Self {
+  @_spi(Kinds) public func actions(_ actions: [IconAct]) -> Self {
     setting(\.actions, actions)
   }
 
   /// This attachment calling `action` with the act a reader runs: `remove` for the × of a
   /// removable one, `retry` for the Retry of a failed one, or that of one of its actions.
   /// `remove` and `retry` are reserved: an action of the program takes another name.
-  public func onAction(_ action: @escaping (_ action: ActionName) -> Void) -> Self {
+  @_spi(Kinds) public func onAction(
+    _ action: @escaping (_ action: ActionName) -> Void
+  ) -> Self {
     setting(\.onAction, action)
+  }
+
+  /// The places among `buttons` the cursor stops at: all but the disabled ones.
+  private func stops(of buttons: [AttachmentButton]) -> [Int] {
+    buttons.indices.filter { !buttons[$0].isDisabled }
   }
 
   /// The button under the cursor among `buttons`, or `nil` while it stands on the name.
   /// Before it has a place it is the Retry of a failed file, else the first button that
   /// removes nothing.
   private func cursor(among buttons: [AttachmentButton]) -> Int? {
+    let stops = stops(of: buttons)
     switch viewState.place {
     case .button(let action):
-      return buttons.firstIndex { $0.action == action }
+      return stops.first { buttons[$0].action == action }
     case .name:
       return nil
     case nil:
-      if state == .error, let retry = buttons.firstIndex(where: { $0.action == "retry" })
+      if phase == .error,
+        let retry = stops.first(where: { buttons[$0].action == "retry" })
       {
         return retry
       }
-      return buttons.firstIndex { !$0.isRemove }
+      return stops.first { !buttons[$0].isRemove }
     }
   }
 
@@ -378,24 +512,29 @@ import TesseraTerminalInput
   }
 
   package func hoverPart(at pointer: PointerEvent) -> Int? {
-    guard onAction != nil else {
+    guard isInteractive else {
       return nil
     }
-    return plan(in: pointer.size, charset: pointer.charset).targets.firstIndex {
-      $0.rect.contains(pointer.position)
+    let buttons = figures.buttons
+    let targets = plan(in: pointer.size, charset: pointer.charset).targets
+    return targets.firstIndex {
+      $0.rect.contains(pointer.position) && !buttons[$0.button].isDisabled
     }
   }
 
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    guard onAction != nil else {
+    guard isInteractive else {
       return []
     }
     let buttons = figures.buttons
     return plan(in: size, charset: charset).targets.map {
-      DescribedPart(
-        role: "button", label: buttons[$0.button].title, rect: $0.rect,
-        props: ["act": buttons[$0.button].action.descriptionValue])
+      let button = buttons[$0.button]
+      var props = ["act": button.action.descriptionValue]
+      props["disabled"] = button.program?.disabled?.descriptionValue
+      return DescribedPart(
+        role: "button", label: button.spokenTitle ?? wording.legend.press, rect: $0.rect,
+        props: props)
     }
   }
 
@@ -418,24 +557,33 @@ import TesseraTerminalInput
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    guard let onAction else {
+    guard isInteractive else {
       return .ignored
-    }
-    var acts = actions.map(\.action)
-    if isRemovable {
-      acts.append("remove")
-    }
-    if state == .error {
-      acts.append("retry")
     }
     // The press is taken so that its release runs the act.
     if event.name == "press" {
       return .handled
     }
-    guard let action = event.action(among: acts) else {
+    let buttons = buttons
+    guard let action = event.action(among: buttons.map(\.action)),
+      let button = buttons.first(where: { $0.action == action })
+    else {
       return .ignored
     }
-    onAction(action)
+    // A button that cannot be pressed keeps the press from the views around it.
+    guard !button.isDisabled, button.program?.isBusy != true else {
+      return .handled
+    }
+    if button.program != nil {
+      programButtons.first { Self.action(of: $0) == action }?.own?.action?()
+    } else {
+      if action == "remove" {
+        onRemoveAction?()
+      } else if action == "retry" {
+        onRetryAction?()
+      }
+      onAction?(action)
+    }
     return .handled
   }
 }

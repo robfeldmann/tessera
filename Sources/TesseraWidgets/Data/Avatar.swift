@@ -2,16 +2,23 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 
-/// A little tile that identifies someone or something (`avatar`), be it a human, a bot, a
-/// company, a repo or whoever serves a model. It shows an icon or the initials.
+/// A little tile that stands for someone or something: a person, a bot, a team, a company
+/// or a project. It shows initials or an icon, and can carry a mark that says how that one
+/// is doing.
 ///
-/// The tile is the avatar's initials or icon on a `faint(secondary)` fill between half-block
-/// caps, one row high at `xs`, `sm` and `md` and three at `lg`, where quadrant corners round
-/// the fill. A picture and a logo that has no glyph show the initials of the name or the id.
-/// The status mark follows the tile, on its middle row, or its bottom row at `lg`: the
-/// tone's icon, or a dot for a tone that has none. Under the ASCII charset a tile is `[AD]`
-/// at every size.
-@_spi(Kinds) public struct Avatar: KindView {
+/// ```swift
+/// Avatar("Ada Lovelace").status(.success)
+/// ```
+///
+/// The initials of a name of several words are the first characters of its first and last
+/// words; those of one word are its first two characters. Punctuation is skipped, and so
+/// are ASCII symbols such as `<` and `~`, except as the second character of a name of one
+/// word, so `C++` reads `C+`. A tile with no initials shows the `user` icon.
+///
+/// A tile is one row high, and three at ``ControlSize/lg``. It takes the
+/// width of what it shows and does not shrink: a view too narrow for it cuts it at the
+/// edge. Under the ASCII charset a tile is `[AL]` at every size.
+public struct Avatar: KindView {
   package static var role: String { "avatar" }
 
   package static var cells: KindCells { .drawn }
@@ -23,26 +30,27 @@ import TesseraTerminalBuffer
       KindProp("seed", \.seed),
       KindProp("icon", \.icon),
       KindProp("blob", \.blob),
-      KindProp("size", \.size),
+      KindProp("controlSize", \.controlSize),
       KindProp("status", \.status),
     ]
   }
 
   /// Whether the avatar stands for a bot, an organization or a repository, rather than a
   /// person or a model vendor.
-  public var isSquare = false
-  /// Who or what this is. The initials are its first two characters that are not spaces.
-  public var text: String?
-  /// The stable id the avatar stands for; it draws nothing, since every tile has the same fill.
-  public var seed: String?
+  @_spi(Kinds) public var isSquare = false
+  /// Who or what this is.
+  @_spi(Kinds) public var text: String?
+  /// The stable id the avatar stands for; it draws nothing, since every tile has the same
+  /// fill.
+  @_spi(Kinds) public var seed: String?
   /// A symbol or a provider's mark that replaces the initials.
-  public var icon: IconName?
-  /// The blob id of its picture.
-  public var blob: String?
-  /// The avatar's size.
-  public var size: AvatarSize?
+  @_spi(Kinds) public var icon: IconName?
+  /// The id a host knows its picture by.
+  @_spi(Kinds) public var blob: String?
+  /// The avatar's size, `nil` for the standard one.
+  @_spi(Kinds) public var controlSize: ControlSize?
   /// The tone of the status mark in the cell after the tile.
-  public var status: Tone?
+  @_spi(Kinds) public var status: Tone?
 
   /// The look the avatar is sent as, `nil` for a circle.
   package var variant: AvatarVariant? {
@@ -52,37 +60,51 @@ import TesseraTerminalBuffer
   public var body: some View {
     AvatarTile(
       face: .person(text: text, icon: icon), variant: variant ?? .circle,
-      size: size ?? .md, status: status)
+      size: controlSize ?? .md, status: status)
   }
 
-  /// An avatar for `text`. `seed` is a stable id that has no visible effect. An `icon`
-  /// replaces the initials. `blob` names a picture, which cells do not draw: the tile keeps
-  /// its icon or initials.
-  public init(
-    _ text: String? = nil,
-    seed: String? = nil,
-    icon: IconName? = nil,
-    blob: String? = nil
-  ) {
-    self.text = text
-    self.seed = seed
+  /// An avatar for someone or something.
+  ///
+  /// - Parameters:
+  ///   - name: Who it stands for, which the tile shows the initials of.
+  ///   - icon: A symbol drawn in place of the initials. Where the charset has no form of it
+  ///     that fits the tile, as for most symbols under ASCII, the tile shows the name's
+  ///     initials, or with no name those of the symbol's own name: `.check` reads `[CH]`.
+  public init(_ name: String? = nil, icon: IconName? = nil) {
+    self.text = name
     self.icon = icon
+  }
+
+  /// An avatar with what a host takes besides: `seed`, a stable id with no visible effect,
+  /// and `blob`, which names a picture that cells do not draw.
+  @_spi(Kinds) public init(
+    _ name: String? = nil, seed: String?, icon: IconName? = nil, blob: String? = nil
+  ) {
+    self.init(name, icon: icon)
+    self.seed = seed
     self.blob = blob
   }
 
-  /// This avatar standing for a bot, an organization or a repository when `square` is
-  /// true, its initials as written; a person or a model vendor otherwise, their initials
-  /// in capitals and bold.
+  /// This avatar standing for a bot, a team or a project when `square` is true, its
+  /// initials as written. Without it an avatar stands for a person or the maker of a model,
+  /// and its initials are in capitals and bold.
   public func square(_ square: Bool = true) -> Self {
     setting(\.isSquare, square)
   }
 
-  /// This avatar's size.
-  public func size(_ size: AvatarSize) -> Self {
-    setting(\.size, size)
+  /// This avatar at `size`: `.xs` is the initials on their fill with no ends, `.sm` adds
+  /// the ends, `.md`, the standard size, adds a blank on each side of the initials, and
+  /// `.lg` is three rows high. Under the ASCII charset every size is `[AL]`.
+  public func controlSize(_ size: ControlSize) -> Self {
+    setting(\.controlSize, size)
   }
 
-  /// This avatar with a mark in the cell after the tile in `status`'s tone.
+  /// This avatar with a mark after its tile that says how that one is doing, `nil` for no
+  /// mark.
+  ///
+  /// Each tone has a mark of its own, so a status reads without color: `.success`,
+  /// `.warning`, `.error`, `.info` and `.pending` draw their icons; `.accent` draws `●`,
+  /// `.user` `◆`, `.neutral` `○` and `.muted` `◌`.
   public func status(_ status: Tone?) -> Self {
     setting(\.status, status)
   }
@@ -90,23 +112,37 @@ import TesseraTerminalBuffer
 
 /// What a tile shows on its fill.
 package enum AvatarFace: Equatable, Sendable {
-  /// The `+N` of the avatars a stack leaves out.
-  case overflow(Int)
+  /// What a stack says of the avatars it leaves out, such as `+3`.
+  case overflow(String)
   /// The icon, else the initials of `text`, else the initials of the icon's name, else the
   /// `user` icon.
   case person(text: String?, icon: IconName?)
 
-  /// The first two characters of `name` that are not spaces, nil when it has none.
+  /// The initials of `name`: the first character of its first word and of its last, or
+  /// the first two of its only word. Punctuation, characters that take no cell, and ASCII
+  /// symbols that would lead a word's initials are skipped. Nil when nothing is left.
   private static func initials(of name: String) -> String? {
-    let initials = String(name.filter { !$0.isWhitespace }.prefix(2))
-    return initials.isEmpty ? nil : initials
+    let words = name.split(whereSeparator: \.isWhitespace).compactMap { word in
+      let shown = word.lazy
+        .filter { !$0.isPunctuation && cellWidth(of: String($0)) > 0 }
+        .drop { $0.isASCII && $0.isSymbol }
+        .prefix(2)
+      return shown.isEmpty ? nil : String(shown)
+    }
+    guard let first = words.first else {
+      return nil
+    }
+    guard words.count > 1, let last = words.last else {
+      return first
+    }
+    return String(first.prefix(1) + last.prefix(1))
   }
 
   /// The face's text in `charset` and whether it is initials, which a circle upper-cases.
   func content(in charset: Charset) -> (text: String, isInitials: Bool) {
     switch self {
-    case .overflow(let count):
-      return ("+\(count)", false)
+    case .overflow(let text):
+      return (text, false)
     case .person(let text, let icon):
       if let icon {
         let glyph = icon.glyph(in: charset)
@@ -150,7 +186,7 @@ package struct AvatarTile: View {
   /// Whether the initials are a circle's, upper-cased and bold.
   package var variant: AvatarVariant
   /// The tile's size.
-  package var size: AvatarSize
+  package var size: ControlSize
   /// The tone of the status mark after the tile, `nil` for none.
   package var status: Tone?
 
@@ -170,7 +206,7 @@ package struct AvatarTile: View {
   }
 
   package init(
-    face: AvatarFace, variant: AvatarVariant, size: AvatarSize, status: Tone? = nil
+    face: AvatarFace, variant: AvatarVariant, size: ControlSize, status: Tone? = nil
   ) {
     self.face = face
     self.variant = variant
@@ -188,12 +224,14 @@ package struct AvatarTile: View {
       })
   }
 
-  /// The dot that stands for a tone with no icon: filled for `accent` and `user`, hollow for
-  /// `neutral` and `muted`; nil for the tones that have an icon.
+  /// The dot that stands for a tone with no icon, a shape for each, so that no two read
+  /// alike without color; nil for the tones that have an icon.
   private static func dot(of tone: Tone) -> GlyphMark? {
     switch tone {
-    case .accent, .user: .selectionMember
-    case .neutral, .muted: .dotHollow
+    case .accent: .selectionMember
+    case .user: .dotDiamond
+    case .neutral: .dotHollow
+    case .muted: .dotDotted
     case .error, .info, .pending, .success, .warning: nil
     }
   }
@@ -282,8 +320,8 @@ private enum AvatarMarkColumnsKey: EnvironmentKey {
   static let defaultValue: Int? = nil
 }
 
-private enum AvatarSizeKey: EnvironmentKey {
-  static let defaultValue: AvatarSize? = nil
+private enum ControlSizeKey: EnvironmentKey {
+  static let defaultValue: ControlSize? = nil
 }
 
 extension EnvironmentValues {
@@ -297,8 +335,8 @@ extension EnvironmentValues {
 
   /// The size every avatar here is drawn at, over its own, for a view that keeps a fixed
   /// room for one, as a message does; `nil` leaves each avatar its own.
-  package var avatarSize: AvatarSize? {
-    get { self[AvatarSizeKey.self] }
-    set { self[AvatarSizeKey.self] = newValue }
+  package var avatarSize: ControlSize? {
+    get { self[ControlSizeKey.self] }
+    set { self[ControlSizeKey.self] = newValue }
   }
 }

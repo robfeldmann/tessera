@@ -21,6 +21,8 @@ People shown as avatars that overlap one another, with `+N` standing for those l
 
 TSP reference: `elements/data.md#avatars`.
 
+The view is public: `Avatars(_:max:label:)`, with `controlSize(_:)`. Its DocC page shows how to use it, and this page keeps the rules. A host is also sent each avatar's tooltip, which a program does not set.
+
 ## Drawing
 
 The stack draws the first `max` avatars as tiles that touch, so each pair of caps `▌▐` is the ring between two people, the way the reference overlaps them; at `xs`, which has no caps, one blank cell does the same. When more avatars are hidden than one, a square chip with `+N` in `secondary` follows; a single hidden avatar shows itself instead, since its tile is no wider than the chip. A stack leaves status dots out. The `label` follows two cells after in `secondary` and is cut at the end with `…`; the tiles are never cut before the label.

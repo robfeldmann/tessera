@@ -331,7 +331,8 @@ extension Wording {
 // MARK: - Lists and data
 
 extension Wording {
-  @_spi(Kinds) public struct Attachment: Equatable, Sendable {
+  /// The words of an attached file: its state, its type and its buttons.
+  public struct Attachment: Equatable, Sendable {
     /// The library's own ``size``, which takes the wording's decimal mark.
     private static let englishSize = _WordingSentence<@Sendable (Int) -> String> {
       Wording.size($0)
@@ -365,6 +366,21 @@ extension Wording {
     }
   }
 
+  /// The words of a stack of avatars.
+  public struct Avatars: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
+    /// How many avatars a stack leaves out, on the tile after those that show: `+3`.
+    public var more: @Sendable (_ count: Int) -> String {
+      get {
+        moreSentence ?? { [grouping] in "+\(Wording.grouped($0, by: grouping))" }
+      }
+      set { moreSentence = newValue }
+    }
+    @_WordingOverride private var moreSentence: (@Sendable (_ count: Int) -> String)?
+  }
+
   /// The words of a breadcrumb.
   public struct Breadcrumb: Equatable, Sendable {
     /// The name of the fold that holds the `count` crumbs there is no room for.
@@ -393,13 +409,17 @@ extension Wording {
   }
 
   /// The words of a chart: what follows a number that was shortened, such as `1.2k`.
-  @_spi(Kinds) public struct Chart: Equatable, Sendable {
+  public struct Chart: Equatable, Sendable {
+    /// After a number of thousand millions.
     public var billion = "B"
+    /// After a number of millions.
     public var million = "M"
+    /// After a number of thousands.
     public var thousand = "k"
   }
 
-  @_spi(Kinds) public struct Image: Equatable, Sendable {
+  /// The words of an image.
+  public struct Image: Equatable, Sendable {
     /// In the box of a picture that is not drawn and has neither a description nor a file name.
     public var unnamed = "Image"
   }

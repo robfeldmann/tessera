@@ -370,7 +370,7 @@ extension LiveLogApp {
     if let stream = session.stream(at: now) {
       Chart(area: stream.counts.map(Double.init))
         .controlSize(.sm)
-        .last(true)
+        .lastValue(true)
     } else if session.connection == .connecting {
       Skeleton(.block)
         .frame(minHeight: .lines(3))

@@ -42,10 +42,13 @@ struct DecimalSeparatorTests {
     words.searchPanel = other.searchPanel
   }
 
-  private func line<Content: View>(_ view: Content, rows: Int = 1) -> String {
+  private func line<Content: View>(
+    _ view: Content, columns: Int = 16, rows: Int = 1
+  ) -> String {
     let graph = ViewGraph(
-      root: { view.wording(Self.comma) }, size: TerminalSize(columns: 16, rows: rows))
-    return drawnText(of: graph, columns: 16, rows: rows).trimmingCharacters(
+      root: { view.wording(Self.comma) }, size: TerminalSize(columns: columns, rows: rows)
+    )
+    return drawnText(of: graph, columns: columns, rows: rows).trimmingCharacters(
       in: .whitespacesAndNewlines)
   }
 
@@ -62,6 +65,15 @@ struct DecimalSeparatorTests {
         == "1,2k req")
     #expect(
       ChartNumber.text(1.5e12, unit: nil, in: .unicode, wording: Self.comma) == "1,5e12")
+  }
+
+  @Test
+  func `a chart keeps every digit of a last value beside a wide mark`() {
+    var wide = Self.comma
+    wide.decimalSeparator = "．"
+    #expect(
+      line(Chart(line: [0.5, 12.25]).wording(wide), columns: 30, rows: 9).contains("12．3")
+    )
   }
 
   @Test

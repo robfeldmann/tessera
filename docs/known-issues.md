@@ -15,6 +15,10 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A layer placed at a caret can stand on the wrong row when the caret is in a layer shown after it.** When the content over the caret shrinks, the caret moves and the layer stays where it was, also after the next update.
 
+## Charts
+
+- **A line or area of more points than columns hides what is below the largest.** Each column shows its largest value, so a short dip can vanish, and a last value below another in its column is written on the row of the larger one.
+
 ## Lists
 
 - **A program cannot bring a selection back into view when it has not changed.** After the wheel moves the rows away from the selection, they stay there until the selection changes or a key moves it.
@@ -82,6 +86,10 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 ## Scroll views
 
 - **A scroll view that is built again while it is away from its end counts every line below it as new.** A program that moves its log to another screen, as a split that becomes two screens in a narrow terminal does, keeps the place in the log, but the pill then counts lines the person had seen. Moving to the end sets the count right.
+
+## Images
+
+- **A Tern host shows an `Image`'s label and not its picture.** The host is sent the label, and neither the pixels nor the size.
 
 ## Terminal modes
 

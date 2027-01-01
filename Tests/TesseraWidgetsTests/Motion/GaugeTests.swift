@@ -340,7 +340,7 @@ struct `Gauge kind` {
   fileprivate func `draws a ring as one quarter glyph at every size`(
     columns: Int, glyphs: Glyphs
   ) async throws {
-    for size in [ControlSize.sm, .md, .lg] {
+    for size in [ControlSize.xs, .sm, .md, .lg] {
       for (value, quarters) in [
         (0.0, 0), (1.0, 4), (0.37, 1), (0.62, 2), (-0.5, 0), (1.5, 4), (0.75, 3),
       ] as [(Double, Int)] {

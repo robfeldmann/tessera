@@ -1194,10 +1194,10 @@ extension DataPage {
   @ViewBuilder
   private static func avatarSizes() -> some View {
     HStack(alignment: .center, spacing: .sm) {
-      Avatar("Ada", seed: "ada@example.com").size(.xs)
-      Avatar("Ada", seed: "ada@example.com").size(.sm)
-      Avatar("Ada", seed: "ada@example.com").size(.md)
-      Avatar("Ada", seed: "ada@example.com").size(.lg)
+      Avatar("Ada", seed: "ada@example.com").controlSize(.xs)
+      Avatar("Ada", seed: "ada@example.com").controlSize(.sm)
+      Avatar("Ada", seed: "ada@example.com").controlSize(.md)
+      Avatar("Ada", seed: "ada@example.com").controlSize(.lg)
     }
     HStack(alignment: .center, spacing: .sm) {
       square("ci", seed: "vale/ci", size: .xs)
@@ -1207,9 +1207,9 @@ extension DataPage {
     }
   }
 
-  private static func square(_ text: String, seed: String, size: AvatarSize) -> some View
+  private static func square(_ text: String, seed: String, size: ControlSize) -> some View
   {
-    Avatar(text, seed: seed).square().size(size).help(seed)
+    Avatar(text, seed: seed).square().controlSize(size).help(seed)
   }
 
   /// The section `avatar status`: a status dot in each tone on a circle, and on squares.
@@ -1228,7 +1228,7 @@ extension DataPage {
     }
     HStack(alignment: .center, spacing: .sm) {
       Avatar("ci", seed: "vale/ci").square().status(.success).help("CI bot")
-      Avatar("k8", seed: "vale/k8").square().status(.error).size(.lg)
+      Avatar("k8", seed: "vale/k8").square().status(.error).controlSize(.lg)
     }
   }
 
@@ -1237,14 +1237,14 @@ extension DataPage {
   @ViewBuilder
   private static func avatarPreview() -> some View {
     HStack(alignment: .center, spacing: .md) {
-      Avatar("Ivy Moe", seed: "ivy@example.com").size(.xs)
-      Avatar("Ivy Moe", seed: "ivy@example.com").size(.sm)
-      Avatar("Ivy Moe", seed: "ivy@example.com").size(.md)
-      Avatar("Ivy Moe", seed: "ivy@example.com").size(.lg)
+      Avatar("Ivy Moe", seed: "ivy@example.com").controlSize(.xs)
+      Avatar("Ivy Moe", seed: "ivy@example.com").controlSize(.sm)
+      Avatar("Ivy Moe", seed: "ivy@example.com").controlSize(.md)
+      Avatar("Ivy Moe", seed: "ivy@example.com").controlSize(.lg)
     }
     HStack(alignment: .center, spacing: .md) {
       Avatar("ci", seed: "vale/ci").square().status(.success)
-      Avatar("k8", seed: "vale/k8").square().size(.lg)
+      Avatar("k8", seed: "vale/k8").square().controlSize(.lg)
       Avatar("main", icon: .branch).square()
     }
     HStack(alignment: .center, spacing: .md) {
@@ -1257,10 +1257,10 @@ extension DataPage {
     }
     HStack(alignment: .center, spacing: .md) {
       Avatar()
-      Avatar(icon: .provider("anthropic")).size(.lg).help("Anthropic")
+      Avatar(icon: .provider("anthropic")).controlSize(.lg).help("Anthropic")
     }
     Avatars(
-      [
+      items: [
         AvatarsItem("Ada", seed: "ada@example.com"),
         AvatarsItem("Grace"),
         AvatarsItem("Linus"),
@@ -1279,7 +1279,7 @@ extension DataPage {
   @ViewBuilder
   private static func avatars() -> some View {
     Avatars(
-      [
+      items: [
         AvatarsItem("Ada", seed: "ada@example.com", status: .success),
         AvatarsItem("Grace", seed: "grace@example.com"),
         AvatarsItem("Linus"),
@@ -1287,19 +1287,17 @@ extension DataPage {
         AvatarsItem("Ben"),
       ],
       max: 4,
-      size: .md,
       label: "5 reviewers"
-    )
+    ).controlSize(.md)
     Avatars(
-      [
+      items: [
         AvatarsItem(icon: .provider("anthropic"), help: "Anthropic"),
         AvatarsItem(icon: .provider("openai"), help: "OpenAI"),
         AvatarsItem(icon: .provider("llama.cpp"), help: "llama.cpp"),
-      ],
-      size: .lg
-    )
+      ]
+    ).controlSize(.lg)
     Avatars(
-      [
+      items: [
         AvatarsItem("infra", seed: "vale/infra", square: true, help: "vale/infra"),
         AvatarsItem("web", seed: "vale/web", square: true, help: "vale/web"),
         AvatarsItem("api", seed: "vale/api", square: true, help: "vale/api"),
@@ -1307,20 +1305,18 @@ extension DataPage {
         AvatarsItem("ml", seed: "vale/ml", square: true, help: "vale/ml"),
       ],
       max: 3,
-      size: .sm,
       label: "vale/infra - 5 repos"
-    )
+    ).controlSize(.sm)
     Avatars(
-      [
+      items: [
         AvatarsItem("Ada", blob: "face"),
         AvatarsItem("Eve"),
         AvatarsItem("Ben"),
         AvatarsItem("Noor"),
       ],
       max: 2,
-      size: .xs,
       label: "9 watching"
-    )
+    ).controlSize(.xs)
   }
 }
 
@@ -1604,17 +1600,18 @@ extension DataPage {
   @ViewBuilder
   private static func attachmentAnatomy() -> some View {
     Attachment("draw.py", size: 1_200)
-    Attachment("report.md").state(.done).meta("Checked").link("https://example.com")
-    Attachment("harbour.png").state(.uploading).progress(0.62).removable()
-    Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
+    Attachment("report.md").state(.done).detail("Checked").link("https://example.com")
+    Attachment("harbour.png").state(.uploading(0.62)).removable()
+    Attachment("harbours.csv").state(.failed("The file is over 10 MB")).onRetry {}
+      .removable()
   }
 
   /// Files under way: a known part, an unknown one, and one being processed.
   @ViewBuilder
   private static func attachmentBusy() -> some View {
-    Attachment("harbour.png").state(.uploading).progress(0.62).removable()
+    Attachment("harbour.png").state(.uploading(0.62)).removable()
     Attachment("gull-quay.png").state(.uploading).removable()
-    Attachment("report.md").state(.processing).meta("Checking the spelling")
+    Attachment("report.md").state(.processing).detail("Checking the spelling")
   }
 
   /// The section `attachment chips`: a chip at rest with an action, with a thumbnail, and in
@@ -1626,17 +1623,15 @@ extension DataPage {
       .actions([IconAct("download", icon: .download, help: "Download")])
     Attachment("gull-quay.png", size: 183_000, mime: "image/png")
       .blob("harbour")
-      .meta("Low tide")
+      .detail("Low tide")
     Attachment("tide-times.csv", size: 4_200)
-      .state(.uploading)
-      .progress(0.62)
+      .state(.uploading(0.62))
       .removable()
     Attachment("lamp-log", size: 88_000)
       .fileExtension("json")
       .state(.processing)
     Attachment("proofs.zip")
-      .state(.error)
-      .error("Upload halted: the laptop went to sleep")
+      .state(.failed("Upload halted: the laptop went to sleep")).onRetry {}
       .removable()
       .actions([IconAct("open", icon: .open, help: "Open")])
     Attachment("notes.md", size: 1_500, mime: "text/markdown")
@@ -1649,10 +1644,10 @@ extension DataPage {
   /// Two files that failed, one with a reason longer than a narrow row.
   @ViewBuilder
   private static func attachmentFailed() -> some View {
-    Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
+    Attachment("harbours.csv").state(.failed("The file is over 10 MB")).onRetry {}
+      .removable()
     Attachment("draw.py")
-      .state(.error)
-      .error("The connection was lost before the last part arrived")
+      .state(.failed("The connection was lost before the last part arrived")).onRetry {}
       .removable()
   }
 
@@ -1668,11 +1663,13 @@ extension DataPage {
   @ViewBuilder
   private static func attachmentMixed() -> some View {
     Attachment("draw.py", size: 1_200)
-    Attachment("report.md").state(.done).meta("Checked").link("https://example.com")
-    Attachment("harbour.png").state(.uploading).progress(0.62).removable()
-    Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
+    Attachment("report.md").state(.done).detail("Checked").link("https://example.com")
+    Attachment("harbour.png").state(.uploading(0.62)).removable()
+    Attachment("harbours.csv").state(.failed("The file is over 10 MB")).onRetry {}
+      .removable()
     Attachment("report.md").removable().attachmentStyle(.pill)
-    Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
+    Attachment("harbours.csv").state(.failed("The file is over 10 MB")).onRetry {}
+      .removable()
       .attachmentStyle(.pill)
   }
 
@@ -1680,7 +1677,8 @@ extension DataPage {
   private static func attachmentNarrowTiles() -> some View {
     HStack(alignment: .top, spacing: .lg) {
       Attachment("harbour.png").blob("harbour").removable()
-      Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
+      Attachment("notes.pdf").state(.failed("The file is over 10 MB")).onRetry {}
+        .removable()
       Attachment("draw.py")
     }
     .wrap()
@@ -1693,7 +1691,8 @@ extension DataPage {
       Attachment("draw.py").removable()
       Attachment("report.md").removable()
       Attachment("harbour.png").state(.uploading).removable()
-      Attachment("harbours.csv").state(.error).error("The file is over 10 MB").removable()
+      Attachment("harbours.csv").state(.failed("The file is over 10 MB")).onRetry {}
+        .removable()
     }
     .wrap()
     .attachmentStyle(.pill)
@@ -1702,8 +1701,9 @@ extension DataPage {
   /// Two tiles without a picture: one under way and one failed.
   private static func attachmentTileStates() -> some View {
     HStack(alignment: .top, spacing: .lg) {
-      Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
-      Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
+      Attachment("harbours.csv").state(.uploading(0.62)).removable()
+      Attachment("notes.pdf").state(.failed("The file is over 10 MB")).onRetry {}
+        .removable()
     }
     .attachmentStyle(.tile)
   }
@@ -1712,9 +1712,10 @@ extension DataPage {
   private static func attachmentTiles() -> some View {
     HStack(alignment: .top, spacing: .lg) {
       Attachment("harbour.png").blob("harbour").removable()
-      Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
-      Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
-      Attachment("report.md").state(.processing).meta("Checking the spelling")
+      Attachment("harbours.csv").state(.uploading(0.62)).removable()
+      Attachment("notes.pdf").state(.failed("The file is over 10 MB")).onRetry {}
+        .removable()
+      Attachment("report.md").state(.processing).detail("Checking the spelling")
         .removable()
     }
     .wrap()
@@ -1731,28 +1732,27 @@ extension DataPage {
     Attachment("screenshot.png", size: 183_000, mime: "image/png")
       .blob("harbour")
       .removable()
-    Attachment("contract.pdf", size: 88_000).meta("Signed, 3 pages")
+    Attachment("contract.pdf", size: 88_000).detail("Signed, 3 pages")
     Attachment("notes.txt", size: 1_200)
       .removable()
       .actions([IconAct("open", icon: .open, help: "Open"), IconAct("copy", icon: .copy)])
-    Attachment("tide-times.csv").state(.uploading).progress(0.62).removable()
+    Attachment("tide-times.csv").state(.uploading(0.62)).removable()
     Attachment("sketches.zip").state(.uploading).removable()
-    Attachment("events.json").state(.processing).progress(0.35)
+    Attachment("events.json").state(.processing(0.35))
     Attachment("launch-notes.md", size: 9_400).state(.done)
     Attachment("proofs.zip")
-      .state(.error)
-      .error("Upload halted: the laptop went to sleep")
+      .state(.failed("Upload halted: the laptop went to sleep")).onRetry {}
       .removable()
     HStack(alignment: .top, spacing: .lg) {
       Attachment("tides.csv", size: 4_200)
       Attachment("Harbour-Lights-launch-final-v3.key")
-      Attachment("spec.pdf").state(.error).removable()
+      Attachment("spec.pdf").state(.failed).onRetry {}.removable()
     }
     .wrap()
     .attachmentStyle(.tile)
     HStack(alignment: .top, spacing: .lg) {
       Attachment("harbour.png", mime: "image/png").blob("harbour").removable()
-      Attachment("sketches.zip").state(.uploading).progress(0.4)
+      Attachment("sketches.zip").state(.uploading(0.4))
       Attachment("proofs.zip").state(.uploading)
       Attachment("frame.png", mime: "image/png").blob("harbour").state(.processing)
       Attachment("draw.py").state(.done)
@@ -1767,9 +1767,9 @@ extension DataPage {
     .wrap()
     .attachmentStyle(.pill)
     HStack(alignment: .top, spacing: .xs) {
-      Attachment("foghorn.mov").state(.uploading).progress(0.7).removable()
+      Attachment("foghorn.mov").state(.uploading(0.7)).removable()
       Attachment("walkthrough.mp4").state(.processing)
-      Attachment("proofs.zip").state(.error).removable()
+      Attachment("proofs.zip").state(.failed).onRetry {}.removable()
     }
     .wrap()
     .attachmentStyle(.pill)

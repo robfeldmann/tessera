@@ -157,7 +157,7 @@ public struct Menu: Disablable, InteractiveKind, SizeAwareView, StyledView {
     wording = environment.wording
   }
 
-  /// This menu's trigger size.
+  /// This menu's trigger size: `.xs` is the small one and `.lg` the standard one.
   @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size.cappedAtStandard)
   }

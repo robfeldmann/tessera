@@ -167,9 +167,9 @@ struct ChartDonutPlan {
       ink.write(
         ink.partGlyph(at: index, otherwise: "■"), column: 0, row: row, hue(of: index),
         in: &region)
-      if isRead, let title = segment.title {
+      if isRead, let help = segment.help {
         ink.write(
-          CellText.cut(title, to: extent - 2, mark: ink.charset.cutMark), column: 2,
+          CellText.cut(help, to: extent - 2, mark: ink.charset.cutMark), column: 2,
           row: row, role, bold: true,
           in: &region)
         continue

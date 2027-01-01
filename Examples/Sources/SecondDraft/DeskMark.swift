@@ -290,19 +290,14 @@ extension SecondDraftApp {
   private func attachment(_ outgoing: Outgoing, at now: Duration) -> some View {
     let attachment = TesseraWidgets.Attachment(outgoing.name)
     return switch outgoing.state {
-    case .waiting: attachment.state(.idle).meta("Waiting")
+    case .waiting: attachment.state(.idle).detail("Waiting")
     case .uploading(let step):
-      attachment.state(.uploading).progress(Double(step) / 20)
-    case .sent, .removed: attachment.state(.done).meta("Sent")
+      attachment.state(.uploading(Double(step) / 20))
+    case .sent, .removed: attachment.state(.done).detail("Sent")
     case .failed:
-      attachment.state(.error).error("The connection was lost").removable()
-        .onAction { action in
-          if action == "retry" {
-            self.desk.retry(at: now)
-          } else if action == "remove" {
-            self.desk.removeFailed(at: now)
-          }
-        }
+      attachment.state(.failed("The connection was lost"))
+        .onRetry { self.desk.retry(at: now) }
+        .onRemove { self.desk.removeFailed(at: now) }
     }
   }
 

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="132" viewBox="-16 -16 432 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="132" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="60" y="20" width="30" height="40" fill="#a5c1c4"/>
+<rect x="90" y="60" width="90" height="20" fill="#a5c1c4"/>
+<rect x="240" y="60" width="30" height="20" fill="#a5c1c4"/>
+<rect x="120" y="20" width="60" height="20" fill="#6e9da0"/>
+<rect x="90" y="40" width="30" height="20" fill="#6e9da0"/>
+<rect x="240" y="40" width="30" height="20" fill="#6e9da0"/>
+<rect x="210" y="60" width="30" height="20" fill="#6e9da0"/>
+<rect x="180" y="20" width="60" height="40" fill="#005657"/>
+<rect x="240" y="20" width="30" height="20" fill="#377a7b"/>
+<rect x="150" y="40" width="30" height="20" fill="#377a7b"/>
+<rect x="180" y="60" width="30" height="20" fill="#377a7b"/>
+</g>
+<text x="60" y="15" textLength="30" fill="#646562">Mon</text>
+<text x="180" y="15" textLength="30" fill="#646562">Fri</text>
+<text x="0" y="35" textLength="40" fill="#646562">dusk</text>
+<text x="90" y="35" fill="#7e807f">·</text>
+<text x="100" y="35" fill="#7e807f">·</text>
+<text x="110" y="35" fill="#7e807f">·</text>
+<text x="0" y="55" textLength="50" fill="#646562">night</text>
+<text x="0" y="75" textLength="40" fill="#646562">dawn</text>
+<text x="60" y="75" fill="#7e807f">·</text>
+<text x="70" y="75" fill="#7e807f">·</text>
+<text x="80" y="75" fill="#7e807f">·</text>
+<text x="0" y="95" textLength="30" fill="#646562">Owl</text>
+<text x="40" y="95" textLength="50" fill="#646562">hoots</text>
+<text x="100" y="95" textLength="40" fill="#646562">this</text>
+<text x="150" y="95" textLength="40" fill="#646562">week</text>
+</svg>

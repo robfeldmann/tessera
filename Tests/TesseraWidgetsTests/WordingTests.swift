@@ -197,7 +197,7 @@ struct WordingTests {
     words.attachment.retry = "Erneut versuchen"
     let screen = try await screen(
       of: {
-        Attachment("notes.txt").state(.error).error("Kein Netz").onAction { _ in }
+        Attachment("notes.txt").state(.failed("Kein Netz")).onAction { _ in }
           .attachmentStyle(.tile).wording(words)
       }, columns: 20, rows: 8, profile: TerminalProfile(glyphs: .ascii))
 

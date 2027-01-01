@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="80" y="80" width="40" height="20" fill="#c9d0d3"/>
+<rect x="170" y="80" width="40" height="20" fill="#c9d0d3"/>
+<rect x="260" y="80" width="40" height="20" fill="#c9d0d3"/>
+<rect x="120" y="120" width="40" height="20" fill="#c9d0d3"/>
+<rect x="210" y="120" width="40" height="20" fill="#c9d0d3"/>
+<rect x="75" y="80" width="5" height="20" fill="#c9d0d3"/>
+<rect x="120" y="80" width="5" height="20" fill="#c9d0d3"/>
+<rect x="165" y="80" width="5" height="20" fill="#c9d0d3"/>
+<rect x="210" y="80" width="5" height="20" fill="#c9d0d3"/>
+<rect x="255" y="80" width="5" height="20" fill="#c9d0d3"/>
+<rect x="300" y="80" width="5" height="20" fill="#c9d0d3"/>
+<rect x="115" y="120" width="5" height="20" fill="#c9d0d3"/>
+<rect x="160" y="120" width="5" height="20" fill="#c9d0d3"/>
+<rect x="205" y="120" width="5" height="20" fill="#c9d0d3"/>
+<rect x="250" y="120" width="5" height="20" fill="#c9d0d3"/>
+</g>
+<text x="90" y="95" textLength="20" fill="#312e29" font-weight="bold">AL</text>
+<text x="130" y="95" fill="#005a2b">✔</text>
+<text x="180" y="95" textLength="20" fill="#312e29" font-weight="bold">GH</text>
+<text x="220" y="95" fill="#504d00">⚠</text>
+<text x="270" y="95" textLength="20" fill="#312e29" font-weight="bold">BO</text>
+<text x="310" y="95" fill="#5c1b24">✘</text>
+<text x="130" y="135" textLength="20" fill="#312e29" font-weight="bold">NA</text>
+<text x="170" y="135" fill="#442459">◷</text>
+<text x="220" y="135" textLength="20" fill="#312e29" font-weight="bold">IM</text>
+<text x="260" y="135" fill="#646562">◌</text>
+</svg>

@@ -13,6 +13,10 @@ A..............A....A..............A....A..............A
 A..............A....A..............A....A..............A
 AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
 .............A.....................A
+
+
+....................BBBBBBB
 ── legend ──
 .  default
 A  dim
+B  bold reverse

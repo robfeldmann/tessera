@@ -1,7 +1,7 @@
 ── chars ──
-[IV]   [IV]   [IV]   [IV]
+[IM]   [IM]   [IM]   [IM]
 [ci][ok]   [k8]   [ma]
-[GR][ok]   [GR][!]   [GR][!!]   [GR][*]   [GR](i)   [GR]o
+[GR][ok]   [GR][!]   [GR][!!]   [GR][*]   [GR](i)   [GR].
 [@ ]   [AN]
 [AD][GR][LI][EV][+3]  7 approvers
 ── style ──

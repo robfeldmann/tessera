@@ -1,5 +1,45 @@
 Array  : SpansConvertible where Element == TextSpan
 Array  var spans: Spans { get } where Element == TextSpan
+Attachment  : View
+Attachment  func actions<Actions>(@ViewBuilder _ actions: () -> Actions) -> Attachment where Actions : ButtonContent
+Attachment  func detail(_ detail: String?) -> Attachment
+Attachment  func onRemove(_ action: @escaping () -> Void) -> Attachment
+Attachment  func onRetry(_ action: @escaping () -> Void) -> Attachment
+Attachment  func state(_ state: AttachmentState) -> Attachment
+Attachment  init(_ name: String, size: Int? = nil)
+Attachment  struct Attachment
+Attachment  var body: some View { get }
+AttachmentState  : Equatable
+AttachmentState  : Hashable
+AttachmentState  : Sendable
+AttachmentState  static func failed(_ reason: String?) -> AttachmentState
+AttachmentState  static func processing(_ share: Double?) -> AttachmentState
+AttachmentState  static func uploading(_ share: Double?) -> AttachmentState
+AttachmentState  static let done: AttachmentState
+AttachmentState  static let failed: AttachmentState
+AttachmentState  static let idle: AttachmentState
+AttachmentState  static let processing: AttachmentState
+AttachmentState  static let uploading: AttachmentState
+AttachmentState  struct AttachmentState
+AttachmentStyle  : Equatable
+AttachmentStyle  : Sendable
+AttachmentStyle  static let automatic: AttachmentStyle
+AttachmentStyle  static let chip: AttachmentStyle
+AttachmentStyle  static let pill: AttachmentStyle
+AttachmentStyle  static let tile: AttachmentStyle
+AttachmentStyle  struct AttachmentStyle
+Avatar  : View
+Avatar  func controlSize(_ size: ControlSize) -> Avatar
+Avatar  func square(_ square: Bool = true) -> Avatar
+Avatar  func status(_ status: Tone?) -> Avatar
+Avatar  init(_ name: String? = nil, icon: IconName? = nil)
+Avatar  struct Avatar
+Avatar  var body: some View { get }
+Avatars  : View
+Avatars  func controlSize(_ size: ControlSize) -> Avatars
+Avatars  init(_ avatars: [Avatar], max: Int? = nil, label: String? = nil)
+Avatars  struct Avatars
+Avatars  var body: some View { get }
 Badge  : View
 Badge  init(_ text: String)
 Badge  struct Badge
@@ -113,6 +153,85 @@ CarouselStyle  static let automatic: CarouselStyle
 CarouselStyle  static let peek: CarouselStyle
 CarouselStyle  static let strip: CarouselStyle
 CarouselStyle  struct CarouselStyle
+Chart  : View
+Chart  func caption(_ caption: some SpansConvertible) -> Chart
+Chart  func cellHelp(_ texts: [[String?]]) -> Chart
+Chart  func columns(_ columns: [ChartColumn]) -> Chart
+Chart  func controlSize(_ size: ControlSize) -> Chart
+Chart  func domain(_ range: ClosedRange<Double>) -> Chart
+Chart  func domain(min: Double? = nil, max: Double? = nil) -> Chart
+Chart  func labels(_ labels: [String]) -> Chart
+Chart  func lastValue(_ show: Bool) -> Chart
+Chart  func lastValue(_ text: some SpansConvertible) -> Chart
+Chart  func marks(_ marks: [ChartMark]) -> Chart
+Chart  func rows(_ labels: [String]) -> Chart
+Chart  func summary(_ summary: some SpansConvertible) -> Chart
+Chart  func token(_ token: SpanToken) -> Chart
+Chart  func total(_ total: some SpansConvertible) -> Chart
+Chart  func unit(_ unit: String) -> Chart
+Chart  init(area points: [ChartValue])
+Chart  init(area values: some Sequence<Double>)
+Chart  init(area values: some Sequence<Optional<Double>>)
+Chart  init(areas series: [ChartSeries])
+Chart  init(bars values: some Sequence<Double>)
+Chart  init(bars: [ChartBar])
+Chart  init(donut segments: [ChartSegment])
+Chart  init(heatmap rows: [[Double?]])
+Chart  init(line points: [ChartValue])
+Chart  init(line values: some Sequence<Double>)
+Chart  init(line values: some Sequence<Optional<Double>>)
+Chart  init(lines series: [ChartSeries])
+Chart  init(spark bars: [ChartBar])
+Chart  init(spark values: some Sequence<Double>)
+Chart  struct Chart
+Chart  var body: some View { get }
+ChartBar  : Equatable
+ChartBar  : Hashable
+ChartBar  : Sendable
+ChartBar  func help(_ text: String) -> ChartBar
+ChartBar  init(_ value: Double, label: String? = nil, tone: Tone? = nil)
+ChartBar  struct ChartBar
+ChartColumn  : Equatable
+ChartColumn  : Hashable
+ChartColumn  : Sendable
+ChartColumn  init(at: Int, label: String)
+ChartColumn  struct ChartColumn
+ChartLineStyle  : Equatable
+ChartLineStyle  : Hashable
+ChartLineStyle  : Sendable
+ChartLineStyle  static let braille: ChartLineStyle
+ChartLineStyle  static let joined: ChartLineStyle
+ChartLineStyle  struct ChartLineStyle
+ChartMark  : Equatable
+ChartMark  : Hashable
+ChartMark  : Sendable
+ChartMark  init(_ value: Double, tone: Tone? = nil, label: String? = nil)
+ChartMark  struct ChartMark
+ChartSegment  : Equatable
+ChartSegment  : Hashable
+ChartSegment  : Sendable
+ChartSegment  func help(_ text: String) -> ChartSegment
+ChartSegment  init(_ value: Double, label: String? = nil, token: SpanToken? = nil)
+ChartSegment  struct ChartSegment
+ChartSeries  : Equatable
+ChartSeries  : Hashable
+ChartSeries  : Sendable
+ChartSeries  init(_ label: String? = nil, token: SpanToken? = nil, values: [ChartValue])
+ChartSeries  init(_ label: String? = nil, token: SpanToken? = nil, values: some Sequence<Double>)
+ChartSeries  init(_ label: String? = nil, token: SpanToken? = nil, values: some Sequence<Optional<Double>>)
+ChartSeries  struct ChartSeries
+ChartValue  : Equatable
+ChartValue  : ExpressibleByFloatLiteral
+ChartValue  : ExpressibleByIntegerLiteral
+ChartValue  : ExpressibleByNilLiteral
+ChartValue  : Hashable
+ChartValue  : Sendable
+ChartValue  func help(_ text: String) -> ChartValue
+ChartValue  init(_ value: Double?, label: String? = nil)
+ChartValue  init(floatLiteral value: Double)
+ChartValue  init(integerLiteral value: Int)
+ChartValue  init(nilLiteral: ())
+ChartValue  struct ChartValue
 Chip  : Equatable
 Chip  : Hashable
 Chip  : Sendable
@@ -137,6 +256,7 @@ ControlSize  : Sendable
 ControlSize  case lg
 ControlSize  case md
 ControlSize  case sm
+ControlSize  case xs
 ControlSize  enum ControlSize
 Editor  : View
 Editor  func buttons(@ViewBuilder _ content: () -> some ButtonContent) -> Editor
@@ -459,6 +579,10 @@ IconName  case xmarkCircle
 IconName  case zoomIn
 IconName  case zoomOut
 IconName  enum IconName
+Image  : View
+Image  init(_ picture: Picture, label: String)
+Image  struct Image
+Image  var body: some View { get }
 Input  : View
 Input  func buttons(@ViewBuilder _ content: () -> some ButtonContent) -> Input
 Input  func clearable(_ clearable: Bool = true) -> Input
@@ -708,6 +832,12 @@ PickerStyle  static let quietMenu: PickerStyle
 PickerStyle  static let radioGroup: PickerStyle
 PickerStyle  static let segmented: PickerStyle
 PickerStyle  struct PickerStyle
+Picture  : Equatable
+Picture  : Sendable
+Picture  init?(width: Int, height: Int, rgba: [UInt8], png: [UInt8] = [])
+Picture  struct Picture
+Picture  var height: Int { get }
+Picture  var width: Int { get }
 ProgressView  : View
 ProgressView  init()
 ProgressView  init(_ title: some SpansConvertible)
@@ -1322,6 +1452,7 @@ TupleView  : View where each Content: ButtonContent
 VStack  func justify(_ justification: Justification) -> VStack<Content> where Content: View
 VStack  init(alignment: HorizontalAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content) where Content: View
 View  func accessibilityLabel(_ label: String) -> some View
+View  func attachmentStyle(_ style: AttachmentStyle) -> some View
 View  func basis(_ basis: Basis) -> some View
 View  func breadcrumbStyle(_ style: BreadcrumbStyle) -> some View
 View  func buttonStyle(_ style: ButtonStyle) -> some View
@@ -1329,6 +1460,7 @@ View  func buttonsStyle(_ style: ButtonsStyle) -> some View
 View  func cardStyle(_ style: CardStyle) -> some View
 View  func carouselStyle(_ style: CarouselStyle) -> some View
 View  func characterLimit(_ limit: Int?) -> some View
+View  func chartLineStyle(_ style: ChartLineStyle) -> some View
 View  func disabled(_ disabled: Bool = true) -> some View
 View  func editorStyle(_ style: EditorStyle) -> some View
 View  func emptyStyle(_ style: EmptyStyle) -> some View

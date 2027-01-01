@@ -22,7 +22,7 @@ AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
 .............A.....................A
 
 
-
+....................BBBBBBB
 
 
 AAAAAAAAAAAAAAAA
@@ -32,3 +32,4 @@ AAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
+B  bold reverse

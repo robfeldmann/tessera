@@ -641,10 +641,14 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 | `required`                           | `*`                   | `*`                   | `*`                   | Field                                                                     |
 | `sort.ascending` / `.descending`     | `↑` / `↓`             | `↑` / `↓`             | `^` / `v`             | Table                                                                     |
 | `truncation.mark`                    | `…`                   | `…`                   | `~`                   | every truncating text                                                     |
+| `dot.dotted`                         | `◌`                   | `◌`                   | `.`                   | Avatar, the status mark of a tone with no icon                            |
+| `dot.diamond`                        | `◆`                   | `◆`                   | `#`                   | Avatar, the status mark of a tone with no icon                            |
 
 `dropdown` is the open marker after a collapsed value in a host row. It is a separate token from `disclosure.*`: it marks a value that opens a menu, not a section that expands, so its ASCII is `v` and it draws in `secondary`.
 
 The mark of a step takes `success` when it is done, `accent` while it is active, `warning` when it is blocked, and `secondary` when it waits or was dropped. `remove` draws in `secondary`.
+
+An avatar's status of `neutral`, `accent`, `muted` or `user`, which have no [tone mark](#tone-marks), draws `○`, `●`, `◌` or `◆` (`o`, `*`, `.` or `#` in ASCII), so that no two read alike without colour.
 
 Disclosure glyphs draw in `secondary`. Every ASCII expander is `-` or `+`: Outline drops its `v` and `>`, because `>` is already the cursor and selection mark (owner decision, 2026-10-19). The cursor is followed by one space in every charset, so under `.nerdFont` its glyph and that space form the two-cell slot of [Nerd Font cells](#nerd-font-cells).
 

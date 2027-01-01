@@ -305,8 +305,8 @@ public struct SearchPanelMark: Hashable, PropValue, Sendable {
     return .record(fields)
   }
 
-  /// An avatar showing `icon`, or else the initials of `text`: its first two characters
-  /// that are not spaces.
+  /// An avatar showing `icon`, or else the initials of `text`, taken as ``Avatar`` takes
+  /// them: the first characters of its first and last words, or the first two of one word.
   public init(_ text: String, icon: IconName? = nil) {
     self.init(text, seed: nil, icon: icon)
   }

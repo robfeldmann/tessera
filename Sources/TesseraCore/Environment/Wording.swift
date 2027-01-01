@@ -35,6 +35,7 @@ public struct Wording: Equatable, Sendable {
   /// All the words. A property for each group on ``Wording`` reaches in here.
   private struct Groups: Equatable {
     var attachment = Attachment()
+    var avatars = Avatars()
     var breadcrumb = Breadcrumb()
     var card = Card()
     var carousel = Carousel()
@@ -85,11 +86,22 @@ public struct Wording: Equatable, Sendable {
   private var storage = Self.english
 
   /// The words of an attachment.
-  @_spi(Kinds) public var attachment: Attachment {
+  public var attachment: Attachment {
     _read { yield storage.groups.attachment }
     _modify {
       ensureUniqueStorage()
       yield &storage.groups.attachment
+    }
+  }
+
+  /// The words of a stack of avatars.
+  public var avatars: Avatars {
+    _read { yield storage.groups.avatars }
+    _modify {
+      ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.avatars.grouping = storage.groups.groupingSeparator }
+      yield &storage.groups.avatars
     }
   }
 
@@ -121,7 +133,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a chart.
-  @_spi(Kinds) public var chart: Chart {
+  public var chart: Chart {
     _read { yield storage.groups.chart }
     _modify {
       ensureUniqueStorage()
@@ -197,10 +209,11 @@ public struct Wording: Equatable, Sendable {
   /// The mark between the thousands of a rate and of the counts in these sentences, `,`
   /// in English: `1,250`, `Page 1,024`. An empty string groups nothing.
   ///
-  /// The sentences are those of ``lines``, ``pagination`` and ``searchPanel``, and the
-  /// counted words of a code view, a diff and a JSON tree. Every other number is written
-  /// without a grouping, and a sentence the program wrote itself is left as it is. The mark
-  /// of this wording holds for a group put in from another one.
+  /// The sentences are those of ``lines``, ``pagination`` and ``searchPanel``, the counted
+  /// words of a code view, a diff and a JSON tree, and the count of those an avatar group
+  /// leaves out. Every other number is written without a grouping, and a sentence the
+  /// program wrote itself is left as it is. The mark of this wording holds for a group put
+  /// in from another one.
   ///
   /// It should differ from ``decimalSeparator``, or `1,234` could be read either way.
   public var groupingSeparator: String {
@@ -211,6 +224,7 @@ public struct Wording: Equatable, Sendable {
       storage.groups.code.grouping = newValue
       storage.groups.diff.grouping = newValue
       storage.groups.json.grouping = newValue
+      storage.groups.avatars.grouping = newValue
       storage.groups.lines.grouping = newValue
       storage.groups.pagination.grouping = newValue
       storage.groups.searchPanel.grouping = newValue
@@ -236,7 +250,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of an image.
-  @_spi(Kinds) public var image: Image {
+  public var image: Image {
     _read { yield storage.groups.image }
     _modify {
       ensureUniqueStorage()

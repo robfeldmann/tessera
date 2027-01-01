@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="152" viewBox="-16 -16 432 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="152" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="160" height="80" fill="#ced5d9"/>
+<rect x="180" y="0" width="160" height="80" fill="#ced5d9"/>
+<rect x="180" y="100" width="80" height="20" fill="#005657"/>
+<rect x="260" y="100" width="40" height="20" fill="#c5cbce"/>
+</g>
+<text x="60" y="35" textLength="30" fill="#312e29">JPG</text>
+<text x="240" y="35" textLength="30" fill="#312e29">JPG</text>
+<text x="0" y="95" fill="#005a2b">✔</text>
+<text x="20" y="95" textLength="90" fill="#312e29">sloth.jpg</text>
+<text x="180" y="95" textLength="80" fill="#312e29">newt.jpg</text>
+<text x="310" y="115" textLength="30" fill="#646562">70%</text>
+</svg>

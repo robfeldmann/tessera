@@ -1,17 +1,72 @@
 import TesseraCore
 import TesseraLayout
 
-/// How an attachment's upload stands.
-@_spi(Kinds) public enum AttachmentState: NamedOption {
-  /// Uploaded: the settled look.
+/// How an attachment's upload stands: at rest, on its way, being read, arrived or failed.
+///
+/// ```swift
+/// Attachment("harbour-map.pdf", size: 2_400_000)
+///   .state(.uploading(sent))
+/// ```
+public struct AttachmentState: Hashable, Sendable {
+  /// At rest, as an attachment with no state is: it shows its size.
+  public static let idle = Self(.idle)
+
+  /// On its way, with nothing to say how far it has got: a spinner turns.
+  public static let uploading = Self(.uploading)
+
+  /// Here, and being read before it can be used: a spinner turns.
+  public static let processing = Self(.processing)
+
+  /// Arrived and ready: a tick stands before its size.
+  public static let done = Self(.done)
+
+  /// Failed, with no reason given: it says that the upload failed.
+  public static let failed = Self(.error)
+
+  package var phase: AttachmentPhase
+  /// How far a busy file has got, from 0 to 1.
+  package var progress: Double?
+  /// Why a failed file failed.
+  package var reason: String?
+
+  private init(_ phase: AttachmentPhase, progress: Double? = nil, reason: String? = nil) {
+    self.phase = phase
+    self.progress = progress
+    self.reason = reason
+  }
+
+  /// On its way, `share` of it sent.
+  ///
+  /// - Parameter share: From 0, nothing sent, to 1, all of it; values outside are held to
+  ///   that range. With `nil`, or a value that is not a number, a spinner turns in place
+  ///   of the bar.
+  public static func uploading(_ share: Double?) -> Self {
+    Self(.uploading, progress: share)
+  }
+
+  /// Here, and being read, `share` of it done.
+  ///
+  /// - Parameter share: From 0 to 1; with `nil`, or a value that is not a number, a
+  ///   spinner turns in place of the bar.
+  public static func processing(_ share: Double?) -> Self {
+    Self(.processing, progress: share)
+  }
+
+  /// Failed, because of `reason`.
+  ///
+  /// - Parameter reason: What to tell the reader, such as `Too large`; with `nil` or no
+  ///   words, the upload is said to have failed.
+  public static func failed(_ reason: String?) -> Self {
+    Self(.error, reason: reason)
+  }
+}
+
+/// Where an ``AttachmentState`` stands, by the names it is described with.
+package enum AttachmentPhase: NamedOption {
   case done
-  /// Failed: the attachment is ringed red and its meta line is its error.
   case error
-  /// At rest.
   case idle
-  /// Busy after the upload, before it is usable.
   case processing
-  /// Busy uploading, drawing its progress.
   case uploading
 }
 
@@ -23,18 +78,6 @@ package enum AttachmentVariant: NamedOption {
   case pill
   /// A small picture with the file name under it, for files gathered side by side.
   case tile
-}
-
-/// The size of an avatar or of the avatars in a stack.
-@_spi(Kinds) public enum AvatarSize: NamedOption {
-  /// Large, 36 pixels.
-  case lg
-  /// Medium, 28 pixels.
-  case md
-  /// Small, 20 pixels.
-  case sm
-  /// Extra small, 16 pixels.
-  case xs
 }
 
 /// The look an avatar's tile is drawn and sent as.

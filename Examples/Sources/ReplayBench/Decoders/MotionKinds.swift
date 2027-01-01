@@ -1,6 +1,20 @@
 import Tessera
 @_spi(Kinds) import TesseraWidgets
 
+/// What a `chart` sends as `last`: whether to show the value, or the text in its place.
+private enum ChartLastValue: WireDecodable {
+  case show(Bool)
+  case text(Spans)
+
+  init(wire: WireValue) throws(WireFault) {
+    if case .bool(let show) = wire {
+      self = .show(show)
+    } else {
+      self = .text(try Spans(wire: wire))
+    }
+  }
+}
+
 extension KindDecoders {
   static func spinner() -> KindDecoder {
     KindDecoder("spinner") { r in
@@ -103,22 +117,24 @@ extension KindDecoders {
 
   static func chart() -> KindDecoder {
     KindDecoder("chart") { r in
-      var v = Chart(bars: [])
-      if let data = Self.chartData(r) { v.data = data }
+      var v = Self.chartData(r) ?? Chart(bars: [ChartBar]())
       if let size: ControlSize = r.take("size") { v = v.controlSize(size) }
-      r.set(&v, "token", \.token)
-      r.set(&v, "summary", \.summary)
-      r.set(&v, "labels", \.labels)
-      r.set(&v, "unit", \.unit)
-      r.set(&v, "last", \.last)
-      r.set(&v, "min", \.min)
-      r.set(&v, "max", \.max)
-      r.set(&v, "marks", \.marks)
-      r.set(&v, "total", \.total)
-      r.set(&v, "caption", \.caption)
-      r.set(&v, "tips", \.tips)
-      r.set(&v, "rows", \.rows)
-      r.set(&v, "cols", \.cols)
+      if let token: SpanToken = r.take("token") { v = v.token(token) }
+      if let summary: Spans = r.take("summary") { v = v.summary(summary) }
+      if let labels: [String] = r.take("labels") { v = v.labels(labels) }
+      if let unit: String = r.take("unit") { v = v.unit(unit) }
+      switch r.take("last") as ChartLastValue? {
+      case .show(let show): v = v.lastValue(show)
+      case .text(let text): v = v.lastValue(text)
+      case nil: break
+      }
+      v = v.domain(min: r.take("min"), max: r.take("max"))
+      if let marks: [ChartMark] = r.take("marks") { v = v.marks(marks) }
+      if let total: Spans = r.take("total") { v = v.total(total) }
+      if let caption: Spans = r.take("caption") { v = v.caption(caption) }
+      if let tips: [[String?]] = r.take("tips") { v = v.cellHelp(tips) }
+      if let rows: [String] = r.take("rows") { v = v.rows(rows) }
+      if let columns: [ChartColumn] = r.take("cols") { v = v.columns(columns) }
       return AnyView(v)
     }
   }
@@ -131,11 +147,11 @@ extension KindDecoders {
 }
 
 extension KindDecoders {
-  /// The data of a `chart`, which the wire spells as its `kind` and the `series` or `cells`
+  /// The `chart` of the data, which the wire spells as its `kind` and the `series` or `cells`
   /// that kind draws; the other is left unread, so a recording that sends both is
   /// reported for it.
   @MainActor
-  fileprivate static func chartData(_ r: NodeReader) -> ChartData? {
+  fileprivate static func chartData(_ r: NodeReader) -> Chart? {
     let kind: String? = r.take("kind")
     guard let kind else {
       r.report(prop: "kind", .badValue("a chart has no `kind`"))
@@ -146,13 +162,13 @@ extension KindDecoders {
     do {
       switch kind {
       case "heatmap":
-        return .heatmap(try [[Double?]](wire: data ?? .array([])))
+        return Chart(heatmap: try [[Double?]](wire: data ?? .array([])))
       case "bars":
-        return .bars(try [ChartBar](wire: data ?? .array([])))
+        return Chart(bars: try [ChartBar](wire: data ?? .array([])))
       case "spark":
-        return .spark(try [ChartBar](wire: data ?? .array([])))
+        return Chart(spark: try [ChartBar](wire: data ?? .array([])))
       case "donut":
-        return .donut(try [ChartSegment](wire: data ?? .array([])))
+        return Chart(donut: try [ChartSegment](wire: data ?? .array([])))
       case "line", "area":
         let wire = data ?? .array([])
         var several = false
@@ -161,10 +177,10 @@ extension KindDecoders {
         }
         if several {
           let lines = try [ChartSeries](wire: wire)
-          return kind == "line" ? .lines(lines) : .areas(lines)
+          return kind == "line" ? Chart(lines: lines) : Chart(areas: lines)
         }
         let points = try [ChartValue](wire: wire)
-        return kind == "line" ? .line(points) : .area(points)
+        return kind == "line" ? Chart(line: points) : Chart(area: points)
       default:
         r.report(
           prop: "kind",

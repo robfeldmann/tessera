@@ -259,12 +259,16 @@ Wording  : Sendable
 Wording  init()
 Wording  static func == (one: Wording, other: Wording) -> Bool
 Wording  struct Wording
+Wording  var attachment: Wording.Attachment { get set }
+Wording  var avatars: Wording.Avatars { get set }
 Wording  var breadcrumb: Wording.Breadcrumb { get set }
 Wording  var card: Wording.Card { get set }
 Wording  var carousel: Wording.Carousel { get set }
+Wording  var chart: Wording.Chart { get set }
 Wording  var decimalSeparator: String { get set }
 Wording  var empty: Wording.Empty { get set }
 Wording  var groupingSeparator: String { get set }
+Wording  var image: Wording.Image { get set }
 Wording  var input: Wording.Input { get set }
 Wording  var json: Wording.JSON { get set }
 Wording  var keys: Wording.Keys { get set }
@@ -280,6 +284,20 @@ Wording  var tabBar: Wording.TabBar { get set }
 Wording  var table: Wording.Table { get set }
 Wording  var toggle: Wording.Toggle { get set }
 Wording  var units: Wording.Units { get set }
+Wording.Attachment  : Equatable
+Wording.Attachment  : Sendable
+Wording.Attachment  struct Attachment
+Wording.Attachment  var failed: String
+Wording.Attachment  var file: String
+Wording.Attachment  var processing: String
+Wording.Attachment  var remove: String
+Wording.Attachment  var retry: String
+Wording.Attachment  var size: @Sendable (Int) -> String { get set }
+Wording.Attachment  var uploading: String
+Wording.Avatars  : Equatable
+Wording.Avatars  : Sendable
+Wording.Avatars  struct Avatars
+Wording.Avatars  var more: @Sendable (Int) -> String { get set }
 Wording.Breadcrumb  : Equatable
 Wording.Breadcrumb  : Sendable
 Wording.Breadcrumb  struct Breadcrumb
@@ -299,11 +317,21 @@ Wording.Carousel  struct Carousel
 Wording.Carousel  var next: String
 Wording.Carousel  var previous: String
 Wording.Carousel  var slide: @Sendable (Int, String?) -> String { get set }
+Wording.Chart  : Equatable
+Wording.Chart  : Sendable
+Wording.Chart  struct Chart
+Wording.Chart  var billion: String
+Wording.Chart  var million: String
+Wording.Chart  var thousand: String
 Wording.Empty  : Equatable
 Wording.Empty  : Sendable
 Wording.Empty  struct Empty
 Wording.Empty  var noResults: @Sendable (String) -> String { get set }
 Wording.Empty  var noResultsAdvice: String
+Wording.Image  : Equatable
+Wording.Image  : Sendable
+Wording.Image  struct Image
+Wording.Image  var unnamed: String
 Wording.Input  : Equatable
 Wording.Input  : Sendable
 Wording.Input  struct Input

@@ -39,11 +39,12 @@ struct StatusPageContent: View {
       HStack(alignment: .center, spacing: .sm) {
         Badge("canary running").tone(.accent)
         Avatars(
-          [
+          items: [
             AvatarsItem("AL", seed: "ada", help: "Ada Lovelace"),
             AvatarsItem("GH", seed: "grace", help: "Grace Hopper"),
           ],
-          size: .xs, label: "on call")
+          label: "on call"
+        ).controlSize(.xs)
       }
     }
     .justify(.between)
@@ -126,7 +127,7 @@ struct StatusPageContent: View {
   /// under the change when the row is too narrow for both on one line.
   private func deployRow(_ deploy: Deploy) -> some View {
     HStack(alignment: .top, spacing: .xs) {
-      Avatar(deploy.initials, seed: deploy.seed).size(.xs)
+      Avatar(deploy.initials, seed: deploy.seed).controlSize(.xs)
       HStack(alignment: .top, spacing: .xs) {
         HStack(alignment: .top, spacing: .xs) {
           Text(deploy.change).grow()

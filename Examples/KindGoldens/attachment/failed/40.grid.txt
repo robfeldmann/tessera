@@ -9,11 +9,12 @@
 ── style ──
 
 
-................A
+.......AAAAAAA..B
 
 
 
-................A
+................B
 ── legend ──
 .  default
-A  dim
+A  bold reverse
+B  dim

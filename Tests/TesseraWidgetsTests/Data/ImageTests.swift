@@ -428,6 +428,33 @@ struct ImageTests {
   }
 
   @Test
+  func `a picture draws its own pixels, as wide as the place it is in`() async throws {
+    let picture = try #require(plain(200))
+    let shown = try await listScreen(
+      of: { ListViewApp { Image(picture, label: "Red") } }, columns: 12, rows: 8,
+      profile: listProbe)
+
+    // Four pixels by four, in a place three times as wide.
+    #expect(lines(of: shown).filter { !$0.isEmpty }.count == 6)
+    #expect(shown.rows[0].count == 12)
+    for cell in shown.rows[0] + shown.rows[5] {
+      #expect(
+        cell.cell.background == .rgb(200, 0, 0)
+          || cell.cell.foreground == .rgb(200, 0, 0))
+    }
+  }
+
+  @Test
+  func `a picture without colour is a box with its label`() async throws {
+    let picture = try #require(plain(200))
+    let shown = try await listScreen(
+      of: { ListViewApp { Image(picture, label: "Red") } }, columns: 12, rows: 8,
+      profile: listNoColour)
+
+    #expect(lines(of: shown).contains { $0.contains("Red") })
+  }
+
+  @Test
   func `without colour the box has the name, pixels or not`() async throws {
     let pictures = try ["harbour": #require(harbour())]
     for (id, profile) in [

@@ -10,6 +10,7 @@ extension Wording {
     mark(
       &words.attachment, \.failed, \.file, \.processing, \.remove, \.retry, \.uploading)
     mark(&words.attachment.size)
+    mark(&words.avatars.more)
     mark(&words.breadcrumb.folded)
     mark(&words.card, \.ask, \.cancelled, \.done, \.failed, \.pending, \.running)
     mark(&words.carousel, \.next, \.previous)

@@ -39,7 +39,11 @@ struct ChartPlotPlan {
   private(set) var width = 0
   /// The numbers of the scale, by row of the plot.
   private var numbers: [(row: Int, text: String)] = []
+  /// The values the scale has a number for.
+  private var scaleValues: [Double] = []
   private(set) var gridRows: [Int] = []
+  /// The significant digits the scale, the last value and a reading are written in.
+  private var digits = 3
   /// Whether the last value, or what replaces it, stands right of the plot.
   private var showsLast = false
   private var showsTitles = true
@@ -66,7 +70,7 @@ struct ChartPlotPlan {
 
   /// Whether the unit is written on the scale's top number for want of a last value.
   private var unitsTheScale: Bool {
-    isMulti || chart.last == .show(false)
+    isMulti || chart.lastValue == .show(false)
   }
 
   init(
@@ -85,7 +89,7 @@ struct ChartPlotPlan {
     switch chart.controlSize ?? .md {
     case .lg: self.rows = 11
     case .md: self.rows = 7
-    case .sm: self.rows = 3
+    case .sm, .xs: self.rows = 3
     }
 
     let total = offered ?? chart.widthCap
@@ -210,15 +214,9 @@ struct ChartPlotPlan {
       gridRows = [0, middle, rows - 1].compactMap(\.self)
       return
     }
-    numbers = [(rows - 1, ChartNumber.text(scale.min, in: charset, wording: wording))]
+    var written: [(row: Int, value: Double, unit: String?)] = [(rows - 1, scale.min, nil)]
     if scale.max > scale.min {
-      numbers.append(
-        (
-          0,
-          ChartNumber.text(
-            scale.max, unit: unitsTheScale ? chart.unit : nil, in: charset,
-            wording: wording)
-        ))
+      written.append((0, scale.max, unitsTheScale ? chart.unit : nil))
       if middle != nil {
         // Zero where the scale runs below it, else halfway.
         let value =
@@ -226,15 +224,25 @@ struct ChartPlotPlan {
         let row = lineRow(of: value)
         // On the row of an end of the scale it would write over that number.
         if row > 0 && row < rows - 1 {
-          numbers.append((row, ChartNumber.text(value, in: charset, wording: wording)))
+          written.append((row, value, nil))
         }
       }
+    }
+    scaleValues = written.map(\.value)
+    digits = ChartNumber.digits(
+      telling: scaleValues, over: scale.max - scale.min, in: charset, wording: wording)
+    numbers = written.map { number in
+      (
+        number.row,
+        ChartNumber.text(
+          number.value, unit: number.unit, digits: digits, in: charset, wording: wording)
+      )
     }
     gridRows = numbers.map(\.row)
   }
 
   /// Shares the columns between the scale, the plot and the words right of it: the scale
-  /// gives way first, then the titles of the marks, then the last value.
+  /// gives way first, then the labels of the marks, then the last value.
   private mutating func layOutColumns(
     within total: Int, hasValues: Bool, charset: Charset, wording: Wording
   ) {
@@ -244,38 +252,55 @@ struct ChartPlotPlan {
     }
     var lastWidth = 0
     if !isMulti && !series.isEmpty {
-      switch chart.last {
+      switch chart.lastValue {
       case .show(false):
         break
       case .text(let text):
         lastWidth = ChartInk.width(of: text, in: charset, wording: wording)
       case nil, .show(true):
         lastWidth = hasValues ? 0 : 1
+        // The cells the unit adds to a number.
+        let unitWidth =
+          cellWidth(
+            of: ChartNumber.text(0, unit: chart.unit, in: charset, wording: wording)) - 1
+        let markWidth = cellWidth(of: wording.decimalSeparator) - 1
         for point in series[0].values {
           if let value = point.value, value.isFinite {
+            // Most values are too short to widen the column, which is cheaper to know
+            // than to write them out.
+            if digits == 3,
+              let bound = ChartNumber.widthBound(value, mark: markWidth),
+              bound + unitWidth <= lastWidth
+            {
+              continue
+            }
             lastWidth = max(
               lastWidth,
               cellWidth(
                 of:
                   ChartNumber.text(
-                    value, unit: chart.unit, in: charset, wording: wording)))
+                    value, unit: chart.unit, digits: digits, in: charset, wording: wording
+                  )))
           }
         }
         // Room for a value as long as the top of the scale, so that the first ones move
-        // nothing.
-        if !numbers.isEmpty && scale.max > scale.min {
-          lastWidth = max(
-            lastWidth,
-            cellWidth(
-              of:
-                ChartNumber.text(
-                  scale.max, unit: chart.unit, in: charset, wording: wording)))
+        // nothing. In more than three digits a value between two ends can be longer than
+        // either, so there the widest number of the scale is kept.
+        if scale.max > scale.min {
+          for value in digits > 3 ? scaleValues : [scale.max] {
+            lastWidth = max(
+              lastWidth,
+              cellWidth(
+                of: ChartNumber.text(
+                  value, unit: chart.unit, digits: digits, in: charset, wording: wording))
+            )
+          }
         }
       }
     }
     var titleWidth = 0
     for mark in chart.marks where mark.value.isFinite {
-      titleWidth = max(titleWidth, cellWidth(of: mark.title ?? ""))
+      titleWidth = max(titleWidth, cellWidth(of: mark.label ?? ""))
     }
 
     showsLast = lastWidth > 0
@@ -374,13 +399,13 @@ struct ChartPlotPlan {
     }
     let line = String(repeating: ink.markGlyph, count: width)
     // The rows that have words right of the plot, a bit a row: the one of the last value
-    // or of the dash for none, then one for each title written.
+    // or of the dash for none, then one for each label written.
     let lastRow = showsLast ? drawnEnd(of: 0).map { row(of: $0.value) } ?? rows - 1 : nil
     var worded: UInt64 = lastRow.map { 1 << $0 } ?? 0
     for mark in chart.marks where mark.value.isFinite {
       let row = lineRow(of: mark.value)
       ink.write(line, column: left, row: top + row, mark.role, in: &region)
-      if let title = mark.title, showsTitles, worded & 1 << row == 0 {
+      if let title = mark.label, showsTitles, worded & 1 << row == 0 {
         worded |= 1 << row
         ink.write(
           title, column: left + width + 1, row: top + row, .secondary, in: &region)
@@ -409,13 +434,14 @@ struct ChartPlotPlan {
       return
     }
     let column = left + width + 1
-    if case .text(let text) = chart.last {
+    if case .text(let text) = chart.lastValue {
       ink.write(
         text, column: column, row: top + lastRow, .primary, bold: true, in: &region)
     } else {
       ink.write(
         ChartNumber.text(
-          lastValue ?? .nan, unit: chart.unit, in: ink.charset, wording: ink.wording),
+          lastValue ?? .nan, unit: chart.unit, digits: digits, in: ink.charset,
+          wording: ink.wording),
         column: column,
         row: top + lastRow, .primary, bold: true, in: &region)
     }
@@ -477,7 +503,7 @@ struct ChartPlotPlan {
     drawHairline(column: x, with: ink, values: fills, in: &region)
     var read = points.lowerBound
     var values: [String] = []
-    var title: String?
+    var help: String?
     for index in series.indices {
       let found = largest(of: index, over: points)
       if let found {
@@ -486,9 +512,10 @@ struct ChartPlotPlan {
           mark(of: index, with: ink), column: left + x, row: top + row(of: found.value),
           hue(of: index), in: &region)
       }
-      title = title ?? point(found?.index ?? points.lowerBound, of: index)?.title
+      help = help ?? point(found?.index ?? points.lowerBound, of: index)?.help
       let value = ChartNumber.text(
-        found?.value ?? .nan, unit: chart.unit, in: ink.charset, wording: ink.wording)
+        found?.value ?? .nan, unit: chart.unit, digits: digits, in: ink.charset,
+        wording: ink.wording)
       values.append(
         isMulti ? "\(series[index].label ?? "") \(value)" : value)
     }
@@ -504,7 +531,7 @@ struct ChartPlotPlan {
       text = label + ink.separator + text
     }
     ink.writeReading(
-      title ?? text, center: left + x, row: readingRow, width: size.columns,
+      help ?? text, center: left + x, row: readingRow, width: size.columns,
       in: &region)
   }
 }

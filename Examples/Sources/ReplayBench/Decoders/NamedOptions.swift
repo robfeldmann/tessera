@@ -3,8 +3,6 @@ import Tessera
 
 // Every named option of the kind layer is spelled on the wire by the name of its Swift
 // case, so a conformance is the whole decoder; the ones that are not are written out below.
-extension AttachmentState: WireCases {}
-extension AvatarSize: WireCases {}
 extension BuiltinImage: WireCases {}
 extension CalendarWeekStart: WireCases {}
 extension ChecklistItemStatus: WireCases {}

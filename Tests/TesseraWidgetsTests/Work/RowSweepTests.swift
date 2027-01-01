@@ -112,7 +112,7 @@ struct RowSweepTests {
       [], [x], [open, x], [open, long, x], [cjk, x], [long], [open, cjk, long, x],
     ]
     // How far along and in what words only an upload says, so only it varies them.
-    let steps: [(AttachmentState, Double?, String)] = [
+    let steps: [(AttachmentPhase, Double?, String)] = [
       (.uploading, nil, "Uploading"), (.uploading, 0, "Uploading"),
       (.uploading, 0.5, "Uploading"), (.uploading, 0.999, "Uploading"),
       (.uploading, 0.5, "Wird hochgeladen"), (.uploading, 0.5, "正在上传"),
@@ -130,7 +130,7 @@ struct RowSweepTests {
                   variant: variant, name: name, type: "PY", state: state,
                   meta: "212 kB",
                   activity: activity, progress: progress, error: "Connection lost",
-                  buttons: buttons)
+                  buttons: buttons, wording: Wording())
                 let plan = f.plan(width: width, charset: charset, isFilled: true)
                 let id =
                   "\(variant) \(state) p=\(String(describing: progress)) \(charset) n=\(name) act=\(activity) b=\(buttons.map(\.title)) w=\(width)"

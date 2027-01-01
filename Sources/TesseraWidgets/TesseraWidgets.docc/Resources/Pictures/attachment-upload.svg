@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="632" height="132" viewBox="-16 -16 632 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="632" height="132" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="50" height="20" fill="#ced5d9"/>
+<rect x="0" y="40" width="50" height="20" fill="#ced5d9"/>
+<rect x="0" y="80" width="50" height="20" fill="#ced5d9"/>
+<rect x="380" y="80" width="50" height="20" fill="#312e29"/>
+<rect x="400" y="0" width="30" height="20" fill="#005657"/>
+<rect x="430" y="0" width="90" height="20" fill="#c5cbce"/>
+<rect x="375" y="80" width="5" height="20" fill="#312e29"/>
+<rect x="430" y="80" width="5" height="20" fill="#312e29"/>
+</g>
+<text x="10" y="15" textLength="30" fill="#312e29">JPG</text>
+<text x="70" y="15" textLength="140" fill="#312e29">otter-pups.jpg</text>
+<text x="230" y="15" textLength="90" fill="#646562">Uploading</text>
+<text x="330" y="15" fill="#646562">·</text>
+<text x="350" y="15" textLength="30" fill="#646562">30%</text>
+<text x="10" y="55" textLength="30" fill="#312e29">MOV</text>
+<text x="70" y="55" textLength="170" fill="#312e29">tortoise-walk.mov</text>
+<text x="260" y="55" fill="#005657">⠋</text>
+<text x="280" y="55" textLength="100" fill="#646562">Processing</text>
+<text x="10" y="95" textLength="30" fill="#312e29">WAV</text>
+<text x="70" y="95" textLength="150" fill="#312e29">gull-chorus.wav</text>
+<text x="240" y="95" fill="#5c1b24">✘</text>
+<text x="260" y="95" textLength="30" fill="#5c1b24">Too</text>
+<text x="300" y="95" textLength="50" fill="#5c1b24">large</text>
+<text x="380" y="95" textLength="50" fill="#dce4e8" font-weight="bold">Retry</text>
+</svg>

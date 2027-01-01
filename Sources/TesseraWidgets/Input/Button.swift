@@ -139,7 +139,8 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
     setting(\.keys, keys)
   }
 
-  /// This button's size.
+  /// This button's size. A button has a small and a standard one: `.xs` is the small one and
+  /// `.lg` the standard one.
   @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size.cappedAtStandard)
   }
@@ -359,7 +360,7 @@ extension Button {
 
 extension Button {
   /// The look the button draws in: disabled first, then pressed, then its variant.
-  private var look: ButtonLook {
+  var look: ButtonLook {
     if disabled != nil {
       return variant == .quiet && !isPressed ? .disabledQuiet : .disabled
     }
