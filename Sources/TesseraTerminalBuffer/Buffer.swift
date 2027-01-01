@@ -51,11 +51,10 @@ public struct Buffer: Equatable, Sendable {
     self.size = size
     let count = size.columns * size.rows
     let width = Self.columns(of: fill.content)
+    self.cells = Self.cells(repeating: width == 1 ? fill : .blank, count: count)
     guard width != 1 else {
-      self.cells = Array(repeating: fill, count: count)
       return
     }
-    self.cells = Array(repeating: .blank, count: count)
     guard let width else {
       return
     }
@@ -63,6 +62,20 @@ public struct Buffer: Equatable, Sendable {
       for column in stride(from: 0, through: size.columns - width, by: width) {
         setClusterCell(fill, row: row, column: column)
       }
+    }
+  }
+
+  /// `count` copies of `cell` in memory that was zero before.
+  ///
+  /// The bytes between a cell's fields keep what the memory held, so without this two equal
+  /// cells seldom have the same bytes, which is how ``changedColumns(inRow:since:)`` passes
+  /// over an unchanged row.
+  private static func cells(repeating cell: Cell, count: Int) -> [Cell] {
+    Array(unsafeUninitializedCapacity: count) { cells, initializedCount in
+      let cells = UnsafeMutableBufferPointer(rebasing: cells[..<count])
+      UnsafeMutableRawBufferPointer(cells).initializeMemory(as: UInt8.self, repeating: 0)
+      cells.initialize(repeating: cell)
+      initializedCount = count
     }
   }
 
@@ -447,12 +460,18 @@ public struct Buffer: Equatable, Sendable {
       previous.cells.withUnsafeBufferPointer { old in
         let newBytes = UnsafeRawBufferPointer(new)
         let oldBytes = UnsafeRawBufferPointer(old)
+        let row = start..<(start + size.columns)
+        if haveSameBytes(row, oldBytes, newBytes),
+          !row.contains(where: { new[$0].diffPolicy == .alwaysRepaint })
+        {
+          return nil
+        }
         func isChanged(_ column: Int) -> Bool {
           let index = start + column
           guard new[index].diffPolicy != .alwaysRepaint else {
             return true
           }
-          return !isBitwiseEqual(at: index, oldBytes, newBytes)
+          return !haveSameBytes(index..<(index + 1), oldBytes, newBytes)
             && old[index] != new[index]
         }
         guard let first = (0..<size.columns).first(where: isChanged),
@@ -579,16 +598,24 @@ extension Style {
   }
 }
 
-/// Whether the cells at `index` of two buffers of cells hold the same bytes, which makes them
-/// equal; `false` says nothing. Most cells of a frame are as they were, and comparing their
-/// fields copies them.
-private func isBitwiseEqual(
-  at index: Int, _ lhs: UnsafeRawBufferPointer, _ rhs: UnsafeRawBufferPointer
+/// Whether the cells at `indices` of two buffers of cells hold the same bytes, which makes
+/// them equal; `false` says nothing. Most cells of a frame are as they were, and comparing
+/// their fields copies them.
+private func haveSameBytes(
+  _ indices: Range<Int>, _ lhs: UnsafeRawBufferPointer, _ rhs: UnsafeRawBufferPointer
 ) -> Bool {
-  let start = index * MemoryLayout<Cell>.stride
-  let word = MemoryLayout<UInt64>.stride
-  return stride(from: start, to: start + MemoryLayout<Cell>.stride, by: word).allSatisfy {
-    lhs.load(fromByteOffset: $0, as: UInt64.self)
-      == rhs.load(fromByteOffset: $0, as: UInt64.self)
+  let cell = MemoryLayout<Cell>.stride
+  let bytes = (indices.lowerBound * cell)..<(indices.upperBound * cell)
+  let lhs = UnsafeRawBufferPointer(rebasing: lhs[bytes])
+  let rhs = UnsafeRawBufferPointer(rebasing: rhs[bytes])
+  var difference: UInt64 = 0
+  var offset = 0
+  // No branch and no overflow check in the loop, so that it compares many bytes at a time.
+  while offset < bytes.count {
+    difference |=
+      lhs.load(fromByteOffset: offset, as: UInt64.self)
+      ^ rhs.load(fromByteOffset: offset, as: UInt64.self)
+    offset &+= MemoryLayout<UInt64>.stride
   }
+  return difference == 0
 }

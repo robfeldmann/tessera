@@ -1572,8 +1572,8 @@ extension ViewGraph {
     in oldEnvironment: EnvironmentValues,
     to view: Content
   ) {
-    if node.isDescribed, let old = oldView as? any DescribedView {
-      let new = view as? any DescribedView
+    if let old = node.traits.describedView?(oldView) {
+      let new = node.describedView
       if old.isFocusable != new?.isFocusable
         || old.pointerInterest(in: oldEnvironment)
           != new?.pointerInterest(in: node.environment)
@@ -1974,7 +1974,7 @@ extension ViewGraph {
   private func hasSameOwnLayout(
     _ old: any View, _ new: any View, at node: RuntimeNode
   ) -> Bool {
-    if node.isLayout, let layout = old as? any _LayoutView,
+    if let layout = node.traits.layoutView?(old),
       !layout._hasSameLayout(as: new)
     {
       return false
@@ -2193,7 +2193,7 @@ extension ViewGraph {
       measured = Self.sanitized(
         leafStorage.sizeThatFits(proposal, environment: node.environment)
       )
-    } else if node.isLayout, let layout = node.view as? any _LayoutView {
+    } else if let layout = node.layoutView {
       measured = Self.sanitized(
         layout._sizeThatFits(
           proposal,
@@ -2262,7 +2262,7 @@ extension ViewGraph {
       giveScrollEdge(to: node)
     }
 
-    guard node.isLayout, let layout = node.view as? any _LayoutView else {
+    guard let layout = node.layoutView else {
       let proposal =
         node.proposal
         ?? ProposedSize(width: frame.size.columns, height: frame.size.rows)
@@ -2856,8 +2856,8 @@ extension ViewGraph {
       return layoutValueSource(below: node).flatMap { layoutValue(for: key, in: $0) }
     }
 
-    if key == ObjectIdentifier(_FrameFractionsKey.self), node.isLayout,
-      (node.view as? any _LayoutView)?._modifiesEachSubview == false
+    if key == ObjectIdentifier(_FrameFractionsKey.self),
+      node.layoutView?._modifiesEachSubview == false
     {
       return nil
     }
@@ -4432,7 +4432,7 @@ extension ViewGraph {
       }
       return inner
     }
-    guard node.isDescribed, let described = view as? any DescribedView else {
+    guard let described = node.traits.describedView?(view) else {
       return environment
     }
     noteTick(of: described, at: node)

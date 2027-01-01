@@ -48,6 +48,8 @@ final class ViewTraits {
   let areEqual: ((any View, any View) -> Bool)?
   /// A view of the type as the ``DescribedView`` it is; `nil` for a type that is none.
   let describedView: ((any View) -> (any DescribedView)?)?
+  /// A view of the type as the ``_LayoutView`` it is; `nil` for a type that is none.
+  let layoutView: ((any View) -> (any _LayoutView)?)?
   /// The storage of a leaf of the type; `nil` for a type that is no leaf.
   let makeLeafStorage: ((any View) -> (any _LeafStorage)?)?
   let viewTypeName: String
@@ -95,6 +97,7 @@ final class ViewTraits {
     keepsRows = isDescribed && !(Content.self is any _ArrangingView.Type)
     areEqual = comparison(of: type)
     describedView = (type as? any DescribedView.Type).map { described(as: $0) }
+    layoutView = (type as? any _LayoutView.Type).map { layout(as: $0) }
     makeLeafStorage =
       isOptional ? nil : (type as? any LeafView.Type).map { leafStorage(of: $0) }
     viewTypeName = reportedName(of: type)
@@ -122,6 +125,12 @@ private func comparison(of type: any View.Type) -> ((any View, any View) -> Bool
 private func described<Content: DescribedView>(
   as _: Content.Type
 ) -> (any View) -> (any DescribedView)? {
+  { $0 as? Content }
+}
+
+private func layout<Content: _LayoutView>(
+  as _: Content.Type
+) -> (any View) -> (any _LayoutView)? {
   { $0 as? Content }
 }
 

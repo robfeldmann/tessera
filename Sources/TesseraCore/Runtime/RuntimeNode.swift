@@ -263,6 +263,11 @@ final class RuntimeNode {
     traits.describedView?(view)
   }
 
+  /// The node's view where it is a ``_LayoutView``, found as ``describedView`` is.
+  var layoutView: (any _LayoutView)? {
+    traits.layoutView?(view)
+  }
+
   /// Whether the node's view is an ``_EdgeHost`` that has its edge now.
   var hasEdge: Bool {
     (view as? any _EdgeHost)?.hasEdge == true
