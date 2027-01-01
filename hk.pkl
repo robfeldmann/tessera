@@ -14,7 +14,8 @@ import "package://github.com/jdx/hk/releases/download/v2.8.0/hk@2.8.0#/Builtins.
 // refused once).
 
 // swift-format and SwiftLint cover what `.swiftlint.yml` includes: the package and its
-// tests, the Examples package and its tests, the DevTools package, and the manifests.
+// tests, the Examples package and its tests, the DevTools and Benchmarks packages, and the
+// manifests.
 // spikes/ stays out as frozen evidence.
 local swiftFiles = List(
     "Sources/**/*.swift",
@@ -23,6 +24,7 @@ local swiftFiles = List(
     "Examples/Tests/**/*.swift",
     "Snippets/**/*.swift",
     "DevTools/**/*.swift",
+    "Benchmarks/**/*.swift",
     "Package.swift",
     "Examples/Package.swift"
 )

@@ -1,0 +1,95 @@
+---
+type: plan
+stage: proposed
+created: 2027-01-01
+order: 54
+description: Tessera's cost is known on each system, a change that raises it is caught, and agents can lower it on their own.
+---
+
+# Tessera stays fast and cool
+
+You can ask what Tessera costs and get one table, a pull request that makes it slower says so before it lands, and an app that shows nothing new leaves the processor asleep. When you want more speed, you name a number and an agent works it down overnight, with proof that nothing else got worse.
+
+## Steps
+
+- [x] A first measurement, on Linux, and a trial of one climb
+- [ ] An idle app sleeps, and a test keeps it so
+- [ ] One command, `mise run perf`, prints every number and compares it with a saved run
+- [ ] Floods, long data, and hours of running have a measurement
+- [ ] A pull request that costs more says so
+- [ ] Compile times are measured each night
+- [ ] Windows reports CPU time, memory, and bytes
+- [ ] Owner: run it on your Mac, plugged in and otherwise idle (15 minutes)
+- [ ] The first climb: typed and pasted input
+- [ ] Owner: choose the next climbs from the table (10 minutes)
+
+## Calls
+
+- Tessera keeps its own small runner. The other way: `ordo-one/benchmark`, which measures more, such as retains, but names no Windows support and would still need a second tool for a running app.
+- Instructions and allocations decide, and time only confirms. The other way: time decides, which needs a machine set aside for it.
+- The check on pull requests advises for its first month, then fails. The other way: it fails at once.
+- Idle wakeups fail a change from the first day. The other way: they advise like the rest.
+
+## Done when
+
+- `counter` left alone for 10 seconds wakes less than once a second and writes nothing, on macOS and Linux.
+- `mise run perf` on an unchanged commit reports no difference, three times in a row.
+- A seeded fault, one more allocation for each cell, is named by the check on a pull request.
+- The first climb is merged with its table of before and after.
+
+## Not doing
+
+- Comparing systems or machines with each other: a number is compared only with the same machine's past.
+- Energy in watts in the check: it needs an administrator and a quiet machine, and idle wakeups say nearly as much.
+- A race against Ratatui or Bubble Tea: it would measure the demos more than the libraries.
+
+## Approach
+
+[Measuring Tessera's performance](../research/measuring-performance.md) has the baseline, the reasons, and what each system offers. [`Benchmarks`](../../Benchmarks/README.md) is the runner, a package of its own so that no app resolves it. `tessera-benchmarks` holds the work, and `measure.py` reads the cost from outside.
+
+Each kind of number has its limit, set from how much it moves between runs of one commit:
+
+| Number                | A change is named when it            |
+| --------------------- | ------------------------------------ |
+| Allocations           | adds more than 0.1%                  |
+| Instructions          | adds more than 1%                    |
+| Bytes written         | adds any, where the picture is equal |
+| Idle wakeups          | passes one a second                  |
+| Time, memory, compile | adds more than 10%, twice in a row   |
+
+The base and the change are built and measured on the same machine in one job, because hosted machines differ.
+
+### How a climb works
+
+An agent repeats one small experiment: change, measure, keep or undo. It is only as good as its score, since an agent improves whatever is counted. Tessera has done this once: [the gate's plan](faster-gate.md) halved the instructions of the scenario corpus in fifteen runs. These rules come from that run and from the published accounts of others:
+
+1. One target, named by the owner, such as the instructions of `parse/paste-100kB`.
+2. The scorer is a copy outside the checkout the agent edits. It gives no score when a test, golden, scenario, or benchmark changed or went missing.
+3. An experiment is kept when the target falls by 1% or more, no other benchmark passes its limit, and the tests of the targets it touched pass. Otherwise it is undone.
+4. Each experiment adds a line to a log: the idea, the numbers, kept or not. The agent reads it before the next one.
+5. It stops after eight experiments in a row that gained nothing, or at the limit the owner set.
+6. At the end the whole gate passes, time confirms the gain on the owner's Mac, and the scenario corpus, which the agent was not told to improve, has not got slower. A person reads the change, for code that is fast and no longer clear.
+
+### What to climb, in order
+
+| Target                     | Today                                     | Kind of work                               |
+| -------------------------- | ----------------------------------------- | ------------------------------------------ |
+| Typed and pasted input     | One allocation for each pasted byte       | A climb, and a six-line change is known    |
+| `frame/nothing-changed`    | 22 M instructions to draw the same screen | A climb                                    |
+| `graph/build-200-nodes`    | 28,000 allocations for 200 nodes          | A climb                                    |
+| A scroll over 10,000 lines | 150 ms, and it grows with the log         | A design first: only what is in sight      |
+| Building `TesseraWidgets`  | 90,000 lines in one module, on one core   | A design first: where the module can split |
+
+## Step notes
+
+### An idle app sleeps, and a test keeps it so
+
+The reader in `Sources/TesseraTerminalIO/POSIXInputLoop.swift` waits without a limit, and for 25 ms only while the bytes so far could be a lone Escape or a `QuitKeyScanner` sequence under way. Two things lean on the timeout today: the empty chunks that flush an Escape, and `withReaderParked`, which needs the pipe to wake the reader instead. `WindowsInputLoop` gets the same change. Check it with `measure.py live TESSERA counter`, with Escape alone, with Escape split from its sequence, and with Ctrl-Z and `fg`. The test counts calls of `poll` through `POSIXSystem`, so it needs no clock, and the entry in [known issues](../known-issues.md) goes.
+
+### One command, `mise run perf`, prints every number and compares it with a saved run
+
+It builds both programs in release, runs `count`, `time`, `live`, and `latency`, and writes one JSON file named by commit and machine under `.build/perf/`. The macOS path of `measure.py` has never run, and reports no allocations; an interposer for `malloc` would add them.
+
+### Floods, long data, and hours of running have a measurement
+
+A resize at each of 100 sizes, 1,000 pointer moves over a page of buttons, typing in a line of 100 KB, a table and a document at three sizes each, a log that grows as fast as it can, and a terminal that reads slowly. Memory of `live-log` after an hour, once its log is full.

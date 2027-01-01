@@ -24,7 +24,7 @@ description: How the quality gate decides that a commit passes, how its lanes ru
 
 ## The file-level steps
 
-- **What the Swift steps cover:** the package, Examples, DevTools, snippets, and manifests, but not `spikes/`, which stays as evidence of what was tried.
+- **What the Swift steps cover:** the package, Examples, DevTools, Benchmarks, snippets, and manifests, but not `spikes/`, which stays as evidence of what was tried.
 - **Order:** `swift-format` runs after `swiftlint`, so a fix applies SwiftLint's corrections first and swift-format settles the layout they leave.
 - **SwiftLint on Linux** is the static program of the same release, because the other one needs a `libxml2` that newer distributions no longer ship. The static program cannot run custom rules, so `scripts/check_swiftlint_custom_rules.py` checks those of `.swiftlint.yml` there. A `swiftlint:disable` of a custom rule that is no longer needed is found on macOS only.
 - **SwiftFormat reads standard input,** one file at a time. Given a path, it also reads `.swift-version`, and with that file and `--rules` the 0.64.8 Linux release crashes, in the way an [issue without a known cause](https://github.com/swiftformat/SwiftFormat/issues/2173) describes.

@@ -59,3 +59,4 @@ Research records answer one question each: what was observed, with citations tha
 - 056 (2026-12-19) [Rex block plugins and a Tessera host for them](research/rex-block-plugins.md)
 - 057 (2026-12-19) [A Tessera host for Rex blocks: what the spike found](research/rex-block-host-spike.md)
 - 058 (2026-12-28) [One layout for every stack](research/one-stack-layout.md)
+- 059 (2027-01-01) [Measuring Tessera's performance](research/measuring-performance.md)

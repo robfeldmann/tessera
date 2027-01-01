@@ -3,6 +3,7 @@
 ## 2027-01-01
 
 - Closed the plan for [the calendar's languages](plans/calendar-languages.md): a program shows the calendar, its dates and the marks in its numbers in the person's language with `TesseraLocales`, and the demo `night-train` does so in five.
+- Measured what Tessera costs for the first time ([record](research/measuring-performance.md)), with a `Benchmarks` package to repeat it, and proposed [a plan](plans/performance-baseline.md) to hold and lower it. Three findings are in [Known issues](known-issues.md#speed-and-power).
 
 ## 2026-12-29
 
