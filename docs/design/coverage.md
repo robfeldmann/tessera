@@ -8,13 +8,13 @@ What each view still lacks: a documentation page with a picture, a demo about it
 
 ## Counts
 
-75 public views. 9 more are designed and not public yet, so they can have no page or demo: `CalendarView`, `Callout`, `DateView`, `Form`, `Grid`, `Label`, `MultiPicker`, `NavigationSplitView`, `Stepper`.
+76 public views. 7 more are designed and not public yet, so they can have no page or demo: `Callout`, `Form`, `Grid`, `Label`, `MultiPicker`, `NavigationSplitView`, `Stepper`.
 
 | Column             | Views | Has | Missing | Does not apply |
 | ------------------ | ----- | --- | ------- | -------------- |
-| Documentation page | 75    | 75  | 0       | 0              |
-| Demo               | 75    | 69  | 0       | 6              |
-| Design kit         | 84    | -   | -       | 12             |
+| Documentation page | 76    | 76  | 0       | 0              |
+| Demo               | 76    | 69  | 1       | 6              |
+| Design kit         | 83    | -   | -       | 12             |
 
 ## Missing
 
@@ -24,7 +24,7 @@ Nothing.
 
 ### Demo
 
-Nothing.
+`DatePicker`
 
 ## Views
 
@@ -43,7 +43,6 @@ The design kit's listing (`docs/design/tessera-kit.txt`) is not on this branch y
 | [`Breadcrumb`](kinds/breadcrumb.md)                       | TesseraWidgets | yes                | `deploy-dashboard`, `worlds`                                                     | -                                                                              |
 | [`Button`](kinds/button.md)                               | TesseraWidgets | yes                | `aquarium`, `counter`, `demos`, `queue`                                          | -                                                                              |
 | [`Buttons`](kinds/buttons.md)                             | TesseraWidgets | yes                | `aquarium`                                                                       | -                                                                              |
-| [`CalendarView`](kinds/calendar.md)                       | not public yet | -                  | -                                                                                | -                                                                              |
 | [`Callout`](widgets/callout.md)                           | not public yet | -                  | -                                                                                | -                                                                              |
 | [`Card`](kinds/card.md)                                   | TesseraWidgets | yes                | `layout`, `status-page`                                                          | -                                                                              |
 | [`Carousel`](kinds/carousel.md)                           | TesseraWidgets | yes                | `worlds`                                                                         | -                                                                              |
@@ -51,7 +50,7 @@ The design kit's listing (`docs/design/tessera-kit.txt`) is not on this branch y
 | [`Checklist`](kinds/checklist.md)                         | TesseraWidgets | yes                | `second-draft`, `treehouse`                                                      | -                                                                              |
 | [`Code`](kinds/code.md)                                   | TesseraWidgets | yes                | `tale`                                                                           | -                                                                              |
 | [`Confirm`](widgets/confirm.md)                           | TesseraWidgets | yes                | `claw`                                                                           | -                                                                              |
-| [`DateView`](kinds/date.md)                               | not public yet | -                  | -                                                                                | -                                                                              |
+| [`DatePicker`](kinds/calendar.md)                         | TesseraWidgets | yes                | none                                                                             | -                                                                              |
 | [`Diff`](kinds/diff.md)                                   | TesseraWidgets | yes                | `tale`                                                                           | -                                                                              |
 | [`Divider`](primitives/divider.md)                        | TesseraLayout  | yes                | `counter`                                                                        | -                                                                              |
 | [`DocumentView`](kinds/doc.md)                            | TesseraWidgets | yes                | `tale`                                                                           | -                                                                              |

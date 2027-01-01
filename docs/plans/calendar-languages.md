@@ -34,6 +34,6 @@ A program can show the calendar and the date field in its user's language: names
 
 [Languages and regions for the calendar](../research/calendar-languages-and-regions.md) has the measurements. Words travel in the environment as the rest of the library's do, through `Wording`, so a program can replace any of them and a test can fix them. The optional module `TesseraLocales` fills them from Foundation for a locale, and the library itself does not depend on Foundation's language data.
 
-A newcomer opens `Sources/TesseraWidgets/Input/{CalendarDay,CalendarDrawing,CalendarView,DateDrawing,DateView}.swift` and `Sources/TesseraCore/Environment/Wording.swift`.
+A newcomer opens `Sources/TesseraWidgets/Input/{CalendarDay,CalendarDrawing,CalendarControl,DateDrawing,DateControl,DatePicker}.swift` and `Sources/TesseraCore/Environment/Wording.swift`.
 
-The calendar and the date field become public only after this plan, so [the public views](public-views.md) waits for it with those two.
+The calendar and the date field are public as `DatePicker`, one of [the public views](public-views.md). `TesseraLocales` also turns a `Date` into its `CalendarDay` in a time zone, and back. What is left here is the demo.

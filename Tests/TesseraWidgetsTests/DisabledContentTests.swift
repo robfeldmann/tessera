@@ -132,10 +132,10 @@ private enum HeldControl: CaseIterable {
       AnyView(Button("Save") { app.asked.append("save") })
     case .calendar:
       AnyView(
-        CalendarView(.day("2026-03-14")).onChange { app.asked.append("\($0)") })
+        CalendarControl(.day("2026-03-14")).onChange { app.asked.append("\($0)") })
     case .date:
       AnyView(
-        DateView(.day("2026-03-14"))
+        DateControl(.day("2026-03-14"))
           .onChange { app.asked.append("\($0)") }
           .onToggle { app.asked.append("toggle:\($0)") })
     case .toggle:
@@ -232,12 +232,12 @@ struct `Disabled content` {
     #expect(editor.rows == ownEditor.rows)
 
     let date = try await screen {
-      DateView(.day("2026-03-14")).onChange { _ in }.disabledAround()
+      DateControl(.day("2026-03-14")).onChange { _ in }.disabledAround()
     }
     let ownDate = try await screen {
-      DateView(.day("2026-03-14")).onChange { _ in }.disabled()
+      DateControl(.day("2026-03-14")).onChange { _ in }.disabled()
     }
-    let openDate = try await screen { DateView(.day("2026-03-14")).onChange { _ in } }
+    let openDate = try await screen { DateControl(.day("2026-03-14")).onChange { _ in } }
     #expect(date.rows == ownDate.rows)
     #expect(date.rows != openDate.rows)
 

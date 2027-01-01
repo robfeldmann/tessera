@@ -250,7 +250,7 @@ struct LoweringRuleTests {
       KindState("calendar", "week-starts") {
         VStack {
           ForEach(Array(Wording.Weekday.allCases.enumerated()), id: \.offset) { _, day in
-            CalendarView(.day("2026-10-30")).weekStart(day)
+            CalendarControl(.day("2026-10-30")).weekStart(day)
           }
         }
       },

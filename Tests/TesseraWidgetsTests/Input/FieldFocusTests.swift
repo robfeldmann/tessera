@@ -61,7 +61,7 @@ private struct FieldSample: View {
           Text(name).tag(name)
         }
       }
-    case .date: DateView(.day("2026-10-30")).onChange { _ in }
+    case .date: DateControl(.day("2026-10-30")).onChange { _ in }
     case .editor: Editor(text: "one\ntwo")
     }
   }

@@ -5,16 +5,16 @@ import TesseraTerminalInput
 /// A field for a date or a span of dates, chosen in a calendar it pops up (`date`).
 ///
 /// The field shows the value. Enter, Space, the down arrow and a click open the month of a
-/// ``CalendarView`` in a layer beside it, which closes on the pick, on Escape and on a press
+/// ``CalendarControl`` in a layer beside it, which closes on the pick, on Escape and on a press
 /// outside. A field with no ``onChange(_:)`` is read-only, and a disabled one is dimmed and
 /// inert.
 ///
 /// ```swift
-/// DateView(expires)
+/// DateControl(expires)
 ///   .today("2026-10-21")
 ///   .onChange { expires = $0 }
 /// ```
-package struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView {
+package struct DateControl: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "dateView" }
 
   package static var cells: KindCells { .drawn }
@@ -43,6 +43,8 @@ package struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView 
   package var isRange = false
   /// Whether the popover shows.
   package var isOpen = false
+  /// What the popover opens and closes with, when the program keeps that.
+  private var openBinding: Binding<Bool>?
   /// What the field reads while no date is chosen.
   package var placeholder: String?
   /// The month the popover shows, `YYYY-MM`.
@@ -77,6 +79,10 @@ package struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView 
   package var takesFocus: Bool {
     changeAction != nil
   }
+
+  /// A field that nothing can change is still the control of the field around it, as a
+  /// ``Slider`` is.
+  package var isControl: Bool { true }
 
   package var pointerEvents: PointerInterest {
     changeAction == nil ? [] : [.presses]
@@ -114,6 +120,15 @@ package struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView 
   /// the popover itself, and takes `on` whenever it changes.
   package func open(_ on: Bool = true) -> Self {
     setting(\.isOpen, on)
+  }
+
+  /// This date field with its popover showing while `open` is true, and writing to it when a
+  /// person opens or closes the popover. One that cannot open yet does once it can.
+  package func open(_ open: Binding<Bool>) -> Self {
+    var field = self
+    field.openBinding = open
+    field.isOpen = open.wrappedValue
+    return field
   }
 
   /// This date field showing `placeholder` without a selection.
@@ -225,7 +240,7 @@ package struct DateState: Equatable, Sendable {
 
 // MARK: The calendar
 
-extension DateView {
+extension DateControl {
   /// Whether the calendar holds the first day of a range, which the field shows.
   private var isHalfPicked: Bool {
     viewState.isOpen && viewState.calendar.firstEnd != nil
@@ -271,8 +286,8 @@ extension DateView {
   }
 
   /// The calendar the field opens, holding `state`.
-  private func calendar(_ state: CalendarState) -> CalendarView {
-    var calendar = CalendarView(selection)
+  private func calendar(_ state: CalendarState) -> CalendarControl {
+    var calendar = CalendarControl(selection)
     calendar.isRange = isRange
     calendar.month = month
     calendar.today = today
@@ -284,6 +299,7 @@ extension DateView {
     calendar.note = note
     calendar.wording = wording
     calendar.viewState = state
+    calendar.opensInsideLimits = true
     // A calendar with no action is read-only; the field's own takes its place in
     // `receive`.
     return calendar.onChange { _ in }
@@ -292,7 +308,7 @@ extension DateView {
 
 // MARK: State and input
 
-extension DateView {
+extension DateControl {
   package var stateDescription: [String: DescriptionValue] {
     var values: [String: DescriptionValue] = [:]
     if viewState.isOpen {
@@ -333,9 +349,10 @@ extension DateView {
 
   package func reconcile(_ state: inout DateState, isFocused: Bool) {
     // An `open` that there is no month for yet waits for one.
-    if state.openProp != isOpen, !isOpen || canOpen {
-      state.openProp = isOpen
-      state.isOpen = isOpen
+    let isWanted = openBinding?.wrappedValue ?? isOpen
+    if openBinding != nil || state.openProp != isWanted, !isWanted || canOpen {
+      state.openProp = isWanted
+      state.isOpen = isWanted
     }
     let environment = laidOut?.environment ?? EnvironmentValues()
     if changeAction == nil || disabled(in: environment).disabled != nil {
@@ -382,7 +399,7 @@ extension DateView {
         }
         state.isOpen = true
         calendar(state.calendar).reconcile(&state.calendar, isFocused: true)
-        toggleAction?(false)
+        tellToggled(isOpen: true)
       }
       return .handled
     case "close":
@@ -415,6 +432,13 @@ extension DateView {
   private func close(_ state: inout DateState) {
     state.isOpen = false
     calendar(state.calendar).settle(&state.calendar)
-    toggleAction?(true)
+    tellToggled(isOpen: false)
+  }
+
+  /// Tells the program that a person opened or closed the calendar. A host's `toggle` says
+  /// whether it was open.
+  private func tellToggled(isOpen: Bool) {
+    openBinding?.wrappedValue = isOpen
+    toggleAction?(!isOpen)
   }
 }

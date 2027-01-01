@@ -40,6 +40,22 @@ struct Months: View {
   }
 }
 
+// snippet.day
+struct Visit: View {
+  let day: Binding<CalendarDay>
+
+  var body: some View {
+    DatePicker("Visit", selection: day)
+      .today(CalendarDay(Date()))
+  }
+
+  /// When the gate opens: nine hours into the day.
+  var gateOpens: Date {
+    Date(day.wrappedValue).addingTimeInterval(9 * 60 * 60)
+  }
+}
+// snippet.end
+
 final class Page: Application {
   let body: Zoo
 

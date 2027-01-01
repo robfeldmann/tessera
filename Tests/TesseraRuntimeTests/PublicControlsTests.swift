@@ -549,3 +549,53 @@ struct PublicTextEntryTests {
     #expect(wording != Wording())
   }
 }
+
+/// The date picker, written as a program writes it, with `import Tessera` alone.
+@MainActor
+struct PublicDatePickerTests {
+  @Test
+  func `every public form of a date picker compiles`() throws {
+    let first = try #require(CalendarDay(year: 2_026, month: 10, day: 6))
+    let last = try #require(CalendarDay(year: 2_026, month: 10, day: 27))
+    #expect(CalendarDay(year: 2_026, month: 2, day: 30) == nil)
+    #expect((last.year, last.month, last.day) == (2_026, 10, 27))
+    var day = first
+    var due: CalendarDay?
+    var stay: ClosedRange<CalendarDay>?
+    var month = CalendarMonth(of: first)
+    var isOpen = false
+    let one = Binding(get: { day }, set: { day = $0 })
+    let optional = Binding(get: { due }, set: { due = $0 })
+    let range = Binding(get: { stay }, set: { stay = $0 })
+
+    let pickers = [
+      DatePicker("Opens", selection: one),
+      DatePicker("Opens", selection: one, in: first...last),
+      DatePicker("Opens", selection: one, in: first...),
+      DatePicker("Opens", selection: one, in: ...last),
+      DatePicker("Due", selection: optional),
+      DatePicker("Due", selection: optional, in: first...last),
+      DatePicker("Due", selection: optional, in: first...),
+      DatePicker("Due", selection: optional, in: ...last),
+      DatePicker("Stay", selection: range),
+      DatePicker("Stay", selection: range, in: first...last),
+      DatePicker("Stay", selection: range, in: first...),
+      DatePicker("Stay", selection: range, in: ...last),
+      DatePicker(selection: .constant(first)),
+      DatePicker(selection: .constant(nil as CalendarDay?)),
+      DatePicker(selection: .constant(first...last)),
+    ]
+    let full = pickers[0]
+      .today(first).marks([last: .warning]).note("Closed on Friday").placeholder(
+        "Any day"
+      )
+      .month(Binding(get: { month }, set: { month = $0 }))
+      .open(Binding(get: { isOpen }, set: { isOpen = $0 }))
+      .disabled().disabled(reason: "Set by your plan").disabled(false)
+    _ = full.datePickerStyle(.automatic).datePickerStyle(.field).datePickerStyle(
+      .calendar)
+    _ = Text("\(month.year) \(month.month)")
+    #expect(CalendarMonth(year: 2_026, month: 13) == nil)
+    (day, due, stay, isOpen) = (last, last, first...last, true)
+  }
+}

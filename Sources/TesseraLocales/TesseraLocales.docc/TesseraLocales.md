@@ -1,6 +1,6 @@
 # ``TesseraLocales``
 
-The names of months and days, the order of dates, and the marks in numbers in the person's language, from Foundation.
+The names of months and days, the order of dates, and the marks in numbers in the person's language, and the day of a `Date`, from Foundation.
 
 ## Overview
 
@@ -24,8 +24,20 @@ Here `Months` lists the names, for the locale `fr_FR`:
 
 Dates are always Gregorian, and dates and numbers have the digits 0 to 9. The first day of the week and the number format a person chose in the settings of macOS go before those of the language. Where a language puts a space between thousands, it is a no-break space of one cell, so a number keeps its width and never breaks over two lines. In a language Foundation does not know, the names, patterns and marks stay as they were and only the first day of the week is set. Another version of a system can have other names, so a test that compares screens sets its words itself.
 
+### Turn a date into a day
+
+A date picker chooses a `CalendarDay`, which has no time and no time zone. Make one from a `Date`, such as the present moment, and a `Date` from the day a person chose, which is the moment that day begins:
+
+@Snippet(path: "tessera/Snippets/TesseraLocales/DateWords", slice: "day")
+
+Both take the person's time zone unless you name another with `in:`.
+
 ## Topics
 
 ### Words
 
 - ``TesseraCore/Wording/locale(_:)``
+
+### Days
+
+- ``TesseraWidgets/CalendarDay/init(_:in:)``

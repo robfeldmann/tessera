@@ -475,7 +475,7 @@ private enum LabelledControlCase: CaseIterable {
       AnyView(Button("Save") { ask("save") })
     case .calendar:
       AnyView(
-        CalendarView(.day("2026-03-14"))
+        CalendarControl(.day("2026-03-14"))
           .week()
           .presets([CalendarPreset("week", label: "This week")])
           .onChange { ask("\($0)") }
@@ -486,7 +486,7 @@ private enum LabelledControlCase: CaseIterable {
           .onChange(ask))
     case .date:
       AnyView(
-        DateView(.day("2026-03-14"))
+        DateControl(.day("2026-03-14"))
           .onChange { ask("\($0)") }
           .onToggle { ask("toggle \($0)") })
     case .list:

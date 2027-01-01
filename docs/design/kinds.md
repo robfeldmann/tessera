@@ -79,8 +79,8 @@ Each of Tessera's view kinds has a page in `design/kinds/`, and a view sent as o
 | [`spinner`](kinds/spinner.md)       | `Spinner`          | Motion | motion               | 4         | drawn | yes       | implemented |
 | [`button`](kinds/button.md)         | `Button`           | Input  | input                | 2         | drawn | yes       | implemented |
 | [`buttons`](kinds/buttons.md)       | `Buttons`          | Input  | input                | 2         | drawn | yes       | implemented |
-| [`calendar`](kinds/calendar.md)     | `CalendarView`     | Input  | choices              | 3         | drawn | yes       | implemented |
-| [`date`](kinds/date.md)             | `DateView`         | Input  | choices              | 3         | drawn | yes       | implemented |
+| [`calendar`](kinds/calendar.md)     | `CalendarControl`  | Input  | choices              | 3         | drawn | yes       | implemented |
+| [`date`](kinds/date.md)             | `DateControl`      | Input  | choices              | 3         | drawn | yes       | implemented |
 | [`editor`](kinds/editor.md)         | `Editor`           | Input  | fields               | 3         | drawn | yes       | implemented |
 | [`field`](kinds/field.md)           | `Field`            | Input  | fields               | 3         | drawn | yes       | implemented |
 | [`input`](kinds/input.md)           | `Input`            | Input  | fields               | 3         | drawn | yes       | implemented |

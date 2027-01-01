@@ -120,6 +120,26 @@ ButtonsStyle  static let automatic: ButtonsStyle
 ButtonsStyle  static let joined: ButtonsStyle
 ButtonsStyle  static let toolbar: ButtonsStyle
 ButtonsStyle  struct ButtonsStyle
+CalendarDay  : Comparable
+CalendarDay  : Equatable
+CalendarDay  : Hashable
+CalendarDay  : Sendable
+CalendarDay  init?(year: Int, month: Int, day: Int)
+CalendarDay  let day: Int
+CalendarDay  static func < (lhs: CalendarDay, rhs: CalendarDay) -> Bool
+CalendarDay  struct CalendarDay
+CalendarDay  var month: Int { get }
+CalendarDay  var year: Int { get }
+CalendarMonth  : Comparable
+CalendarMonth  : Equatable
+CalendarMonth  : Hashable
+CalendarMonth  : Sendable
+CalendarMonth  init(of day: CalendarDay)
+CalendarMonth  init?(year: Int, month: Int)
+CalendarMonth  let month: Int
+CalendarMonth  let year: Int
+CalendarMonth  static func < (lhs: CalendarMonth, rhs: CalendarMonth) -> Bool
+CalendarMonth  struct CalendarMonth
 Card  : View
 Card  func collapsed(_ collapsed: Bool = true) -> Card<Content, Head, End>
 Card  func collapsible(_ collapsible: Bool = true) -> Card<Content, Head, End>
@@ -351,6 +371,33 @@ ControlSize  case md
 ControlSize  case sm
 ControlSize  case xs
 ControlSize  enum ControlSize
+DatePicker  : View
+DatePicker  func disabled(_ disabled: Bool = true) -> DatePicker
+DatePicker  func disabled(reason: String) -> DatePicker
+DatePicker  func marks(_ marks: [CalendarDay : Tone]) -> DatePicker
+DatePicker  func month(_ month: Binding<CalendarMonth>) -> DatePicker
+DatePicker  func note(_ note: String?) -> DatePicker
+DatePicker  func open(_ open: Binding<Bool>) -> DatePicker
+DatePicker  func placeholder(_ placeholder: String) -> DatePicker
+DatePicker  func today(_ day: CalendarDay?) -> DatePicker
+DatePicker  init(_ label: String? = nil, selection: Binding<CalendarDay>, in limits: ClosedRange<CalendarDay>? = nil)
+DatePicker  init(_ label: String? = nil, selection: Binding<CalendarDay>, in limits: PartialRangeFrom<CalendarDay>)
+DatePicker  init(_ label: String? = nil, selection: Binding<CalendarDay>, in limits: PartialRangeThrough<CalendarDay>)
+DatePicker  init(_ label: String? = nil, selection: Binding<CalendarDay?>, in limits: ClosedRange<CalendarDay>? = nil)
+DatePicker  init(_ label: String? = nil, selection: Binding<CalendarDay?>, in limits: PartialRangeFrom<CalendarDay>)
+DatePicker  init(_ label: String? = nil, selection: Binding<CalendarDay?>, in limits: PartialRangeThrough<CalendarDay>)
+DatePicker  init(_ label: String? = nil, selection: Binding<ClosedRange<CalendarDay>?>, in limits: ClosedRange<CalendarDay>? = nil)
+DatePicker  init(_ label: String? = nil, selection: Binding<ClosedRange<CalendarDay>?>, in limits: PartialRangeFrom<CalendarDay>)
+DatePicker  init(_ label: String? = nil, selection: Binding<ClosedRange<CalendarDay>?>, in limits: PartialRangeThrough<CalendarDay>)
+DatePicker  struct DatePicker
+DatePicker  var body: some View { get }
+DatePickerStyle  : Equatable
+DatePickerStyle  : Hashable
+DatePickerStyle  : Sendable
+DatePickerStyle  static let automatic: DatePickerStyle
+DatePickerStyle  static let calendar: DatePickerStyle
+DatePickerStyle  static let field: DatePickerStyle
+DatePickerStyle  struct DatePickerStyle
 Diff  : View
 Diff  func copyable(_ copyable: Bool = true) -> Diff
 Diff  func language(_ language: String) -> Diff
@@ -1841,6 +1888,7 @@ View  func chartLineStyle(_ style: ChartLineStyle) -> some View
 View  func checklistStyle(_ style: ChecklistStyle) -> some View
 View  func codeTabWidth(_ cells: @escaping @Sendable (String?) -> Int) -> some View
 View  func codeTabWidth(_ cells: Int) -> some View
+View  func datePickerStyle(_ style: DatePickerStyle) -> some View
 View  func diffStyle(_ style: DiffStyle) -> some View
 View  func disabled(_ disabled: Bool = true) -> some View
 View  func editorStyle(_ style: EditorStyle) -> some View

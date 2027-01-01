@@ -3,7 +3,7 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// The drawing of a ``DateView``'s one row.
+/// The drawing of a ``DateControl``'s one row.
 struct DateFieldLeaf: Equatable, LeafView {
   /// What the field's value says.
   enum Shown: Equatable {
@@ -160,9 +160,9 @@ struct DatePopoverFit: Equatable {
   }
 }
 
-/// The layer of a ``DateView``: its calendar in a ring. Its state is the first week in sight.
+/// The layer of a ``DateControl``: its calendar in a ring. Its state is the first week in sight.
 struct DatePopover: DescribedView, StatefulView, SizeAwareView {
-  var calendar: CalendarView
+  var calendar: CalendarControl
   var viewState = 0
   var laidOut: LaidOutGeometry?
 
@@ -254,7 +254,7 @@ struct DatePopover: DescribedView, StatefulView, SizeAwareView {
   }
 
   /// The calendar as the layer shows it in `fit`.
-  private func calendar(in fit: DatePopoverFit) -> CalendarView {
+  private func calendar(in fit: DatePopoverFit) -> CalendarControl {
     var shown = calendar
     shown.weeks = shownWeeks(in: fit, after: viewState)
     return shown
@@ -293,8 +293,10 @@ struct DatePopover: DescribedView, StatefulView, SizeAwareView {
       return nil
     }
     // A week that the month only starts in may not reach down to this column.
-    let beyond = day.adding(days: step).flatMap { $0.month == day.month ? $0 : nil }
-    let target = beyond ?? (step > 0 ? day.month.last : day.month.first)
+    let beyond = day.adding(days: step).flatMap {
+      $0.calendarMonth == day.calendarMonth ? $0 : nil
+    }
+    let target = beyond ?? (step > 0 ? day.calendarMonth.last : day.calendarMonth.first)
     return days.isAllowed(target) ? target : nil
   }
 }

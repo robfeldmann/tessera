@@ -53,7 +53,7 @@ There is no `@Environment` property wrapper and no preference that a child can s
 
 What SwiftUI does, for comparison: [`NavigationStack(path:root:)`](https://developer.apple.com/documentation/swiftui/navigationstack) binds a collection, the root cannot be removed, and going back removes the last element from the program's path. [`sheet`](https://developer.apple.com/documentation/swiftui/view/sheet(ispresented:ondismiss:content:)) and [`popover`](https://developer.apple.com/documentation/swiftui/view/popover(ispresented:attachmentanchor:arrowedge:content:)) are modifiers on the presenting view with an `isPresented` binding. [`NavigationSplitView`](https://developer.apple.com/documentation/swiftui/navigationsplitview) shows columns and collapses into a stack when narrow.
 
-Tessera's kinds follow Tern's inventory instead of `sheet` and `popover`: an `Overlay` is presented by being in the tree, and `Menu`, `Select` and `DateView` have an `open` value. That stays.
+Tessera's kinds follow Tern's inventory instead of `sheet` and `popover`: an `Overlay` is presented by being in the tree, and `Menu`, `Select` and `DatePicker` have an `open` value. That stays.
 
 ## The layer: internals
 
@@ -387,7 +387,7 @@ if choosing {
 }
 ```
 
-Everything else belongs to a kind and is made with it: `Overlay` has no closure for being closed (`Sources/TesseraWidgets/Chrome/Overlay.swift:8`) and needs one, and `Select`, `Menu` and `DateView` need theirs for `open`. No public type for layers is needed, and a program cannot make a layer of its own; an `Overlay` holds any content (owner to weigh). Making `layer(…)` public later breaks nothing.
+Everything else belongs to a kind and is made with it: `Overlay` has no closure for being closed (`Sources/TesseraWidgets/Chrome/Overlay.swift:8`) and needs one, and `Select`, `Menu` and `DatePicker` need theirs for `open`. No public type for layers is needed, and a program cannot make a layer of its own; an `Overlay` holds any content (owner to weigh). Making `layer(…)` public later breaks nothing.
 
 A toast's time (`ttl`) needs a clock that wakes the loop. There is none in the graph or the loop. Until there is one, a toast stays until it is pressed or the program takes it away.
 

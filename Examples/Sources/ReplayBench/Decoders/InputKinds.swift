@@ -137,7 +137,7 @@ extension KindDecoders {
   static func calendar() -> KindDecoder {
     KindDecoder("calendar") { r in
       let variant: CalendarVariant? = r.take("variant")
-      var v = CalendarView().week(variant == .week)
+      var v = CalendarControl().week(variant == .week)
       r.set(&v, "value", \.selection)
       r.set(&v, "range", \.isRange)
       r.set(&v, "month", \.month)
@@ -156,7 +156,7 @@ extension KindDecoders {
 
   static func date() -> KindDecoder {
     KindDecoder("date") { r in
-      var v = DateView()
+      var v = DateControl()
       r.set(&v, "value", \.selection)
       r.set(&v, "range", \.isRange)
       r.set(&v, "open", \.isOpen)

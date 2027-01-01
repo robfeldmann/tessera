@@ -428,7 +428,8 @@ package.targets.append(contentsOf: [
   .target(
     name: "TesseraLocales",
     dependencies: [
-      TesseraCore
+      TesseraCore,
+      TesseraWidgets,
     ]
   ),
   .testTarget(
