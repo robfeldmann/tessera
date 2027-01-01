@@ -1031,19 +1031,76 @@ func `parser keeps the rest of a slow paste out of the keys`(rest: String) {
   #expect(events == [.paste("text" + rest)])
 }
 
-@Test
-func `parser keeps control c in a paste that has not stalled for a second`() {
+/// Ctrl-C pressed right after the paste froze, and again and again: the byte, and the key
+/// with its release.
+@Test(arguments: [["\u{3}"], ["\u{1B}[99;5u", "\u{1B}[99;5:3u"]])
+func `parser ends a paste at control c pressed again and again from the start`(
+  press: [String]
+) {
   var parser = InputParser()
-  _ = parser.feed(contentsOf: bracketedPasteStart)
-  for _ in 0..<2 {
-    for _ in 1..<PasteStall.idleLimit {
-      _ = parser.flushPendingEscape()
+  var scanner = QuitKeyScanner()
+  let start = bracketedPasteStart + Array("text".utf8)
+  _ = parser.feed(contentsOf: start)
+  _ = scanner.scan(start)
+  _ = parser.flushPendingEscape()
+  _ = scanner.scan([])
+
+  var idleFlushes = 1
+  var events: [InputEvent] = []
+  while events.isEmpty, idleFlushes < 100 {
+    for part in press where events.isEmpty {
+      events = parser.feed(contentsOf: Array(part.utf8))
+      _ = scanner.scan(Array(part.utf8))
+      for _ in 0..<4 where events.isEmpty {
+        events = parser.flushPendingEscape()
+        _ = scanner.scan([])
+        idleFlushes += 1
+      }
     }
-    #expect(parser.feed(0x03).isEmpty)
   }
 
+  // The first press after a second, which the text's own flush starts.
+  #expect((41...48).contains(idleFlushes))
+  #expect(events.dropFirst() == [controlC])
+  let isPasting = scanner.endPaste()
+  #expect(!isPasting)
+  #expect(parser.feed(0x78) == [.key(Key(code: .character("x")))])
+}
+
+@Test
+func `parser ends no paste at control c before a second of idle flushes`() {
+  var parser = InputParser()
+  _ = parser.feed(contentsOf: bracketedPasteStart)
+  for _ in 0..<PasteStall.idleLimit {
+    #expect(parser.feed(0x03).isEmpty)
+    #expect(parser.flushPendingEscape().isEmpty)
+  }
+
+  #expect(parser.feed(0x03).isEmpty)
+  let taken = [UInt8](repeating: 0x03, count: PasteStall.idleLimit)
+  #expect(
+    parser.flushPendingEscape() == [
+      .unknown(bracketedPasteStart + taken), controlC,
+    ])
+}
+
+/// Keys, a Ctrl-C among other bytes, and the mouse.
+@Test(arguments: ["x", "\u{3}x", "\u{1B}[<35;1;1M"])
+func `parser starts the second over at input other than control c`(other: String) {
+  var parser = InputParser()
+  _ = parser.feed(contentsOf: bracketedPasteStart)
+  for _ in 0..<30 {
+    _ = parser.flushPendingEscape()
+  }
+  _ = parser.feed(contentsOf: Array(other.utf8))
+  for _ in 1..<PasteStall.idleLimit {
+    _ = parser.flushPendingEscape()
+  }
+
+  // A second counted from before `other` would be over, and this would end the paste.
+  #expect(parser.feed(0x03).isEmpty)
   #expect(parser.flushPendingEscape().isEmpty)
-  #expect(parser.feed(contentsOf: bracketedPasteEnd) == [.paste("\u{3}\u{3}")])
+  #expect(parser.feed(contentsOf: bracketedPasteEnd) == [.paste(other + "\u{3}")])
 }
 
 @Test

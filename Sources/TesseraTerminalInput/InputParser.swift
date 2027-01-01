@@ -222,7 +222,8 @@ public struct InputParser: Sendable {
   ///
   /// A paste goes on past idle input. After a second of it, which takes one call for every
   /// 25 ms of idle input, Ctrl-C that arrives on its own between two calls ends the paste:
-  /// the second call returns the paste's bytes as unknown input, and the key.
+  /// the second call returns the paste's bytes as unknown input, and the key. Ctrl-C within
+  /// that second does not start it over; any other input does.
   package mutating func flushPendingEscape() -> [InputEvent] {
     switch state {
     case .bracketedPaste(let matchedEndMarkerBytes):

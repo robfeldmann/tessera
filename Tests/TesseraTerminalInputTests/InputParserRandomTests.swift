@@ -240,6 +240,7 @@ struct InputParserRandomTests {
       var scanner = QuitKeyScanner()
       var idleReads = 0
       var isStalled = false
+      var sinceIdle: [UInt8] = []
       // The byte 0x1C is the same key, and the terminal device acts on that one itself.
       let bytes = bytes.filter { $0 != 0x1C }
       for (index, read) in random.reads(of: bytes).enumerated() {
@@ -258,7 +259,13 @@ struct InputParserRandomTests {
         guard isFound == isReported || (isFound && isStalled) else {
           return "read \(index), \(hex(read)): found \(isFound), reported \(isReported)"
         }
-        idleReads = read.isEmpty ? idleReads + 1 : 0
+        if read.isEmpty {
+          idleReads = self.events(from: sinceIdle).allSatisfy(isControlC) ? idleReads : 0
+          idleReads += 1
+          sinceIdle = []
+        } else {
+          sinceIdle += read
+        }
         isStalled = isPasting && (isStalled || idleReads >= 40)
       }
       return nil
@@ -266,7 +273,7 @@ struct InputParserRandomTests {
   }
 
   @Test(arguments: seeds)
-  func `Ctrl-C on its own ends a stalled paste, and other input does not`(seed: UInt64) {
+  func `Ctrl-C on its own ends a stalled paste, and nothing else does`(seed: UInt64) {
     var random = RandomInput(seed: seed)
     for _ in 0..<500 {
       var parser = InputParser()
@@ -274,40 +281,63 @@ struct InputParserRandomTests {
       var taken = pasteStart + Array(random.pastedText().utf8)
       var events = parser.feed(contentsOf: taken)
       _ = scanner.scan(taken)
-      func send(_ bytes: [UInt8]) {
-        for read in random.pieces(of: bytes) {
+      var input = [hex(taken)]
+      // The idle flushes in a row, but for Ctrl-C.
+      var idleFlushes = 0
+      var isStalled = false
+      var interrupt: [UInt8] = []
+
+      for step in 0...8 {
+        var window: [UInt8] = []
+        var isOther = false
+        // The last step, if no other one has ended the paste, must.
+        let kind = step == 8 ? 0 : Int.random(in: 0..<8, using: &random)
+        switch kind {
+        case 0..<3: window = random.interrupt()
+        case 3: window = Array("\u{1B}[99;5:3u".utf8)
+        case 4: (window, isOther) = (random.notInterrupt(), true)
+        default: break
+        }
+        if step == 8, !isStalled {
+          for _ in 0..<40 {
+            events += parser.flushPendingEscape()
+            _ = scanner.scan([])
+          }
+        }
+        for read in random.pieces(of: window) {
           events += parser.feed(contentsOf: read)
           _ = scanner.scan(read)
         }
-      }
-      func idle(_ count: Int) {
-        for _ in 0..<count {
+        let isEnd = (isStalled || step == 8) && kind < 3
+        let idles =
+          isEnd
+          ? 1 : Int.random(in: 1...(step.isMultiple(of: 2) ? 45 : 8), using: &random)
+        input.append("\(hex(window)) and \(idles) idle")
+        let early = events
+        for _ in 0..<idles {
           events += parser.flushPendingEscape()
           _ = scanner.scan([])
         }
-      }
-      idle(40)
-      for _ in 0..<Int.random(in: 0...3, using: &random) {
-        let other = random.notInterrupt()
-        taken += other
-        send(other)
-        idle(.random(in: 1...3, using: &random))
-      }
+        idleFlushes = (isOther ? 0 : idleFlushes) + idles
+        isStalled = isStalled || idleFlushes >= 40
+        if isEnd {
+          interrupt = window
+        } else {
+          taken += window
+        }
 
-      let interrupt = random.interrupt()
-      send(interrupt)
-      let early = events
-      idle(1)
-
-      let expected = [InputEvent.unknown(taken)] + self.events(from: interrupt)
-      let isSkipping = scanner.endPaste()
-      guard early.isEmpty, events == expected, !isSkipping else {
-        Issue.record(
-          """
-          \(hex(taken)) then \(hex(interrupt)): \(events), \
-          and the scanner is pasting: \(isSkipping)
-          """)
-        return
+        let expected =
+          isEnd ? [InputEvent.unknown(taken)] + self.events(from: interrupt) : []
+        var asked = scanner
+        let isSkipping = asked.endPaste()
+        guard early.isEmpty, events == expected, isSkipping != isEnd else {
+          Issue.record(
+            "\(input): \(events), and the scanner is pasting: \(isSkipping)")
+          return
+        }
+        if isEnd {
+          break
+        }
       }
     }
   }
@@ -332,6 +362,15 @@ private func isInPaste(_ parser: InputParser) -> Bool {
     return false
   }
   return run.starts(with: pasteStart)
+}
+
+private func isControlC(_ event: InputEvent) -> Bool {
+  guard case .key(let reported) = event else {
+    return false
+  }
+  let key = reported.standard
+  return key.code == .character("c")
+    && key.modifiers.subtracting([.capsLock, .numLock]) == .control
 }
 
 private func hex(_ bytes: some Sequence<UInt8>) -> String {
@@ -478,7 +517,7 @@ private struct RandomInput: RandomNumberGenerator {
   mutating func notInterrupt() -> [UInt8] {
     let pieces = [
       "x", "rm\r", "a\u{3}", "\u{3}rm\r", "\u{1B}[<35;1;1M", "\u{1B}[I",
-      "\u{1B}[57442;5u", "\u{1B}[99;5:3u", "\u{1B}[100;5u",
+      "\u{1B}[57442;5u", "\u{1B}[100;5u",
     ]
     return Array(pick(pieces).utf8)
   }

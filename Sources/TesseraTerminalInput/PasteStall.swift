@@ -4,7 +4,8 @@
 /// A terminal sends a paste in one go, so one that sees ``idleLimit`` idle flushes in a row
 /// has lost its end, perhaps. It is stalled from then on, and Ctrl-C gives it up: what
 /// arrived between two idle flushes has to be that key and nothing else, so that the rest
-/// of a slow paste does not end it over a Ctrl-C among other bytes.
+/// of a slow paste does not end it over a Ctrl-C among other bytes. Any other input starts
+/// the row over, but Ctrl-C does not, or pressing it again and again would keep the paste.
 struct PasteStall: Sendable {
   /// The Ctrl-C that gives a paste up.
   struct Interrupt {
@@ -18,22 +19,25 @@ struct PasteStall: Sendable {
   /// Longer than any way to write the key.
   private static let keyCap = 64
 
-  private(set) var isStalled = false
+  private var isStalled = false
   /// The idle flushes in a row, up to ``idleLimit``.
   private var idleFlushes = 0
-  /// The bytes of a stalled paste since the last idle flush, one past ``keyCap`` at most.
+  /// The bytes of the paste since the last idle flush, one past ``keyCap`` at most.
   private var recent: [UInt8] = []
 
-  /// Whether the last second was idle.
+  /// Whether the last second was idle, but for Ctrl-C.
   var isQuiet: Bool { idleFlushes == Self.idleLimit }
 
-  private static func interrupt(_ bytes: [UInt8]) -> Interrupt? {
-    guard !bytes.isEmpty, bytes.count <= keyCap else {
+  /// `bytes` as Ctrl-C and nothing else, its release included, if they are that.
+  private static func controlC(_ bytes: [UInt8]) -> Interrupt? {
+    if bytes.isEmpty {
+      return Interrupt(byteCount: 0, events: [])
+    }
+    guard bytes.count <= keyCap else {
       return nil
     }
     var parser = InputParser()
     let events = parser.feed(contentsOf: bytes) + parser.flush()
-    var isPressed = false
     for event in events {
       guard case .key(let reported) = event else {
         return nil
@@ -44,32 +48,46 @@ struct PasteStall: Sendable {
       else {
         return nil
       }
-      isPressed = isPressed || key.kind != .release
     }
-    return isPressed ? Interrupt(byteCount: bytes.count, events: events) : nil
+    return Interrupt(byteCount: bytes.count, events: events)
   }
 
   /// Takes note of a byte of the paste.
   mutating func receive(_ byte: UInt8) {
-    idleFlushes = 0
-    if isStalled, recent.count <= Self.keyCap {
+    if recent.isEmpty {
+      recent.reserveCapacity(Self.keyCap + 1)
+    }
+    if recent.count <= Self.keyCap {
       recent.append(byte)
     }
   }
 
   /// Takes note of bytes of the paste.
   mutating func receive(contentsOf bytes: [UInt8]) {
-    idleFlushes = 0
-    if isStalled {
-      recent += bytes.prefix(Self.keyCap + 1 - recent.count)
-    }
+    recent += bytes.prefix(Self.keyCap + 1 - recent.count)
   }
 
   /// Counts an idle flush, and returns the key that gives the paste up, if it came.
   mutating func idle() -> Interrupt? {
+    defer { recent.removeAll(keepingCapacity: true) }
+    let interrupt = Self.controlC(recent)
+    if interrupt == nil {
+      idleFlushes = 0
+    }
+    let wasStalled = isStalled
     idleFlushes = min(idleFlushes + 1, Self.idleLimit)
     isStalled = isStalled || isQuiet
-    defer { recent.removeAll(keepingCapacity: true) }
-    return Self.interrupt(recent)
+    // A release alone is not the key going down.
+    guard wasStalled, let interrupt,
+      interrupt.events.contains(where: { event in
+        guard case .key(let key) = event else {
+          return false
+        }
+        return key.kind != .release
+      })
+    else {
+      return nil
+    }
+    return interrupt
   }
 }
