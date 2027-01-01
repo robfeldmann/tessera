@@ -227,6 +227,23 @@ struct `A tab bar's More` {
         == [0..<10, 10..<20, 20..<30])
   }
 
+  @Test
+  func `fitting a long bar reads each width a few times at most`() {
+    var reads = 0
+    let widths = (0..<600).lazy.map { _ -> Int in
+      reads += 1
+      return 8
+    }
+
+    let fit = OverflowFit.fitting(
+      widths: widths, kept: [599], within: 80
+    ) { OverflowItem.width(count: $0, label: "More") }
+
+    #expect(fit.shown == [0, 1, 2, 3, 4, 5, 6, 599])
+    // A pass per shorter run of the bar would read them hundreds of thousands of times.
+    #expect(reads <= 3 * widths.count)
+  }
+
   // MARK: Menu
 
   @Test

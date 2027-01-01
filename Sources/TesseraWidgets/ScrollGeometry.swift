@@ -183,3 +183,15 @@ struct ScrollGeometryObserver<Content: View, Value: Equatable>: _ScrollPortObser
         environmentOverrides: environmentOverrides))
   }
 }
+
+extension ScrollGeometryObserver: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    ScrollGeometryObserver<_, Value>(content: row, transform: transform, action: action)
+  }
+}

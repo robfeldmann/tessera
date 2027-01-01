@@ -126,6 +126,17 @@ package struct OwnedMenuState: Equatable, Sendable {
     self.cursor = cursor
     self.programOpen = programOpen
   }
+
+  /// Puts each id the state holds under its new text in `ids`, which is by the old one.
+  mutating func rename(_ ids: [String: String]) {
+    guard !ids.isEmpty else {
+      return
+    }
+    self.open = self.open.map { ids[$0] ?? $0 }
+    self.more = self.more.map { ids[$0] ?? $0 }
+    self.cursor = self.cursor.map { ids[$0] ?? $0 }
+    self.programOpen = self.programOpen.map { ids[$0] ?? $0 }
+  }
 }
 
 /// What such a kind made of an event: its new state, and the id to tell the program.
@@ -183,7 +194,7 @@ struct OwnedMenuModel: Equatable, Sendable {
       return OwnedMenuState()
     }
     if !state.more.isEmpty {
-      state.more = moreable.filter(state.more.contains)
+      state.more = moreable.filter(Set(state.more).contains)
       if state.more.isEmpty {
         return OwnedMenuState()
       }
@@ -219,7 +230,7 @@ struct OwnedMenuModel: Equatable, Sendable {
       outcome.state = OwnedMenuState(
         hasOpened: true, open: isOpen ? id : nil, programOpen: open)
     case .more(let isOpen, let rows):
-      let held = rows.filter(moreable.contains)
+      let held = rows.filter(Set(moreable).contains)
       guard isOpen ? !held.isEmpty : group?.isMore == true else {
         return unhandled(state)
       }

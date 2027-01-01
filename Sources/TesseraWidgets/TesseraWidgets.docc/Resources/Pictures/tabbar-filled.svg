@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="52" viewBox="-16 -16 432 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="52" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="80" height="20" fill="#005657"/>
+<rect x="100" y="0" width="210" height="20" fill="#ced5d9"/>
+<rect x="5" y="0" width="5" height="20" fill="#005657"/>
+<rect x="90" y="0" width="5" height="20" fill="#005657"/>
+</g>
+<text x="10" y="15" fill="#dce4e8" font-weight="bold">∿</text>
+<text x="30" y="15" textLength="60" fill="#dce4e8" font-weight="bold">Aviary</text>
+<text x="110" y="15" fill="#005657">≋</text>
+<text x="130" y="15" textLength="70" fill="#312e29">Burrows</text>
+<text x="220" y="15" textLength="60" fill="#312e29">Stores</text>
+<text x="290" y="15" fill="#312e29">˅</text>
+</svg>

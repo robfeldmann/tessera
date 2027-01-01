@@ -24,3 +24,15 @@ public struct EnvironmentReader<Content: View>: View, _StructuralView {
     )
   }
 }
+
+extension EnvironmentReader: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content(environment)
+  }
+
+  package func _spread(over row: some View) -> any View {
+    row
+  }
+}

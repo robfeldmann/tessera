@@ -52,9 +52,10 @@ enum RowKind: String, CaseIterable, CustomTestStringConvertible {
     let names = (0..<12).map { "row\($0)" }
     switch self {
     case .list:
-      List {
+      List(selection: nil) {
         ForEach(names, id: \.self) { Item($0) }
       }
+      .onSelect { (_: String) in }
       .max(.lines(6))
     case .table:
       Table(
@@ -210,9 +211,10 @@ struct RowHoverTests {
   @Test
   func `crossing a row of a long list evaluates the two rows it is between`() {
     let app = SwitchApp { _ in
-      List {
+      List(selection: nil) {
         ForEach(0..<1_000, id: \.self) { Item("row\($0)") }
       }
+      .onSelect { (_: Int) in }
     }
     let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 24, rows: 6))
     graph.layoutIfNeeded()
@@ -284,14 +286,14 @@ struct RowHoverTests {
       open
       ▌ alpha
         beta
-        row2                 █
+        row2                 │
         row3                 │
         row4                 │
       ── style ──
       AAAA
       BCCCCCCCCCCCCCCCCCCCCCCC
       DDDDDDDDDDDDDDDDDDDDDDDD
-      .......................B
+      .......................E
       .......................E
       .......................E
       ── legend ──

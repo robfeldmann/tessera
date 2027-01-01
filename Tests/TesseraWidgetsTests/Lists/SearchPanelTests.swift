@@ -483,6 +483,17 @@ struct `SearchPanel query` {
   }
 
   @Test
+  func `a sheet that matches by itself selects by the query as it is typed`()
+    async throws
+  {
+    let app = SearchPanelApp(["ant", "bee", "cat"])
+    app.query = ""
+    _ = try await show(app, type("c"))
+
+    #expect(app.reports == ["edit c 1", "select cat"])
+  }
+
+  @Test
   func `a paste goes into the query`() async throws {
     let app = SearchPanelApp()
     _ = try await show(app, [.paste("be")])

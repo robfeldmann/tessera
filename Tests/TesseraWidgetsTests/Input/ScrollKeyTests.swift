@@ -132,7 +132,7 @@ struct `Scroll view keys` {
     let graph = routedGraph {
       ScrollView(.vertical, offset: offset.binding) {
         VStack(alignment: .leading, spacing: 0) {
-          List(selection: "a") { Item("one").id("a") }
+          List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
           Text(tall)
         }
       }
@@ -234,7 +234,7 @@ struct `Scroll view keys` {
     let graph = routedGraph {
       ScrollView(.vertical, offset: offset.binding) {
         VStack(alignment: .leading, spacing: 0) {
-          List(selection: "a") { Item("one").id("a") }
+          List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
           Text(tall)
         }
       }
@@ -607,7 +607,7 @@ struct `Scroll keys while focus is elsewhere` {
     let graph = routedGraph(rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
         if hasList {
-          List(selection: "a") { Item("one").id("a") }
+          List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
         }
         ScrollView(.horizontal, offset: columns.binding) {
           Text(String(repeating: "0123456789", count: 6))
@@ -640,7 +640,7 @@ struct `Scroll keys while focus is elsewhere` {
         ScrollView(.vertical, offset: left.binding) { Text(tall) }
         ScrollView(.vertical, offset: right.binding) {
           VStack(alignment: .leading, spacing: 0) {
-            List(selection: "a") { Item("one").id("a") }
+            List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
             Text(tall)
           }
         }
@@ -668,7 +668,7 @@ struct `Scroll keys while focus is elsewhere` {
           .frame(height: 2)
           ScrollView(.vertical, offset: page.binding) {
             VStack(alignment: .leading, spacing: 0) {
-              List(selection: "a") { Item("one").id("a") }
+              List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
               Text(tall)
             }
           }
@@ -708,7 +708,7 @@ struct `Scroll keys while focus is elsewhere` {
         VStack(alignment: .leading, spacing: 0) {
           ScrollView(.vertical, offset: hidden.binding) {
             VStack(alignment: .leading, spacing: 0) {
-              List(selection: "a") { Item("one").id("a") }
+              List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
               Text(tall)
             }
           }
@@ -786,7 +786,7 @@ struct `Scroll keys while focus is elsewhere` {
         routedGraph {
           VStack(alignment: .leading, spacing: 0) {
             if hasList {
-              List(selection: "a") { Item("one").id("a") }
+              List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
             }
             ScrollView(.vertical) { Text(tall) }
           }
@@ -913,7 +913,7 @@ struct `Scroll keys while focus is elsewhere` {
           VStack(alignment: .leading, spacing: 0) {
             ScrollView(.vertical, offset: inner.binding) {
               VStack(alignment: .leading, spacing: 0) {
-                List(selection: "a") { Item("one").id("a") }
+                List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
                 Text(tall)
               }
             }
@@ -941,7 +941,7 @@ struct `Scroll keys while focus is elsewhere` {
     let second = Offset()
     let graph = routedGraph(rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
-        List(selection: "a") { Item("one").id("a") }
+        List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
         ScrollView(.vertical, offset: first.binding) { Text(tall) }.frame(height: 3)
         ScrollView(.vertical, offset: second.binding) { Text(tall) }.frame(height: 3)
       }
@@ -960,8 +960,8 @@ struct `Scroll keys while focus is elsewhere` {
       VStack(alignment: .leading, spacing: 0) {
         ScrollView(.vertical, offset: around.binding) {
           VStack(alignment: .leading, spacing: 0) {
-            List(selection: "a") { Item("one").id("a") }
-            List(selection: "b") { Item("two").id("b") }
+            List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
+            List(selection: "b") { Item("two").id("b") }.onActivate { _ in }
           }
           .focusGroup()
         }
@@ -989,7 +989,7 @@ struct `Scroll keys while focus is elsewhere` {
           ScrollView(.vertical, offset: offset.binding) { Text(tall) }
         }
       } layer: {
-        List(selection: "a") { Item("card").id("a") }
+        List(selection: "a") { Item("card").id("a") }.onActivate { _ in }
       }
     }
     for code in [KeyCode.down, .pageDown, .end] {
@@ -1009,7 +1009,7 @@ struct `Scroll keys while focus is elsewhere` {
         ScrollView(.vertical, offset: page.binding) { Text(tall) }
       } layer: {
         VStack(alignment: .leading, spacing: 0) {
-          List(selection: "a") { Item("card").id("a") }
+          List(selection: "a") { Item("card").id("a") }.onActivate { _ in }
           ScrollView(.vertical, offset: layer.binding) { Text(tall) }.frame(height: 3)
         }
       }
@@ -1025,7 +1025,7 @@ struct `Scroll keys while focus is elsewhere` {
     let offset = Offset()
     let graph = routedGraph {
       VStack(alignment: .leading, spacing: 0) {
-        List(selection: "a") { Item("one").id("a") }
+        List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
         ScrollView(.vertical, offset: offset.binding) { Text(tall) }
           .disabledAround(true)
       }
@@ -1041,7 +1041,7 @@ struct `Scroll keys while focus is elsewhere` {
     let offset = Offset()
     let graph = routedGraph {
       VStack(alignment: .leading, spacing: 0) {
-        List(selection: "a") { Item("one").id("a") }
+        List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
         ScrollView(.vertical, offset: offset.binding) { Text(tall) }
       }
       .keyBinding("pagedown", label: "next") { offset.quits += 1 }
@@ -1057,7 +1057,7 @@ struct `Scroll keys while focus is elsewhere` {
   func `a key no scroll view can use reaches the program`() {
     let graph = routedGraph {
       VStack(alignment: .leading, spacing: 0) {
-        List(selection: "a") { Item("one").id("a") }
+        List(selection: "a") { Item("one").id("a") }.onActivate { _ in }
         ScrollView(.vertical) { Text("fits") }
       }
     }

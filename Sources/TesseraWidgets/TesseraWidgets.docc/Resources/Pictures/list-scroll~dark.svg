@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="152" viewBox="-16 -16 332 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="152" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="60" width="280" height="20" fill="#29444a"/>
+<rect x="0" y="60" width="5" height="20" fill="#a6e1e2"/>
+<rect x="290" y="60" width="10" height="20" fill="#a6e1e2"/>
+</g>
+<rect x="294" y="0" width="1" height="60" fill="#6b7475"/>
+<text x="20" y="15" textLength="40" fill="#d8d4cd">Door</text>
+<text x="70" y="15" fill="#d8d4cd">9</text>
+<text x="20" y="35" textLength="40" fill="#d8d4cd">Door</text>
+<text x="70" y="35" textLength="20" fill="#d8d4cd">10</text>
+<text x="20" y="55" textLength="40" fill="#d8d4cd">Door</text>
+<text x="70" y="55" textLength="20" fill="#d8d4cd">11</text>
+<text x="20" y="75" textLength="40" fill="#d8d4cd">Door</text>
+<text x="70" y="75" textLength="20" fill="#d8d4cd">12</text>
+<text x="0" y="115" textLength="40" fill="#d8d4cd">Door</text>
+<text x="50" y="115" textLength="20" fill="#d8d4cd">12</text>
+<text x="80" y="115" textLength="20" fill="#d8d4cd">is</text>
+<text x="110" y="115" textLength="50" fill="#d8d4cd">shut.</text>
+</svg>

@@ -18,6 +18,7 @@ func tabBarControl(
   look: TabBarStyle.Look = .automatic, keys: TabBarKeys = .digits
 ) -> TabBarControl {
   TabBarControl(
-    tabBarContents(items, selection: selection, open: open, look: look, keys: keys)
+    tabBarContents(items, selection: selection, open: open, look: look, keys: keys),
+    identities: []
   ) { _ in }
 }

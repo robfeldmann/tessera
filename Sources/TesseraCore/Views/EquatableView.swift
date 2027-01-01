@@ -44,3 +44,15 @@ extension View where Self: Equatable {
 package protocol _EquatableView: _StructuralView {
   func _isContentEqual(to other: any View) -> Bool
 }
+
+extension EquatableView: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    row
+  }
+}

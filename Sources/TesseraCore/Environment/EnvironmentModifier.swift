@@ -21,7 +21,7 @@ package protocol _EquatableEnvironmentModifier: _StructuralView {
 
 /// A modifier that arranges nothing and gives the view it holds as its one child, so that a
 /// parent can put another view in that one's place and keep all the modifier does.
-package protocol _ContentReplacingModifier: _StructuralView {
+package protocol _ContentReplacingModifier: _SpreadableView, _StructuralView {
   var _content: any View { get }
 
   /// This modifier holding `content` instead.
@@ -29,6 +29,8 @@ package protocol _ContentReplacingModifier: _StructuralView {
 }
 
 extension _EnvironmentModifier: _ContentReplacingModifier {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
   package var _content: any View {
     content
   }

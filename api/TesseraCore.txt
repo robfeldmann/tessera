@@ -242,14 +242,22 @@ Wording  : Sendable
 Wording  init()
 Wording  static func == (one: Wording, other: Wording) -> Bool
 Wording  struct Wording
+Wording  var breadcrumb: Wording.Breadcrumb { get set }
 Wording  var card: Wording.Card { get set }
+Wording  var carousel: Wording.Carousel { get set }
 Wording  var empty: Wording.Empty { get set }
 Wording  var keys: Wording.Keys { get set }
 Wording  var legend: Wording.Legend { get set }
+Wording  var pagination: Wording.Pagination { get set }
 Wording  var picker: Wording.Picker { get set }
 Wording  var scroll: Wording.Scroll { get set }
 Wording  var splitView: Wording.SplitView { get set }
+Wording  var tabBar: Wording.TabBar { get set }
 Wording  var toggle: Wording.Toggle { get set }
+Wording.Breadcrumb  : Equatable
+Wording.Breadcrumb  : Sendable
+Wording.Breadcrumb  struct Breadcrumb
+Wording.Breadcrumb  var folded: @Sendable (Int) -> String { get set }
 Wording.Card  : Equatable
 Wording.Card  : Sendable
 Wording.Card  struct Card
@@ -259,6 +267,12 @@ Wording.Card  var done: String
 Wording.Card  var failed: String
 Wording.Card  var pending: String
 Wording.Card  var running: String
+Wording.Carousel  : Equatable
+Wording.Carousel  : Sendable
+Wording.Carousel  struct Carousel
+Wording.Carousel  var next: String
+Wording.Carousel  var previous: String
+Wording.Carousel  var slide: @Sendable (Int, String?) -> String { get set }
 Wording.Empty  : Equatable
 Wording.Empty  : Sendable
 Wording.Empty  struct Empty
@@ -295,15 +309,35 @@ Wording.Legend  var choose: String
 Wording.Legend  var close: String
 Wording.Legend  var higher: String
 Wording.Legend  var lower: String
+Wording.Legend  var moreItems: String
 Wording.Legend  var move: String
 Wording.Legend  var moveDivider: String
+Wording.Legend  var next: String
 Wording.Legend  var open: String
 Wording.Legend  var openOrSearch: String
 Wording.Legend  var otherThumb: String
+Wording.Legend  var page: String
 Wording.Legend  var press: String
+Wording.Legend  var previous: String
 Wording.Legend  var resetDivider: String
 Wording.Legend  var scroll: String
+Wording.Legend  var switchSection: String
+Wording.Legend  var switchView: String
 Wording.Legend  var toggle: String
+Wording.Pagination  : Equatable
+Wording.Pagination  : Sendable
+Wording.Pagination  struct Pagination
+Wording.Pagination  var allPagesShown: @Sendable (Int) -> String { get set }
+Wording.Pagination  var allShown: @Sendable (Int, String?) -> String { get set }
+Wording.Pagination  var itemsLeft: @Sendable (Int) -> String { get set }
+Wording.Pagination  var loading: String
+Wording.Pagination  var next: String
+Wording.Pagination  var page: @Sendable (Int) -> String { get set }
+Wording.Pagination  var pageOf: @Sendable (Int, Int) -> String { get set }
+Wording.Pagination  var pagesLeft: @Sendable (Int) -> String { get set }
+Wording.Pagination  var previous: String
+Wording.Pagination  var range: @Sendable (Int, Int, Int, String?) -> String { get set }
+Wording.Pagination  var showMore: @Sendable (Int?, String?) -> String { get set }
 Wording.Picker  : Equatable
 Wording.Picker  : Sendable
 Wording.Picker  struct Picker
@@ -324,6 +358,10 @@ Wording.SplitView  : Sendable
 Wording.SplitView  struct SplitView
 Wording.SplitView  var divider: String
 Wording.SplitView  var resizePanes: String
+Wording.TabBar  : Equatable
+Wording.TabBar  : Sendable
+Wording.TabBar  struct TabBar
+Wording.TabBar  var more: String
 Wording.Toggle  : Equatable
 Wording.Toggle  : Sendable
 Wording.Toggle  struct Toggle

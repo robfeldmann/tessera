@@ -1,17 +1,20 @@
 import TesseraCore
 import TesseraTerminalCore
 
-/// A row of a list (`item`): a label, with a detail, a value, an icon and key hints.
+/// A row of a ``List``: a label, with an icon before it, a detail after it, and a value and
+/// keys at the right edge.
 ///
-/// The row is the one a ``List`` draws: a gutter, the icon where the charset has a glyph for
-/// it, the label, the detail after it, and the value and the key hints at the right edge,
-/// one cell in from it. The detail and the value are `secondary`, the hints are keycaps, and
-/// a disabled row is drawn in `disabled` throughout. A `tone` colours the icon, or the
-/// label when the icon has no glyph in the charset or there is no icon. In a list the list
-/// marks the selected row and takes the keys and the clicks, and the row takes none of its
-/// own but draws the pointer over it; outside a list the row is not selected and is no
-/// focus stop, and a click on it reports to the action of ``onSelect(_:)``.
-@_spi(Kinds) public struct Item: InteractiveKind {
+/// ```swift
+/// Item("Otter").detail("River").value("Hungry").id("otter")
+/// ```
+///
+/// An item is one line high, and what does not fit is cut. The list draws which item is
+/// selected and takes its keys and clicks. A `tone(_:)` on an item colors its icon, or its
+/// label when it shows no icon.
+///
+/// Outside a list an item takes no focus, and a click on it does the action of
+/// ``onSelect(_:)``.
+public struct Item: InteractiveKind {
   package static var role: String { "item" }
 
   package static var cells: KindCells { .drawn }
@@ -28,17 +31,17 @@ import TesseraTerminalCore
   }
 
   /// The row's text.
-  public var label: Spans
+  @_spi(Kinds) public var label: Spans
   /// The text after its label.
-  public var detail: Spans?
+  @_spi(Kinds) public var detail: Spans?
   /// The value at its end.
-  public var value: Spans?
+  @_spi(Kinds) public var value: Spans?
   /// The icon before its label.
-  public var icon: IconName?
+  @_spi(Kinds) public var icon: IconName?
   /// The keys shown at its end, display only.
-  public var hint: [String] = []
+  @_spi(Kinds) public var hint: [String] = []
   /// Whether it is dimmed and cannot be chosen.
-  public var isDisabled = false
+  @_spi(Kinds) public var isDisabled = false
 
   /// What a click on a row outside a list does.
   private var selectAction: (() -> Void)?
@@ -72,32 +75,36 @@ import TesseraTerminalCore
     setting(\.detail, detail?.spans)
   }
 
-  /// This row with `value` at its end.
+  /// This row with `value` at its right edge.
   public func value(_ value: (any SpansConvertible)?) -> Self {
     setting(\.value, value?.spans)
   }
 
-  /// This row led by `icon`.
+  /// This row with `icon` before its label, where the terminal's font has a sign for it.
   public func icon(_ icon: IconName?) -> Self {
     setting(\.icon, icon)
   }
 
-  /// This row showing the keys `first` and `more` at its end, display only.
+  /// This row showing the keys `first` and `more` at its right edge. They are only drawn: a
+  /// `keyBinding(_:label:priority:action:)` acts on them.
   public func hint(_ first: String, _ more: String...) -> Self {
     setting(\.hint, [first] + more)
   }
 
-  /// This row showing `keys` at its end, display only.
+  /// This row showing `keys` at its right edge. They are only drawn: a
+  /// `keyBinding(_:label:priority:action:)` acts on them.
   public func hint(_ keys: [String]) -> Self {
     setting(\.hint, keys)
   }
 
-  /// This row dimmed and not choosable when `disabled` is true.
+  /// This row dimmed when `disabled` is true, and passed over by the keys and clicks of its
+  /// list.
   public func disabled(_ disabled: Bool = true) -> Self {
     setting(\.isDisabled, disabled)
   }
 
-  /// This row doing `action` when it is clicked outside a list.
+  /// This row doing `action` when it is clicked outside a list. In a list it does nothing:
+  /// the list's own ``List/onSelect(_:)`` hears the click.
   public func onSelect(_ action: @escaping () -> Void) -> Self {
     var row = self
     row.selectAction = action

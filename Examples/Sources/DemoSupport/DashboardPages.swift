@@ -129,6 +129,13 @@ extension DashboardDemo {
 
 // MARK: - The head and the tabs
 
+/// A crumb of the head's trail.
+enum DashboardCrumb: String {
+  case environment
+  case service
+  case vale
+}
+
 extension DashboardDemo {
   /// The breadcrumb and the region, then the rollout's badge and Refresh; at 40 columns the
   /// two halves are rows of their own.
@@ -160,11 +167,11 @@ extension DashboardDemo {
 
   private var crumbs: some View {
     Breadcrumb([
-      BreadcrumbItem("vale", id: "vale"),
-      BreadcrumbItem("checkout-api", id: "service"),
-      BreadcrumbItem("production", id: "environment"),
+      BreadcrumbItem("vale", value: DashboardCrumb.vale),
+      BreadcrumbItem("checkout-api", value: .service),
+      BreadcrumbItem("production", value: .environment),
     ])
-    .onSelect { id in self.chooseCrumb(id) }
+    .onSelect { crumb in self.chooseCrumb(crumb) }
   }
 
   private var regionText: some View {

@@ -117,10 +117,11 @@ extension KindDecoders {
   static func carousel() -> KindDecoder {
     KindDecoder("carousel") { r in
       let content = r.content
-      var v = Carousel { content }
-      r.set(&v, "index", \.index)
-      r.set(&v, "loop", \.isLooping)
-      r.set(&v, "h", \.slideHeight)
+      var v = Carousel(index: r.take("index")) { content }
+        .loop(r.take("loop") ?? false)
+      if let height: CarouselHeight = r.take("h") {
+        v = v.slideHeight(height)
+      }
       // Set on each carousel, so that one inside a slide keeps the look the wire gives it.
       let look: CarouselVariant? = r.take("variant")
       return AnyView(v.carouselStyle(look?.style ?? .automatic))

@@ -91,7 +91,7 @@ extension Wording {
     /// Opens the menu of the filters there is no room for.
     @_spi(Kinds) public var moreFilters = "more filters"
     /// Opens the menu of the entries a tab bar has no room for.
-    @_spi(Kinds) public var moreItems = "more"
+    public var moreItems = "more"
     /// Moves the cursor among rows, options, buttons or words.
     public var move = "move"
     /// Moves the divider between two panes.
@@ -101,7 +101,7 @@ extension Wording {
     /// Goes back to the newest of a text that is still arriving.
     @_spi(Kinds) public var newest = "newest"
     /// Goes to the next slide or menu.
-    @_spi(Kinds) public var next = "next"
+    public var next = "next"
     /// Goes to the next part of a search panel.
     @_spi(Kinds) public var nextPart = "next part"
     /// Goes to the next question.
@@ -117,7 +117,7 @@ extension Wording {
     /// Goes from a row of a tree to the one it is under.
     @_spi(Kinds) public var out = "out"
     /// Moves by a screenful.
-    @_spi(Kinds) public var page = "page"
+    public var page = "page"
     /// Picks the day under the cursor.
     @_spi(Kinds) public var pickDay = "pick"
     /// Selects the row under the cursor, or takes it out of the selection.
@@ -127,7 +127,7 @@ extension Wording {
     /// Presses the button under the cursor.
     public var press = "press"
     /// Goes to the slide or the menu before.
-    @_spi(Kinds) public var previous = "previous"
+    public var previous = "previous"
     /// Answers a question about removing a row with yes.
     @_spi(Kinds) public var remove = "remove"
     /// Puts the divider between two panes back where it was at first.
@@ -148,11 +148,11 @@ extension Wording {
     /// Goes to the scope before or after in a search panel.
     @_spi(Kinds) public var switchScope = "scope"
     /// Goes to an entry of a tab bar by its digit.
-    @_spi(Kinds) public var switchSection = "section"
+    public var switchSection = "section"
     /// Goes to the tab before or after in a search panel.
     @_spi(Kinds) public var switchTab = "tab"
     /// Goes to the entry of a tab bar before or after the current one.
-    @_spi(Kinds) public var switchView = "view"
+    public var switchView = "view"
     /// Takes back the pick of a question that takes one answer.
     @_spi(Kinds) public var takeBack = "take back"
     /// Ticks a choice of a question that takes several.
@@ -325,19 +325,28 @@ extension Wording {
     public var uploading = "Uploading"
   }
 
-  @_spi(Kinds) public struct Breadcrumb: Equatable, Sendable {
+  /// The words of a breadcrumb.
+  public struct Breadcrumb: Equatable, Sendable {
     /// The name of the fold that holds the `count` crumbs there is no room for.
-    @_WordingSentence public var folded: @Sendable (_ count: Int) -> String = {
+    public var folded: @Sendable (_ count: Int) -> String {
+      get { foldedSentence }
+      set { foldedSentence = newValue }
+    }
+    @_WordingSentence private var foldedSentence: @Sendable (_ count: Int) -> String = {
       "\($0) folded"
     }
   }
 
   /// The words of a carousel: the names of what a press on its chrome goes to.
-  @_spi(Kinds) public struct Carousel: Equatable, Sendable {
+  public struct Carousel: Equatable, Sendable {
     public var next = "next"
     public var previous = "previous"
     /// The slide `number`, counted from 1, and its name when it has one.
-    @_WordingSentence public var slide:
+    public var slide: @Sendable (_ number: Int, _ name: String?) -> String {
+      get { slideSentence }
+      set { slideSentence = newValue }
+    }
+    @_WordingSentence private var slideSentence:
       @Sendable (_ number: Int, _ name: String?) -> String = { number, name in
         name.map { "Slide \(number), \($0)" } ?? "Slide \(number)"
       }
@@ -357,47 +366,84 @@ extension Wording {
 
   /// The words of a pagination. A `noun` is the program's name for its items, `nil` when it gave
   /// none. The numbers of ``page``, ``pageOf`` and ``range`` are drawn stronger than the rest.
-  @_spi(Kinds) public struct Pagination: Equatable, Sendable {
+  public struct Pagination: Equatable, Sendable {
     /// Where every page shows and only pages are counted.
-    @_WordingSentence public var allPagesShown: @Sendable (_ pages: Int) -> String = {
-      "All \(Wording.grouped($0)) pages shown"
+    public var allPagesShown: @Sendable (_ pages: Int) -> String {
+      get { allPagesShownSentence }
+      set { allPagesShownSentence = newValue }
     }
+    @_WordingSentence private var allPagesShownSentence:
+      @Sendable (_ pages: Int) -> String = {
+        "All \(Wording.grouped($0)) pages shown"
+      }
     /// Where every item shows.
-    @_WordingSentence public var allShown:
+    public var allShown: @Sendable (_ items: Int, _ noun: String?) -> String {
+      get { allShownSentence }
+      set { allShownSentence = newValue }
+    }
+    @_WordingSentence private var allShownSentence:
       @Sendable (_ items: Int, _ noun: String?) -> String = { items, noun in
         "All \(Wording.grouped(items))\(Self.after(noun)) shown"
       }
     /// How many items follow, beside ``showMore``.
-    @_WordingSentence public var itemsLeft: @Sendable (_ items: Int) -> String = {
-      "\(Wording.grouped($0)) left"
+    public var itemsLeft: @Sendable (_ items: Int) -> String {
+      get { itemsLeftSentence }
+      set { itemsLeftSentence = newValue }
     }
+    @_WordingSentence private var itemsLeftSentence: @Sendable (_ items: Int) -> String =
+      {
+        "\(Wording.grouped($0)) left"
+      }
     /// The button for more while they load.
     public var loading = "Loading…"
     /// The name of the arrow to the page after.
     public var next = "next"
     /// The current page, where nothing counts them.
-    @_WordingSentence public var page: @Sendable (_ page: Int) -> String = {
+    public var page: @Sendable (_ page: Int) -> String {
+      get { pageSentence }
+      set { pageSentence = newValue }
+    }
+    @_WordingSentence private var pageSentence: @Sendable (_ page: Int) -> String = {
       "Page \(Wording.grouped($0))"
     }
     /// The current page among `pages`.
-    @_WordingSentence public var pageOf: @Sendable (_ page: Int, _ pages: Int) -> String =
-      { page, pages in
+    public var pageOf: @Sendable (_ page: Int, _ pages: Int) -> String {
+      get { pageOfSentence }
+      set { pageOfSentence = newValue }
+    }
+    @_WordingSentence private var pageOfSentence:
+      @Sendable (_ page: Int, _ pages: Int) -> String = { page, pages in
         "Page \(Wording.grouped(page)) of \(Wording.grouped(pages))"
       }
     /// How many pages follow, beside ``showMore``.
-    @_WordingSentence public var pagesLeft: @Sendable (_ pages: Int) -> String = {
-      "\($0) \($0 == 1 ? "page" : "pages") left"
+    public var pagesLeft: @Sendable (_ pages: Int) -> String {
+      get { pagesLeftSentence }
+      set { pagesLeftSentence = newValue }
     }
+    @_WordingSentence private var pagesLeftSentence: @Sendable (_ pages: Int) -> String =
+      {
+        "\(Wording.grouped($0)) \($0 == 1 ? "page" : "pages") left"
+      }
     /// The name of the arrow to the page before.
     public var previous = "previous"
     /// The items the page shows, from `first` to `last` among `total`; all three are `0` where
     /// there is none.
-    @_WordingSentence public var range:
+    public var range:
+      @Sendable (_ first: Int, _ last: Int, _ total: Int, _ noun: String?) -> String
+    {
+      get { rangeSentence }
+      set { rangeSentence = newValue }
+    }
+    @_WordingSentence private var rangeSentence:
       @Sendable (_ first: Int, _ last: Int, _ total: Int, _ noun: String?) -> String = {
         "\(Self.shown(from: $0, to: $1, of: $2)) of \(Wording.grouped($2))\(Self.after($3))"
       }
     /// The button for more: `items` of them, `nil` when nothing says how many.
-    @_WordingSentence public var showMore:
+    public var showMore: @Sendable (_ items: Int?, _ noun: String?) -> String {
+      get { showMoreSentence }
+      set { showMoreSentence = newValue }
+    }
+    @_WordingSentence private var showMoreSentence:
       @Sendable (_ items: Int?, _ noun: String?) -> String = { items, noun in
         "Show\(items.map { " \(Wording.grouped($0))" } ?? "") more\(Self.after(noun))"
       }
@@ -421,7 +467,7 @@ extension Wording {
   }
 
   /// The words of a tab bar.
-  @_spi(Kinds) public struct TabBar: Equatable, Sendable {
+  public struct TabBar: Equatable, Sendable {
     /// The entry that holds those there is no room for, before their count.
     public var more = "More"
   }

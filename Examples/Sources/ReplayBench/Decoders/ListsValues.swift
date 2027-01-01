@@ -94,7 +94,7 @@ extension TextOrNumber: WireDecodable {
   }
 }
 
-extension BreadcrumbItem: WireDecodable {
+extension BreadcrumbItem: WireDecodable where Value == BreadcrumbID {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(

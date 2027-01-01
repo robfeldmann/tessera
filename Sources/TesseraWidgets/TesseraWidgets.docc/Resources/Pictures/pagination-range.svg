@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="52" viewBox="-16 -16 392 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="52" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="330" y="0" width="10" height="20" fill="#312e29"/>
+<rect x="350" y="0" width="10" height="20" fill="#312e29"/>
+</g>
+<text x="0" y="15" textLength="20" fill="#312e29" font-weight="bold">21</text>
+<text x="20" y="15" fill="#312e29" font-weight="bold">–</text>
+<text x="30" y="15" textLength="20" fill="#312e29" font-weight="bold">30</text>
+<text x="60" y="15" textLength="20" fill="#646562">of</text>
+<text x="90" y="15" textLength="30" fill="#312e29" font-weight="bold">148</text>
+<text x="130" y="15" textLength="80" fill="#646562">visitors</text>
+<text x="330" y="15" fill="#dce4e8" font-weight="bold">‹</text>
+<text x="350" y="15" fill="#dce4e8" font-weight="bold">›</text>
+</svg>

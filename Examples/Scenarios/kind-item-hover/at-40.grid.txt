@@ -1,51 +1,29 @@
 ── chars ──
-  neutral
-  accent
-  info
-  success
-  warning
-  error
-  pending
-  muted
-  user
-  deploy staging  3 hosts            ↓5
+  session-log  logs/session.log   2.1k █
+▌ ⎇ blog-feed  origin/blog-feed     ↑2 █
+  catalog  no remote                   █
+  ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
 
-  ▶ Deploy  production           ⌘   ⏎
-
-  ⌫ Stop                         ⌘   .
-
-  Roll back         v2.2.0   ⌘   ⇧   r
+  No results for “zzz”
 ── style ──
-..AAAAAAA
-..BBBBBB
-..CCCC
-..DDDDDDD
-..EEEEEEE
-..FFFFF
-..GGGGGGG
-..HHHHH
-..IIII
-JJJJJJJJJKKKKKKKJJLLLLLLLJJJJJJJJJJJJMMJ
+AAAAAAAAAABBBAACCCCCCCCCCCCCCCCAAACCCCAD
+DEFEEGGGEEEEEEEHHHHHHHHHHHHHHHHEEEEEHHED
+..IIIIIII..IIIIIIIII...................D
+..D.........JJJ..KKKKKKKKKKK...LLL.LLL.M
 
-..B.........HHHHHHHHHH..........NNN.NNN
-
-..O.OOOO........................OOOOOOO
-
-....................HHHHHH..NNN.NNN.NNN
+..KKKKKKKKKKKKKKKKKKKK
 ── legend ──
 .  default
-A  fg=primary
-B  fg=accent
-C  fg=info
-D  fg=success
-E  fg=warning
-F  fg=error
-G  fg=pending
-H  fg=secondary
-I  fg=user
-J  bg=hover
-K  fg=primary bg=hover bold
-L  fg=secondary bg=hover
-M  fg=warning bg=hover
-N  fg=primary bg=surface
-O  fg=disabled
+A  bg=hover
+B  fg=accent bg=hover bold
+C  fg=secondary bg=hover
+D  fg=accent
+E  bg=selection.fill
+F  fg=warning bg=selection.fill
+G  fg=accent bg=selection.fill bold
+H  fg=secondary bg=selection.fill
+I  fg=disabled
+J  fg=accent bold
+K  fg=secondary
+L  fg=primary bg=surface
+M  fg=border

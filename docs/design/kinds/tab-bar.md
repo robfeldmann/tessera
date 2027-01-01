@@ -48,7 +48,7 @@ The entries that an entry drawn alone leaves out stay in reach of the keys: the 
 
 ### Selection and keys
 
-The program owns the selection. The bar shows it and asks for another: it writes the binding, when it was given one, and calls `onSelect`, the active entry included. A bar over a constant binding, and an inert one, show their selection and take no key and no press. Two bars, or a bar and its page, never disagree, since neither keeps a selection of its own.
+Each entry and menu row has a value of the program's type, and entries with one label are told apart by it. The program owns the selection. The bar shows it and asks for another: it writes the binding, when it was given one, and calls `onSelect`, the active entry included. A bar over a constant binding, and an inert one, show their selection and take no key and no press. Two bars, or a bar and its page, never disagree, since neither keeps a selection of its own.
 
 The bar is no focus stop, though an open menu of its holds focus and gives it back on close. Choosing an entry replaces the page beside the bar, so when that page held focus, focus goes to the view that has it by default: the first on screen that `prefersDefaultFocus()` marks, or else the first that takes focus ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). Its keys work wherever focus is, unless the focused view or its ancestors take them first. `keys(_:)` names them:
 

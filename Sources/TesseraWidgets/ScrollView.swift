@@ -306,3 +306,15 @@ private struct ScrollPinWriter<Content: View>: _ScrollPortObserver {
         environmentOverrides: environmentOverrides))
   }
 }
+
+extension ScrollPinWriter: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    ScrollPinWriter<_>(isPinned: isPinned, content: row)
+  }
+}

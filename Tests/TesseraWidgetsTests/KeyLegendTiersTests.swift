@@ -133,9 +133,9 @@ struct KeyLegendTiersTests {
   @Test
   func `a breadcrumb with its fold open declares choose 4, close 3, move 2`() {
     let items = ["vale", "infra", "k8s", "clusters", "prod-eu"].map {
-      BreadcrumbItem($0, id: .string($0))
+      BreadcrumbCrumb(id: .string($0), label: $0)
     }
-    var open = Breadcrumb(items).max(3).open()
+    var open = BreadcrumbControl(items).max(3).open().onSelect { _ in }
     let model = BreadcrumbModel(
       items: items, variant: nil, max: 3, isOpen: true, active: nil)
     let size = BreadcrumbPlan(

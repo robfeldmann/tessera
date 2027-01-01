@@ -24,6 +24,12 @@ package struct Slot<Content: View>: View, _SlotMarker, _ViewList {
     self.content = content
   }
 
+  package static func _holdsKeyedViews(
+    passing passed: inout Set<ObjectIdentifier>
+  ) -> Bool {
+    TesseraCore._holdsKeyedViews(Content.self, passing: &passed)
+  }
+
   package func _visitChildren(
     in environment: EnvironmentValues,
     environmentOverrides: [EnvironmentOverride],

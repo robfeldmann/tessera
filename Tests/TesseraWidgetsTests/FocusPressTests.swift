@@ -31,9 +31,10 @@ private final class Page {
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          List {
-            Item("one")
+          List(selection: "a") {
+            Item("one").id("a")
           }
+          .onActivate { _ in }
           .focused(self.binding, equals: "list")
           ScrollView(offset: Binding(get: { self.offset }, set: { self.offset = $0 })) {
             content()

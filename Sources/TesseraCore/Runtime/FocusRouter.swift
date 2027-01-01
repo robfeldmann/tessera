@@ -698,6 +698,14 @@ extension FocusRouter {
     return (node, view, event)
   }
 
+  /// Forgets that focus arrived at `node`, which has just sent the program an event of its
+  /// own: the ``DescribedView/focusEvent`` would come from the value that event outdated.
+  func dropArrival(at node: RuntimeNode) {
+    if node === self.node {
+      arrival = nil
+    }
+  }
+
   /// Records that the user moved the scroll port of `node`, and keeps the focus order as
   /// it stood before the first such move since the last walk over the input targets.
   func noteUserScroll(of node: RuntimeNode) {

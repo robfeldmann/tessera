@@ -493,8 +493,8 @@ private enum LabelledControlCase: CaseIterable {
     case .list:
       AnyView(
         List(selection: "1") {
-          Item("One")
-          Item("Two")
+          Item("One").id("1")
+          Item("Two").id("2")
         }
         .onSelect(ask))
     case .secretInput:

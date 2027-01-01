@@ -6,7 +6,7 @@ import TesseraTerminalCore
 /// What a breadcrumb is made of: the values of its props that decide how it draws and what
 /// its events do.
 struct BreadcrumbModel: Equatable, Sendable {
-  var items: [BreadcrumbItem]
+  var items: [BreadcrumbCrumb]
   var variant: BreadcrumbVariant?
   var max: Int?
   var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
@@ -78,7 +78,7 @@ extension BreadcrumbModel {
   }
 
   /// Whether `item` is the crumb the program points at.
-  func isActive(_ item: BreadcrumbItem) -> Bool {
+  func isActive(_ item: BreadcrumbCrumb) -> Bool {
     active.map(item.id.matches) ?? false
   }
 
@@ -498,7 +498,7 @@ struct BreadcrumbPlan: Equatable {
   /// The cells of a crumb: its icon and a blank, if the charset has a glyph for it, then its
   /// label. A path draws no icons.
   private static func parts(
-    of item: BreadcrumbItem, model: BreadcrumbModel, charset: Charset
+    of item: BreadcrumbCrumb, model: BreadcrumbModel, charset: Charset
   ) -> [Part] {
     var parts: [Part] = []
     if !model.isPath, let icon = item.icon {
@@ -507,15 +507,8 @@ struct BreadcrumbPlan: Equatable {
         parts.append(Part(text: glyph.text + (glyph.endsInGap ? "" : " ")))
       }
     }
-    parts.append(Part(text: item.label ?? idText(item.id)))
+    parts.append(Part(text: item.label ?? item.id.text))
     return parts
-  }
-
-  private static func idText(_ id: BreadcrumbID) -> String {
-    switch id {
-    case .string(let string): string
-    case .number(let number): String(number)
-    }
   }
 
   /// The fold's cells: a chip on the surface in a chevron trail, a bare mark in a path.
@@ -550,7 +543,7 @@ struct BreadcrumbPlan: Equatable {
           isCurrent ? roles[.accent] : roles[$0.defaultRole]
         }
       }
-      row.left.append(PopoverText(item.label ?? idText(item.id), Style()))
+      row.left.append(PopoverText(item.label ?? item.id.text, Style()))
       rows.append(row)
     }
     let natural = Popover.naturalInnerWidth(of: rows)

@@ -388,7 +388,7 @@ struct MessageTests {
       List(selection: "2") {
         Item("Skerry Point").value("2 s")
         NamedRow(name: "Kettle Row")
-        Item("Tern Steps").detail("unlit")
+        Item("Tern Steps").detail("unlit").id("2")
         Text("Old Pier")
       }
       .max(.lines(2))

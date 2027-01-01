@@ -92,7 +92,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a breadcrumb.
-  @_spi(Kinds) public var breadcrumb: Breadcrumb {
+  public var breadcrumb: Breadcrumb {
     _read { yield storage.groups.breadcrumb }
     _modify {
       ensureUniqueStorage()
@@ -110,7 +110,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a carousel.
-  @_spi(Kinds) public var carousel: Carousel {
+  public var carousel: Carousel {
     _read { yield storage.groups.carousel }
     _modify {
       ensureUniqueStorage()
@@ -272,7 +272,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a pagination.
-  @_spi(Kinds) public var pagination: Pagination {
+  public var pagination: Pagination {
     _read { yield storage.groups.pagination }
     _modify {
       ensureUniqueStorage()
@@ -344,7 +344,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a tab bar.
-  @_spi(Kinds) public var tabBar: TabBar {
+  public var tabBar: TabBar {
     _read { yield storage.groups.tabBar }
     _modify {
       ensureUniqueStorage()

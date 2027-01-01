@@ -5,8 +5,8 @@ extension KindDecoders {
   static func list() -> KindDecoder {
     KindDecoder("list") { r in
       let content = r.content
-      var v = List { content }
-      r.set(&v, "selected", \.selection)
+      let selected: String? = r.take("selected")
+      var v = List(selection: selected) { content }
       r.set(&v, "filter", \.filter)
       r.set(&v, "empty", \.empty)
       r.set(&v, "max", \.max)
@@ -101,27 +101,28 @@ extension KindDecoders {
 
   static func breadcrumb() -> KindDecoder {
     KindDecoder("breadcrumb") { r in
-      var v = Breadcrumb([])
-      r.set(&v, "items", \.items)
-      r.set(&v, "max", \.max)
-      r.set(&v, "open", \.isOpen)
-      r.set(&v, "active", \.active)
+      let items: [BreadcrumbItem<BreadcrumbID>] = r.take("items") ?? []
+      var v = Breadcrumb(items).max(r.take("max")).active(r.take("active"))
+      if let open: Bool = r.take("open") {
+        v = v.open(open)
+      }
       let look: BreadcrumbVariant? = r.take("variant")
-      return AnyView(v.breadcrumbStyle(look?.style ?? .automatic))
+      // The recorded program hears the breadcrumb, so it takes focus and presses.
+      return AnyView(v.onSelect { _ in }.breadcrumbStyle(look?.style ?? .automatic))
     }
   }
 
   static func pagination() -> KindDecoder {
     KindDecoder("pager") { r in
-      var v = Pagination()
       let look: PaginationVariant? = r.take("variant")
-      v = v.more(look == .more)
-      r.set(&v, "page", \.page)
-      r.set(&v, "pages", \.pages)
-      r.set(&v, "total", \.total)
-      r.set(&v, "size", \.size)
-      r.set(&v, "loading", \.isLoading)
-      r.set(&v, "label", \.label)
+      let v = Pagination(
+        page: r.take("page"), pages: r.take("pages"), total: r.take("total"),
+        pageSize: r.take("size"), noun: r.take("label")
+      )
+      .more(look == .more)
+      .loading(r.take("loading") ?? false)
+      // The recorded program hears the pagination, so it takes focus and presses.
+      .onChange { _ in }.onMore {}
       return AnyView(v.paginationStyle(look?.style ?? .automatic))
     }
   }

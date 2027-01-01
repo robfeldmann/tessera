@@ -1,50 +1,30 @@
 ── chars ──
-  neutral
-  accent
-  info
-  success
-  warning
-  error
-  pending
-  muted
-  user
-  deploy staging  3 hosts                                                    ↓5
+  session-log  logs/session.log                                           2.1k █
+▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
+  catalog  no remote                                                           █
+  ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
-  ▶ Deploy  production                                                   ⌘   ⏎
-
-  ⌫ Stop                                                                 ⌘   .
-
-  Roll back                                                 v2.2.0   ⌘   ⇧   r
+  No results for “zzz”
 ── style ──
-..AAAAAAA
-BBCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-..DDDD
-..EEEEEEE
-..FFFFFFF
-..GGGGG
-..HHHHHHH
-..IIIII
-..JJJJ
-.........KKKKKKK..IIIIIII....................................................FF
+..........AAA..BBBBBBBBBBBBBBBB...........................................BBBB.C
+CDEDDFFFDDDDDDDGGGGGGGGGGGGGGGGDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDGGDC
+..HHHHHHH..HHHHHHHHH...........................................................C
+IIJIIIIIIIIIKKKIILLLLLLLLLLLIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIMMMIMMMIN
 
-..L.........IIIIIIIIII..................................................MMM.MMM
-
-..N.NNNN................................................................NNNNNNN
-
-............................................................IIIIII..MMM.MMM.MMM
+..BBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
-A  fg=primary
-B  bg=hover
-C  fg=accent bg=hover
-D  fg=info
-E  fg=success
-F  fg=warning
-G  fg=error
-H  fg=pending
-I  fg=secondary
-J  fg=user
-K  fg=primary bold
-L  fg=accent
+A  fg=accent bold
+B  fg=secondary
+C  fg=accent
+D  bg=selection.fill
+E  fg=warning bg=selection.fill
+F  fg=accent bg=selection.fill bold
+G  fg=secondary bg=selection.fill
+H  fg=disabled
+I  bg=hover
+J  fg=accent bg=hover
+K  fg=accent bg=hover bold
+L  fg=secondary bg=hover
 M  fg=primary bg=surface
-N  fg=disabled
+N  fg=border

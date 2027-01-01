@@ -553,11 +553,11 @@ extension DashboardDemo {
     }
   }
 
-  func chooseCrumb(_ id: BreadcrumbID) {
-    switch id {
-    case .string("vale"): say("The services list is not part of this demo")
-    case .string("service"): say("The service's environments are not part of this demo")
-    default: break
+  func chooseCrumb(_ crumb: DashboardCrumb) {
+    switch crumb {
+    case .vale: say("The services list is not part of this demo")
+    case .service: say("The service's environments are not part of this demo")
+    case .environment: break
     }
     // A crumb is a step aside: the keys go back to what the page is about.
     focus = showsCardScreen && tab == "deploys" ? .checks : .rows

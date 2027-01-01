@@ -310,7 +310,7 @@ struct `A view that gains focus with no row chosen` {
   }
 
   @Test(arguments: [ChoosingSubject.list, .table, .tree])
-  func `chooses its first row when a confirm that removed the chosen row closes`(
+  func `chooses one row when a confirm that removed the chosen row closes`(
     subject: ChoosingSubject
   ) {
     let app = ChoosingApp(subject, selection: "c")
@@ -323,7 +323,8 @@ struct `A view that gains focus with no row chosen` {
     send([.key(Key(code: .character("y")))], to: app, in: graph)
 
     #expect(app.rows == ["a", "b", "d"])
-    #expect(app.sent == ["a"])
+    // A list knows the row after the one that left.
+    #expect(app.sent == [subject == .list ? "d" : "a"])
   }
 
   @Test(arguments: [ChoosingSubject.list, .table, .tree])

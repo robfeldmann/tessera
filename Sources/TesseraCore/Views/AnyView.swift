@@ -36,3 +36,15 @@ public struct AnyView: View, _StructuralView, _AnyViewIdentityBarrier {
 package protocol _AnyViewIdentityBarrier: _StructuralView {
   var erasedContentType: ObjectIdentifier { get }
 }
+
+extension AnyView: _SpreadableView {
+  package static var _heldType: _HeldType { .unknown }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    row
+  }
+}

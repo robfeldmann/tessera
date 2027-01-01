@@ -10,7 +10,7 @@ import Testing
 let listsTable: [KindTableRow] = [
   KindTableRow(
     "list",
-    List<EmptyView>.self,
+    List<String, EmptyView>.self,
     props: [
       TableProp("selected", "selection", .string),
       TableProp("filter", "filter", .string),
@@ -105,7 +105,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "breadcrumb",
-    Breadcrumb.self,
+    BreadcrumbControl.self,
     props: [
       TableProp("items", "items", .list, fields: spelled("href", "icon", "id", "label")),
       TableProp("variant", "variant", .name, names: spelled("chevron", "path")),
@@ -116,7 +116,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "pager",
-    Pagination.self,
+    PaginationControl.self,
     props: [
       TableProp("variant", "variant", .name, names: spelled("more", "pages", "range")),
       TableProp("page", "page", .integer),
@@ -324,7 +324,7 @@ private var samples: [any View] {
     .open()
     .active("home")
     .breadcrumbStyle(.path),
-    Pagination(page: 2, pages: 5, total: 100, size: 20, label: "rows")
+    PaginationControl(page: 2, pages: 5, total: 100, size: 20, label: "rows")
       .loading()
       .paginationStyle(.range),
     SearchPanel(items: [fullItem], selection: "a") { TextRows("preview") }

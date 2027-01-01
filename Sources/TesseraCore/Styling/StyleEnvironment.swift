@@ -152,6 +152,8 @@ package struct _StyleModifier<Content: View>: View, _StructuralView {
 }
 
 extension _StyleModifier: _ContentReplacingModifier {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
   package var _content: any View {
     content
   }

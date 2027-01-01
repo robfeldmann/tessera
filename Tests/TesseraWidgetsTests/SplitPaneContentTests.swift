@@ -203,6 +203,23 @@ func `a list in a pane is scrolled`() {
 
 @Test
 @MainActor
+func `lines over a long list are kept whole however many there are`() {
+  let rows = drawnPane {
+    VStack(spacing: 0) {
+      Text((0..<9).map { "l\($0)" }.joined(separator: "\n"))
+      VStack(spacing: 0) {
+        List {
+          ForEach(0..<20, id: \.self) { Item("r\($0)") }
+        }
+      }
+    }
+  }
+  #expect(rows[4].contains("l3"))
+  #expect(!rows.joined().contains("…"))
+}
+
+@Test
+@MainActor
 func `lines over a long list are kept`() {
   let rows = drawnPane {
     VStack(spacing: 0) {

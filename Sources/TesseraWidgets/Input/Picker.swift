@@ -213,7 +213,7 @@ public struct Picker<Value: Hashable>: View {
       options.contains(where: \.isNamedByLabel)
       ? options.map {
         PickerIdentity(
-          value: PickerValueKey(value: $0.value), base: $0.base, text: $0.text)
+          value: ValueKey(value: $0.value), base: $0.base, text: $0.text)
       } : []
     let options = options.map(\.described)
     let change: ((String) -> Void)? = isConstant ? nil : ask

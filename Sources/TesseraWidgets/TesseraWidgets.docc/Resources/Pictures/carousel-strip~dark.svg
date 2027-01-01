@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="192" viewBox="-16 -16 432 192" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="192" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="110" y="100" width="70" height="20" fill="#a6e1e2"/>
+<rect x="105" y="100" width="5" height="20" fill="#d8d4cd"/>
+<rect x="180" y="100" width="5" height="20" fill="#d8d4cd"/>
+</g>
+<rect x="9" y="9" width="381" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="71" fill="#6b7475"/>
+<rect x="394" y="14" width="1" height="71" fill="#6b7475"/>
+<rect x="9" y="89" width="381" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M394.5 14A4.5 4.5 0 0 0 390 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 85A4.5 4.5 0 0 0 9 89.5" fill="none" stroke="#6b7475"/>
+<path d="M394.5 85A4.5 4.5 0 0 1 390 89.5" fill="none" stroke="#6b7475"/>
+<text x="20" y="35" textLength="40" fill="#d8d4cd">Bram</text>
+<text x="70" y="35" textLength="50" fill="#d8d4cd">mends</text>
+<text x="130" y="35" textLength="30" fill="#d8d4cd">the</text>
+<text x="170" y="35" textLength="60" fill="#d8d4cd">fence.</text>
+<text x="10" y="115" textLength="60" fill="#888e8d">Monday</text>
+<text x="110" y="115" textLength="70" fill="#11262d" font-weight="bold">Tuesday</text>
+<text x="210" y="115" textLength="60" fill="#888e8d">Friday</text>
+</svg>

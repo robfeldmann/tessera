@@ -97,7 +97,7 @@ struct WireActTests {
   @Test
   func `a pagination hears its more row`() throws {
     let heard = Heard()
-    let pagination = Pagination(total: 90, size: 10)
+    let pagination = Pagination(total: 90, pageSize: 10)
       .more()
       .onMore { heard.note("more") }
 

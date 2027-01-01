@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="152" viewBox="-16 -16 432 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="152" rx="8" fill="#11262d"/>
+<rect x="29" y="9" width="341" height="1" fill="#6b7475"/>
+<rect x="24" y="14" width="1" height="71" fill="#6b7475"/>
+<rect x="374" y="14" width="1" height="71" fill="#6b7475"/>
+<rect x="29" y="89" width="341" height="1" fill="#6b7475"/>
+<rect x="190" y="117" width="10" height="1" fill="#d8d4cd"/>
+<path d="M24.5 14A4.5 4.5 0 0 1 29 9.5" fill="none" stroke="#6b7475"/>
+<path d="M374.5 14A4.5 4.5 0 0 0 370 9.5" fill="none" stroke="#6b7475"/>
+<path d="M24.5 85A4.5 4.5 0 0 0 29 89.5" fill="none" stroke="#6b7475"/>
+<path d="M374.5 85A4.5 4.5 0 0 1 370 89.5" fill="none" stroke="#6b7475"/>
+<text x="40" y="35" textLength="40" fill="#d8d4cd">Wish</text>
+<text x="90" y="35" textLength="30" fill="#d8d4cd">you</text>
+<text x="130" y="35" textLength="40" fill="#d8d4cd">were</text>
+<text x="180" y="35" textLength="50" fill="#d8d4cd">here,</text>
+<text x="240" y="35" textLength="40" fill="#d8d4cd">said</text>
+<text x="290" y="35" textLength="30" fill="#d8d4cd">the</text>
+<text x="0" y="55" fill="#d8d4cd">‹</text>
+<text x="40" y="55" textLength="60" fill="#d8d4cd">heron.</text>
+<text x="390" y="55" fill="#d8d4cd">›</text>
+<text x="170" y="115" fill="#888e8d">○</text>
+<text x="190" y="115" fill="#d8d4cd" font-weight="bold">●</text>
+<text x="210" y="115" fill="#888e8d">○</text>
+</svg>

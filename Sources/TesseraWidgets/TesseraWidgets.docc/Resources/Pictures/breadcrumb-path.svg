@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="92" viewBox="-16 -16 392 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="92" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="60" y="0" width="60" height="20" fill="#312e29"/>
+</g>
+<rect x="60" y="17" width="60" height="1" fill="#dce4e8"/>
+<text x="0" y="15" textLength="30" fill="#646562">Zoo</text>
+<text x="40" y="15" fill="#646562">›</text>
+<text x="60" y="15" textLength="60" fill="#dce4e8" font-weight="bold">Aviary</text>
+<text x="130" y="15" fill="#646562">›</text>
+<text x="150" y="15" textLength="40" fill="#312e29" font-weight="bold">Barn</text>
+<text x="200" y="15" textLength="30" fill="#312e29" font-weight="bold">owl</text>
+<text x="0" y="55" textLength="70" fill="#312e29">Looking</text>
+<text x="80" y="55" textLength="20" fill="#312e29">at</text>
+<text x="110" y="55" textLength="40" fill="#312e29">Barn</text>
+<text x="160" y="55" textLength="30" fill="#312e29">owl</text>
+</svg>
