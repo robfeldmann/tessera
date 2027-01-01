@@ -25,5 +25,4 @@ TesseraCore/View/inert(_:) waits for a page about focus
 TesseraCore/View/layoutValue(key:value:) is for those who write a layout; waits for a page about that
 TesseraCore/View/prefersDefaultFocus(_:) waits for a page about focus
 TesseraWidgets/NavigationStack has no page yet
-TesseraWidgets/ScrollIndicator has no page yet
 TesseraWidgets/TimelineView has no page yet

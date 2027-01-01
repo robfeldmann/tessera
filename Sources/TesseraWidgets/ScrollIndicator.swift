@@ -10,7 +10,8 @@ import TesseraTerminalCore
 /// The strip is output only. It takes no focus, key, or mouse, and it never decides
 /// whether a scroll view has overflow: the view that scrolls draws one for an axis that
 /// overflows, in the column or row it reserves for it, and draws none for an axis whose
-/// content fits.
+/// content fits. A strip placed by hand is drawn whether the content fits or not, with a
+/// thumb as long as the track when it does, so leave it out then.
 ///
 /// The axis the strip lies along is its length. `.vertical` makes a column one cell
 /// wide and `.horizontal` a row one cell high. The nearest `scrollIndicatorStyle(_:)`
@@ -19,8 +20,9 @@ import TesseraTerminalCore
 /// a Nerd Font. The thumb paints in the `accent` role and the track in `border`, and they
 /// keep their glyphs when colour is off.
 ///
-/// The track is the length layout gives the strip, one cell across. A strip given no length
-/// proposes the viewport's. The thumb is at least one cell and touches each end of the
+/// The track is the length layout gives the strip, one cell across, and the strip takes all
+/// the length it is offered. Offered none, it is as long as the viewport, or the content
+/// when that is shorter. The thumb is at least one cell and touches each end of the
 /// track at the first and the last offset.
 ///
 /// ```swift

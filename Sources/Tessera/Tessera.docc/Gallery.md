@@ -44,6 +44,7 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
 
 @Links(visualStyle: detailedGrid) {
     - ``/TesseraWidgets/ScrollView``
+    - ``/TesseraWidgets/ScrollIndicator``
     - ``/TesseraWidgets/SplitView``
 }
 
