@@ -1,0 +1,55 @@
+── chars ──
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
+
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░
+░░░░blue cheese░░░░░      ░░░░hard cheese░░░░░      ░░░░░semi-hard░░░░░░
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░cheese░░░░░░░
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░
+Stilton                   Comté                     Manchego
+England                   France                    Spain
+
+[Back to the counter  c]
+
+
+
+
+
+
+
+
+
+
+
+= reset · q quit
+── style ──
+ABBBBBB.......ABBBBBBB.........ABBBBBB......ABBBBBB.......ABBBBBBB
+
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBB.BBBBBBBBBBB......BBBBBBBB.BBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+
+BBBBBBB...................BBBBBB....................BBBBB
+
+....................BBB
+
+
+
+
+
+
+
+
+
+
+
+CBBBBBBBBBCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

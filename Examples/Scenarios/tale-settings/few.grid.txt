@@ -1,0 +1,70 @@
+── chars ──
+t Follow the end ▐on▌ off    p Lines  all ▐few▌
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────────────────────────────━━━━━━━─────────────────────────────────────────
+▸ 12 earlier lines
+09:10 Wolf     wishes her a good morning
+09:15 Red      picks flowers ******************
+09:40 Red      warning: what big mouth!
+09:41 Wolf      error:  2 guests swallowed
+10:00 Huntsman hears snoring and looks in
+Done: 2 rescued, 0 eaten. The book
+
+
+
+
+
+
+
+
+
+
+
+
+⏎ show · 1/2/3/4/5 section · r run again · = reset · q quit
+── style ──
+ABBBBBBBBBBBBBBBB.CC..BBB....ABBBBBBB.BBB..CCC
+
+.BBBBBB..BBBBBB..BBBBBB..BBBBBB..AAAAA
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+FFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+HHHHH.IIIIIIIII
+HHHHH.JJJJJJJJJ..............KKKKKKKKKKKKKKKKKK
+HHHHH.JJJJJJJJJLLLLLLLL..........MMMMM
+HHHHH.IIIIIIIIINNNNNNNN
+HHHHH.OOOOOOOOO
+PPPPP.....................QQQQQQQQ
+
+
+
+
+
+
+
+
+
+
+
+
+RBBBBBDDDRRRRRRRRRBBBBBBBBDDDRBBBBBBBBBBDDDRBBBBBBDDDRBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  fg=indexed(14)
+F  fg=#8b8b8b bg=#194242
+G  bg=#194242
+H  dim
+I  fg=indexed(8) bold
+J  fg=indexed(1) bold
+K  fg=indexed(2)
+L  fg=indexed(3) bold
+M  bold underline
+N  fg=indexed(15) bg=indexed(1) bold
+O  fg=indexed(6) bold
+P  fg=indexed(2) bold
+Q  underline
+R  fg=#8b8b8b bold

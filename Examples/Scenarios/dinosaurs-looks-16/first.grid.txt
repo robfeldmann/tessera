@@ -1,0 +1,67 @@
+── chars ──
+p Pick one  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+
+  Dinosaur         Lived         Ate     Length ↓                       Weight
+────────────────────────────────────────────────────────────────────────────────
+  Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg █
+  Diplodocus       ● Jurassic    plants  ━━━━━━━━━━━━━━━─────  26 m  15,000 kg █
+▌ Brachiosaurus    ● Jurassic    plants  ━━━━━━━━━━━━━───────  22 m  35,000 kg █
+  Spinosaurus      ● Cretaceous  ▐meat▌  ━━━━━━━━────────────  14 m   7,400 kg █
+  Tyrannosaurus    ● Cretaceous  ▐meat▌  ━━━━━━━─────────────  12 m   8,000 kg │
+  Iguanodon        ● Cretaceous  plants  ━━━━━━──────────────  10 m   4,500 kg │
+  Stegosaurus      ● Jurassic    plants  ━━━━━───────────────   9 m   5,000 kg │
+  Parasaurolophus  ● Cretaceous  plants  ━━━━━───────────────   9 m   5,000 kg │
+╭─ Family tree ────────────────╮ ╭─ Museum card  Brachiosaurus ────────────────╮
+│   ▾ ⧉ Lizard-hipped        █ │ │ ▌   name   "Brachiosaurus"                  │
+│   │ ▾ ⧉ Sauropods          █ │ │     means  "arm lizard"                     │
+│   │ │   ⁘ Argentinosaurus  █ │ │     ate    "plants"                         │
+│ ▌ │ │   ⁘ Brachiosaurus    │ │ │   ▾ lived                                   │
+│   │ │   ⁘ Diplodocus       │ │ │   │   period             "Jurassic"         │
+│   │ ▾ ⧉ Theropods          │ │ │   │   million_years_ago  153                │
+│   │ │   ⁘ Coelophysis      │ │ │     size   {meters: 22, kilograms: 35000}   │
+│   │ │   ⁘ Compsognathus    │ │ │     found  ["United States"]                │
+│   │ │   ⁘ Spinosaurus      │ │ │   ▸ fact   "Its front legs were longer tha… │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+↑↓ move · ⇞/⇟ page · ⏎ open · = reset · q quit
+── style ──
+ABBBBBB.....ABBBBBB.....ABBBBBBB.....ABBBBBB......ABBBBBBB...ABBBBBB
+
+..BBBBBBBB.........BBBBB.........BBB.....CCCCCC.D.......................BBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...................E.....................EEEEEEEEEEEEEEEEEEEE..................D
+...................F.....................FFFFFFFFFFFFFFFBBBBB..................D
+DGGGGGGGGGGGGGGGGGGHGGGGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHHIIIIIIIGGGGGGGGGGGGGGGGGGD
+...................E.............JKKKKJ..EEEEEEEEBBBBBBBBBBBB..................D
+...................E.............JKKKKJ..EEEEEEEBBBBBBBBBBBBB..................B
+...................E.....................EEEEEEBBBBBBBBBBBBBB..................B
+...................F.....................FFFFFBBBBBBBBBBBBBBB..................B
+...................E.....................EEEEEBBBBBBBBBBBBBBB..................B
+BB.AAAAAAAAAAA.BBBBBBBBBBBBBBBBB.BB.AAAAAAAAAAA..BBBBBBBBBBBBB.BBBBBBBBBBBBBBBBB
+B...B.D......................D.B.B.BBBBBBBBBBBLLLLLLLLLLLLLLLBBBBBBBBBBBBBBBBB.B
+B...B.B.D....................D.B.B...B........FFFFFFFFFFFF.....................B
+B...B.B...E..................D.B.B...B........FFFFFFFF.........................B
+B.BBBBBBBBLBBBBBBBBBBBBBBBBBBB.B.B...B.........................................B
+B...B.B...F..................B.B.B...B.B....................FFFFFFFFFF.........B
+B...B.B.D....................B.B.B...B.B....................MMM................B
+B...B.B...N..................B.B.B...B........B......B.MMB..........B.MMMMMB...B
+B...B.B...F..................B.B.B...B........BFFFFFFFFFFFFFFFB................B
+B...B.B...E..................B.B.B...B........FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+OOBBBBBBBBOOOBBBBBBBBOBBBBBBBBOBBBBBBBBBOBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=indexed(14) bold
+D  fg=indexed(14)
+E  fg=indexed(12)
+F  fg=indexed(10)
+G  reverse
+H  fg=indexed(10) reverse
+I  dim reverse
+J  fg=indexed(9)
+K  fg=indexed(9) bold reverse
+L  fg=indexed(10) dim
+M  fg=indexed(13)
+N  fg=indexed(11)
+O  bold dim

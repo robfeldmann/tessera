@@ -1,0 +1,58 @@
+── chars ──
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
+╭─ Cheese counter   Any milk ▾    ──────────────────────────────────────── esc ╮
+│ Which cheese?                                                              0 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Counter 251 ┃Board 0┃                                                       │
+│ A bare board. The counter is one tab away.                                   │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  [Serve  ⏎] │
+╰──────────────────────────────────────────────────────────────────────────────╯
+←→ tab · ⇥ next part
+── style ──
+A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAAA
+AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDD.A
+A.DDDDDDDDDDDDD..............................................................D.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.EEEEEEEEEEEEEBFFFFFFFB.......................................................A
+A.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD...................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A................................AAAAAAAAAA......DDDDD.......DDDDD..AAAAAAAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAA.A.A.AAAA.AAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  bg=#2d2d2d
+D  fg=#8b8b8b
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=#1e1e1e bg=indexed(14) bold

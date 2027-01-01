@@ -1,0 +1,25 @@
+# A narrow screen shows the tree or the card under the table, a small one of the three one.
+app dinosaurs
+size 40x20
+term colors=true theme=dark
+key ]
+expect text "arm lizard"
+shot card
+click 2,10
+expect text "Sauropods"
+resize 40x12
+expect text "Sauropods"
+key [
+expect text "Length ↓"
+key Enter
+expect text "arm lizard"
+shot small-card
+check
+
+# The longest choices still fit the head.
+key =
+key p
+key s
+key i
+key f
+expect text "p many s num i food f half d 2 x whole"

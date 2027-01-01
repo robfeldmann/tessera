@@ -1,0 +1,21 @@
+# The three at every size the demo is made for, without color.
+app dinosaurs
+size 80x24
+term colors=none theme=dark
+shot first
+check
+resize 120x40
+shot at-120x40
+check
+resize 100x14
+shot at-100x14
+check
+resize 60x18
+shot at-60x18
+check
+resize 40x20
+shot at-40x20
+check
+resize 40x12
+shot at-40x12
+check

@@ -1,0 +1,12 @@
+t Top boxes   e Edge round   d Light day
+╭─ The house › ▐…▌ › Dollhouse 1:12 ───╮
+│                 ▄▄▄▄   ▄             │
+│             ▄▄▄▄▒▄▄▒▄▄▄▄             │
+│          ▄▄▄▄▄[Attic  1]▄▄▄▄         │
+│          █▀▀▀▀▀▀▀▀▀▀▄▀▀▀▀▀█          │
+│          █▒▓█░░▀░░█▀▀▀██▄██          │
+│       [Library  2]██[Kitchen  3]     │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+╰──────────────────────────────────────╯
+Every room is here again, smaller.
+← move · esc back · o house · q quit

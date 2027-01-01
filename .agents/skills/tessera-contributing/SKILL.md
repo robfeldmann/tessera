@@ -89,6 +89,7 @@ A root built by a `@ViewBuilder` body is clean after a step that changes nothing
 
 ## Rules
 
+- A demo names in `views` only the views it is about, by Swift type name, and `docs/design/coverage.md` shows the views no demo names, so render it again with `python3 scripts/view_coverage.py` after adding or renaming a demo or changing its `views`.
 - When a demo shows a library defect, fix the library and add a regression test. Never bend the demo to hide it, and never loosen a scenario until it passes. Keep counts of kinds, states, and fallbacks in tests and generated pages, not in prose, where they go stale. Never record a golden to make a failing run pass: record only after reviewing that the new output is what was intended.
 - A failing check rule is the library's finding: fix the library and add a regression test. Some rules fire by contract: a fixed `frame(width:)` wider than its parent offered. A scenario that shows that on purpose names the rules that must hold, such as `check no-dirty-after-pass siblings-disjoint requirements-aggregate`.
 - A name registered twice fails every command that reads the registry. Never rely on the later registration winning.

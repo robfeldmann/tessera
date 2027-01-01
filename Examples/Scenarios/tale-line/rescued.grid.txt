@@ -1,0 +1,68 @@
+── chars ──
+m Marks ▐on▌ off    o Overflow  wrap ▐scroll▌ cut    u Numbers ▐on▌ off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────━━━━━━━━────────────────────────────────────────────────────────────────
+Sources/RidingHood.swift                                               ▐Copy  c▌
+20 │   try grandmother.door.lift(.latch)                                       ┃
+21 ▌   wolf.swallow(grandmother)                                               ┃
+22 │                                                                           ┃
+23 ▌   red.say("What big ears you have!")                                      ┃
+24 │   wolf.say("All the better to hear you with.")                            ┃
+25 ▌   red.say("What big eyes you have!")                                      ┃
+26 │   wolf.say("All the better to see you with.")                             ┃
+27 ▌   red.say("What a terribly big mouth you have!")                          ┃
+28 ▌   wolf.swallow(red)                                                       ┃
+29 │                                                                           █
+30 │   // A huntsman goes by, and hears the snoring.                           █
+31 │   let huntsman = Huntsman(near: grandmother.house)                        █
+32 ▌   let saved = huntsman.open(wolf.belly, with: .scissors)                  █
+33 │   wolf.belly = Array(repeating: .stone, count: 6)                         █
+34 │   assert(saved == [red, grandmother])                                     █
+35 │ }                                                                         █
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━──
+
+⇟/→ scroll · 1/2/3/4/5 section · n next mark · = reset · q quit
+── style ──
+ABBBBBBB.CC..BBB....ABBBBBBBBBB.BBBB..CCCCCC..BBB....ABBBBBBBBB.CC..BBB
+
+.BBBBBB..AAAAAA..BBBBBB..BBBBBB..BBBBB
+DDDDDDDDEEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+BBBBBBBB...............................................................FGGGGHHHF
+BB.D...EEE............B....BIIII.B.....B.......................................A
+JJ.J.......BIIIIIII............B...............................................A
+BB.D...........................................................................A
+KK.K......BIII.LLLLLLLLLLLLLLLLLLLLLLLLLB......................................A
+BB.D.......BIII.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLB............................A
+KK.K......BIII.LLLLLLLLLLLLLLLLLLLLLLLLLB......................................A
+BB.D.......BIII.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLB.............................A
+KK.K......BIII.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLB..........................A
+JJ.J.......BIIIIIII....B.......................................................A
+BB.D...........................................................................E
+BB.D...MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM...........................E
+BB.D...EEE..........B.KKKKKKKK.....B............B.....B........................E
+LL.L...NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN..................E
+BB.D.......B......B.KKKKK..........B.B.....B......B.OB.........................E
+BB.D...IIIIII.......BB.B...B............BB.....................................E
+BB.D.B.........................................................................E
+.....EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAA
+
+PPPBBBBBBBDDDPPPPPPPPPBBBBBBBBDDDPBBBBBBBBBBDDDPBBBBBBDDDPBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  fg=indexed(14)
+F  fg=#2d2d2d
+G  bg=#2d2d2d
+H  fg=#8b8b8b bg=#2d2d2d
+I  fg=#9d9dff
+J  fg=#ff8080
+K  fg=indexed(11)
+L  fg=indexed(10)
+M  fg=#8b8b8b italic
+N  fg=indexed(10) underline
+O  fg=#ff66ff
+P  fg=#8b8b8b bold

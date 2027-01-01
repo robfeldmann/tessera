@@ -1,6 +1,11 @@
 ---
 kind: primitive
 status: ready
+swift:
+- HStack
+- Spacer
+- VStack
+no_kit: draws nothing of its own; it only sets where views go
 ---
 
 # Linear stacks

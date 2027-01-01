@@ -1,6 +1,7 @@
 ---
 kind: widget
 status: specified
+swift: Toggle
 ---
 
 # Toggle

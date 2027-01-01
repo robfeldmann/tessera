@@ -1,0 +1,32 @@
+── chars ──
+w card s sm m live t auto
+█●███●███●███★ LUCKY CLAW ★ █●███●███●██
+╭─ ✦ Olive  a toy of your own ─── esc ─╮
+│   ▄▄▄▄▄    The octopus               │
+│   ▐● ●▌    Eight arms, all of them   │
+│   ▞▐ ▌▚    for hugging.              │
+├──────────────────────────────────────┤
+│           [Throw back  b]  ▐Keep  ⏎▌ │
+╰──────────────────────────────────────╯
+█●●●●●●●●●▝▀▀▀▘●●●▐▄▄▄▌●●●▝▀▀▀▀▘●●▀▘▀▝▀█
+[←  h] [→  l] ▐Grab  g▌ [Won  p] [$2  c]
+= reset · q quit · esc close
+── style ──
+A......A....A......A
+.............AAAAAAAAAAAAAAA
+BB.AAAAAAA..BBBBBBBBBBBBBBBBB.BBB.BBB.BB
+B............BBBBBBBBBBB...............B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B......................BBB....CCCCCCC..B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+.ABBB...ABBB...CCCCCCC......BBB.....BBB
+DBBBBBBBBBDBBBBBBBBDDDBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

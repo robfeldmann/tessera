@@ -1,0 +1,47 @@
+# The machine at every size it is made for, without color.
+app claw
+size 80x24
+term colors=none theme=dark
+shot first
+check
+key Enter
+wait 3s
+shot page
+check
+key =
+resize 120x40
+shot at-120x40
+check
+resize 100x30
+shot at-100x30
+check
+resize 100x14
+shot at-100x14
+check
+resize 60x18
+shot at-60x18
+check
+resize 40x20
+shot at-40x20
+check
+key Enter
+key p
+wait 3s
+shot shelf-40x20
+check
+key Escape
+resize 40x16
+key =
+shot at-40x16
+check
+resize 40x12
+key =
+shot at-40x12
+check
+key Enter
+wait 3s
+shot page-40x12
+key p
+key x
+shot question-40x12
+check

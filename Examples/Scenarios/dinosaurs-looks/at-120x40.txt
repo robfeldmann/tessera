@@ -1,0 +1,40 @@
+p Pick one  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+
+  Dinosaur         Lived         Ate     Length ↓                                                                 Weight
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg
+  Diplodocus       ● Jurassic    plants  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━────────────────  26 m  15,000 kg
+▌ Brachiosaurus    ● Jurassic    plants  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━───────────────────────  22 m  35,000 kg
+  Spinosaurus      ● Cretaceous  ▐meat▌  ━━━━━━━━━━━━━━━━━━━━━━━━━─────────────────────────────────────  14 m   7,400 kg
+  Tyrannosaurus    ● Cretaceous  ▐meat▌  ━━━━━━━━━━━━━━━━━━━━━─────────────────────────────────────────  12 m   8,000 kg
+  Iguanodon        ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━────────────────────────────────────────────  10 m   4,500 kg
+  Stegosaurus      ● Jurassic    plants  ━━━━━━━━━━━━━━━━──────────────────────────────────────────────   9 m   5,000 kg
+  Parasaurolophus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━──────────────────────────────────────────────   9 m   5,000 kg
+  Triceratops      ● Cretaceous  plants  ━━━━━━━━━━━━━━────────────────────────────────────────────────   8 m   6,000 kg
+  Ankylosaurus     ● Cretaceous  plants  ━━━━━━━━━━━━──────────────────────────────────────────────────   7 m   6,000 kg
+  Coelophysis      ● Triassic    ▐meat▌  ━━━━━─────────────────────────────────────────────────────────   3 m      20 kg
+  Protoceratops    ● Cretaceous  plants  ━━━━──────────────────────────────────────────────────────────   2 m      80 kg
+  Velociraptor     ● Cretaceous  ▐meat▌  ━━━━──────────────────────────────────────────────────────────   2 m      15 kg
+  Compsognathus    ● Jurassic    ▐meat▌  ━━────────────────────────────────────────────────────────────   1 m       3 kg
+
+
+╭─ Family tree ────────────────────────────────╮ ╭─ Museum card  Brachiosaurus ────────────────────────────────────────╮
+│   ▾ ⧉ Lizard-hipped                        █ │ │ ▌   name   "Brachiosaurus"                                          │
+│   │ ▾ ⧉ Sauropods                          █ │ │     means  "arm lizard"                                             │
+│   │ │   ⁘ Argentinosaurus                  █ │ │     ate    "plants"                                                 │
+│ ▌ │ │   ⁘ Brachiosaurus                    █ │ │     lived  {period: "Jurassic", million_years_ago: 153}             │
+│   │ │   ⁘ Diplodocus                       █ │ │     size   {meters: 22, kilograms: 35000}                           │
+│   │ ▾ ⧉ Theropods                          █ │ │     found  ["United States"]                                        │
+│   │ │   ⁘ Coelophysis                      █ │ │     fact   "Its front legs were longer than its back legs."         │
+│   │ │   ⁘ Compsognathus                    █ │ │                                                                     │
+│   │ │   ⁘ Spinosaurus                      █ │ │                                                                     │
+│   │ │   ⁘ Tyrannosaurus                    █ │ │                                                                     │
+│   │ │   ⁘ Velociraptor                     █ │ │                                                                     │
+│   ▾ ⧉ Bird-hipped                          █ │ │                                                                     │
+│   │ ▾ ⧉ Armored                            █ │ │                                                                     │
+│   │ │   ⁘ Ankylosaurus                     │ │ │                                                                     │
+│   │ │   ⁘ Stegosaurus                      │ │ │                                                                     │
+│   │ ▾ ⧉ Horned                             │ │ │                                                                     │
+│   │ │   ⁘ Protoceratops                    │ │ │                                                                     │
+╰──────────────────────────────────────────────╯ ╰─────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇞/⇟ page · ⏎ open · = reset · q quit

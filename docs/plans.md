@@ -10,6 +10,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 ## Active
 
 - [Every finished view is public](plans/public-views.md): A program that imports Tessera can use all 63 finished views, and each has a documentation page with a picture.
+- [One table shows what each view still lacks](plans/view-coverage.md): One page shows for every view whether it has a documentation page, a demo, and a component in the design kit.
 
 ## Next
 
@@ -21,7 +22,6 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 6. [A Tessera app runs as a Rex block](plans/rex-block-host.md): A Tessera app runs as a block in Rex, made with options, called through its methods, and brought back with its state after a restart.
 7. [Look into a running app](plans/live-inspection.md): Someone building a Tessera app can look into it while it runs, and press its keys from a second terminal.
 8. [Tessera 1.0](plans/version-1-0.md): From 1.0 on, names stay. Everything its list names is built or was taken off it, and every known fault is fixed or accepted.
-9. [One table shows what each view still lacks](plans/view-coverage.md): One page shows for every view whether it has a documentation page, a demo, and a component in the design kit.
 
 ## Done
 

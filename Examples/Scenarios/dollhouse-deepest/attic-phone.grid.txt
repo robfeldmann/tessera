@@ -1,0 +1,48 @@
+── chars ──
+t Top boxes   e Edge round   d Light day
+╭─ The house › ▐…▌ › Attic ────────────╮
+│ ╭─ Dollhouse ──────────────────────╮ │
+│ │ ╭─ Attic 1:5,159,780,352 ──────╮ │ │
+│ │ │                              │ │ │
+│ │ │                              │ │ │
+│ │ │                              │ │ │
+│ │ │               ██▄            │ │ │
+│ │ │               ▀█▀            │ │ │
+│ │ │       ▄▄▄▄▄▄▒                │ │ │
+│ │ │    ▀▀▀▀▀▀▀▀▀▀▀     ▄▄▄▄▄▄    │ │ │
+│ │ │     ░▓█▀░▀▀█▄█    ▀▓▒▀▒▒▓▄   │ │ │
+│ │ │    ▄▀▀▀▀▀▀▀▀▀▀▄   ▒▓▒▒▒▒▓▒   │ │ │
+│ │ │ ▀▀▀[Dollhouse  1]▀[Trunk  2] │ │ │
+│ │ │                              │ │ │
+│ │ ╰──────────────────────────────╯ │ │
+│ ╰──────────────────────────────────╯ │
+╰──────────────────────────────────────╯
+Dust, a trunk, and a house for dolls.
+← move · esc back · o house · q quit
+── style ──
+ABBBBB........ABBBBBB........ABBBBBBB
+AA.CCCCCCCCCCCCADACCCAAAAA.AAAAAAAAAAAAA
+A.BB.AAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBB.A
+A.B.BB.AAAAA.CCCCCCCCCCCCCCC.BBBBBBB.B.A
+A.B.B..............................B.B.A
+A.B.B..............................B.B.A
+A.B.B..............................B.B.A
+A.B.B..............................B.B.A
+A.B.B..............................B.B.A
+A.B.B..............................B.B.A
+A.B.B..............................B.B.A
+A.B.B..............................B.B.A
+A.B.B..............................B.B.A
+A.B.B....BBBBBBBBBBBBBB.......BBB..B.B.A
+A.B.B..............................B.B.A
+A.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.A
+A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+CBBBBBBBBCCCBBBBBBBBCBBBBBBBBBCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim
+D  bold reverse

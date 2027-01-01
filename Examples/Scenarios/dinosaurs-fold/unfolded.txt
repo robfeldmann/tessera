@@ -1,0 +1,24 @@
+p Pick one  s Size bar  i Icons era  f Fold shut  d Depth 2  x Text whole
+
+  Dinosaur         Lived         Ate     Length ↓                       Weight
+────────────────────────────────────────────────────────────────────────────────
+  Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg █
+  Diplodocus       ● Jurassic    plants  ━━━━━━━━━━━━━━━─────  26 m  15,000 kg █
+  Brachiosaurus    ● Jurassic    plants  ━━━━━━━━━━━━━───────  22 m  35,000 kg █
+▌ Spinosaurus      ● Cretaceous  ▐meat▌  ━━━━━━━━────────────  14 m   7,400 kg █
+  Tyrannosaurus    ● Cretaceous  ▐meat▌  ━━━━━━━─────────────  12 m   8,000 kg │
+  Iguanodon        ● Cretaceous  plants  ━━━━━━──────────────  10 m   4,500 kg │
+  Stegosaurus      ● Jurassic    plants  ━━━━━───────────────   9 m   5,000 kg │
+  Parasaurolophus  ● Cretaceous  plants  ━━━━━───────────────   9 m   5,000 kg │
+╭─ Family tree ────────────────╮ ╭─ Museum card  Spinosaurus ──────────────────╮
+│   ▾ ⧉ Lizard-hipped          │ │ ▌   name   "Spinosaurus"                    │
+│   │ ▸ ⧉ Sauropods            │ │     means  "spine lizard"                   │
+│   │ ▾ ⧉ Theropods            │ │     ate    "meat"                           │
+│   │ │   ⁘ Coelophysis        │ │   ▾ lived                                   │
+│   │ │   ⁘ Compsognathus      │ │   │   period             "Cretaceous"       │
+│ ▌ │ │   ⁘ Spinosaurus        │ │   │   million_years_ago  97                 │
+│   │ │   ⁘ Tyrannosaurus      │ │     size   {meters: 14, kilograms: 7400}    │
+│   │ │   ⁘ Velociraptor       │ │     found  ["Egypt", "Morocco"]             │
+│   ▸ ⧉ Bird-hipped            │ │   ▸ fact   "The sail on its back was as ta… │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+↑↓ move · ⇞/⇟ page · ⏎ open · = reset · q quit

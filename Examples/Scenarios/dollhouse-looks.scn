@@ -1,0 +1,62 @@
+# The first screen at every size it is made for, and the other places, without color.
+app dollhouse
+size 80x24
+term colors=none
+
+shot first
+check
+
+resize 120x40
+shot at-120x40
+check
+
+resize 100x14
+shot at-100x14
+check
+
+resize 60x18
+shot at-60x18
+check
+
+resize 40x20
+shot at-40x20
+check
+
+resize 40x16
+shot at-40x16
+check
+
+resize 40x12
+shot at-40x12
+check
+
+key o
+shot house-at-40x12
+check
+
+resize 80x24
+key 2
+shot library
+check
+key 1
+shot bottle
+check
+key 1
+shot cabin
+check
+key o
+key 3
+shot kitchen
+check
+key 1
+shot tin
+check
+key Escape
+key 2
+shot mouse-hole
+check
+key c
+key c
+key c
+shot cat
+check

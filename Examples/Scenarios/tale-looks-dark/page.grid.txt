@@ -1,0 +1,105 @@
+── chars ──
+w Width  36 ▐50▌ 72    m Names ▐on▌ off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+━━━━━━━━────────────────────────────────────────────────────────────────────────
+# Little Red Riding Hood                          █
+                                                  █        .            .--.
+A girl walks through the wood to her grandmother. █                    (  o )
+The wolf is very polite, and asks where she is    █                     '--'.
+going.                                            █                         /\
+                                                  █                       +/  \
+│ "What big ears you have!"                       │  /\                   /  ' \
+│ "All the better to hear you with."              │    \                   /  \
+                                                  │   ' \                 /  ' \
+## Two books, two endings                         │    \                 / '   '
+                                                  │   ' \   /\            /  ' \
+┌──────┬───────────────┬────────────┐             │     '\ /  \          / '   '
+│      │ Perrault 1697 │ Grimm 1812 │             │   ' \ /  ' \        /'   '
+├──────┼───────────────┼────────────┤             │     '\ /  \ ^ ^ ^  ^ / ^   '
+│ Gift │ cake, butter  │ cake, wine │             │   '   /  ' \^^^^^^^(o.o) '
+├──────┼───────────────┼────────────┤             │  ||  / '   '/\      \w/ ||
+│ Help │ none          │ a huntsman │             │         || ('') .  .  .  .
+└──────┴───────────────┴────────────┘             │  .  .  .  ./__\U
+
+1/2/3/4/5 section · ⇟ scroll · = reset · q quit
+── style ──
+ABBBBBBB.BB..CC..BB....ABBBBBBB.CC..BBB
+
+.AAAAAA..BBBBBB..BBBBBB..BBBBBB..BBBBB
+DDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+BBFFFFFFFFFFFFFFFFFFFFFF..........................D..GGGGGGGGGGGGGGGGGGGGGGGGGGG
+..................................................D..GGGGGGHGGGGGGGGGGGGIIIIGGGG
+..FFFF...............................JJJJJJJJJJJ..D..GGGGGGGGGGGGGGGGGGIKKIKIGGG
+....LLLL....MMMM..................................D..NNNNNNNNNNNNNNNNNNNIIIIONNN
+..................................................D..NNNNNNNNNNNNNNNNNNNNNNNPQNN
+..................................................D..RRRRRRRRRRRRRRRRRRRRRSTUUVR
+EEWWWWWWWWWWWWWWWWWWWWWWWWW.......................E..PQRRRRRRRRRRRRRRRRRRRXYZaUb
+EEWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW..............E..UUVcccccccccccccccccccPddQc
+..................................................E..ZaUbcccccccccccccccccTeUbfV
+BBBgggggggggggggggggggggg.........................E..ddQhhhhhhhhhhhhhhhhhXYaZZZb
+..................................................E..UbfVhhhPQhhhhhhhhhhhhPidjkQ
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.............E..ZZZbblTUUVllllllllllTebUUUV
+E......E.AAAAAAAAAAAAA.E.AAAAAAAAAA.E.............E..djkQlXYZaUbllllllllXXYZZaZU
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.............E..UUUVVmPddQmnmnmnmmomPiodddQ
+E......E...............E............E.............E..ZaZUUTeUbfVnnnnnnnpppppUbUf
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.............E..qqrrXYaZZZbssrrrrrtoootqqrr
+E......E...............E...uuuuuuuu.E.............E..vvvvvvvqqvswwsvxyyxyyxyyxyy
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.............E..xyyxyyxyyxsssszvvvvvvvvvvvv
+
+000000000BBBBBBBBEEE0BBBBBBBEEE0BBBBBBEEE0BBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=indexed(14)
+E  fg=#707070
+F  fg=#ff8080 bold
+G  fg=#ffffff bg=#141a60
+H  fg=#ece2c8 bg=#141a60
+I  fg=#ceb478 bg=#fcecb8
+J  fg=indexed(10) bold
+K  fg=#ffffff bg=#fcecb8
+L  fg=indexed(11) bold
+M  italic
+N  fg=#ffffff bg=#34255f
+O  fg=#ece2c8 bg=#34255f
+P  fg=#60b074 bg=#0c5d37
+Q  fg=#60b074 bg=#083e25
+R  fg=#ffffff bg=#54305e
+S  fg=#ece2c8 bg=#54305e
+T  fg=#60b074 bg=#107c4a
+U  fg=#ffffff bg=#0e683e
+V  fg=#60b074 bg=#0b5331
+W  fg=#8b8b8b italic
+X  fg=#60b074 bg=#159c5d
+Y  fg=#ffffff bg=#159c5d
+Z  fg=#ffffff bg=#11824d
+a  fg=#60b074 bg=#11824d
+b  fg=#60b074 bg=#0e683e
+c  fg=#ffffff bg=#753b5e
+d  fg=#ffffff bg=#0a4e2e
+e  fg=#ffffff bg=#107c4a
+f  fg=#ffffff bg=#0b5331
+g  fg=indexed(14) bold
+h  fg=#ffffff bg=#95465d
+i  fg=#ffffff bg=#0c5d37
+j  fg=#60b074 bg=#0a4e2e
+k  fg=#ffffff bg=#083e25
+l  fg=#ffffff bg=#b5515c
+m  fg=#ffffff bg=#d65c5c
+n  fg=#4a3e66 bg=#3a2e54
+o  fg=#e0e0ec bg=#222030
+p  fg=#ffd640 bg=#222030
+q  fg=#5c2c26 bg=#402a22
+r  fg=#ffffff bg=#225937
+s  fg=#ffaaa0 bg=#d6282e
+t  fg=#ffffff bg=#222030
+u  fg=#9d9dff bold
+v  fg=#ffffff bg=#1b462b
+w  fg=#462824 bg=#fad0b0
+x  fg=#96744e bg=#c4a070
+y  fg=#ffffff bg=#c4a070
+z  fg=#ffe296 bg=#80542c
+0  fg=#8b8b8b bold

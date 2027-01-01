@@ -1,6 +1,6 @@
 # What `check-docs-coverage.py` puts up with in the DocC pages: a name, and the reason.
 #
-#   Module/View           a view without a page
+#   Module/View           a view without a page; "is on the Other page" names the page it shares
 #   Module/View/init(_:)  a member that its view's page leaves out
 #   Module/View#code      code typed into a view's page, instead of quoted from a sample
 #   TesseraCore/View/id(_:)  a modifier of every view that no page names

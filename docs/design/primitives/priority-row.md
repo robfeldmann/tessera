@@ -1,6 +1,7 @@
 ---
 kind: primitive
 status: specified
+swift: []
 ---
 
 # Priority row

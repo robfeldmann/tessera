@@ -1,0 +1,93 @@
+── chars ──
+t Follow the end on  p Lines all
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────────────────────────────━━━━━━━─
+$ swift run RidingHood
+. +      .    *   *    .--.  /=======\
+ /\                   (  o )/=========\
+/  \   /\        ^   ^ '--' | [+]  .-.|
+  ' \^/  \^/\^^^^(o.o)^^^^^^|      | ||
+ ||  /  ' ('')    \w/   .  .  .  .  .
+.  .  .  ./__\U.  .
+09:00 Red      sets out
+09:10 Wolf     says hello
+09:15 Red      picks flowers **********
+09:40 Red      warning: what big mouth!
+09:41 Wolf      error:  2 swallowed
+10:00 Huntsman hears snoring
+Done: 2 rescued, 0 eaten. The book
+
+r run again · = reset · q quit
+── style ──
+ABBBBBBBBBBBBBBBB....ABBBBBBB
+
+.BBBBBB..BBBBBB..BBBBBB..BBBBBB..AAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDC
+E.AAAAAAAAAAAAAAAAAAAA
+FGFGGGGGGFGGGGFGGGFGGGGHHHHGGIIIIIIIIIG
+JKLJJJJJJJJJJJJJJJJJJJHMMHMHIIIIIIIIIII
+NOOPQQQKLQQQQQQQQRQQQRQHHHHQSTUUUTTVVVS
+WXYOZaNOOPabbaaaacccccaaaaaaSTTTTTTVdVS
+effeegWXYObhhbeeeiRRRijjkjjkjjkjjkjjkjj
+kjjkjjkjjkbbbblkjjkjjmmmmmmmmmmmmmmmmmm
+EEEEE.nnnnnnnnn
+EEEEE.ooooooooo
+EEEEE.nnnnnnnnn..............pppppppppp
+EEEEE.nnnnnnnnnqqqqqqqq..........rrrrr
+EEEEE.ooooooooossssssss
+EEEEE.ttttttttt
+uuuuu.....................vvvvvvvv
+
+wBBBBBBBBBBCCCwBBBBBBCCCwBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#6d6d6d
+C  fg=#8f8f8f
+D  fg=#006767
+E  dim
+F  fg=#ece2c8 bg=#141a60
+G  fg=#ffffff bg=#141a60
+H  fg=#ceb478 bg=#fcecb8
+I  fg=#5c2c26 bg=#8c3e30
+J  fg=#ffffff bg=#34255f
+K  fg=#60b074 bg=#0c5d37
+L  fg=#60b074 bg=#083e25
+M  fg=#ffffff bg=#fcecb8
+N  fg=#60b074 bg=#107c4a
+O  fg=#ffffff bg=#0e683e
+P  fg=#60b074 bg=#0b5331
+Q  fg=#ffffff bg=#753b5e
+R  fg=#e0e0ec bg=#222030
+S  fg=#5c2c26 bg=#ceac7c
+T  fg=#ffffff bg=#ceac7c
+U  fg=#96541e bg=#ffd868
+V  fg=#5c2c26 bg=#704230
+W  fg=#ffffff bg=#159c5d
+X  fg=#ffffff bg=#11824d
+Y  fg=#60b074 bg=#11824d
+Z  fg=#60b074 bg=#0e683e
+a  fg=#4a3e66 bg=#3a2e54
+b  fg=#ffaaa0 bg=#d6282e
+c  fg=#ffd640 bg=#222030
+d  fg=#ffffff bg=#704230
+e  fg=#ffffff bg=#225937
+f  fg=#5c2c26 bg=#402a22
+g  fg=#60b074 bg=#159c5d
+h  fg=#462824 bg=#fad0b0
+i  fg=#ffffff bg=#222030
+j  fg=#ffffff bg=#c4a070
+k  fg=#96744e bg=#c4a070
+l  fg=#ffe296 bg=#80542c
+m  fg=#ffffff bg=#1b462b
+n  fg=indexed(1) bold
+o  fg=indexed(8) bold
+p  fg=indexed(2)
+q  fg=indexed(3) bold
+r  bold underline
+s  fg=indexed(15) bg=indexed(1) bold
+t  fg=indexed(6) bold
+u  fg=indexed(2) bold
+v  underline
+w  fg=#6d6d6d bold

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Verify that docs/design/coverage.md matches the sources it is rendered from, in normalized form"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+python3 -m unittest scripts/test_view_coverage.py
+python3 scripts/view_coverage.py --check

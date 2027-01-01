@@ -1,0 +1,93 @@
+── chars ──
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
+╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
+│ blue                                                                8 of 251 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ▐Counter 251▌ Board 3                                                        │
+│  England 2                                         Kind       Milk     Smell │
+│▌ ϟ Dorset Blue Vinny  Dorset                       blue       cow      ≈≈≈   █
+│  ϟ Shropshire Blue  Nottinghamshire                blue       cow      ≈≈≈   █
+│  Ireland 2                                                                   █
+│  ϟ Cashel Blue  Tipperary                          blue       cow      ≈≈≈   █
+│  ϟ Crozier Blue  Tipperary                         blue       sheep    ≈≈≈   █
+│  Scotland 2                                                                  █
+│  ϟ Lanark Blue  Lanarkshire                        blue       sheep    ≈≈≈≈  █
+│  ϟ Strathdon Blue  Highlands                       blue       cow      ≈≈≈   █
+│  United States 2                                                             █
+│  ϟ Maytag Blue  Iowa                               blue       cow      ≈≈≈≈  │
+├──────────────────────────────────────────────────────────────────────────────┤
+│   ▄▄▄█▀▀█▀  Dorset Blue Vinny  Dorset, England                               │
+│ ▀▀▀▀▀▀▀▀█▀  Pierced, so that the mould can breathe.                          │
+│ ▀▀▀▀▀▀▀▀▀▀                                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part
+── style ──
+A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAAA
+AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGG.A
+A.....................................................................GGGGGGGG.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.HIIIIIIIIIIIHJJJJJJJJJ.......................................................A
+A..GGGGGGGGG.........................................GGGG.......GGGG.....GGGGG.A
+AKLKLLLLLLLLMMMMLLLLLLLLNNNNNNLLLLLLLLLLLLLLLLLLLLLLLNNNNLLLLLLLNNNLLLLLLNNNLLLO
+A..O............PPPP..GGGGGGGGGGGGGGG................GGGG.......GGG......GGG...O
+A..GGGGGGGGG...................................................................O
+A..O........PPPP..GGGGGGGGG..........................GGGG.......GGG......GGG...O
+A..O.........PPPP..GGGGGGGGG.........................GGGG.......GGGGG....GGG...O
+A..GGGGGGGGGG..................................................................O
+A..O........PPPP..GGGGGGGGGGG........................GGGG.......GGGGG....QQQQ..O
+A..O...........PPPP..GGGGGGGGG.......................GGGG.......GGG......GGG...O
+A..GGGGGGGGGGGGGGG.............................................................O
+A..O........PPPP..GGGG...............................GGGG.......GGG......QQQQ..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...RRSRTTRU..BBBBBBBBBBBBBBBBBGGGGGGGGGGGGGGGGG...............................A
+A.VWVVXVYZab...................................................................A
+A.cdefghgijk...................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A................................lmmmmmmmml......GGGGG.......GGGGG..OnnnnnoooO.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  bg=#2d2d2d
+D  fg=#efe6c6
+E  fg=#e9b44c
+F  fg=#f9c846
+G  fg=#8b8b8b
+H  fg=#3b3b3b
+I  bg=#3b3b3b bold
+J  fg=#8b8b8b bg=#2d2d2d
+K  fg=indexed(14) bg=#194242
+L  bg=#194242
+M  fg=indexed(14) bg=#194242 bold
+N  fg=#8b8b8b bg=#194242
+O  fg=indexed(14)
+P  fg=indexed(14) bold
+Q  fg=indexed(11)
+R  fg=#fbf6e3
+S  fg=#3e6c93
+T  fg=#cbd3cf bg=#fbf6e3
+U  fg=#fbf6e3 bg=#b08d5b
+V  fg=#fbf6e3 bg=#efe6c6
+W  fg=#9cb1bb bg=#96a9ac
+X  fg=#fbf6e3 bg=#3e6c93
+Y  fg=#9cb1bb bg=#efe6c6
+Z  fg=#fbf6e3 bg=#96a9ac
+a  fg=#b08d5b
+b  fg=#b08d5b bg=#8a6b42
+c  fg=#e1d6b2 bg=#d3c79f
+d  fg=#efe6c6 bg=#d3c79f
+e  fg=#3e6c93 bg=#d3c79f
+f  fg=#efe6c6 bg=#3e6c93
+g  fg=#efe6c6 bg=#e1d6b2
+h  fg=#96a9ac bg=#889999
+i  fg=#96a9ac bg=#e1d6b2
+j  fg=#9d7c4e bg=#8a6b42
+k  fg=#8a6b42
+l  fg=#422e2e
+m  fg=#ff8080 bg=#422e2e
+n  fg=#1e1e1e bg=indexed(14) bold
+o  fg=#1e1e1e bg=indexed(14)

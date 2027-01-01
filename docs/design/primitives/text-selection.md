@@ -1,6 +1,7 @@
 ---
 kind: primitive
 status: sketch
+swift: []
 ---
 
 # Text selection

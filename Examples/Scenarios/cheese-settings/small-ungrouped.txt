@@ -1,0 +1,24 @@
+r Rows lines  g Group none  l Lead icon  s Size small  o Photo none
+
+          ╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────── esc ╮▄▄
+    ▄▄████│ Which cheese?                                        251 │██
+██▀▀██████├──────────────────────────────────────────────────────────┤██
+██▀▀██████│ ▐Counter 251▌ Board 3                                    │██
+▀▀████████│                                Kind       Milk     Smell │██
+████████▀▀│  ☐ Cabra Transmontano ▐PDO▌    hard       goat     ≈≈≈   │
+Stilton   │  ϟ Cabrales ▐PDO▌  Spain       blue       mixed    ≈≈≈≈≈ █
+England   │  ☾ Cabécou  France             bloomy     goat     ≈≈    │
+          │  ∿ Caciocavallo Silano ▐PDO▌   stretched  cow      ≈≈≈   │
+          │  ≋ Caerphilly  Wales           semi-hard  cow      ≈     │
+          │  ϟ Cambozola  Germany          blue       cow      ≈≈    │
+          │▌ ☾ Camembert de Normandie      bloomy     cow      ≈≈≈≈  │
+          │  ☐ Canestrato Pugliese ▐PDO▌   hard       sheep    ≈≈≈   │
+          │  ≋ Cantal ▐PDO▌  France        semi-hard  cow      ≈≈≈   │
+          │  ✦ Casatella Trevigiana ▐PDO▌  fresh      cow      ≈     │
+          │  ≋ Casciotta d'Urbino ▐PDO▌    semi-hard  mixed    ≈     │
+          │  ϟ Cashel Blue  Ireland        blue       cow      ≈≈≈   │
+          │  ϟ Castelmagno ▐PDO▌  Italy    blue       cow      ≈≈≈   │
+          ├──────────────────────────────────────────────────────────┤
+          │            ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+          ╰──────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part

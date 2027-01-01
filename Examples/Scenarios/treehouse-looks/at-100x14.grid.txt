@@ -1,0 +1,36 @@
+── chars ──
+m Talk plain   a Ask steps   s Steps list   t Trace card
+     Not in my tree, I hope.                                   │  ▾ On the ground  0/2
+     [Sorry! 1] [Hoo 2]                                        │    ⚠ Ask what you would like
+                                                               │      Twig is all ears
+██████ ░░░░░░ ░░░░░░  1 of 3                                   │    ○ Make a way up
+                                                               │  ▸ Up the tree  0/3
+Which way up? *                                                █  ▸ Moving in  0/3
+                                                               █
+ 1   ○ Rope ladder      Pull it up after you                   █
+ 2   ○ Spiral stairs    Kind to old knees                      █
+ 3   ○ Basket lift      Needs a strong owl                     █
+                                                               █
+[Back   ] [Next   ]                                            █
+↓/space/⏎ choose · ⇥ steps · x trip Twig · = reset · q quit
+── style ──
+ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
+...............................................................B..B.AA.AAA.AAAAAA..BBB
+...............................................................B
+...............................................................B
+AAAAAA.BBBBBB.BBBBBB..B.BB.B...................................B....B
+...............................................................B..B.AA.AAA.AAAA..BBB
+AAAAA.AAA.AAA..................................................A..B.AAAAAA.AA..BBB
+...............................................................A
+.....B.CCCCCCCCCCC......BBBB.BB.BB.BBBBB.BBB...................A
+.....B..................BBBB.BB.BBB.BBBBB......................A
+.....B..................BBBBB.B.BBBBBB.BBB.....................A
+...............................................................A
+BBBBB...B.BBBBB...B............................................A
+DDDDDDDDDBBBBBBBBBBDBBBBBBBBBDBBBBBBBBBBBBBDBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold underline
+D  bold dim

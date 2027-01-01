@@ -1,0 +1,72 @@
+── chars ──
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
+╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
+│ Which cheese?                                                            251 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ▐Counter 251▌ Board 3                                                        │
+│  France 50                                         Kind       Milk     Smell │
+│  ☾ Brie de Melun ▐PDO▌  Île-de-France              bloomy     cow      ≈≈≈≈  │
+│  ☾ Brillat-Savarin  Burgundy                       bloomy     cow      ≈≈    █
+│  ✦ Brocciu ▐PDO▌  Corsica                          fresh      mixed    ≈     │
+│  ☾ Cabécou  Occitania                              bloomy     goat     ≈≈    │
+│▌ ☾ Camembert de Normandie [PDO]  Normandy          bloomy     cow      ≈≈≈≈  │
+│  ≋ Cantal ▐PDO▌  Auvergne                          semi-hard  cow      ≈≈≈   │
+│  ☾ Chabichou du Poitou ▐PDO▌  Poitou               bloomy     goat     ≈≈    │
+│  ☾ Chaource ▐PDO▌  Champagne                       bloomy     cow      ≈≈    │
+│  ☾ Charolais ▐PDO▌  Burgundy                       bloomy     goat     ≈≈    │
+│  ☾ Chavignol ▐PDO▌  Berry                          bloomy     goat     ≈≈≈   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ▄██████▄   Camembert de Normandie  Normandy, France                         │
+│ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.                                  │
+│ ▀████▀▀▀▀▀                                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part
+── style ──
+A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAAA
+AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC..DEE.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
+A.AAAAAAAAAAAAA............................................................AAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..FFFFFFFFFFF.CCCCCCCCC.......................................................A
+A..AAAAAAAAA.........................................AAAA.......AAAA.....AAAAA.A
+A..G...............HIIIH..AAAAAAAAAAAAA..............AAAAAA.....AAA......JJJJ..A
+A..G..................AAAAAAAA.......................AAAAAA.....AAA......AA....G
+A..G.........HIIIH..AAAAAAA..........................AAAAA......AAAAA....A.....A
+A..G..........AAAAAAAAA..............................AAAAAA.....AAAA.....AA....A
+AGKLKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKMMMMMMMMKKKKKKKKKKMMMMMMKKKKKMMMKKKKKKNNNNKKA
+A..G........HIIIH..AAAAAAAA..........................AAAAAAAAA..AAA......AAA...A
+A..G.....................HIIIH..AAAAAA...............AAAAAA.....AAAA.....AA....A
+A..G..........HIIIH..AAAAAAAAA.......................AAAAAA.....AAA......AA....A
+A..G...........HIIIH..AAAAAAAA.......................AAAAAA.....AAAA.....AA....A
+A..G...........HIIIH..AAAAA..........................AAAAAA.....AAAA.....AAA...A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..OOOOOOOO...BBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAA.........................A
+A.PPPPPPPPPP...................................................................A
+A.OOOOOQQQRO...................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A................................HSSSSSSSSH......AAAAA.......AAAAA..GTTTTTLLLG.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bg=indexed(8)
+D  fg=indexed(7) dim
+E  fg=indexed(3) dim
+F  bold reverse
+G  fg=indexed(14)
+H  fg=indexed(8)
+I  bg=indexed(8) dim
+J  fg=indexed(11)
+K  reverse
+L  fg=indexed(14) reverse
+M  dim reverse
+N  fg=indexed(11) reverse
+O  fg=indexed(7)
+P  fg=indexed(7) bg=indexed(7)
+Q  fg=indexed(7) bg=indexed(3)
+R  fg=indexed(3)
+S  fg=indexed(9) bg=indexed(8)
+T  fg=indexed(14) bold reverse

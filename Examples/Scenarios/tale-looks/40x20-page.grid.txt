@@ -1,0 +1,50 @@
+── chars ──
+m Names ▐on▌ off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+━━━━━━━━────────────────────────────────
+# Little Red Riding Hood               █
+                                       █
+A girl walks through the wood to her   █
+grandmother. The wolf is very polite,  │
+and asks where she is going.           │
+                                       │
+│ "What big ears you have!"            │
+│ "All the better to hear you with."   │
+                                       │
+## Two books, two endings              │
+                                       │
+┌──────┬───────────────┬────────────┐  │
+│      │ Perrault 1697 │ Grimm 1812 │  │
+├──────┼───────────────┼────────────┤  │
+
+⇟ scroll · = reset · q quit
+── style ──
+ABBBBBBB.CC..BBB
+
+.AAAAAA..BBBBBB..BBBBBB..BBBBBB..BBBBB
+AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBAAAAAAAAAAAAAAAAAAAAAA...............A
+.......................................A
+..AAAA.................................A
+AAAAAAAAAAA......AAAA....DDDD..........B
+.......................................B
+.......................................B
+BBEEEEEEEEEEEEEEEEEEEEEEEEE............B
+BBEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE...B
+.......................................B
+BBBAAAAAAAAAAAAAAAAAAAAAA..............B
+.......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..B
+B......B.AAAAAAAAAAAAA.B.AAAAAAAAAA.B..B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..B
+
+FBBBBBBBBBBFBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  italic
+E  dim italic
+F  bold dim

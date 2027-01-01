@@ -1,0 +1,10 @@
+# The first screen in the colors of a dark terminal, and beside its photo when there is room.
+app cheese
+size 80x24
+term colors=true theme=dark
+
+shot first
+check
+resize 120x40
+shot at-120x40
+check

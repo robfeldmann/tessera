@@ -1,0 +1,34 @@
+── chars ──
+t Follow the end on  p Lines all
+ 1 Tale  2 Code  3 Diff  4 Note ▐5 Run▌
+ ||  /  ' ('')    \w/   .  .  .  .  .  ┃
+.  .  .  ./__\U.  .                    ┃
+09:00 Red      sets out                ┃
+09:10 Wolf     says hello              ┃
+09:15 Red      picks flowers **********█
+09:40 Red      warning: what big mouth!█
+09:41 Wolf      error:  2 swallowed    █
+10:00 Huntsman hears snoring           █
+Done: 2 rescued, 0 eaten. The book     █
+r run again · = reset · q quit
+── style ──
+ABBBBBBBBBBBBBBBB....ABBBBBBB
+.................................CCCCC
+.......................................A
+.......................................A
+BBBBB.AAAAAAAAA........................A
+BBBBB.AAAAAAAAA........................A
+BBBBB.AAAAAAAAA........................A
+BBBBB.AAAAAAAAAAAAAAAAA..........DDDDD.A
+BBBBB.AAAAAAAAAAAAAAAAA................A
+BBBBB.AAAAAAAAA........................A
+AAAAA.....................EEEEEEEE.....A
+FBBBBBBBBBBBBBFBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold underline
+E  underline
+F  bold dim

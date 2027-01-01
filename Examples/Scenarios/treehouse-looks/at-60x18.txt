@@ -1,0 +1,18 @@
+m Talk plain   a Ask steps   s Steps capsule   t Trace card
+     [Yes! 1]                                              │
+                                                           │
+▐MH▌ Mrs Hoot  9:00                                        │
+     Not in my tree, I hope.                               │
+     [Sorry! 1] [Hoo 2]                                    █
+                                                           █
+██████ ░░░░░░ ░░░░░░  1 of 3                               █
+                                                           █
+Which way up? *                                            █
+                                                           █
+ 1   ○ Rope ladder      Pull it up after you               █
+ 2   ○ Spiral stairs    Kind to old knees                  █
+ 3   ○ Basket lift      Needs a strong owl                 █
+                                                           █
+[Back   ] [Next   ]                                        █
+                                      [○ Make a way up  0/8]
+↓/space/⏎ choose · ⇥ steps · x trip Twig · = reset · q quit

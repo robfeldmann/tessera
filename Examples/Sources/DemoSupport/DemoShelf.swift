@@ -174,7 +174,9 @@ final class DemoShelf: @MainActor Demo {
       VStack(alignment: .leading, spacing: 1) {
         Text([TextSpan(demo.name, tokens: [.strong])])
         Text(demo.summary)
-        Text([TextSpan(demo.views.joined(separator: ", "), tokens: [.muted])])
+        if !demo.views.isEmpty {
+          Text([TextSpan(demo.views.joined(separator: ", "), tokens: [.muted])])
+        }
         Text([
           TextSpan(status.rawValue, tokens: [status.isToLook ? .accent : .muted]),
           TextSpan(

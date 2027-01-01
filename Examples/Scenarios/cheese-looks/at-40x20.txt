@@ -1,0 +1,20 @@
+r lines  g country  l icon  s large
+╭─ Cheese counter   Any milk ▾  ── esc ╮
+│ Which cheese?                    251 │
+├──────────────────────────────────────┤
+│ [Counter 251] Board 3                │
+│  France 50                     Smell │
+│  ☾ Brillat-Savarin  Burgundy   ≈≈    │
+│  ✦ Brocciu ▐PDO▌  Corsica      ≈     █
+│  ☾ Cabécou  Occitania          ≈≈    │
+│▌ ☾ Camembert de Normandie      ≈≈≈≈  │
+│  ≋ Cantal ▐PDO▌  Auvergne      ≈≈≈   │
+│  ☾ Chabichou du Poitou ▐PDO▌   ≈≈    │
+│  ☾ Chaource ▐PDO▌  Champagne   ≈≈    │
+│  ☾ Charolais ▐PDO▌  Burgundy   ≈≈    │
+│  ☾ Chavignol ▐PDO▌  Berry      ≈≈≈   │
+│  ✔ Comté ▐PDO▌  Jura           ≈≈≈   │
+├──────────────────────────────────────┤
+│          [Eat]  Blue  Lucky  ▐Serve▌ │
+╰──────────────────────────────────────╯
+⏎ serve · ⌃x eat · ⌃b blue · ⌃p lucky

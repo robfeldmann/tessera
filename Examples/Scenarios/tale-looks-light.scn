@@ -1,0 +1,21 @@
+# The five forms in the colors of a light terminal, on a phone.
+app tale
+size 40x20
+term colors=true theme=light
+
+shot page
+check
+key 2
+shot code
+check
+key 3
+shot diff
+check
+key 4
+shot note
+check
+key 5
+wait 6s
+shot run
+check
+key 1

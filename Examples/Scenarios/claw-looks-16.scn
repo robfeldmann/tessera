@@ -1,0 +1,10 @@
+# The first screen and the page alone in 16 colors.
+app claw
+size 80x24
+term colors=16
+shot first
+check
+key Enter
+wait 3s
+shot page
+check

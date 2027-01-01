@@ -1,0 +1,74 @@
+── chars ──
+t Top ▐boxes▌ trail  back   e Edge ▐round▌ double  heavy   d Light ▐day▌ night
+╭─ The house ──────────────────────────────────────────────────────────────────╮
+│ ╭─ Attic ──────────────────────────────────────────────────────────────────╮ │
+│ │ ╭─ Dollhouse 1:12 ─────────────────────────────────────────────────────╮ │ │
+│ │ │                                ▄▄▒▒▄▄       ▒▒▒                      │ │ │
+│ │ │                             ▄▒▒▒▄▄▄▄▒▒▒▄    ▒▒▒                      │ │ │
+│ │ │                         ▄▄▒▒▒▄▒▒▒▄▄▒▒▒▄▒▒▒▄▄▒▒▒                      │ │ │
+│ │ │                      ▄▄▒▒▄▄▒▒▒▒▒▀██▀▒▒▒▒▒▄▄▒▒▄▄                      │ │ │
+│ │ │                  ▄▄▒▒▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▒▒▄▄                  │ │ │
+│ │ │               ▄▄▒▒▄▄▒▒▒▒▒▒▒▒▒▒▐Attic  1▌▒▒▒▒▒▒▒▒▄▄▒▒▄▄               │ │ │
+│ │ │             ▀▀▀█▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀██▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀██▀▀             │ │ │
+│ │ │                █░░▄▄▄▄▄▄░░░░░░░░░█████▄▄██████████████               │ │ │
+│ │ │                █░░▒▓▒▓█▒░░░░██░░░█████▀▀▀██████▀▀█████               │ │ │
+│ │ │                █░░▄▄▒▄▄▒░░░░░░░░░████████████▀▀▀▀▀████               │ │ │
+│ │ │                █░░▒▓▒▓█▒░░░░░░░░░███▄▄▄▒▄▄▄██▒▒▄▄▄████               │ │ │
+│ │ │                █░░▀▐Library  2▌░░██████▐Kitchen  3▌███               │ │ │
+│ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ │ │
+│ │ │                                                                      │ │ │
+│ │ │                                                                      │ │ │
+│ │ ╰──────────────────────────────────────────────────────────────────────╯ │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Every room is here again, smaller.           To fit in, you would be 14 cm tall.
+esc back · c find cat · o house · = reset · q quit
+── style ──
+ABBBBB.CCCCC..BBBBB..BBBB...ABBBBBB.CCCCC..BBBBBB..BBBBB...ABBBBBBB.CCC..BBBBB
+BB.AAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BB.AAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B
+B.B.BB.AAAAAAAAA.DDDD.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B
+B.B.B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFFGGFFEEEEEEEHHHEEEEEEEEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEFGGGIIIIGGGFEEEEHHHEEEEEEEEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEEEEEEEEEEEFFGGGIHHHJJHHHIGGGFFHHHEEEEEEEEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEEEEEEEEFFGGIIHHHHHJKKJHHHHHIIGGLLEEEEEEEEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEEEEFFGGIIHHHHHHHHHHHHHHHHHHHHHHIIGGFFEEEEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEFFGGIIHHHHHHHHHHMNNNNNOOOMHHHHHHHHIIGGFFEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEFFPKPPPPPPPPPPPPPPPPPKKQQQQQQQQQQQQQQQQQKKPFEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEEKEERRRRRREEEEEEEEEKKSSSQQSSSSSSSSSSSSKKEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEEKEEGSHTKHEEEEKKEEEKKSSSQQQSSSSSSUUSSSKKEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEEKEELVHHJHEEEEEEEEEKKSSSSSSSSSSVVLLVSSKKEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEEKEEGSHTKHEEEEEEEEEKKSVVVHVVVSSHHVVVSSKKEEEEEEEEEEEEEE.B.B.B
+B.B.B.EEEEEEEEEEEEEEEKEELMNNNNNNNOOOMEEKKSSSSMNNNNNNNOOOMSKKEEEEEEEEEEEEEE.B.B.B
+B.B.B.PPPPPPPPPPPPPPPKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKPPPPPPPPPPPPPP.B.B.B
+B.B.B.HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.B.B.B
+B.B.B.HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.B.B.B
+B.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B
+B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.............................................BBBBBBBBBBBBBBBBBBBBBBBB.....BBBBBB
+DDDBBBBBBBBDBBBBBBBBBBBBDBBBBBBBBBDBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim
+E  fg=indexed(0) bg=indexed(0)
+F  fg=indexed(1) bg=indexed(0)
+G  fg=indexed(1) bg=indexed(1)
+H  fg=indexed(8) bg=indexed(8)
+I  fg=indexed(8) bg=indexed(1)
+J  fg=indexed(7) bg=indexed(8)
+K  fg=indexed(7) bg=indexed(7)
+L  fg=indexed(1) bg=indexed(8)
+M  fg=indexed(8)
+N  bg=indexed(8)
+O  bg=indexed(8) dim
+P  fg=indexed(7) bg=indexed(0)
+Q  fg=indexed(7) bg=indexed(3)
+R  fg=indexed(8) bg=indexed(0)
+S  fg=indexed(3) bg=indexed(3)
+T  fg=indexed(12) bg=indexed(8)
+U  fg=indexed(3) bg=indexed(1)
+V  fg=indexed(3) bg=indexed(8)

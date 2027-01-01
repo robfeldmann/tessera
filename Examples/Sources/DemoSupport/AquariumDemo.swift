@@ -43,7 +43,7 @@ final class AquariumDemo: Demo {
 
   static let name = "aquarium"
   static let summary = "A fish tank run from a control panel"
-  static let views = ["Button", "Toggle", "Picker", "Slider"]
+  static let views = ["Button", "Buttons", "Toggle", "Picker", "Slider"]
   static let sources = [
     "DemoSupport/Aquarium.swift",
     "DemoSupport/AquariumDemo.swift",

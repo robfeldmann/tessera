@@ -1,0 +1,41 @@
+# The stack trace at every size, and in every look, without color.
+app treehouse
+size 80x24
+term colors=none theme=dark
+
+key x
+shot card
+check
+
+key t
+shot split
+check
+
+key t
+shot mono
+check
+
+key t
+resize 120x40
+shot at-120x40
+check
+
+resize 100x14
+shot at-100x14
+check
+
+resize 60x18
+shot at-60x18
+check
+
+resize 40x44
+shot at-40x44
+check
+
+resize 40x20
+shot at-40x20
+check
+
+resize 40x12
+shot at-40x12
+check

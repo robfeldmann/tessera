@@ -1,0 +1,99 @@
+── chars ──
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
+
+          ▄▄█▀▀███▄▄                ▄▄██████▄▄                ▄▄██████▄▄
+    ▄▄██████████████          ▄▄██████████████          ▄▄██████████████
+██▀▀████████▀▀██████      ████████████████████      ████████████████████
+██▀▀██████████▀▀████      ████████████████████      ████▀▀██████████████
+▀▀████████▀▀██▀▀▀▀██      ▀▀██████████████▀▀██      ▀▀██▀▀██▀▀████▀▀▀▀██
+████████▀▀▀▀▀▀▀▀██        ██████▀▀▀▀▀▀▀▀▀▀██        ██████▀▀▀▀▀▀▀▀▀▀██
+Stilton                   Comté                     Manchego
+England                   France                    Spain
+
+    ▄▄████████▄▄
+  ████████████████
+▀▀██████▀▀██▀▀██████
+████████▀▀▀▀▀▀▀▀▀▀▀▀
+████████████████▀▀██
+  ▀▀██████▀▀▀▀▀▀
+Camembert de Normandie
+France
+
+▐Back to the counter  c▌
+
+
+= reset · q quit
+── style ──
+ABBBBBB.......ABBBBBBB.........ABBBBBB......ABBBBBB.......ABBBBBBB
+
+..........CCCDDCCCCC................EEEEEEEEEE................FFFFFFFFFF
+....CCCCGGCCCCCCCCHH..........EEEEEEEEEEEEEEII..........FFFFFFJJFFFFFFKK
+CCDDCCCCCCCCLLCCHHHH......EEEEEEEEEEEEEEEEIIII......FFFFFFFFFFFFFFFFKKKK
+MMNNMMMMGGMMMMOOHHPP......QQQQQQQQQQQQQQQQIIRR......SSSSTTSSSSJJSSSSKKUU
+VVMMGGMMMMOOMMNNWWPP......XXQQQQQQQQQQQQQQYYRR......ZZSSaaSSTTSSSSTTbbUU
+ccccccGGVVddVVVVPP........eeeeeeXXXXXXXXXXRR........ffffffZZggZZZZggUU
+
+BBBBBBB...................BBBBBB....................BBBBB
+
+....hhhhhhhhhhhh
+..hhhhhhhhhhhhhhhh
+iihhhhhhjjkkjjhhhhhh
+llllllllmmmmmmmmmmii
+llllllllnnnnnnnnooll
+..llllllnnoooopp
+
+BBBBBB
+
+qrrrrrrrrrrrrrrrrrrrsssq
+
+
+tBBBBBBuuutBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#fbf6e3
+D  fg=#fbf6e3 bg=#3e6c93
+E  fg=#f8d589
+F  fg=#ffe08a
+G  fg=#3e6c93
+H  fg=#b08d5b
+I  fg=#9c5f2b
+J  fg=#c48a1d
+K  fg=#d9822b
+L  fg=#3e6c93 bg=#fbf6e3
+M  fg=#efe6c6
+N  fg=#3e6c93 bg=#efe6c6
+O  fg=#efe6c6 bg=#3e6c93
+P  fg=#8a6b42
+Q  fg=#e9b44c
+R  fg=#74431c
+S  fg=#f9c846
+T  fg=#f9c846 bg=#c48a1d
+U  fg=#ae601a
+V  fg=#efe6c6 bg=#d3c79f
+W  fg=#b08d5b bg=#8a6b42
+X  fg=#e9b44c bg=#c78f31
+Y  fg=#9c5f2b bg=#74431c
+Z  fg=#f9c846 bg=#dda52c
+a  fg=#c48a1d bg=#f9c846
+b  fg=#d9822b bg=#ae601a
+c  fg=#d3c79f
+d  fg=#3e6c93 bg=#d3c79f
+e  fg=#c78f31
+f  fg=#dda52c
+g  fg=#c48a1d bg=#dda52c
+h  fg=#f4f0e4
+i  fg=#f4f0e4 bg=#cfc8b6
+j  fg=#f4f0e4 bg=#fbe9ae
+k  fg=#fbe9ae
+l  fg=#cfc8b6
+m  fg=#fbe9ae bg=#f3d27a
+n  fg=#f3d27a
+o  fg=#f3d27a bg=#d9b257
+p  fg=#d9b257
+q  fg=#2d2d2d
+r  bg=#2d2d2d
+s  fg=#8b8b8b bg=#2d2d2d
+t  fg=#8b8b8b bold
+u  fg=#707070

@@ -1,0 +1,6 @@
+# The first screen in the colors of a light terminal, on a phone.
+app claw
+size 40x20
+term colors=true theme=light
+shot first
+check

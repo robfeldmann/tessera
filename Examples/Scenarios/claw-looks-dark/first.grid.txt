@@ -1,0 +1,114 @@
+── chars ──
+w Window card  s Size sm  m Page live  t Toasts auto
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+███●███●███●███●███●███●███●███●█★ LUCKY CLAW ★ ███●███●███●███●███●███●███●████
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+█━━━━━▟███▙━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━█
+█       ┃                                                                      █
+█    ▗▄▟█▙▄▖                                                                   █
+█   ▟▘     ▝▙       ╭─ ✦ Olive  a toy of your own ─── esc ─╮                   █
+█   ▜▖     ▗▛       │     ▄▄▄▄▄▄▄                          │                   █
+█                   │    ▐ ●   ● ▌     The octopus         │                   █
+█                   │    ▐  ╰─╯  ▌     Eight arms, all of  │                   █
+█                   │    ▝▙     ▟▘     them for hugging.   │                   █
+█                   │   ▟▘▟▘▐ ▌▝▙▝▙                        │                   █
+█                   │   ▀ ▀ ▝ ▘ ▀ ▀                        │                   █
+█                  ▗├──────────────────────────────────────┤         ▄▄▄▄▄▄▄   █
+█                   │           ▐Throw back  b▌  ▐Keep  ⏎▌ │        ▐ ●   ● ▌  █
+█                   ╰──────────────────────────────────────╯ ▄▖     ▐       ▌  █
+█                  ▗▟       ▙▖      ▝▀▀▀▀▀▀▀▘      ▗▟     ▀▀▀ ▌    ▄▟   o   ▙▄ █
+█                  ▐  ▒▒▒▒▒  ▌     █ ▐ ═══ ▌ █     ▐   ╰──╯   ▌     ▐       ▌  █
+█                  ▝▀▀▀▀▀▀╭──────────────────────────╮▀▀▀▀▀▀▀▀▘     ▀▀▘▝▀▘▝▀▀  █
+█●●●●●●●●●●●●●●●●●●●●●●●●●│ ✔ Got one!  2 coins left │●●●●●●●●●●●●●●●●●●●●●●●●●█
+█●●●●●●●●●●●●●●●●●●●●●●●●●╰──────────────────────────╯●●●●●●●●●●●●●●●●●●●●●●●●●█
+▐←  h▌ ▐→  l▌ ▐Grab  g▌ ▐Prizes  p▌ ▐2 coins  c▌
+= reset · q quit · esc close
+── style ──
+ABBBBBBBB......ABBBBBB....ABBBBBB......ABBBBBBBB
+CDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECC
+CCCECCCDCCCECCCDCCCECCCDCCCECCCDCFFFFFFFFFFFFFFFCCCECCCDCCCECCCDCCCECCCDCCCECCCC
+CDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECC
+GHHHHHIIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHG
+GJJJJJJJIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+KLLLLMMMMMMMLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLK
+KLLLMMLLLLLMMLLLLLLLNN.OOAAAAA..BBBBBBBBBBBBBBBBB.NNN.BBB.NNLLLLLLLLLLLLLLLLLLLK
+KLLLMMLLLLLMMLLLLLLLN.PPPPQQQQQQQPPPP......................NLLLLLLLLLLLLLLLLLLLK
+KLLLLLLLLLLLLLLLLLLLN.PPPQRSRRRSRQPPP..BBBBBBBBBBB.........NLLLLLLLLLLLLLLLLLLLK
+TUUUUUUUUUUUUUUUUUUUN.VVVWRRSSSRRWVVV......................NUUUUUUUUUUUUUUUUUUUT
+TUUUUUUUUUUUUUUUUUUUN.XXXYYRRRRRYYXXX......................NUUUUUUUUUUUUUUUUUUUT
+TUUUUUUUUUUUUUUUUUUUN.ZZaaaaaRaaaaaZZ......................NUUUUUUUUUUUUUUUUUUUT
+TUUUUUUUUUUUUUUUUUUUN.bbcRcRcRcRcRcbb......................NUUUUUUUUUUUUUUUUUUUT
+deeeeeeeeeeeeeeeeeefNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNeeeeeeeeegggggggeeed
+deeeeeeeeeeeeeeeeeeeN...........hiiiiiiiiiijjjh..OkkkklllO.Neeeeeeeegmnmmmnmgeed
+deeeeeeeeeeeeeeeeeeeNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNoppeeeeegmmmmmmmgeed
+deeeeeeeeeeeeeeeeeeffqqqqqqqffeeeeeerrrrrrrrreeeeeeppooooopppopeeeeggmmmnmmmgged
+sttttttttttttttttttuqqvvvvvqqutttttwxwxyyyxwxwtttttzooo0000ooozttttt1mmmmmmm1tts
+sttttttttttttttttttuuuuuuu2222222222222222222222222222zzzzzzzzzttttt111111111tts
+s34567345673456734567345672.2...........BBBBBBBBBBBB.26734567345673456734567345s
+s734567345673456734567345622222222222222222222222222225673456734567345673456734s
+h8jjjh.h8jjjh.OkkkklllO.hiiiiiijjjh.hiiiiiiijjjh
+9BBBBBBNNN9BBBBBNNN999BBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#c41e4a bg=#c41e4a
+D  fg=#ffec96 bg=#c41e4a
+E  fg=#ec7860 bg=#c41e4a
+F  fg=#fffae6 bg=#c41e4a bold
+G  fg=#ff6096 bg=#180e3c
+H  fg=#9b9ea8 bg=#180e3c
+I  fg=#dee2f0 bg=#180e3c
+J  fg=#180e3c bg=#180e3c
+K  fg=#ff6096 bg=#221143
+L  fg=#180e3c bg=#221143
+M  fg=#dee2f0 bg=#221143
+N  fg=#707070
+O  fg=indexed(14)
+P  fg=#24144e bg=#24144e
+Q  fg=#ff684a bg=#24144e
+R  fg=#ff684a bg=#ff684a
+S  fg=#221a2c bg=#ff684a
+T  fg=#ff6096 bg=#2d144a
+U  fg=#180e3c bg=#2d144a
+V  fg=#24144e bg=#2b1550
+W  fg=#ff684a bg=#2b1550
+X  fg=#24144e bg=#331753
+Y  fg=#ff684a bg=#331753
+Z  fg=#24144e bg=#3a1855
+a  fg=#ff684a bg=#3a1855
+b  fg=#24144e bg=#421a58
+c  fg=#ff684a bg=#421a58
+d  fg=#ff6096 bg=#371751
+e  fg=#180e3c bg=#371751
+f  fg=#ce963e bg=#371751
+g  fg=#eef0fc bg=#371751
+h  fg=#2d2d2d
+i  bg=#2d2d2d
+j  fg=#8b8b8b bg=#2d2d2d
+k  fg=#1e1e1e bg=indexed(14) bold
+l  fg=#1e1e1e bg=indexed(14)
+m  fg=#eef0fc bg=#eef0fc
+n  fg=#221a2c bg=#eef0fc
+o  fg=#ffd44c bg=#ffd44c
+p  fg=#ffd44c bg=#371751
+q  fg=#ce963e bg=#ce963e
+r  fg=#54ced4 bg=#371751
+s  fg=#ff6096 bg=#421a58
+t  fg=#180e3c bg=#421a58
+u  fg=#ce963e bg=#421a58
+v  fg=#f0cea0 bg=#ce963e
+w  fg=#54ced4 bg=#421a58
+x  fg=#54ced4 bg=#54ced4
+y  fg=#14285a bg=#54ced4
+z  fg=#ffd44c bg=#421a58
+0  fg=#221a2c bg=#ffd44c
+1  fg=#eef0fc bg=#421a58
+2  fg=indexed(10)
+3  fg=#d696f0 bg=#321442
+4  fg=#78c8f0 bg=#321442
+5  fg=#96dc96 bg=#321442
+6  fg=#ff788c bg=#321442
+7  fg=#ffd66e bg=#321442
+8  fg=indexed(14) bg=#2d2d2d
+9  fg=#8b8b8b bold

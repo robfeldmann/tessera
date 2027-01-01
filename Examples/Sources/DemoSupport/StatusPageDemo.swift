@@ -27,7 +27,9 @@ import TesseraHarness
 final class StatusPageDemo: @MainActor Demo {
   static let name = "status-page"
   static let summary = "A service's deploy status page"
-  static let views = ["Stats", "Gauge", "Card", "Section"]
+  static let views = [
+    "Stats", "Gauge", "Card", "Section", "Status", "StatusItem", "Empty",
+  ]
   static let sources = [
     "DemoSupport/StatusPageDemo.swift", "DemoSupport/StatusPageContent.swift",
   ]

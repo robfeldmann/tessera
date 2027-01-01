@@ -1,0 +1,17 @@
+# A choice in the table or the tree shows in the other two, and a group shows all its members.
+app dinosaurs
+size 80x24
+term colors=true theme=dark
+expect text "arm lizard"
+key ArrowDown
+expect text "spine lizard"
+expect focused role=table
+key Enter
+expect focused role=json
+click 12,14
+expect text "Museum card  Sauropods"
+shot group
+click 20,5
+expect text "double beam"
+shot diplodocus
+check

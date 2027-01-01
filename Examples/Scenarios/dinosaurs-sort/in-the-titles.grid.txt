@@ -1,0 +1,71 @@
+── chars ──
+p Pick one  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+
+  Dinosaur         Lived         Ate   ▌ Length ↓                       Weight
+────────────────────────────────────────────────────────────────────────────────
+▌ Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg █
+  Diplodocus       ● Jurassic    plants  ━━━━━━━━━━━━━━━─────  26 m  15,000 kg █
+  Brachiosaurus    ● Jurassic    plants  ━━━━━━━━━━━━━───────  22 m  35,000 kg █
+  Spinosaurus      ● Cretaceous  ▐meat▌  ━━━━━━━━────────────  14 m   7,400 kg █
+  Tyrannosaurus    ● Cretaceous  ▐meat▌  ━━━━━━━─────────────  12 m   8,000 kg │
+  Iguanodon        ● Cretaceous  plants  ━━━━━━──────────────  10 m   4,500 kg │
+  Stegosaurus      ● Jurassic    plants  ━━━━━───────────────   9 m   5,000 kg │
+  Parasaurolophus  ● Cretaceous  plants  ━━━━━───────────────   9 m   5,000 kg │
+╭─ Family tree ────────────────╮ ╭─ Museum card  Argentinosaurus ──────────────╮
+│   ▾ ⧉ Lizard-hipped        █ │ │ ▌   name   "Argentinosaurus"                │
+│   │ ▾ ⧉ Sauropods          █ │ │     means  "lizard of Argentina"            │
+│ ▌ │ │   ⁘ Argentinosaurus  █ │ │     ate    "plants"                         │
+│   │ │   ⁘ Brachiosaurus    │ │ │   ▾ lived                                   │
+│   │ │   ⁘ Diplodocus       │ │ │   │   period             "Cretaceous"       │
+│   │ ▾ ⧉ Theropods          │ │ │   │   million_years_ago  95                 │
+│   │ │   ⁘ Coelophysis      │ │ │     size   {meters: 35, kilograms: 70000}   │
+│   │ │   ⁘ Compsognathus    │ │ │     found  ["Argentina"]                    │
+│   │ │   ⁘ Spinosaurus      │ │ │   ▸ fact   "Its thigh bone was taller than… │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+⏎ sort · ←→↓ move · = reset · q quit
+── style ──
+ABBBBBB.....ABBBBBB.....ABBBBBBB.....ABBBBBB......ABBBBBBB...ABBBBBB
+
+..BBBBBBBB.........BBBBB.........BBB...CDEEEEEEDFDDDDDDDDDDDD...........BBBBBB
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+BHHHHHHHHHHHHHHHHHHIHHHHHHHHHHHHHHHHHHHHHIIIIIIIIIIIIIIIIIIIIHHHHHHHHHHHHHHHHHHC
+...................J.....................JJJJJJJJJJJJJJJGGGGG..................C
+...................J.....................JJJJJJJJJJJJJGGGGGGG..................C
+...................K.............LMMMML..KKKKKKKKGGGGGGGGGGGG..................C
+...................K.............LMMMML..KKKKKKKGGGGGGGGGGGGG..................G
+...................K.....................KKKKKKGGGGGGGGGGGGGG..................G
+...................J.....................JJJJJGGGGGGGGGGGGGGG..................G
+...................K.....................KKKKKGGGGGGGGGGGGGGG..................G
+GG.AAAAAAAAAAA.GGGGGGGGGGGGGGGGG.GG.AAAAAAAAAAA..BBBBBBBBBBBBBBB.GGGGGGGGGGGGGGG
+G...B.C......................C.G.G.BHNHHHHHHHHOOOOOOOOOOOOOOOOOHHHHHHHHHHHHHHH.G
+G...G.B.C....................C.G.G...B........JJJJJJJJJJJJJJJJJJJJJ............G
+G.BHPHPHHHIHHHHHHHHHHHHHHHHHHC.G.G...B........JJJJJJJJ.........................G
+G...G.G...J..................G.G.G...B.........................................G
+G...G.G...J..................G.G.G...G.B....................JJJJJJJJJJJJ.......G
+G...G.B.C....................G.G.G...G.B....................QQ.................G
+G...G.G...R..................G.G.G...B........B......B.QQB..........B.QQQQQB...G
+G...G.G...J..................G.G.G...B........BJJJJJJJJJJJB....................G
+G...G.G...K..................G.G.G...B........JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJB.G
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+SBBBBBGGGSSSBBBBBGGGSBBBBBBGGGSBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  bg=#194242
+E  fg=indexed(14) bg=#194242 bold
+F  fg=indexed(14) bg=#194242
+G  fg=#707070
+H  bg=#3b3b3b
+I  fg=#9d9dff bg=#3b3b3b
+J  fg=indexed(10)
+K  fg=#9d9dff
+L  fg=#ff8080
+M  fg=#1e1e1e bg=#ff8080 bold
+N  fg=#8b8b8b bg=#3b3b3b
+O  fg=indexed(10) bg=#3b3b3b
+P  fg=#707070 bg=#3b3b3b
+Q  fg=#ff66ff
+R  fg=indexed(11)
+S  fg=#8b8b8b bold

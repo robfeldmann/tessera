@@ -1,0 +1,30 @@
+w Width  36 ▐50▌ 72    m Names ▐on▌ off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+━━━━━━━━────────────────────────────────────────────────────────────────────────────────────────────
+# Little Red Riding Hood                          █                +            .
+                                                  █                              .--.
+A girl walks through the wood to her grandmother. █  */\                        (  o )          ./\
+The wolf is very polite, and asks where she is    █  /  \                        '--'           /  \
+going.                                            █    ' \                                     /  '
+                                                  █  /  \                                       /  \
+│ "What big ears you have!"                       █    ' \                                     /  '
+│ "All the better to hear you with."              █  '   '\                                   / '
+                                                  █    ' \*           .                      . /  '
+## Two books, two endings                         █  '   '\                                   / '
+                                                  █    '   \                                 /'   '
+┌──────┬───────────────┬────────────┐             │  '   '\   /\                              / '
+│      │ Perrault 1697 │ Grimm 1812 │             │    '   \ /  \                            /'   '
+├──────┼───────────────┼────────────┤             │  '   '  /  ' \                          /   ~
+│ Gift │ cake, butter  │ cake, wine │             │    '   \ /  \                            /'~  '
+├──────┼───────────────┼────────────┤             │  '   '  /  ' \                          / |_|
+│ Help │ none          │ a huntsman │             │    '   / '   '\                    /=======\  '
+└──────┴───────────────┴────────────┘             │  '   '  /  ' \                    /=========\
+                                                  │    '   / '   '\ ^    ^^^ ^^   ^ ^ | [+]  .-.| '
+Perrault stops when the wolf has eaten. The Grimms│  '   '/'   '   \^^^^^^(o.o)^^^^^^^|      | ||
+send a huntsman, who hears the snoring.           │   ||   / '   '\        \w/                   ||
+                                                  │           ||  /\
+⚠ Warning                                         │              ('')           .  .  .  .  .  .  .
+│ Do not stop to talk to wolves.                  │  .  .  .  .  /__\U .  .  .
+
+1/2/3/4/5 section · ⇟ scroll · = reset · q quit

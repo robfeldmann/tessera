@@ -1,0 +1,28 @@
+# The program prints a piece at a time and writes over its own lines; r runs it again.
+app tale
+size 80x24
+term colors=true theme=dark
+
+key 5
+expect text "$ swift run RidingHood"
+wait 1500ms
+expect text "picks flowers ******............"
+wait 1900ms
+expect text "what big eyes!"
+wait 3s
+expect text "what big mouth!"
+expect text "Done: 2 rescued, 0 eaten. The book"
+key r
+expect text 15 ""
+wait 6s
+expect text "Done: 2 rescued"
+check
+
+# Where it is taller than the screen its end stays in view, unless that is turned off.
+resize 40x12
+expect text "Done: 2 rescued"
+key t
+key r
+wait 6s
+expect text "$ swift run RidingHood"
+check

@@ -1,6 +1,7 @@
 ---
 kind: widget
 status: wireframed
+swift: NavigationSplitView
 ---
 
 # NavigationSplitView

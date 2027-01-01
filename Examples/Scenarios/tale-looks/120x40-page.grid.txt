@@ -1,0 +1,91 @@
+── chars ──
+w Width  36 ▐50▌ 72    m Names ▐on▌ off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+━━━━━━━━────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# Little Red Riding Hood                          █                                        .   .
+                                                  █                                      .--.
+A girl walks through the wood to her grandmother. █    .                 +              (  o )
+The wolf is very polite, and asks where she is    █                                      '--'
+going.                                            █                              +                               *
+                                                  █
+│ "What big ears you have!"                       █                                    .                 *
+│ "All the better to hear you with."              █
+                                                  █        .   .
+## Two books, two endings                         █
+                                                  █  /\                            .         +                  /\
+┌──────┬───────────────┬────────────┐             █    \     /\              /\                                /  \
+│      │ Perrault 1697 │ Grimm 1812 │             █   ' \   /  \            /  \                     +        /  ' \
+├──────┼───────────────┼────────────┤             █    \   /  ' \          /  ' \                              /  \
+│ Gift │ cake, butter  │ cake, wine │             █   ' \   /  \            /  \                              /  ' \
+├──────┼───────────────┼────────────┤             █     '\ /  ' \          /  ' \    /\                      / '   '\
+│ Help │ none          │ a huntsman │             █   ' \ / '   '\        / '   '\  /  \                      /  ' \
+└──────┴───────────────┴────────────┘             █     '\ /  ' \          /  ' \  /  ' \                    / '   '\
+                                                  █   '   / '   '\        / '   '\  /  \                    /'   '
+Perrault stops when the wolf has eaten. The Grimms█     '/'   '   \      /'   '   \/  ' \                    / '   '\
+send a huntsman, who hears the snoring.           █   '   / '   '\        / '   '\/ '   '\                  /'   '
+                                                  █     '/'   '   \      /'   '   \/  ' \                  /~  '   '
+⚠ Warning                                         █   ' /   '   '  \    /   '   ' / '   '\                 ~/'   '
+│ Do not stop to talk to wolves.                  │     '/'   '   \      /'   '  /'   '   \               |_|  '   '
+                                                  │   ' /   '   '  \    /   '   ' / '   '\         /=======\ '   '
+## What to take along                             │    /  '   '   ' \  /  '   '  /'   '   \       /=========\  '   '
+                                                  │   ' /   '   '  \^   /   '   /^  '^  '  \ ^ ^  | [+]  .-.|'   '
+[✓] A cake                                        │    /  '   '   ' \^^/  '   '  (o.o)'   \^^^^^^^|      | ||  '   '
+[✓] Something to drink                            │  |/ '   '   '   '\       || / \w/   '  \                    ||
+[ ] Flowers                                       │          ||                      ||
+    - Those by the path will do.                  │
+                                                  │                    /\
+## How it goes on                                 │                   ('')               .  .  .  .  .  .  .  .  .  .
+                                                  │  .  .  .  .  .  . /__\U  .  .  .  .
+
+1/2/3/4/5 section · ⇟ scroll · = reset · q quit
+── style ──
+ABBBBBBB.BB..CC..BB....ABBBBBBB.CC..BBB
+
+.AAAAAA..BBBBBB..BBBBBB..BBBBBB..BBBBB
+AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBAAAAAAAAAAAAAAAAAAAAAA..........................A
+..................................................A
+..AAAA...............................AAAAAAAAAAA..A
+....AAAA....DDDD..................................A
+..................................................A
+..................................................A
+BBEEEEEEEEEEEEEEEEEEEEEEEEE.......................A
+BBEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............A
+..................................................A
+BBBAAAAAAAAAAAAAAAAAAAAAA.........................A
+..................................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............A
+B......B.AAAAAAAAAAAAA.B.AAAAAAAAAA.B.............A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............A
+B......B...............B............B.............A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............A
+B......B...............B...AAAAAAAA.B.............A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............A
+..................................................A
+........................AAAA......................A
+.......AAAAAAAA...................................A
+..................................................A
+..AAAAAAA.........................................A
+.........................AAAAAA...................B
+..................................................B
+BBBAAAAAAAAAAAAAAAAAA.............................B
+..................................................B
+AAAAFFFFFF........................................B
+AAAAFFFFFFFFFFFFFFFFFF............................B
+BBBB..............................................B
+..................................................B
+..................................................B
+BBBAAAAAAAAAAAAAA.................................B
+..................................................B
+
+GGGGGGGGGBBBBBBBBBBBGBBBBBBBBBBGBBBBBBBBBGBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  italic
+E  dim italic
+F  dim strikethrough
+G  bold dim

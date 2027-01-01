@@ -1,0 +1,19 @@
+# The trail in the box takes the focus, and its keys come out several places at once.
+app dollhouse
+size 80x24
+term colors=true theme=dark
+
+key t
+expect text "t Top  boxes ▐trail▌ back"
+expect focused role=breadcrumb nth=1
+key 1
+key 1
+expect focused role=breadcrumb nth=3
+shot folded
+check
+key ArrowLeft
+key ArrowLeft
+key ArrowLeft
+key Enter
+expect text "Three rooms, one cat, nobody home."
+check

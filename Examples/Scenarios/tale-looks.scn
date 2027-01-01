@@ -1,0 +1,114 @@
+# The five forms at every size they are made for, without color.
+app tale
+size 80x24
+term colors=none theme=dark
+
+shot page
+check
+key 2
+shot code
+check
+key 3
+shot diff
+check
+key 4
+shot note
+check
+key 5
+wait 6s
+shot run
+check
+key 1
+
+resize 40x20
+shot 40x20-page
+check
+key 2
+shot 40x20-code
+check
+key 3
+shot 40x20-diff
+check
+key 4
+shot 40x20-note
+check
+key 5
+wait 6s
+shot 40x20-run
+check
+key 1
+
+resize 40x12
+shot 40x12-page
+check
+key 2
+shot 40x12-code
+check
+key 3
+shot 40x12-diff
+check
+key 4
+shot 40x12-note
+check
+key 5
+wait 6s
+shot 40x12-run
+check
+key 1
+
+resize 100x14
+shot 100x14-page
+check
+key 2
+shot 100x14-code
+check
+key 3
+shot 100x14-diff
+check
+key 4
+shot 100x14-note
+check
+key 5
+wait 6s
+shot 100x14-run
+check
+key 1
+
+resize 60x18
+shot 60x18-page
+check
+key 2
+check
+key 3
+check
+key 4
+check
+key 5
+check
+key 1
+
+resize 100x30
+shot 100x30-page
+check
+key 2
+check
+key 3
+check
+key 4
+check
+key 5
+check
+key 1
+
+resize 120x40
+shot 120x40-page
+check
+key 2
+check
+key 3
+check
+key 4
+check
+key 5
+check
+key 1

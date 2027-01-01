@@ -1,6 +1,7 @@
 ---
 kind: widget
 status: ready
+swift: Stepper
 ---
 
 # Stepper

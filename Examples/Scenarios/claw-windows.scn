@@ -1,0 +1,33 @@
+# The card of a toy and the shelf open and close by key, one over the other.
+app claw
+size 80x24
+term colors=none theme=dark
+expect text "Olive  a toy of your own"
+key Enter
+expect text "Olive moved in  1 on the shelf"
+expect text 23 "= reset · q quit"
+key p
+expect text "Prizes  1 of 5"
+expect text 23 "= reset · q quit · esc close"
+key 1
+expect text "Eight arms, all of"
+shot card-over-shelf
+check
+# Escape closes the card, then the shelf.
+key Escape
+expect text "Prizes  1 of 5"
+key Escape
+expect text 23 "= reset · q quit"
+# While a window dims the page, the machine takes no key, and the window keeps the others.
+key m
+key p
+key l
+key g
+expect text "[2 coins  c]"
+expect text 23 "w window · s size · m page · t toasts · = reset · q quit · esc close"
+key m
+expect text 0 "w Window card  s Size sm  m Page live  t Toasts auto"
+key =
+expect text "Olive  a toy of your own"
+check
+key q

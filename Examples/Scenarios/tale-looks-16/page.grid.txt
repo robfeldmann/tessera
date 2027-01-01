@@ -1,0 +1,78 @@
+── chars ──
+w Width  36 ▐50▌ 72    m Names ▐on▌ off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+━━━━━━━━────────────────────────────────────────────────────────────────────────
+# Little Red Riding Hood                          █
+                                                  █        .            .--.
+A girl walks through the wood to her grandmother. █                    (  o )
+The wolf is very polite, and asks where she is    █                     '--'.
+going.                                            █                         /\
+                                                  █                       +/  \
+│ "What big ears you have!"                       │  /\                   /  ' \
+│ "All the better to hear you with."              │    \                   /  \
+                                                  │   ' \                 /  ' \
+## Two books, two endings                         │    \                 / '   '
+                                                  │   ' \   /\            /  ' \
+┌──────┬───────────────┬────────────┐             │     '\ /  \          / '   '
+│      │ Perrault 1697 │ Grimm 1812 │             │   ' \ /  ' \        /'   '
+├──────┼───────────────┼────────────┤             │     '\ /  \ ^ ^ ^  ^ / ^   '
+│ Gift │ cake, butter  │ cake, wine │             │   '   /  ' \^^^^^^^(o.o) '
+├──────┼───────────────┼────────────┤             │  ||  / '   '/\      \w/ ||
+│ Help │ none          │ a huntsman │             │         || ('') .  .  .  .
+└──────┴───────────────┴────────────┘             │  .  .  .  ./__\U
+
+1/2/3/4/5 section · ⇟ scroll · = reset · q quit
+── style ──
+ABBBBBBB.BB..CC..BB....ABBBBBBB.CC..BBB
+
+.AAAAAA..BBBBBB..BBBBBB..BBBBBB..BBBBB
+DDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBEEEEEEEEEEEEEEEEEEEEEE..........................D..FFFFFFFFFFFFFFFFFFFFFFFFFFF
+..................................................D..FFFFFFGFFFFFFFFFFFFHHHHFFFF
+..EEEE...............................IIIIIIIIIII..D..FFFFFFFFFFFFFFFFFFHJJHJHFFF
+....KKKK....LLLL..................................D..FFFFFFFFFFFFFFFFFFFHHHHGFFF
+..................................................D..FFFFFFFFFFFFFFFFFFFFFFFMMFF
+..................................................D..NNNNNNNNNNNNNNNNNNNNNOPQQMN
+BBRRRRRRRRRRRRRRRRRRRRRRRRR.......................B..MMNNNNNNNNNNNNNNNNNNNPQQPQP
+BBRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..............B..QQMNNNNNNNNNNNNNNNNNNNMFFMN
+..................................................B..QPQPNNNNNNNNNNNNNNNNNPQQPFM
+BBBSSSSSSSSSSSSSSSSSSSSSS.........................B..FFMNNNNNNNNNNNNNNNNNPQPQQQP
+..................................................B..QPFMNNNMMNNNNNNNNNNNNMFFMFM
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............B..QQQPPNPQQMNNNNNNNNNNPQPQQQM
+B......B.AAAAAAAAAAAAA.B.AAAAAAAAAA.B.............B..FMFMNPQQPQPNNNNNNNNPPQQQPQQ
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............B..QQQMMNMFFMNMNMNMNNGNMFGFFFM
+B......B...............B............B.............B..QPQQQPQQPFMMMMMMMMTTTTTQPQF
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............B..UUFFPQPQQQPVVFFFFFFGGGFUUFF
+B......B...............B...WWWWWWWW.B.............B..FFFFFFFUUFVXXVFYNNYNNYNNYNN
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............B..YNNYNNYNNYVVVVOFFFFFFFFFFFF
+
+ZZZZZZZZZBBBBBBBBBBBZBBBBBBBBBBZBBBBBBBBBZBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  fg=indexed(14)
+E  fg=indexed(9) bold
+F  fg=indexed(15) bg=indexed(0)
+G  fg=indexed(7) bg=indexed(0)
+H  fg=indexed(8) bg=indexed(7)
+I  fg=indexed(10) bold
+J  fg=indexed(15) bg=indexed(7)
+K  fg=indexed(11) bold
+L  italic
+M  fg=indexed(8) bg=indexed(0)
+N  fg=indexed(15) bg=indexed(8)
+O  fg=indexed(7) bg=indexed(8)
+P  fg=indexed(8) bg=indexed(2)
+Q  fg=indexed(15) bg=indexed(2)
+R  dim italic
+S  fg=indexed(14) bold
+T  fg=indexed(11) bg=indexed(0)
+U  fg=indexed(0) bg=indexed(0)
+V  fg=indexed(7) bg=indexed(1)
+W  fg=indexed(12) bold
+X  fg=indexed(0) bg=indexed(7)
+Y  fg=indexed(8) bg=indexed(8)
+Z  bold dim

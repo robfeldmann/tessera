@@ -1,0 +1,87 @@
+── chars ──
+w Window card  s Size sm  m Page live  t Toasts auto
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+███●███●███●███●███●███●███●███●█★ LUCKY CLAW ★ ███●███●███●███●███●███●███●████
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+█━━━━━▟███▙━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━█
+█       ┃                                                                      █
+█    ▗▄▟█▙▄▖                                                                   █
+█   ▟▘     ▝▙       ╭─ ✦ Olive  a toy of your own ─── esc ─╮                   █
+█   ▜▖     ▗▛       │     ▄▄▄▄▄▄▄                          │                   █
+█                   │    ▐ ●   ● ▌     The octopus         │                   █
+█                   │    ▐  ╰─╯  ▌     Eight arms, all of  │                   █
+█                   │    ▝▙     ▟▘     them for hugging.   │                   █
+█                   │   ▟▘▟▘▐ ▌▝▙▝▙                        │                   █
+█                   │   ▀ ▀ ▝ ▘ ▀ ▀                        │                   █
+█                  ▗├──────────────────────────────────────┤         ▄▄▄▄▄▄▄   █
+█                   │           ▐Throw back  b▌  ▐Keep  ⏎▌ │        ▐ ●   ● ▌  █
+█                   ╰──────────────────────────────────────╯ ▄▖     ▐       ▌  █
+█                  ▗▟       ▙▖      ▝▀▀▀▀▀▀▀▘      ▗▟     ▀▀▀ ▌    ▄▟   o   ▙▄ █
+█                  ▐  ▒▒▒▒▒  ▌     █ ▐ ═══ ▌ █     ▐   ╰──╯   ▌     ▐       ▌  █
+█                  ▝▀▀▀▀▀▀╭──────────────────────────╮▀▀▀▀▀▀▀▀▘     ▀▀▘▝▀▘▝▀▀  █
+█●●●●●●●●●●●●●●●●●●●●●●●●●│ ✔ Got one!  2 coins left │●●●●●●●●●●●●●●●●●●●●●●●●●█
+█●●●●●●●●●●●●●●●●●●●●●●●●●╰──────────────────────────╯●●●●●●●●●●●●●●●●●●●●●●●●●█
+▐←  h▌ ▐→  l▌ ▐Grab  g▌ ▐Prizes  p▌ ▐2 coins  c▌
+= reset · q quit · esc close
+── style ──
+ABBBBBBBB......ABBBBBB....ABBBBBB......ABBBBBBBB
+CDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECC
+CCCECCCDCCCECCCDCCCECCCDCCCECCCDCFFFFFFFFFFFFFFFCCCECCCDCCCECCCDCCCECCCDCCCECCCC
+CDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECC
+GHHHHHIIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHG
+GJJJJJJJIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJJIIIIIIIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJIIJJJJJIIJJJJJJJBB.KKAAAAA..BBBBBBBBBBBBBBBBB.BBB.BBB.BBJJJJJJJJJJJJJJJJJJJG
+GJJJIIJJJJJIIJJJJJJJB.JJJJLLLLLLLJJJJ......................BJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJB.JJJLMNMMMNMLJJJ..BBBBBBBBBBB.........BJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJB.JJJLMMNNNMMLJJJ......................BJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJB.JJJLLMMMMMLLJJJ......................BJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJB.JJLLLLLMLLLLLJJ......................BJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJB.JJLMLMLMLMLMLJJ......................BJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJOBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBJJJJJJJJJPPPPPPPJJJG
+GJJJJJJJJJJJJJJJJJJJB...........QRRRRRRRRRRSSSQ..KTTTTUUUK.BJJJJJJJJPVWVVVWVPJJG
+GJJJJJJJJJJJJJJJJJJJBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBXYYJJJJJPVVVVVVVPJJG
+GJJJJJJJJJJJJJJJJJJOOZZZZZZZOOJJJJJJaaaaaaaaaJJJJJJYYXXXXXYYYXYJJJJPPVVVWVVVPPJG
+GJJJJJJJJJJJJJJJJJJOZZbbbbbZZOJJJJJacacdddcacaJJJJJYXXXeeeeXXXYJJJJJPVVVVVVVPJJG
+GJJJJJJJJJJJJJJJJJJOOOOOOOffffffffffffffffffffffffffffYYYYYYYYYJJJJJPPPPPPPPPJJG
+GIgHHYIgHHYIgHHYIgHHYIgHHYf.f...........BBBBBBBBBBBB.fHYIgHHYIgHHYIgHHYIgHHYIgHG
+GYIgHHYIgHHYIgHHYIgHHYIgHHffffffffffffffffffffffffffffHHYIgHHYIgHHYIgHHYIgHHYIgG
+QhSSSQ.QhSSSQ.KTTTTUUUK.QRRRRRRSSSQ.QRRRRRRRSSSQ
+iBBBBBBBBBiBBBBBBBBiiiBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=indexed(1) bg=indexed(1)
+D  fg=indexed(7) bg=indexed(1)
+E  fg=indexed(8) bg=indexed(1)
+F  fg=indexed(15) bg=indexed(1) bold
+G  fg=indexed(5) bg=indexed(0)
+H  fg=indexed(8) bg=indexed(0)
+I  fg=indexed(7) bg=indexed(0)
+J  fg=indexed(0) bg=indexed(0)
+K  fg=indexed(14)
+L  fg=indexed(9) bg=indexed(0)
+M  fg=indexed(9) bg=indexed(9)
+N  fg=indexed(0) bg=indexed(9)
+O  fg=indexed(3) bg=indexed(0)
+P  fg=indexed(15) bg=indexed(0)
+Q  fg=indexed(8)
+R  bg=indexed(8)
+S  bg=indexed(8) dim
+T  fg=indexed(14) bold reverse
+U  fg=indexed(14) reverse
+V  fg=indexed(15) bg=indexed(15)
+W  fg=indexed(0) bg=indexed(15)
+X  fg=indexed(11) bg=indexed(11)
+Y  fg=indexed(11) bg=indexed(0)
+Z  fg=indexed(3) bg=indexed(3)
+a  fg=indexed(6) bg=indexed(0)
+b  fg=indexed(7) bg=indexed(3)
+c  fg=indexed(6) bg=indexed(6)
+d  fg=indexed(0) bg=indexed(6)
+e  fg=indexed(0) bg=indexed(11)
+f  fg=indexed(10)
+g  fg=indexed(12) bg=indexed(0)
+h  fg=indexed(14) bg=indexed(8)
+i  bold dim

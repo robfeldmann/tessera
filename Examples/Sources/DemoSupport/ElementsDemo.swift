@@ -16,7 +16,7 @@ import _KindCatalogue
 final class ElementsDemo: Demo {
   static let name = "elements"
   static let summary = "Every state of every kind, by page"
-  static let views = ["Kind catalogue"]
+  static let views: [String] = []
   static let sources = ["DemoSupport/ElementsDemo.swift", "KindCatalogue"]
   static let minimum = TerminalSize(columns: 40, rows: 10)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]

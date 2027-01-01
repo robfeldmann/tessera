@@ -1,0 +1,24 @@
+# The table sorts from the keyboard, by going up into the titles, and by a click on one.
+app dinosaurs
+size 80x24
+term colors=true theme=dark
+expect text "Length ↓"
+key Home
+key ArrowUp
+expect text "sort"
+shot in-the-titles
+key ArrowLeft
+key ArrowLeft
+key ArrowLeft
+key Enter
+expect text "Dinosaur ↑"
+key Enter
+expect text "Dinosaur ↓"
+shot by-name
+key ArrowDown
+click 76,2
+expect text "↑ Weight"
+shot by-weight
+click 76,2
+expect text "↓ Weight"
+check

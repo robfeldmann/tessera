@@ -1,0 +1,24 @@
+m Marks [on] off    o Overflow  wrap [scroll] cut    u Numbers [on] off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+--------========----------------------------------------------------------------
+Sources/RidingHood.swift                                               [Copy  c]
+ 1 | // Little Red Riding Hood, as the brothers Grimm tell it.                 #
+ 2 | import Forest                                                             #
+ 3 |                                                                           #
+ 4 | struct Wolf {                                                             #
+ 5 >   let ears = "big", eyes = "big", mouth = "terribly big"                  #
+ 6 |   var belly: [Guest] = []                                                 #
+ 7 |                                                                           #
+ 8 |   mutating func swallow(_ guest: Guest) {                                 |
+ 9 |     belly.append(guest)                                                   |
+10 |   }                                                                       |
+11 | }                                                                         |
+12 |                                                                           |
+13 | func visit(_ grandmother: Guest, by red: Guest) throws {                  |
+14 |   let basket = ["cake", "wine"]                                           |
+15 |   var wolf = Wolf()                                                       |
+16 |                                                                           |
+     #######################################################################--
+
+pgdn/right scroll | 1/2/3/4/5 section | n next mark | = reset | q quit

@@ -1,0 +1,74 @@
+── chars ──
+m Talk plain   a Ask steps   s Steps list   t Trace card
+
+                                              ▾ On the ground  0/2
+▐Tw▌ Twig  9:00                                 ⚠ Ask what you would like
+     I have a tree, two hundred nails and a       Twig is all ears
+     free afternoon. What shall I build?        ○ Make a way up
+     ▐Yes! 1▌                                 ▸ Up the tree  0/3
+                                              ▸ Moving in  0/3
+▐MH▌ Mrs Hoot  9:00
+     Not in my tree, I hope.                  █████████▀█▀▀▀███████▀▀▀▀▀████████
+     ▐Sorry! 1▌ ▐Hoo 2▌                       ▀▀▀██▀▀▀▀███████████████████▀▀▀▀▀▀
+                                              ██▀██▀████▀█████████████▀█████████
+██████ ░░░░░░ ░░░░░░  1 of 3                  █▀██▀█████████▀▀▀▀▀▀▀████████▀▀███
+                                              ▀▀▀▀▀▀▀███████████▀███████▀▀███▀▀▀
+Which way up? *                               ███▀▀████▀▀▀▀▀▀▀█████████████▀████
+                                              █▀▀▀▀▀▀▀▀█████████████████▀▀██████
+ 1   ○ Rope ladder      Pull it up after you  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+ 2   ○ Spiral stairs    Kind to old knees     ███▀██████████████████████████████
+ 3   ○ Basket lift      Needs a strong owl    ██▀█▀█████████████████████████████
+                                              ▀▀▀▀▀▀▀▀▀▀▀▀▀▀██████▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+ Back      Next                               ██▀▀▀▀████████████████████████████
+                                              ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                                              ██████████████████████████████████
+↓/space/⏎ choose · ⇥ steps · x trip Twig · = reset · q quit
+── style ──
+ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
+
+..............................................B.AA.AAA.AAAAAA..BBB
+CDDC.AAAA..BBBB.................................E
+..................................................EEEE.EE.EEE.EEEE
+................................................B
+.....CDDDDDDC.................................B.AA.AAA.AAAA..BBB
+..............................................B.AAAAAA.AA..BBB
+CFFC.AAA.AAAA..BBBB
+..............................................GGGGGGGGGHGIIICCCCCCCIIIIJGGGGGGGG
+.....CDDDDDDDDC.CDDDDDC.......................IIHKKHIIICCCCCCCCCCCCCCCCCCCIHIIII
+..............................................CCJKKJCCCCLCCCCCCCCCCCCCLCCCCCCCCC
+MMMMMM.BBBBBB.BBBBBB..B.BB.B..................CNCCLCCCCCCCCCLLLLLLLCCCCCCCCLLCCC
+..............................................LLOLLOLCCCCCCCCCCCLCCCCCCCLLCCCLNL
+AAAAA.AAA.AAA.P...............................CCCQQCCCCLLLLLLLCCCCCCCCCCCCCLCCCC
+..............................................CLLJJLLLLCCCCCCCCCCCCCCCCCLLCCCCCC
+DDD..B.RRRRRRRRRRR......BBBB.BB.BB.BBBBB.BBB..LLLLLLLLLLLLLLLLLLSSLLLLLLLLLLLLLL
+DDD..B..................BBBB.BB.BBB.BBBBB.....CCCTCCCCCCCCCCCCCCGGCCCCCCCCCCCCCC
+DDD..B..................BBBBB.B.BBBBBB.BBB....CCUKUKCCCCCCCCCCCCGGCCCCCCCCCCCCCC
+..............................................LLJJJJLLLLLLLLCCCCGGLLLLLLLLLLLLLL
+.BBBB......BBBB...............................CCNLLNCCCCCCCCCCCCGGCCCCCCCCCCCCCC
+..............................................LLLLLLLLLLLLLIIIIIIIILLLLLLLLLLLLL
+..............................................CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+VVVVVVVVVBBBBBBBBBBVBBBBBBBBBVBBBBBBBBBBBBBVBBBBBBBBBVBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=indexed(8)
+D  bg=indexed(8)
+E  fg=indexed(11)
+F  bg=indexed(8) bold
+G  fg=indexed(0)
+H  fg=indexed(0) bg=indexed(7)
+I  fg=indexed(0) bg=indexed(8)
+J  fg=indexed(7) bg=indexed(8)
+K  fg=indexed(7)
+L  fg=indexed(8) bg=indexed(8)
+M  fg=indexed(14)
+N  fg=indexed(8) bg=indexed(7)
+O  fg=indexed(8) bg=indexed(11)
+P  fg=indexed(9)
+Q  fg=indexed(3) bg=indexed(7)
+R  bold underline
+S  fg=indexed(8) bg=indexed(0)
+T  fg=indexed(8) bg=indexed(1)
+U  fg=indexed(7) bg=indexed(6)
+V  bold dim

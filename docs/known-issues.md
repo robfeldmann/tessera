@@ -29,6 +29,12 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A match is highlighted in the wrong cells when a label is drawn otherwise than it is written.** It happens in a label with an icon, a keycap, or a mark whose ASCII form is longer, and it moves the cut at a `/` too. The search also matches the text of a mark that stands in a label.
 
+## Search panel
+
+- **A program's own keys do nothing while the panel is open,** those with a modifier included. The panel's buttons are the only keys a program adds, so a program that is little more than a panel cannot have a key to quit.
+- **A narrow panel drops the key hints of all its buttons at once.** The keys go on working, and the key legend shows them where it has room.
+- **An empty result is one line of text.** A program cannot draw a picture there.
+
 ## Split views
 
 - **A long `Text` above a view that scrolls rows of its own is cut in a `SplitView` pane.** In a `VStack` that also holds a vertical `ScrollView`, another `SplitView`, or a view such as `Code` or `Table`, the pane does not scroll, so a `Text` too long for the rows left is cut with `…`, however few rows the view under it has. Putting the text inside the `ScrollView`, or in a pane of its own, avoids it.
@@ -83,6 +89,10 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A `Toast` with the neutral or user tone keeps the gray edge.** Both tones draw in `primary`, which has no colour of its own, and the toast reads that as no tone, so its edge is drawn in `border`.
 - **In an underlined `TabBar`, a label run in the `primary` role draws in the tab's quiet style while the tab is not the current one.** It looks like the rest of the label; runs in other roles keep their colour.
+
+## Toasts and windows
+
+- **A toast can cover the last rows of an open `Overlay`**, such as its buttons, until it leaves or is pressed. The keys of what it covers still work.
 
 ## Scroll views
 

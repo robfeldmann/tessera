@@ -1,0 +1,88 @@
+── chars ──
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
+╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
+│ Which cheese?                                                            250 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ▐Counter 250▌ Board 3                                                        │
+│  France 49                                         Kind       Milk     Smell │
+│  ☾ Brie de Melun ▐PDO▌  Île-de-France              bloomy     cow      ≈≈≈≈  │
+│  ☾ Brillat-Savarin  Burgundy                       bloomy     cow      ≈≈    █
+│  ✦ Brocciu ▐PDO▌  Corsica                          fresh      mixed    ≈     │
+│  ☾ Cabécou  Occitania                              bloomy     goat     ≈≈    │
+│▌ ≋ Cantal ▐PDO▌  Auvergne                          semi-hard  cow      ≈≈≈   │
+│  ☾ Chabichou du Poitou ▐PDO▌  Poitou               bloomy     goat     ≈≈    │
+│  ☾ Chaource ▐PDO▌  Champagne                       bloomy     cow      ≈≈    │
+│  ☾ Charolais ▐PDO▌  Burgundy                       bloomy     goat     ≈≈    │
+│  ☾ Chavignol ▐PDO▌  Berry                          bloomy     goat     ≈≈≈   │
+│  ✔ Comté ▐PDO▌  Jura                               hard       cow      ≈≈≈   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│   ▄▄▄▀███▀  Cantal  Auvergne, France                                         │
+│ ▀▀▀▀▀▀▀▀█▀  Slices well. Gone by midnight.                                   │
+│ ▀▀▀▀▀▀▀▀▀▀                                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part
+── style ──
+A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAAA
+AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGG.A
+A.GGGGGGGGGGGGG............................................................GGG.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.HIIIIIIIIIIIHJJJJJJJJJ.......................................................A
+A..GGGGGGGGG.........................................GGGG.......GGGG.....GGGGG.A
+A..K...............LMMML..GGGGGGGGGGGGG..............GGGGGG.....GGG......NNNN..A
+A..K..................GGGGGGGG.......................GGGGGG.....GGG......GG....K
+A..K.........LMMML..GGGGGGG..........................GGGGG......GGGGG....G.....A
+A..K..........GGGGGGGGG..............................GGGGGG.....GGGG.....GG....A
+AOPOPPPPPPPPQMMMQPPRRRRRRRRPPPPPPPPPPPPPPPPPPPPPPPPPPRRRRRRRRRPPRRRPPPPPPRRRPPPA
+A..K.....................LMMML..GGGGGG...............GGGGGG.....GGGG.....GG....A
+A..K..........LMMML..GGGGGGGGG.......................GGGGGG.....GGG......GG....A
+A..K...........LMMML..GGGGGGGG.......................GGGGGG.....GGGG.....GG....A
+A..K...........LMMML..GGGGG..........................GGGGGG.....GGGG.....GGG...A
+A..K.......LMMML..GGGG...............................GGGG.......GGG......GGG...A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...SSSTSSSU..BBBBBBGGGGGGGGGGGGGGGGGG.........................................A
+A.VVWVVTVVXY...................................................................A
+A.Zabcdccdef...................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A................................ghhhhhhhhg......GGGGG.......GGGGG..KiiiiijjjK.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  bg=#2d2d2d
+D  fg=#efe6c6
+E  fg=#e9b44c
+F  fg=#f9c846
+G  fg=#8b8b8b
+H  fg=#3b3b3b
+I  bg=#3b3b3b bold
+J  fg=#8b8b8b bg=#2d2d2d
+K  fg=indexed(14)
+L  fg=#2f2f2f
+M  fg=#8b8b8b bg=#2f2f2f
+N  fg=indexed(11)
+O  fg=indexed(14) bg=#194242
+P  bg=#194242
+Q  fg=#2f2f2f bg=#194242
+R  fg=#8b8b8b bg=#194242
+S  fg=#ffe08a
+T  fg=#ffe08a bg=#c48a1d
+U  fg=#ffe08a bg=#d9822b
+V  fg=#ffe08a bg=#f9c846
+W  fg=#ffe08a bg=#dea931
+X  fg=#d9822b
+Y  fg=#d9822b bg=#ae601a
+Z  fg=#ebb639 bg=#dda52c
+a  fg=#f9c846 bg=#dda52c
+b  fg=#dea931 bg=#dda52c
+c  fg=#f9c846 bg=#ebb639
+d  fg=#dea931 bg=#d09724
+e  fg=#c37122 bg=#ae601a
+f  fg=#ae601a
+g  fg=#422e2e
+h  fg=#ff8080 bg=#422e2e
+i  fg=#1e1e1e bg=indexed(14) bold
+j  fg=#1e1e1e bg=indexed(14)

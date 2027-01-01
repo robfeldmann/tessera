@@ -1,0 +1,24 @@
+r Rows cards  g Group country  l Lead icon  s Size large  o Photo below
+╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
+│ Which cheese?                                                            251 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ▐Counter 251▌ Board 3                                                        │
+│  France 50                                         Kind       Milk     Smell │
+│  ✦ Brocciu ▐PDO▌                                   fresh      mixed    ≈     │
+│    Corsica                                                                   █
+│  ☾ Cabécou                                         bloomy     goat     ≈≈    │
+│    Occitania                                                                 │
+│▌ ☾ Camembert de Normandie ▐PDO▌                    bloomy     cow      ≈≈≈≈  │
+│▌   Normandy                                                                  │
+│  ≋ Cantal ▐PDO▌                                    semi-hard  cow      ≈≈≈   │
+│    Auvergne                                                                  │
+│  ☾ Chabichou du Poitou ▐PDO▌                       bloomy     goat     ≈≈    │
+│    Poitou                                                                    │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ▄██████▄   Camembert de Normandie  Normandy, France                         │
+│ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.                                  │
+│ ▀████▀▀▀▀▀                                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part

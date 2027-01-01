@@ -197,3 +197,5 @@ swift build --package-path Examples
 mise run quality:kinds
 mise run quality:words
 ```
+
+[View coverage](../design/coverage.md) gets a row for the new view, so render it again with `scripts/view_coverage.py`.

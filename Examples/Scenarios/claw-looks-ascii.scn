@@ -1,0 +1,13 @@
+# The first screen, the shelf and a question in ASCII without color.
+app claw
+size 80x24
+term colors=none glyphs=ascii
+shot first
+check
+key Enter
+key p
+shot shelf
+check
+key x
+shot question
+check

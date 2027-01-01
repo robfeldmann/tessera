@@ -1,6 +1,8 @@
 ---
 kind: widget
 status: ready
+swift: KeyLegend
+no_demo: every demo ends with one
 ---
 
 # KeyLegend

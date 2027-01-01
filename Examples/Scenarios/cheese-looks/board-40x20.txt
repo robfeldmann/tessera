@@ -1,0 +1,20 @@
+r lines  g country  l icon  s large
+
+░░░blue░░░        ░░░hard░░░
+░░cheese░░        ░░cheese░░
+░░░░░░░░░░        ░░░░░░░░░░
+Stilton           Comté
+England           France
+
+░semi-ha░░
+░░░░rd░░░░
+░░cheese░░
+Manchego
+Spain
+
+[Back to the counter  c]
+
+
+
+
+= reset · q quit

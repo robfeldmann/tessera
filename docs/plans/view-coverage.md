@@ -1,6 +1,6 @@
 ---
 type: plan
-stage: planned
+stage: active
 created: 2026-12-30
 order: 54
 description: One page shows for every view whether it has a documentation page, a demo, and a component in the design kit.
@@ -12,10 +12,10 @@ The owner wants every view to have a documentation page with pictures, a demo, a
 
 ## Steps
 
-- [ ] The page lists every view with its documentation page, and the checks keep it current
-- [ ] Each view names the demos that are about it, or says why it has none
+- [x] The page lists every view with its documentation page, and the checks keep it current
+- [x] Each view shows the demos that are about it, or says why it has none
 - [ ] The design kit fills its own column
-- [ ] The rules for contributors and agents name the page
+- [x] The rules for contributors and agents name the page
 
 ## Calls
 
@@ -35,30 +35,24 @@ The owner wants every view to have a documentation page with pictures, a demo, a
 
 ## Approach
 
-The page is rendered by a script beside `scripts/kinds.py`, in the same way: from records in the repository, with `--check` in the gate. It waits for the views that are being made public now, because their names still change.
+`scripts/view_coverage.py` renders the page as `scripts/kinds.py` renders the kind table: from records in the repository, with `--check` in `mise run quality:coverage`, which `quality:lint` runs.
 
-| Column             | Read from                                                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------- |
-| View               | `api/<Module>.txt`, and the pages in `docs/design/` for views not public yet                      |
-| Documentation page | what `scripts/check-docs-coverage.py` finds: a page, its picture in the gallery, and no exception |
-| Demos              | `demos:` in the frontmatter of the view's design page                                             |
-| Kit                | the component sets and plain components of `docs/design/tessera-kit.fig`, by name                 |
+| Column             | Read from                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| View               | the `View` structs of `api/<Module>.txt`, and the `swift` field (or `component`) of the pages in `docs/design/` |
+| Documentation page | the DocC sources, through `scripts/check-docs-coverage.py`: the page, its card, the gallery                     |
+| Demos              | `static let views` of the demos that `Demos.swift` registers                                                    |
+| Kit                | `docs/design/tessera-kit.txt`, the names of the components of `docs/design/tessera-kit.fig`                     |
 
-"Does not apply" is a field in the same frontmatter, with its reason, for a demo or for the kit. A newcomer opens `scripts/kinds.py`, `scripts/check-docs-coverage.py`, the schemas in `docs/.iwe/schemas/`, and [Design catalog](../design.md).
+"Does not apply" is `no_demo` or `no_kit` on the view's design page, with its reason. Views without a design page are few, so theirs are lines of `scripts/view-coverage-exceptions.txt`, which also names the public views that get no row. A newcomer opens `scripts/view_coverage.py`, the schemas in `docs/.iwe/schemas/`, and [Design catalog](../design.md).
 
 ## Step notes
 
-### The page lists every view with its documentation page, and the checks keep it current
-
-Some public views have no design page, among them `ForEach` and `NavigationStack`. Give each a short one, or list it once with its reasons; settle which by how many there are. The gate's lint must not need a built DocC archive if it does not today; if it would, compare that column where the archives already are, in `docs:lint`. Check: delete a page in a copy and see the check fail.
-
-### Each view names the demos that are about it, or says why it has none
-
-The names are those `mise run dev:launch` takes, and the check compares them with what `Examples/Sources/DemoSupport/Demos.swift` registers.
-
 ### The design kit fills its own column
 
-It waits until the kit file is on `main`. `openpencil find <file> --type COMPONENT_SET` lists the sets in about two seconds. It reads one page of the file, so go through every page that `openpencil pages` names (`--page`); raise its limit of 100 results; read `--json`; and compare whole names, because its own search by name matches parts and ignores case. A view with a single look is a plain component (`--type COMPONENT`), a type that also returns each variant inside a set (`Look=Plain, Fold=Open`). Helpers carry a slash, as `Icon/check` does, and are not views. A machine without that tool, CI among them, must still pass: read the file directly, pin the tool in `mise.toml`, or keep a small listing of the names beside the kit that is written where the tool is and compared there.
+It waits until the kit file is on `main`. The script already reads `docs/design/tessera-kit.txt` once there is one: UTF-8, one component name per line, each a component set or a plain component; blank lines and lines that start with `#` are skipped, and so is a helper, whose name has a slash, as `Icon/check` does. Any other name that is no view fails the check, and so does the name of a view that says `no_kit`. Until the file is there the column shows `-`.
+
+What is left is writing that listing from the kit, sorted. `openpencil find <file> --type COMPONENT_SET` lists the sets in about two seconds. It reads one page of the file, so go through every page that `openpencil pages` names (`--page`); raise its limit of 100 results; read `--json`; and compare whole names, because its own search by name matches parts and ignores case. A view with a single look is a plain component (`--type COMPONENT`), a type that also returns each variant inside a set (`Look=Plain, Fold=Open`). A machine without that tool, CI among them, only reads the listing, so settle what keeps the listing true to the kit file: the listing written and compared where the tool is, or the tool pinned in `mise.toml`.
 
 ## Decided
 

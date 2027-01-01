@@ -1,0 +1,20 @@
+p one s bar i era f open d 2 x whole
+
+  Dinosaur         Length ↓
+────────────────────────────────────────
+  Argentinosaurus  ━━━━━━━━━━━━━  35 m █
+  Diplodocus       ━━━━━━━━━━───  26 m █
+▌ Brachiosaurus    ━━━━━━━━─────  22 m │
+  Spinosaurus      ━━━━━────────  14 m │
+  Tyrannosaurus    ━━━━─────────  12 m │
+  Iguanodon        ━━━━─────────  10 m │
+ Tree  JSON
+──────━━━━━━────────────────────────────
+▌   name   "Brachiosaurus"             █
+    means  "arm lizard"                █
+    ate    "plants"                    █
+  ▾ lived                              █
+  │   period             "Jurassic"    │
+  │   million_years_ago  153           │
+  ▾ size                               │
+↑↓ move · ⏎ open · [/] view · q quit

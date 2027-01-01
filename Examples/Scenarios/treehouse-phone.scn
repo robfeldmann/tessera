@@ -1,0 +1,22 @@
+# On a phone the picture waits in the talk for the end, and the capsule opens the steps.
+app treehouse
+size 40x20
+term colors=none theme=dark
+
+key 1
+key Enter
+key 1
+key Enter
+key Enter
+expect text "Hang the rope ladder  1/8"
+expect focused role=checklist
+key Enter
+shot steps
+key Escape
+wait 7s
+shot mishap
+key r
+wait 8s
+expect text "The treehouse is ready."
+shot ready
+check

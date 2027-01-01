@@ -1,0 +1,71 @@
+── chars ──
+p Pick one  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+
+▌ Dinosaur ↓       Lived         Ate     Length                         Weight
+────────────────────────────────────────────────────────────────────────────────
+  Protoceratops    ● Cretaceous  plants  ━───────────────────   2 m      80 kg │
+  Parasaurolophus  ● Cretaceous  plants  ━━━━━───────────────   9 m   5,000 kg │
+  Iguanodon        ● Cretaceous  plants  ━━━━━━──────────────  10 m   4,500 kg │
+  Diplodocus       ● Jurassic    plants  ━━━━━━━━━━━━━━━─────  26 m  15,000 kg █
+  Compsognathus    ● Jurassic    ▐meat▌  ━───────────────────   1 m       3 kg █
+  Coelophysis      ● Triassic    ▐meat▌  ━━──────────────────   3 m      20 kg █
+  Brachiosaurus    ● Jurassic    plants  ━━━━━━━━━━━━━───────  22 m  35,000 kg █
+▌ Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg │
+╭─ Family tree ────────────────╮ ╭─ Museum card  Argentinosaurus ──────────────╮
+│   ▾ ⧉ Lizard-hipped        █ │ │ ▌   name   "Argentinosaurus"                │
+│   │ ▾ ⧉ Sauropods          █ │ │     means  "lizard of Argentina"            │
+│ ▌ │ │   ⁘ Argentinosaurus  █ │ │     ate    "plants"                         │
+│   │ │   ⁘ Brachiosaurus    │ │ │   ▾ lived                                   │
+│   │ │   ⁘ Diplodocus       │ │ │   │   period             "Cretaceous"       │
+│   │ ▾ ⧉ Theropods          │ │ │   │   million_years_ago  95                 │
+│   │ │   ⁘ Coelophysis      │ │ │     size   {meters: 35, kilograms: 70000}   │
+│   │ │   ⁘ Compsognathus    │ │ │     found  ["Argentina"]                    │
+│   │ │   ⁘ Spinosaurus      │ │ │   ▸ fact   "Its thigh bone was taller than… │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+⏎ sort · →↓ move · = reset · q quit
+── style ──
+ABBBBBB.....ABBBBBB.....ABBBBBBB.....ABBBBBB......ABBBBBBB...ABBBBBB
+
+CDEEEEEEEEDFDDDDD..BBBBB.........BBB.....BBBBBB.........................BBBBBB
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+...................H.....................HGGGGGGGGGGGGGGGGGGG..................G
+...................H.....................HHHHHGGGGGGGGGGGGGGG..................G
+...................H.....................HHHHHHGGGGGGGGGGGGGG..................G
+...................I.....................IIIIIIIIIIIIIIIGGGGG..................C
+...................I.............JKKKKJ..IGGGGGGGGGGGGGGGGGGG..................C
+...................L.............JKKKKJ..LLGGGGGGGGGGGGGGGGGG..................C
+...................I.....................IIIIIIIIIIIIIGGGGGGG..................C
+BMMMMMMMMMMMMMMMMMMNMMMMMMMMMMMMMMMMMMMMMNNNNNNNNNNNNNNNNNNNNMMMMMMMMMMMMMMMMMMG
+GG.AAAAAAAAAAA.GGGGGGGGGGGGGGGGG.GG.AAAAAAAAAAA..BBBBBBBBBBBBBBB.GGGGGGGGGGGGGGG
+G...B.C......................C.G.G.BMOMMMMMMMMPPPPPPPPPPPPPPPPPMMMMMMMMMMMMMMM.G
+G...G.B.C....................C.G.G...B........IIIIIIIIIIIIIIIIIIIII............G
+G.BMQMQMMMNMMMMMMMMMMMMMMMMMMC.G.G...B........IIIIIIII.........................G
+G...G.G...I..................G.G.G...B.........................................G
+G...G.G...I..................G.G.G...G.B....................IIIIIIIIIIII.......G
+G...G.B.C....................G.G.G...G.B....................RR.................G
+G...G.G...L..................G.G.G...B........B......B.RRB..........B.RRRRRB...G
+G...G.G...I..................G.G.G...B........BIIIIIIIIIIIB....................G
+G...G.G...H..................G.G.G...B........IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIB.G
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+SBBBBBGGGSSBBBBBGGGSBBBBBBGGGSBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  bg=#194242
+E  fg=indexed(14) bg=#194242 bold
+F  fg=indexed(14) bg=#194242
+G  fg=#707070
+H  fg=#9d9dff
+I  fg=indexed(10)
+J  fg=#ff8080
+K  fg=#1e1e1e bg=#ff8080 bold
+L  fg=indexed(11)
+M  bg=#3b3b3b
+N  fg=#9d9dff bg=#3b3b3b
+O  fg=#8b8b8b bg=#3b3b3b
+P  fg=indexed(10) bg=#3b3b3b
+Q  fg=#707070 bg=#3b3b3b
+R  fg=#ff66ff
+S  fg=#8b8b8b bold

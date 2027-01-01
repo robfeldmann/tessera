@@ -1,0 +1,7 @@
+# The first screen in the colors of a light terminal.
+app dollhouse
+size 80x24
+term colors=true theme=light
+
+shot first
+check

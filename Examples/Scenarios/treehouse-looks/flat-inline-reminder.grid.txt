@@ -1,0 +1,58 @@
+── chars ──
+m Talk flat   a Ask inline   s Steps reminder   t Trace card
+
+                                              ▸ ⚠ 8 steps still open
+▐Tw▌ Twig  9:00                                   Then it is yours
+     I have a tree, two hundred nails and a
+     free afternoon. What shall I build?
+     [Yes! 1]
+
+▐MH▌ Mrs Hoot  9:00
+     Not in my tree, I hope.                  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     [Sorry! 1] [Hoo 2]                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+Which way up? *  1 of 3                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 1   ○ Rope ladder                            ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 2   ○ Spiral stairs                          ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 3   ○ Basket lift                            ░░░░An empty tree at dusk, an░░░░░
+[Next   ]  1 to 3 picks one                   ░░░░░░░░░owl and a robot░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+↓/space/⏎ choose · ⇥ steps · x trip Twig · = reset · q quit
+── style ──
+ABBBBBB.......ABBBBB.........ABBBBBBB...........ABBBBBBB
+
+..............................................B...A.AAAAA.AAAAA.AAAA
+.CC..AAAA..BBBB...................................BBBB.BB.BB.BBBBB
+
+
+
+
+.DD..AAA.AAAA..BBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAA.AAA.AAA....B.BB.B.......................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.....B.EEEEEEEEEEE............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.....B........................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.....B........................................BBBBBB.BBBBB.BBBB.BB.BBBBB.BBBBBBB
+BBBBB...B..B.BB.B.BBBBB.BBB...................BBBBBBBBBBBB.BBB.B.BBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+FFFFFFFFFBBBBBBBBBBFBBBBBBBBBFBBBBBBBBBBBBBFBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  bold underline
+F  bold dim

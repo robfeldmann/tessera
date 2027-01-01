@@ -1,0 +1,64 @@
+── chars ──
+m Marks ▐on▌ off    o Overflow  wrap ▐scroll▌ cut    u Numbers ▐on▌ off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────━━━━━━━━────────────────────────────────────────────────────────────────
+Sources/RidingHood.swift                                               ▐Copy  c▌
+ 1 │ // Little Red Riding Hood, as the brothers Grimm tell it.                 █
+ 2 │ import Forest                                                             █
+ 3 │                                                                           █
+ 4 │ struct Wolf {                                                             █
+ 5 ▌   let ears = "big", eyes = "big", mouth = "terribly big"                  █
+ 6 │   var belly: [Guest] = []                                                 █
+ 7 │                                                                           █
+ 8 │   mutating func swallow(_ guest: Guest) {                                 ┃
+ 9 │     belly.append(guest)                                                   ┃
+10 │   }                                                                       ┃
+11 │ }                                                                         ┃
+12 │                                                                           ┃
+13 │ func visit(_ grandmother: Guest, by red: Guest) throws {                  ┃
+14 │   let basket = ["cake", "wine"]                                           ┃
+15 │   var wolf = Wolf()                                                       ┃
+16 │                                                                           ┃
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━──
+
+⇟/→ scroll · 1/2/3/4/5 section · n next mark · = reset · q quit
+── style ──
+ABBBBBBB.CC..BBB....ABBBBBBBBBB.BBBB..CCCCCC..BBB....ABBBBBBBBB.CC..BBB
+
+.BBBBBB..AAAAAA..BBBBBB..BBBBBB..BBBBB
+BBBBBBBBDDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBB...............................................................EFFFFGGGE
+BB.B.HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.................D
+BB.B.DDDDDD.IIIIII.............................................................D
+BB.B...........................................................................D
+BB.B.DDDDDD.IIII.B.............................................................D
+II.I...DDD......B.JJJJJB......B.JJJJJB.......B.JJJJJJJJJJJJJJ..................D
+BB.B...DDD......B.BIIIIIB.B.BB.................................................D
+BB.B...........................................................................D
+BB.B...DDDDDDDD.DDDD.KKKKKKK........B.IIIIIB.B.................................A
+BB.B..........BKKKKKK......B...................................................A
+BB.B...B.......................................................................A
+BB.B.B.........................................................................A
+BB.B...........................................................................A
+BB.B.DDDD.KKKKK..............B.IIIIIB.......B.IIIIIB.DDDDDD.B..................A
+BB.B...DDD........B.BJJJJJJB.JJJJJJB...........................................A
+BB.B...DDD......B.IIII.B.......................................................A
+BB.B...........................................................................A
+.....DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDAA
+
+LLLBBBBBBBBBBLLLLLLLLLBBBBBBBBBBBLBBBBBBBBBBBBBLBBBBBBBBBLBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  fg=indexed(14)
+E  fg=indexed(8)
+F  bg=indexed(8)
+G  bg=indexed(8) dim
+H  dim italic
+I  fg=indexed(11)
+J  fg=indexed(10)
+K  fg=indexed(12)
+L  bold dim

@@ -133,9 +133,10 @@ struct CounterDemoTests {
     expectNoDifference(
       names,
       [
-        "aquarium", "bakery", "capsule", "capsule/2026",
+        "aquarium", "bakery", "capsule", "capsule/2026", "cheese", "claw",
         "counter", "counter-high", "crew", "demos", "demos/test", "demos/test-broken",
-        "demos/test-refused", "deploy-dashboard", "elements", "elements/chrome",
+        "demos/test-refused", "deploy-dashboard", "dinosaurs", "dollhouse", "elements",
+        "elements/chrome",
         "elements/data", "elements/input", "elements/layout",
         "elements/lists",
         "elements/motion", "elements/text", "elements/work", "layout",
@@ -145,7 +146,7 @@ struct CounterDemoTests {
         "scroll/log",
         "scroll/sign-off", "second-draft", "settings", "snowman",
         "snowman/7", "split", "status-page",
-        "text", "view-that-fits", "weather", "worlds",
+        "tale", "text", "treehouse", "view-that-fits", "weather", "worlds",
         "zstack",
       ]
     )

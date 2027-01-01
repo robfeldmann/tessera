@@ -1,0 +1,42 @@
+# The counter and the board at every size they are made for, without color.
+app cheese
+size 80x24
+term colors=none theme=dark
+
+shot first
+check
+key Escape
+shot board
+check
+key c
+
+resize 120x40
+shot at-120x40
+check
+key Escape
+shot board-120x40
+check
+key c
+
+resize 100x30
+shot at-100x30
+check
+
+resize 100x14
+shot at-100x14
+check
+
+resize 40x20
+shot at-40x20
+check
+key Escape
+shot board-40x20
+check
+key c
+
+resize 40x12
+shot at-40x12
+check
+key Escape
+shot board-40x12
+check

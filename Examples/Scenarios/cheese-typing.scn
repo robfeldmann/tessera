@@ -1,0 +1,21 @@
+# Each letter narrows the counter and marks what it matched; q, = and the letters of the
+# settings are text like any other.
+app cheese
+size 80x24
+term colors=true theme=dark
+
+type "blue"
+expect text "8 of 251"
+expect text "Dorset Blue Vinny"
+shot blue
+check
+
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+expect text "Which cheese?"
+type "q=rglsoc"
+expect text "q=rglsoc"
+expect text "Rows lines"
+expect text "0 of 251"

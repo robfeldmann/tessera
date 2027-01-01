@@ -1,0 +1,20 @@
+# A chip under a message is a reaction: a press adds one, and another takes it back.
+app treehouse
+size 80x24
+term colors=none theme=dark
+
+expect text "Hoo 2"
+click role=reaction label="Hoo"
+expect text "Hoo 3"
+click role=reaction label="Hoo"
+expect text "Hoo 2"
+
+# The same by key.
+expect focused role=message nth=1
+key Enter
+expect text "Hoo 3"
+key ArrowLeft
+key Enter
+expect text "Sorry! 2"
+shot by-key
+check

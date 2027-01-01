@@ -1,0 +1,24 @@
+# x trips Twig up. The frames of the stack trace are chosen by key, each with its source; the
+# library's own open on demand, and c copies it all.
+app treehouse
+size 80x24
+term colors=none theme=dark
+
+key x
+expect focused role=stacktrace
+expect text "BatteryError"
+expect text "41 ▌   eyelids.close()"
+key ArrowDown
+expect state role=stacktrace chosen 1
+expect text "27 ▌ answers = try twig.listen()"
+key ArrowDown
+key Enter
+expect text "Shift.run()"
+shot library
+key c
+expect text "Copied"
+
+key r
+expect text "Wake up, Twig!"
+expect focused role=questions
+check

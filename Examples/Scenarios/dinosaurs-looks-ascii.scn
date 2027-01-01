@@ -1,0 +1,6 @@
+# The first screen in ASCII without color.
+app dinosaurs
+size 80x24
+term colors=none glyphs=ascii
+shot first
+check
