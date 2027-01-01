@@ -1,5 +1,9 @@
 # Log
 
+## 2027-01-01
+
+- Closed the plan for [the calendar's languages](plans/calendar-languages.md): a program shows the calendar, its dates and the marks in its numbers in the person's language with `TesseraLocales`, and the demo `night-train` does so in five.
+
 ## 2026-12-29
 
 - Closed the plan for [the supported versions](plans/supported-versions.md): the newest Swift and systems are the baseline of every check, and the ones before them are tested nightly and before a release ([rules](architecture/toolchain-lanes.md), [guide for the next move](guides/moving-to-a-new-swift.md)).

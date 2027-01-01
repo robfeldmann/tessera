@@ -77,7 +77,7 @@ Each group also brings its demos, in a pull request of their own. A demo is one 
 
 ### Buttons, choices, and text entry are public
 
-Samples show a control in use by pressing its keys: `picture(..., after: ["key End"])`, as [Writing a view page](../guides/writing-a-view-page.md) describes. `DatePicker` came after the rest of the group, because [the calendar's languages](calendar-languages.md) changed its public values; its demo is still to come. The week strip with presets stays `package`: it needs a public type for a preset, and no program has asked for one.
+Samples show a control in use by pressing its keys: `picture(..., after: ["key End"])`, as [Writing a view page](../guides/writing-a-view-page.md) describes. `DatePicker` came after the rest of the group, because [the calendar's languages](calendar-languages.md) changed its public values; its demo is `night-train`. The week strip with presets stays `package`: it needs a public type for a preset, and no program has asked for one.
 
 - Buttons and choices: `Button`, `Buttons`, `Toggle`, `Picker`, `Slider`.
 - Text entry: `Input`, `Field`, `Editor`, `OneTimeCodeField`, `DatePicker`.

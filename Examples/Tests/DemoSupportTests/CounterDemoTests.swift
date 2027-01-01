@@ -141,7 +141,7 @@ struct CounterDemoTests {
         "elements/data", "elements/input", "elements/layout",
         "elements/lists",
         "elements/motion", "elements/text", "elements/work", "layout",
-        "queue", "second-draft", "settings", "snowman",
+        "night-train", "queue", "second-draft", "settings", "snowman",
         "snowman/7", "split", "status-page",
         "tale", "text", "treehouse", "weather", "worlds",
       ]

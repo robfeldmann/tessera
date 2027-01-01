@@ -1,7 +1,8 @@
 ---
 type: plan
-stage: active
+stage: done
 created: 2026-12-27
+completed: 2027-01-01
 order: 46
 description: The calendar and the date field show months, days, and the first day of the week in the person's own language and region.
 ---
@@ -10,13 +11,17 @@ description: The calendar and the date field show months, days, and the first da
 
 A program can show the calendar and the date field in its user's language: names of months and days, the written date, and the day a week starts on. `Wording.dates` holds all of it, in English until a program sets it, and the `TesseraLocales` product fills it for a `Locale`. The owner requires this before the first release anyone can depend on, because the names of the values involved become public with it.
 
+## Outcome
+
+`Wording.dates` holds the names, the patterns and the first day of the week, and `Wording().locale(_:)` from `TesseraLocales` fills them, and the marks in numbers, for a `Locale`. The headings of the week differ and fit their columns in every language tested. The demo `night-train` shows a calendar, a date field and a ticket in English, German, French, Japanese and Brazilian Portuguese, and changes between them while it runs. A program that sets no words still gets English, and it translates its own words and those of the key legend itself ([known issue](../known-issues.md)).
+
 ## Steps
 
 - [x] A week starts on any of the seven days
 - [x] Owner: choose where the names come from
 - [x] Names, written dates, and titles come from the environment and no longer from the library's source
 - [x] Every name fits its column, in the 20 most spoken languages and the widest ones found
-- [ ] A demo switches languages, and its scenarios play in five of them
+- [x] A demo switches languages, and its scenarios play in five of them
 
 ## Done when
 
@@ -36,4 +41,4 @@ A program can show the calendar and the date field in its user's language: names
 
 A newcomer opens `Sources/TesseraWidgets/Input/{CalendarDay,CalendarDrawing,CalendarControl,DateDrawing,DateControl,DatePicker}.swift` and `Sources/TesseraCore/Environment/Wording.swift`.
 
-The calendar and the date field are public as `DatePicker`, one of [the public views](public-views.md). `TesseraLocales` also turns a `Date` into its `CalendarDay` in a time zone, and back. What is left here is the demo.
+The calendar and the date field are public as `DatePicker`, one of [the public views](public-views.md). `TesseraLocales` also turns a `Date` into its `CalendarDay` in a time zone, and back. The demo is `night-train`: months, days, patterns and number marks come from the locale, and the rest of its words are its own.

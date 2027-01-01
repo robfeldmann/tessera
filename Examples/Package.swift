@@ -87,6 +87,11 @@ let TesseraHarness: Target.Dependency = .product(
   package: "tessera"
 )
 
+let TesseraLocales: Target.Dependency = .product(
+  name: "TesseraLocales",
+  package: "tessera"
+)
+
 let TesseraTerminal: Target.Dependency = .product(
   name: "TesseraTerminal",
   package: "tessera"
@@ -159,6 +164,7 @@ package.targets.append(contentsOf: [
       SecondDraft,
       Tessera,
       TesseraHarness,
+      TesseraLocales,
       _KindCatalogue,
       _ReplayBench,
     ]

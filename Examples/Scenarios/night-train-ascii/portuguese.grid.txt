@@ -1,0 +1,58 @@
+── chars ──
+n Idioma  English  Deutsch  Français  日本語 [Português]
+
+*                    .                                 .                    *
+                 .        *      .                          .   C           .
+    .    .         .    .
+------. .----------------. .----------------. .----------------. .---------.
+:: :: |=| :: :: :: :: :: |=| :: :: :: :: :: |=| ## ## ## ## ## |=|      :: '.
+---oo-' '-oo----------oo-' '-oo----------oo-' '-oo----------oo-' '-oo---oo--'
+================================================================================
+
+ outubro de 2026      <   >         .-----------------------------------------.
+ dom seg ter qua qui sex sáb        | Trem noturno              Viena > Paris |
+                  1   2   3         |                                         |
+  4   5 ( 6)  7   8   9! 10!        | Ida        14 de outubro de 2026        |
+ 11  12  13 [14  15  16  17         | Volta      19 de outubro de 2026        |
+ 18 >19] 20  21  22  23! 24!        ' - - - - - - - - - - - - - - - - - - - - '
+ 25  26  27  28  29  30! 31         .                                         .
+                                    | 5 noites                     € 1.234,50 |
+ Noites com aviso: quase lotadas    '-----------------------------------------'
+
+Pagar até
+|9 de out. de 2026    v|
+
+esq/dir dia | acima/abaixo semana | pgup/pgdn mês | enter escolher | q sair
+── style ──
+ABBBBBBBB....................................CCCCCCCCCCC
+
+
+
+
+
+
+
+
+
+.AAAAAAA.AA.AAAA......B...B.........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.BBB.BBB.BBB.BBB.BBB.BBB.BBB........B.AAAAAAAAAAAA............................B
+..................B...B...B.........B.........................................B
+..B...B...D.........................B.BBB.....................................B
+.............EECCCCCCCCCCCCC........B.BBBBB...................................B
+CCCCEEE.............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....................................B..............................AAAAAAAAAA.B
+.BBBBBB.BBB.BBBBBB.BBBBB.BBBBBBB....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+B.....................BB
+
+FFFFFFFBBBBBBBFFFFFFFFFFFFBBBBBBBBBBFFFFFFFFFBBBBBBBFFFFFBBBBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  underline
+E  bold reverse
+F  bold dim

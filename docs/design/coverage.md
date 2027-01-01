@@ -13,7 +13,7 @@ What each view still lacks: a documentation page with a picture, a demo about it
 | Column             | Views | Has | Missing | Does not apply |
 | ------------------ | ----- | --- | ------- | -------------- |
 | Documentation page | 76    | 76  | 0       | 0              |
-| Demo               | 76    | 69  | 1       | 6              |
+| Demo               | 76    | 70  | 0       | 6              |
 | Design kit         | 83    | -   | -       | 12             |
 
 ## Missing
@@ -24,7 +24,7 @@ Nothing.
 
 ### Demo
 
-`DatePicker`
+Nothing.
 
 ## Views
 
@@ -50,7 +50,7 @@ The design kit's listing (`docs/design/tessera-kit.txt`) is not on this branch y
 | [`Checklist`](kinds/checklist.md)                         | TesseraWidgets | yes                | `second-draft`, `treehouse`                                                      | -                                                                              |
 | [`Code`](kinds/code.md)                                   | TesseraWidgets | yes                | `tale`                                                                           | -                                                                              |
 | [`Confirm`](widgets/confirm.md)                           | TesseraWidgets | yes                | `claw`                                                                           | -                                                                              |
-| [`DatePicker`](kinds/calendar.md)                         | TesseraWidgets | yes                | none                                                                             | -                                                                              |
+| [`DatePicker`](kinds/calendar.md)                         | TesseraWidgets | yes                | `night-train`                                                                    | -                                                                              |
 | [`Diff`](kinds/diff.md)                                   | TesseraWidgets | yes                | `tale`                                                                           | -                                                                              |
 | [`Divider`](primitives/divider.md)                        | TesseraLayout  | yes                | `counter`                                                                        | -                                                                              |
 | [`DocumentView`](kinds/doc.md)                            | TesseraWidgets | yes                | `tale`                                                                           | -                                                                              |
