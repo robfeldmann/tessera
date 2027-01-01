@@ -64,6 +64,20 @@ enum MessageVariant: WireCases {
   }
 }
 
+/// The wire calls the sides `start` and `end`.
+extension MessageSide: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    guard case .string(let name) = wire else {
+      throw .expected("a name", got: wire)
+    }
+    switch name {
+    case "start": self = .leading
+    case "end": self = .trailing
+    default: throw .unknownName(name, among: ["start", "end"])
+    }
+  }
+}
+
 extension MessageReaction: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)

@@ -507,7 +507,8 @@ struct CodeStateTests {
 
   @Test
   func `a top the rows stop short of gives way to a mark brought into view`() {
-    let code = Code(source(31)).marks([CodeMark(line: 5)]).top(.constant(31))
+    let code = Code(source(31)).marks([CodeMark(line: 5)]).scrollPosition(
+      line: .constant(31))
     var state = CodeState()
     state.take(code, height: 8)
     #expect(state.topNumber == 24)
@@ -521,7 +522,8 @@ struct CodeStateTests {
 
   @Test
   func `a top the rows stop short of gives way to a fold opened above it`() throws {
-    let code = Code(source(31)).folds([CodeFold(5...10)]).top(.constant(31))
+    let code = Code(source(31)).folds([CodeFold(5...10)]).scrollPosition(
+      line: .constant(31))
     var state = CodeState()
     state.take(code, height: 8)
     let first = try #require(state.topNumber)

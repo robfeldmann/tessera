@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="132" viewBox="-16 -16 552 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="552" height="132" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="60" width="520" height="20" fill="#b9cdd1"/>
+<rect x="0" y="80" width="40" height="20" fill="#b9cdd1"/>
+<rect x="110" y="80" width="410" height="20" fill="#b9cdd1"/>
+<rect x="40" y="80" width="70" height="20" fill="#005657"/>
+<rect x="35" y="80" width="5" height="20" fill="#005657"/>
+<rect x="110" y="80" width="5" height="20" fill="#005657"/>
+</g>
+<text x="10" y="75" fill="#005657">⚠</text>
+<text x="30" y="75" textLength="40" fill="#005657">Lock</text>
+<text x="80" y="75" textLength="20" fill="#005657">up</text>
+<text x="110" y="75" textLength="30" fill="#005657">for</text>
+<text x="150" y="75" textLength="30" fill="#005657">the</text>
+<text x="190" y="75" textLength="60" fill="#005657">night?</text>
+<text x="10" y="95" fill="#005657" font-weight="bold">❯</text>
+<text x="40" y="95" textLength="40" fill="#dce4e8" font-weight="bold">Lock</text>
+<text x="100" y="95" fill="#dce4e8">l</text>
+<text x="150" y="95" textLength="60" fill="#005657">Cancel</text>
+<text x="230" y="95" textLength="30" fill="#646562">esc</text>
+</svg>

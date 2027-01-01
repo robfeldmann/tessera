@@ -79,7 +79,7 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   /// Where the graph last laid the block out.
   package var laidOut: LaidOutGeometry?
 
-  private var topBinding: Binding<Int>?
+  private var lineBinding: Binding<Int>?
   /// A place a kind that draws this code wants shown: see ``showing(_:)``.
   package private(set) var spot: CodeSpot?
   /// While a kind gives the same number, a new text is the same one being read, such as a
@@ -244,12 +244,21 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   }
 
   /// This code, where it has less height than rows, scrolled so that the line numbered
-  /// `top` is the first in view. A reader who scrolls changes `top`, and a changed `top`
-  /// scrolls the block.
-  @_spi(Kinds) public func top(_ top: Binding<Int>) -> Self {
+  /// `line` is the first in view. Numbers are those of the gutter, shown or not, so code
+  /// that ``lineNumbers(from:)`` starts at 40 begins at line 40.
+  ///
+  /// A changed `line` scrolls the code. A reader who scrolls, or whose press on a fold or
+  /// the preview brings another line first, changes `line`. While `line` is the first in
+  /// view it stays so when the text, its numbers or the size change.
+  ///
+  /// A number before the first line shows the top. A line too near the end to be first
+  /// shows the end, and one past the last too: `line` keeps the number, and the code gets
+  /// there once it has the rows, unless a reader moves first. A line in a closed fold or
+  /// past the preview brings the row that stands for it, which stays closed.
+  public func scrollPosition(line: Binding<Int>) -> Self {
     var copy = self
-    copy.top = top.wrappedValue
-    copy.topBinding = top
+    copy.top = line.wrappedValue
+    copy.lineBinding = line
     return copy
   }
 
@@ -583,8 +592,15 @@ extension Code {
       return .handled
     }
     if let change = CodeEvent(event, folds: folds) {
+      let row = state.code.top
+      let number = state.code.topNumber
       guard state.code.apply(change) else {
         return .ignored
+      }
+      // Where the rows stopped short of the program's line, a press that leaves the same
+      // line first leaves the program its number.
+      if state.code.topNumber != number {
+        reportLine(&state.code, movedFrom: row, numbered: number)
       }
       switch change {
       case .fold(let fold, let isOpen): onFold?(fold, isOpen)
@@ -595,15 +611,28 @@ extension Code {
     if let disposition = state.code.moveSideways(event) {
       return disposition
     }
-    let top = state.code.topNumber
+    let row = state.code.top
+    let number = state.code.topNumber
     guard scroll(&state.code, by: event, seen: seenRows) else {
       return .ignored
     }
-    if let number = state.code.topNumber, number != top {
-      state.code.ask(top: number)
-      topBinding?.wrappedValue = number
-    }
+    reportLine(&state.code, movedFrom: row, numbered: number)
     return .handled
+  }
+
+  /// Tells the program the first line in view after a reader moved the rows from `row`,
+  /// where the line numbered `number` came first. A move within a wrapped line keeps that
+  /// number, and is told of only where the program holds another one.
+  private func reportLine(
+    _ state: inout CodeState, movedFrom row: Int, numbered number: Int?
+  ) {
+    guard state.top != row, let line = state.topNumber,
+      line != number || line != lineBinding?.wrappedValue ?? line
+    else {
+      return
+    }
+    state.ask(top: line)
+    lineBinding?.wrappedValue = line
   }
 
   /// Whether no row in sight shows the block's focus: none under a cursor, no scroll mark

@@ -138,8 +138,38 @@ package struct AttachedButton {
   }
 }
 
+extension AttachedButton {
+  /// The name a button of a builder goes by where acts are told apart by name, from its
+  /// place there.
+  var actionByPlace: ActionName {
+    let path = id.base as? [_ViewSlot] ?? []
+    return ActionName("action-\(path.map(\.description).joined(separator: "/"))")
+  }
+}
+
 extension [AttachedButton] {
   private static func act(at index: Int) -> ActionName { ActionName("button-\(index)") }
+
+  /// The keys the program names for its buttons, each pressing its button once a press,
+  /// for a view that draws the buttons itself and has the keys.
+  func shortcutDeclarations(in wording: Wording) -> [KeyDeclaration] {
+    compactMap { attached in
+      guard let button = attached.own, button.disabled == nil,
+        let pattern = button.ownedKeys.first
+      else {
+        return nil
+      }
+      let words = [button.title, button.ownHelp].compactMap(\.self).first { !$0.isEmpty }
+      var declaration = KeyDeclaration(
+        pattern,
+        label: words.map(wording.legend.buttonTitle) ?? wording.legend.press,
+        event: DescribedEvent(
+          name: "action", value: .string(attached.actionByPlace.name)),
+        priority: 520, isDrawn: true, isListed: !button.isBusy)
+      declaration.actsOnce = true
+      return declaration
+    }
+  }
 
   /// The buttons as they are described, each in the style it draws in and with the key it
   /// shows in a field that `typesText` or not. A button of the program is described by an

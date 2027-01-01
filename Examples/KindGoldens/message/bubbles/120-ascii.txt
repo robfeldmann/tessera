@@ -1,7 +1,7 @@
 
 [OM][ok] Omar  14:01
      |Ship it after the review?|
-     [♥ 2]
+      ♥ 2
      |Also add the changelog.|
      [👍 1] [🎉 1]
 

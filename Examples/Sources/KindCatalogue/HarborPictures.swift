@@ -1,22 +1,22 @@
 @_spi(Kinds) import TesseraWidgets
 
 /// The three harbors the `image` and `split` demos show.
-package enum Harbor: String {
+public enum Harbor: String, Sendable {
   case fennick
   case gullQuay
   case oldMole
 
   /// The harbors in the order the list shows them.
-  package static let listed = [Self.gullQuay, .oldMole, .fennick]
+  public static let listed = [Self.gullQuay, .oldMole, .fennick]
 
   /// The pictures by name, drawn the first time they are asked for.
-  package static let pictures: [String: Picture] = Dictionary(
+  static let pictures: [String: Picture] = Dictionary(
     uniqueKeysWithValues: listed.compactMap { harbor in
       Picture(width: Canvas.width, height: Canvas.height, rgba: harbor.painted().rgba)
         .map { (harbor.rawValue, $0) }
     })
 
-  package var name: String {
+  public var name: String {
     switch self {
     case .gullQuay: "Gull Quay"
     case .oldMole: "Old Mole"
@@ -25,7 +25,7 @@ package enum Harbor: String {
   }
 
   /// What sets the picture apart in the list.
-  package var moment: String {
+  public var moment: String {
     switch self {
     case .gullQuay: "high tide"
     case .oldMole: "at dusk"
@@ -43,7 +43,7 @@ package enum Harbor: String {
   }
 
   /// What the picture shows, in words, for where it cannot be drawn.
-  package var description: String {
+  public var description: String {
     switch self {
     case .gullQuay: "Lit houses and lamps on the quay, a red boat, a thin moon"
     case .oldMole: "The sun sets beside a striped lighthouse at the mole's end"

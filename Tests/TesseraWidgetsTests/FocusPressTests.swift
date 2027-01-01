@@ -143,11 +143,12 @@ struct FocusPressTests {
     let page = Page()
     // Its reactions have no `onChange` to go to.
     let graph = page.graph(rows: 5) {
-      Message(author: "Noor") {
+      Message("Noor") {
         Text("one\ntwo\nthree\nfour\nfive\nsix")
       }
       .actions([IconAct("copy"), IconAct("retry")])
-      .reactions([MessageReaction("Good idea", count: 2)])
+      .onAction { _ in }
+      .reactions(refusing([MessageReaction("Good idea", count: 2)]))
       .focused(page.binding, equals: "message")
     }
 

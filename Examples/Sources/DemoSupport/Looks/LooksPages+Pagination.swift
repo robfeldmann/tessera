@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 extension LooksPages {
   /// The open looks of the pagination kind.

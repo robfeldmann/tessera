@@ -63,7 +63,7 @@ extension TextPage {
         .marks(part.lines.map { CodeMark(line: $0) })
         .longLines(isWrapped ? .wrap : .scroll)
         .copyable()
-        .top(Binding(get: { self.top }, set: { self.top = $0 }))
+        .scrollPosition(line: Binding(get: { self.top }, set: { self.top = $0 }))
         .tabStopName("source")
         // A new part starts at the first column too, however far the lines were moved.
         .id(part)
@@ -200,7 +200,7 @@ private enum DrawFile {
       .language("py")
       .lineNumbers()
       .marks([CodeMark(line: 5, tone: .warning), CodeMark(line: 23, tone: .error)])
-      .top(.constant(17))
+      .scrollPosition(line: .constant(17))
   }
 
   /// The lines numbered `numbers`.

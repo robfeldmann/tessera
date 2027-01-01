@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="752" height="212" viewBox="-16 -16 752 212" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="752" height="212" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="20" width="70" height="20" fill="#ced5d9"/>
+<rect x="5" y="20" width="5" height="20" fill="#ced5d9"/>
+<rect x="80" y="20" width="5" height="20" fill="#ced5d9"/>
+</g>
+<rect x="324" y="0" width="1" height="180" fill="#7e807f"/>
+<rect x="324" y="29" width="396" height="1" fill="#7e807f"/>
+<text x="0" y="15" textLength="50" fill="#312e29">Night</text>
+<text x="60" y="15" textLength="50" fill="#312e29">house</text>
+<text x="340" y="15" textLength="40" fill="#312e29" font-weight="bold">Rota</text>
+<text x="680" y="15" textLength="30" fill="#646562">esc</text>
+<text x="10" y="35" textLength="40" fill="#312e29">Rota</text>
+<text x="70" y="35" fill="#646562">r</text>
+<text x="340" y="55" textLength="50" fill="#312e29">22:00</text>
+<text x="400" y="55" textLength="60" fill="#312e29">Otters</text>
+<text x="340" y="75" textLength="50" fill="#312e29">02:00</text>
+<text x="400" y="75" textLength="30" fill="#312e29">Owl</text>
+<text x="340" y="95" textLength="50" fill="#312e29">05:00</text>
+<text x="400" y="95" textLength="60" fill="#312e29">Badger</text>
+</svg>

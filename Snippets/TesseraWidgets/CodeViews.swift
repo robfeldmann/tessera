@@ -162,6 +162,20 @@ struct WholeFile: View {
 }
 // snippet.end
 
+// snippet.position
+struct Lesson: View {
+  let line: Binding<Int>
+
+  var body: some View {
+    Code(Array(repeating: round, count: 4).joined(separator: "\n\n"))
+      .language("swift")
+      .lineNumbers()
+      .scrollPosition(line: line)
+      .frame(height: 8)
+  }
+}
+// snippet.end
+
 // snippet.tabs
 struct Tabbed: View {
   var body: some View {
@@ -232,6 +246,7 @@ picture("codeblock-long", 40, 9) { LongNote() }
 picture("codeblock-copy", 46, 10) { Recipe() }
 picture("codeblock-overview", 52, 8) { WholeFile() }
 picture("codeblock-tabs", 30, 3) { Tabbed() }
+picture("codeblock-position", 46, 8) { Lesson(line: .constant(13)) }
 card("codeblock-card", 36, 7) {
   Code("let owl = pantry[.mice]\nkeeper.serve(owl, to: hoot)\nkeeper.log(\"Fed\")")
     .path("Night.swift")

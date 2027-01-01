@@ -1,6 +1,6 @@
-import KindCatalogue
 import Tessera
 import TesseraHarness
+import _KindCatalogue
 
 /// `elements`: every state of the kind catalogue, one page of the reference at a time.
 ///

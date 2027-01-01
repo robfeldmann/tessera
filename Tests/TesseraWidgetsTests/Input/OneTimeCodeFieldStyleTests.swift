@@ -54,11 +54,9 @@ struct `OneTimeCodeField styles` {
     style: OneTimeCodeFieldStyle, columns: Int
   ) throws {
     let form = Form()
-    var cells: [Int] = []
     let graph = ViewGraph(
       root: {
         OneTimeCodeField(text: Binding(get: { form.text }, set: { form.text = $0 }))
-          .onAction { cells.append($1) }
           .oneTimeCodeFieldStyle(style)
       }, size: TerminalSize(columns: columns, rows: 5))
     let lines = drawnText(of: graph, columns: columns, rows: 5)
@@ -73,7 +71,6 @@ struct `OneTimeCodeField styles` {
     }
     _ = graph.dispatch(.key(Key(code: .character("5"))))
 
-    #expect(cells == [1])
     #expect(form.text == "451")
   }
 

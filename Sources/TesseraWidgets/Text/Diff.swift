@@ -116,6 +116,12 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
 
   /// This diff as changes to the file `path`. Without a language, that name decides the
   /// syntax coloring; the path itself is not shown.
+  ///
+  /// A diff of hunks you give names the file in what ``copyable(_:)`` copies, so that
+  /// `git apply` takes it: a `---` and a `+++` line in the form git writes, with
+  /// `/dev/null` for the side that does not exist when the hunks add or remove the whole
+  /// file. Give the path from the root of the repository. A diff read from a text is
+  /// copied as that text.
   public func path(_ path: String) -> Self {
     setting(\.path, path)
   }
@@ -164,7 +170,7 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
 extension Diff: _CopyableTextView {
   /// The patch, as the button of ``copyable(_:)`` copies it.
   package var copyableText: String {
-    hunks.isEmpty ? text ?? "" : DiffState.text(of: hunks)
+    hunks.isEmpty ? text ?? "" : DiffState.text(of: hunks, path: path)
   }
 
   package var hasCopyableText: Bool {

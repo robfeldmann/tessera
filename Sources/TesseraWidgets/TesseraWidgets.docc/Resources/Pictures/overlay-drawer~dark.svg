@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="212" viewBox="-16 -16 472 212" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="212" rx="8" fill="#11262d"/>
+<rect x="9" y="109" width="11" height="1" fill="#6b7475"/>
+<rect x="120" y="109" width="310" height="1" fill="#6b7475"/>
+<rect x="4" y="114" width="1" height="51" fill="#6b7475"/>
+<rect x="434" y="114" width="1" height="51" fill="#6b7475"/>
+<rect x="9" y="169" width="421" height="1" fill="#6b7475"/>
+<path d="M4.5 114A4.5 4.5 0 0 1 9 109.5" fill="none" stroke="#6b7475"/>
+<path d="M434.5 114A4.5 4.5 0 0 0 430 109.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 165A4.5 4.5 0 0 0 9 169.5" fill="none" stroke="#6b7475"/>
+<path d="M434.5 165A4.5 4.5 0 0 1 430 169.5" fill="none" stroke="#6b7475"/>
+<text x="30" y="115" textLength="80" fill="#d8d4cd" font-weight="bold">Supplies</text>
+<text x="20" y="135" textLength="80" fill="#d8d4cd">Herring:</text>
+<text x="110" y="135" textLength="20" fill="#d8d4cd">14</text>
+<text x="20" y="155" textLength="60" fill="#d8d4cd">Straw:</text>
+<text x="90" y="155" fill="#d8d4cd">3</text>
+<text x="110" y="155" textLength="50" fill="#d8d4cd">bales</text>
+</svg>

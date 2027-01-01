@@ -329,7 +329,7 @@ private enum Surface: String, CaseIterable {
         .open()
         .onSelect { rows.log.append($0) }
     case .messageSpace:
-      Message(author: "a") { Text("Hi.") }
+      Message("a") { Text("Hi.") }
         .actions([IconAct("retry")])
         .onAction { _ in rows.log.append("retry") }
     case .panelAnswer, .panelHighlightedAnswer:
@@ -678,7 +678,7 @@ struct ActsOnceTests {
   func `Enter held on a message's action takes it once`(releases: Bool) {
     let rows = Rows()
     var page = TimedPage(reportsReleases: releases) {
-      Message(author: "a") { Text("Hi.") }
+      Message("a") { Text("Hi.") }
         .actions([IconAct("retry")])
         .onAction { _ in rows.log.append("retry") }
     }

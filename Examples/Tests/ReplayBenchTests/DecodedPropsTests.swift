@@ -5,8 +5,8 @@ import Tessera
 import Testing
 
 @testable import DemoSupport
-@testable import ReplayBench
 @testable import TesseraHarness
+@testable import _ReplayBench
 
 /// The props a decoded kind view describes, one line for each node under a `col`, with
 /// the props in name order, each written as the harness projects it.

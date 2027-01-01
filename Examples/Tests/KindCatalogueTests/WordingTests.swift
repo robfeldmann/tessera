@@ -1,12 +1,12 @@
 import CustomDump
 import Foundation
-import KindCatalogue
 import Testing
 
 @testable import DemoSupport
 @testable import TesseraCore
 @testable import TesseraHarness
 @testable import TesseraWidgets
+@testable import _KindCatalogue
 
 /// The catalogue with every word of the library replaced by ``Wording/marked``: a word of
 /// English that a state's own source does not explain was drawn past the wording.
@@ -55,7 +55,8 @@ struct WordingTests {
       at: packageRoot.appendingPathComponent("Sources/KindCatalogue"),
       includingPropertiesForKeys: nil)
     var own = OwnText(others: exceptions)
-    for file in files {
+    // The registrations name every page, and no text of a state.
+    for file in files where file.lastPathComponent != "DrivenApps.swift" {
       let source = try String(contentsOf: file, encoding: .utf8)
       if source.contains("\(page)Page") {
         own.add(literals(in: source).flatMap(Phrase.phrases))

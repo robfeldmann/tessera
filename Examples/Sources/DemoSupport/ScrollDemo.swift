@@ -1,6 +1,6 @@
 import Tessera
 import TesseraHarness
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// `scroll`: a runbook page for rotating a service's signing keys, one column taller than
 /// the screen, with a viewport of each kind inside it.
@@ -243,7 +243,7 @@ extension ScrollDemo {
           Item(rotation.id).value(rotation.who).id(rotation.id)
         }
       }
-      .max(.lines(4))
+      .max(lines: 4)
       .onSelect { self.selected = $0 }
     }
   }

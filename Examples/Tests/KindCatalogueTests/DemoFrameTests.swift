@@ -1,9 +1,9 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
-@testable import KindCatalogue
 @testable import TesseraHarness
+@testable import _KindCatalogue
 
 /// The page the demos stand on, with less on it than fills the window.
 @MainActor

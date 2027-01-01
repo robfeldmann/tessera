@@ -13,12 +13,11 @@ extension Justification: WireCases {}
 extension Mark: WireCases {}
 extension MenuAlign: WireCases {}
 extension MessageReveal: WireCases {}
-extension MessageSide: WireCases {}
 extension OneTimeCodeFieldState: WireCases {}
 extension OverlayAnchorSide: WireCases {}
+extension SearchPanelControlLayout: WireCases {}
 extension SearchPanelFocus: WireCases {}
 extension SearchPanelFormat: WireCases {}
-extension SearchPanelLayout: WireCases {}
 extension SearchPanelNode: WireCases {}
 extension SearchPanelPreview: WireCases {}
 extension SearchPanelSize: WireCases {}

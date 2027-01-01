@@ -319,7 +319,7 @@ private final class PausedApp: @MainActor Application {
       }
       switch layer {
       case .confirm:
-        Confirm("Delete it?", action: "Delete").onCancel { self.layer = nil }
+        Confirm("Delete it?", action: "Delete") {}.onCancel { self.layer = nil }
       case .menu:
         Menu("More", items: [MenuItem(act: "one"), MenuItem(act: "two")]).open().onToggle
         { _ in self.layer = nil }

@@ -118,9 +118,9 @@ click role=reaction label="Good idea"
 expect text "Good idea 2"
 click role=reaction label="Good idea"
 expect text "Good idea 1"
-click role=action label=copy nth=0
+click role=action label=Copy nth=0
 expect clipboard "It counts a glass too many after undo."
-click role=action label=reply nth=0
+click role=action label=Reply nth=0
 expect focused role=input
 expect text "╭─ Reply to \"It counts a glass too"
 check

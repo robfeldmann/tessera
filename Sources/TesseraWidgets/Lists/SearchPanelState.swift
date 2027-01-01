@@ -189,7 +189,7 @@ extension SearchPanelViewState {
   }
 
   /// Lists the rows of ``catalog`` that hold `text`, all of them when it is empty.
-  mutating func list(_ text: String, layout: SearchPanelLayout) {
+  mutating func list(_ text: String, layout: SearchPanelControlLayout) {
     let shape = SearchPanelShape(
       layout: layout,
       folds: folds.isEmpty ? program.expandedIDs : folds.mapValues(\.isOpen),

@@ -92,6 +92,18 @@ let TesseraTerminal: Target.Dependency = .product(
   package: "tessera"
 )
 
+// The kind catalogue and the replay bench are compiled by the library's package, from the
+// sources in this one: they use names only that package can see.
+let _KindCatalogue: Target.Dependency = .product(
+  name: "_KindCatalogue",
+  package: "tessera"
+)
+
+let _ReplayBench: Target.Dependency = .product(
+  name: "_ReplayBench",
+  package: "tessera"
+)
+
 // MARK: - 🚛 Forward Module Declarations
 
 let ANSIEncoderDemo: Target.Dependency = .byName(name: "ANSIEncoderDemo")
@@ -99,7 +111,6 @@ let DemoSupport: Target.Dependency = .byName(name: "DemoSupport")
 let ExampleSupport: Target.Dependency = .byName(name: "ExampleSupport")
 let HelloTessera: Target.Dependency = .byName(name: "HelloTessera")
 let InputInspector: Target.Dependency = .byName(name: "InputInspector")
-let KindCatalogue: Target.Dependency = .byName(name: "KindCatalogue")
 let LifecycleModesDemo: Target.Dependency = .byName(name: "LifecycleModesDemo")
 let LiveLog: Target.Dependency = .byName(name: "LiveLog")
 let Phase3ProtocolsDemo: Target.Dependency = .byName(name: "Phase3ProtocolsDemo")
@@ -107,7 +118,6 @@ let Phase3ProtocolsDemoSupport: Target.Dependency = .byName(
   name: "Phase3ProtocolsDemoSupport"
 )
 let RendererDemo: Target.Dependency = .byName(name: "RendererDemo")
-let ReplayBench: Target.Dependency = .byName(name: "ReplayBench")
 let SecondDraft: Target.Dependency = .byName(name: "SecondDraft")
 let TesseraDev: Target.Dependency = .byName(name: "TesseraDev")
 
@@ -117,13 +127,11 @@ let AllTesseraExampleTargetNames: Set<String> = [
   "ExampleSupport",
   "HelloTessera",
   "InputInspector",
-  "KindCatalogue",
   "LifecycleModesDemo",
   "LiveLog",
   "Phase3ProtocolsDemo",
   "Phase3ProtocolsDemoSupport",
   "RendererDemo",
-  "ReplayBench",
   "SecondDraft",
   "TesseraDev",
 ]
@@ -150,12 +158,12 @@ package.targets.append(contentsOf: [
   .target(
     name: "DemoSupport",
     dependencies: [
-      KindCatalogue,
       LiveLog,
-      ReplayBench,
       SecondDraft,
       Tessera,
       TesseraHarness,
+      _KindCatalogue,
+      _ReplayBench,
     ]
   ),
   .testTarget(
@@ -164,11 +172,11 @@ package.targets.append(contentsOf: [
       CustomDump,
       DemoSupport,
       InlineSnapshotTesting,
-      KindCatalogue,
       SnapshotTesting,
       SnapshotTestingCustomDump,
       Tessera,
       TesseraHarness,
+      _KindCatalogue,
     ]
   ),
 ])
@@ -207,26 +215,20 @@ package.targets.append(
   )
 )
 
-// MARK: KindCatalogue
+// MARK: KindCatalogueTests
 
-package.targets.append(contentsOf: [
-  .target(
-    name: "KindCatalogue",
-    dependencies: [
-      Tessera
-    ]
-  ),
+package.targets.append(
   .testTarget(
     name: "KindCatalogueTests",
     dependencies: [
       CustomDump,
       DemoSupport,
-      KindCatalogue,
       Tessera,
       TesseraHarness,
+      _KindCatalogue,
     ]
-  ),
-])
+  )
+)
 
 // MARK: LifecycleModesDemo
 
@@ -316,34 +318,25 @@ package.targets.append(
   )
 )
 
-// MARK: ReplayBench
+// MARK: ReplayBenchTests
 
-package.targets.append(contentsOf: [
-  .target(
-    name: "ReplayBench",
-    dependencies: [
-      KindCatalogue,
-      Tessera,
-      TernWire,
-      TesseraHarness,
-    ]
-  ),
+package.targets.append(
   .testTarget(
     name: "ReplayBenchTests",
     dependencies: [
       CustomDump,
       DemoSupport,
       InlineSnapshotTesting,
-      ReplayBench,
       SnapshotTesting,
       SnapshotTestingCustomDump,
       TernWire,
       Tessera,
       TesseraHarness,
+      _ReplayBench,
     ],
     exclude: ["Recordings"]
-  ),
-])
+  )
+)
 
 // MARK: SecondDraft
 

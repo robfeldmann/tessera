@@ -13,6 +13,7 @@ set -euo pipefail
 # 3. A keyboard shortcut on a text field, which only draws its keys.
 # 4. A view that is not a button among the buttons of a text field.
 # 5. The mode of a text field, which stops the typing in it.
+# 6. Toasts handed to another task instead of their sender.
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
@@ -24,6 +25,7 @@ adopter_fixture="$fixtures/AdoptWithoutIsolation.swift"
 shortcut_fixture="$fixtures/FieldKeyboardShortcut.swift"
 field_buttons_fixture="$fixtures/FieldButtonContent.swift"
 field_mode_fixture="$fixtures/FieldMode.swift"
+toasts_fixture="$fixtures/ToastsAcrossTasks.swift"
 
 # Swift 6.3 says "actor-isolated context" and Swift 6.4 adds "nonisolated context" for the
 # same rule, so the expectation is the shared prefix.
@@ -32,6 +34,7 @@ adopter_expected="crosses into main actor-isolated code and can cause data races
 shortcut_expected="value of type 'Input' has no member 'keyboardShortcut'"
 field_buttons_expected="'ButtonContent'"
 field_mode_expected="'mode' is inaccessible due to '@_spi' protection level"
+toasts_expected="risks causing data races"
 
 # SwiftPM names a module's package after the root package's identity (the checkout
 # directory's name), and `package` declarations are visible only to a client with the same
@@ -132,6 +135,12 @@ for module_dir in "${module_dirs[@]}"; do
   fi
   check_fixture "Mode of a text field" "$module_dir" \
     "$field_mode_expected" "$field_mode_fixture" || status=$?
+  if [[ $status -eq 2 ]]; then
+    continue
+  fi
+  # What may cross to another task is checked after type checking, so this one goes further.
+  check_fixture "Toasts handed to another task" "$module_dir" \
+    "$toasts_expected" "$toasts_fixture" -emit-sil -o /dev/null || status=$?
   if [[ $status -eq 2 ]]; then
     continue
   fi

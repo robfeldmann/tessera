@@ -1,5 +1,5 @@
 @_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 typealias Words = Text
 
@@ -51,7 +51,6 @@ extension SecondDraftApp {
             confirm(student, at: now)
           }
         }
-        .dock()
       }
       .padding(EdgeInsets(top: menuRows, leading: 0, bottom: 0, trailing: 0))
       if isWide || openMenu != nil {

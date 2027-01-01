@@ -1,4 +1,3 @@
-import KindCatalogue
 import Tessera
 @_spi(Kinds) import TesseraHarness
 
@@ -38,16 +37,10 @@ final class KindStateApp: Application {
     }
   }
 
-  /// Registers every state of the catalogue as `kinds/<kind>/<state>`.
-  @MainActor
-  static func registerCatalogue(into registry: inout ApplicationRegistry) {
-    for state in Catalogue.states {
-      register(state, into: &registry)
-    }
-  }
-
   func apply(_ event: InputEvent) {
-    if case .key(let key) = event, isQuitKey(key) {
+    if case .key(let key) = event, key.kind == .press, key.modifiers.isEmpty,
+      key.code == .character("q")
+    {
       quitRequested = true
     }
   }

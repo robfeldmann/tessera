@@ -13,7 +13,7 @@ Target
 
 
 
-|/re                                                                           |
+>/re                                                                           <
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -29,7 +29,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 
-A..............................................................................A
+B..............................................................................B
 ── legend ──
 .  default
 A  dim
+B  bold

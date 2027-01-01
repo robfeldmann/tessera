@@ -85,18 +85,6 @@ struct WireActTests {
   }
 
   @Test
-  func `a code hears a press on one of its cells`() throws {
-    let heard = Heard()
-    let field = OneTimeCodeField(text: "12", length: 6).onAction { action, cell in
-      heard.note(action.name, cell)
-    }
-
-    #expect(try deliver(act("focus", value: .integer(1)), to: field) == .handled)
-
-    expectNoDifference(heard.calls, ["focus 1"])
-  }
-
-  @Test
   func `a pagination hears its more row`() throws {
     let heard = Heard()
     let pagination = Pagination(total: 90, pageSize: 10)

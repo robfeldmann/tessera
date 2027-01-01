@@ -327,11 +327,6 @@ public struct PickerOption<Value: Hashable> {
       label: label, value: value, text: ownText ?? label, isNamedByLabel: ownText == nil)
   }
 
-  /// The option `value`, shown as `label` and sent as `id`.
-  @_spi(Kinds) public init(_ label: String, value: Value, id: String) {
-    self.init(label: label, value: value, text: id, isNamedByLabel: false)
-  }
-
   private init(label: String, value: Value, text: String, isNamedByLabel: Bool) {
     self.label = label
     self.value = value

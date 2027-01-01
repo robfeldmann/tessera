@@ -1,7 +1,6 @@
-import KindCatalogue
 import Tessera
 import TesseraHarness
-@_spi(Kinds) import TesseraWidgets
+import _KindCatalogue
 
 /// `split`: what `SplitView` does, on three panes that each show more as they grow: a list of
 /// harbors, a picture of the chosen one, and the boats due there.
@@ -83,7 +82,6 @@ final class SplitDemo: Demo {
       settings
       split
         .splitViewStyle(look.style)
-        .pictures(Harbor.pictures)
       KeyLegend()
     }
     .keyBinding("<", label: "size", priority: 570, isEnabled: canResize) {

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="482" height="112" viewBox="-16 -16 482 112" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="482" height="112" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="20" width="20" height="20" fill="#24373c"/>
+<rect x="40" y="60" width="60" height="20" fill="#d8d4cd"/>
+<rect x="5" y="20" width="5" height="20" fill="#24373c"/>
+<rect x="30" y="20" width="5" height="20" fill="#24373c"/>
+</g>
+<text x="10" y="35" textLength="20" fill="#d8d4cd" font-weight="bold">IB</text>
+<text x="50" y="35" textLength="30" fill="#d8d4cd" font-weight="bold">Ida</text>
+<text x="90" y="35" textLength="40" fill="#d8d4cd" font-weight="bold">Berg</text>
+<text x="150" y="35" textLength="50" fill="#888e8d">11:30</text>
+<text x="50" y="55" textLength="30" fill="#d8d4cd">Who</text>
+<text x="90" y="55" textLength="30" fill="#d8d4cd">can</text>
+<text x="130" y="55" textLength="40" fill="#d8d4cd">feed</text>
+<text x="180" y="55" textLength="30" fill="#d8d4cd">the</text>
+<text x="220" y="55" textLength="50" fill="#d8d4cd">sloth</text>
+<text x="280" y="55" textLength="20" fill="#d8d4cd">at</text>
+<text x="310" y="55" textLength="50" fill="#d8d4cd">noon?</text>
+<text x="50" y="75" textLength="40" fill="#11262d" font-weight="bold">Copy</text>
+<text x="110" y="75" textLength="50" fill="#d8d4cd">Reply</text>
+<text x="180" y="75" textLength="60" fill="#fac5c7">Delete</text>
+</svg>

@@ -44,11 +44,8 @@ import TesseraCore
   case below
 }
 
-/// The edge of the layer an overlay docks to.
-@_spi(Kinds)
-public enum OverlaySide: CaseIterable, CustomStringConvertible, Hashable, PropValue,
-  Sendable
-{
+/// The edge of the window an overlay docks to.
+public enum OverlaySide: CaseIterable, Hashable, PropValue, Sendable {
   /// Docked at the bottom, as a drawer.
   case bottom
   /// A full-height sheet on the leading edge.
@@ -57,11 +54,11 @@ public enum OverlaySide: CaseIterable, CustomStringConvertible, Hashable, PropVa
   case trailing
 
   package static var propKinds: PropKinds { .name }
-  package static var names: Set<String> { Set(allCases.map(\.description)) }
-  package var descriptionValue: DescriptionValue { .name(description) }
+  package static var names: Set<String> { Set(allCases.map(\.name)) }
+  package var descriptionValue: DescriptionValue { .name(name) }
 
   /// The edge as the host names it, which knows the sides as left and right.
-  public var description: String {
+  private var name: String {
     switch self {
     case .bottom: "bottom"
     case .leading: "left"
@@ -71,17 +68,18 @@ public enum OverlaySide: CaseIterable, CustomStringConvertible, Hashable, PropVa
 }
 
 /// How large an overlay is: the card's width, or with a side a sheet's width or a drawer's
-/// height.
-@_spi(Kinds) public enum OverlaySize: Hashable, PropValue, Sendable {
-  /// This fraction of the layer, which only a docked overlay honors.
+/// height. No size is more than the window has.
+public enum OverlaySize: Hashable, PropValue, Sendable {
+  /// This fraction, from 0 to 1, of the window: of its width for a card or a side sheet, of
+  /// its height for a drawer. A side sheet still leaves a wide window 4 columns of page.
   case fraction(Double)
-  /// Takes up the whole layer; docked, same as ``md``.
+  /// A card that takes the whole window. A docked overlay reads it as ``md``.
   case full
-  /// Large.
+  /// A card 90 columns wide, a side sheet 70, a drawer three quarters of the rows.
   case lg
-  /// Medium.
+  /// A card 60 columns wide, a side sheet 50, a drawer half the rows.
   case md
-  /// Small.
+  /// A card or a side sheet 40 columns wide, a drawer as tall as its content.
   case sm
 
   package static var propKinds: PropKinds { [.name, .record] }

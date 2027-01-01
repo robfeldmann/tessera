@@ -267,6 +267,7 @@ Wording  var carousel: Wording.Carousel { get set }
 Wording  var chart: Wording.Chart { get set }
 Wording  var checklist: Wording.Checklist { get set }
 Wording  var code: Wording.Code { get set }
+Wording  var confirm: Wording.Confirm { get set }
 Wording  var decimalSeparator: String { get set }
 Wording  var diff: Wording.Diff { get set }
 Wording  var documentView: Wording.DocumentView { get set }
@@ -279,7 +280,9 @@ Wording  var keys: Wording.Keys { get set }
 Wording  var legend: Wording.Legend { get set }
 Wording  var lines: Wording.Lines { get set }
 Wording  var markdown: Wording.Markdown { get set }
+Wording  var message: Wording.Message { get set }
 Wording  var oneTimeCodeField: Wording.OneTimeCodeField { get set }
+Wording  var overlay: Wording.Overlay { get set }
 Wording  var pagination: Wording.Pagination { get set }
 Wording  var picker: Wording.Picker { get set }
 Wording  var questions: Wording.Questions { get set }
@@ -348,6 +351,10 @@ Wording.Code  var copy: String
 Wording.Code  var copyDone: String
 Wording.Code  var lines: @Sendable (Int, Int) -> String { get set }
 Wording.Code  var moreCharacters: @Sendable (Int) -> String { get set }
+Wording.Confirm  : Equatable
+Wording.Confirm  : Sendable
+Wording.Confirm  struct Confirm
+Wording.Confirm  var cancel: String
 Wording.Diff  : Equatable
 Wording.Diff  : Sendable
 Wording.Diff  struct Diff
@@ -423,6 +430,7 @@ Wording.Keys  var up: String
 Wording.Legend  : Equatable
 Wording.Legend  : Sendable
 Wording.Legend  struct Legend
+Wording.Legend  var action: String
 Wording.Legend  var back: String
 Wording.Legend  var buttonTitle: @Sendable (String) -> String { get set }
 Wording.Legend  var cancel: String
@@ -442,6 +450,8 @@ Wording.Legend  var increase: String
 Wording.Legend  var keep: String
 Wording.Legend  var leave: String
 Wording.Legend  var lower: String
+Wording.Legend  var menu: String
+Wording.Legend  var menus: String
 Wording.Legend  var moreItems: String
 Wording.Legend  var moreTabs: String
 Wording.Legend  var move: String
@@ -460,6 +470,7 @@ Wording.Legend  var page: String
 Wording.Legend  var pickRow: String
 Wording.Legend  var press: String
 Wording.Legend  var previous: String
+Wording.Legend  var remove: String
 Wording.Legend  var resetDivider: String
 Wording.Legend  var scopes: String
 Wording.Legend  var scroll: String
@@ -494,10 +505,22 @@ Wording.Markdown  var important: String
 Wording.Markdown  var note: String
 Wording.Markdown  var tip: String
 Wording.Markdown  var warning: String
+Wording.Message  : Equatable
+Wording.Message  : Sendable
+Wording.Message  struct Message
+Wording.Message  var copy: String
+Wording.Message  var copyDone: String
+Wording.Message  var react: String
+Wording.Message  var sending: String
+Wording.Message  var takeBack: String
 Wording.OneTimeCodeField  : Equatable
 Wording.OneTimeCodeField  : Sendable
 Wording.OneTimeCodeField  struct OneTimeCodeField
 Wording.OneTimeCodeField  var cell: @Sendable (Int) -> String { get set }
+Wording.Overlay  : Equatable
+Wording.Overlay  : Sendable
+Wording.Overlay  struct Overlay
+Wording.Overlay  var close: String
 Wording.Pagination  : Equatable
 Wording.Pagination  : Sendable
 Wording.Pagination  struct Pagination
@@ -587,6 +610,9 @@ Wording.Table  var selected: @Sendable (Int) -> String { get set }
 Wording.Toggle  : Equatable
 Wording.Toggle  : Sendable
 Wording.Toggle  struct Toggle
+Wording.Toggle  var fieldMixed: String
+Wording.Toggle  var fieldOff: String
+Wording.Toggle  var fieldOn: String
 Wording.Toggle  var off: String
 Wording.Toggle  var on: String
 Wording.Units  : Equatable

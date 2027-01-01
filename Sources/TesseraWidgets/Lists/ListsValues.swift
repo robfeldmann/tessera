@@ -60,10 +60,27 @@ public enum SearchPanelLayout: NamedOption {
   case cards
   /// One line for each row. This applies when nothing else is set.
   case rows
+
+  /// The layout of this name among those of a ``SearchPanelControl``.
+  var controlLayout: SearchPanelControlLayout {
+    switch self {
+    case .cards: .cards
+    case .rows: .rows
+    }
+  }
+}
+
+/// How a ``SearchPanelControl`` lays out its rows: as a ``SearchPanelLayout`` says, or in
+/// one of the two layouts that only data describes.
+@_spi(Kinds) public enum SearchPanelControlLayout: NamedOption {
+  /// Two lines for each row: the label, then the detail.
+  case cards
+  /// One line for each row. This applies when nothing else is set.
+  case rows
   /// A node a row, drawn by the item's node style.
-  @_spi(Kinds) case timeline
+  case timeline
   /// Lines show how deep an entry is nested, and a chevron opens and closes a branch.
-  @_spi(Kinds) case tree
+  case tree
 }
 
 /// Where the preview of a ``SearchPanel`` stands.

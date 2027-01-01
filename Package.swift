@@ -178,10 +178,10 @@ let TesseraTerminalTestSupport: Target.Dependency = .byName(
 let TesseraTern: Target.Dependency = .byName(name: "TesseraTern")
 let TesseraTestSupport: Target.Dependency = .byName(name: "TesseraTestSupport")
 let TesseraWidgets: Target.Dependency = .byName(name: "TesseraWidgets")
+let _KindCatalogue: Target.Dependency = .byName(name: "_KindCatalogue")
+let _ReplayBench: Target.Dependency = .byName(name: "_ReplayBench")
 
 let AllTesseraTargetNames: Set<String> = [
-  "KindCatalogueStates",
-  "ReplayBenchDecoding",
   "TerminalTestProgram",
   "Tessera",
   "TesseraCore",
@@ -201,6 +201,8 @@ let AllTesseraTargetNames: Set<String> = [
   "TesseraTern",
   "TesseraTestSupport",
   "TesseraWidgets",
+  "_KindCatalogue",
+  "_ReplayBench",
 ]
 
 // MARK: - 🎯 Products & Targets
@@ -721,35 +723,10 @@ package.targets.append(contentsOf: [
       TesseraWidgets,
     ]
   ),
-  // The catalogue's states, compiled from the examples' sources so the emitter's tests
-  // read every state without `Sources/` importing `Examples/`.
-  .target(
-    name: "KindCatalogueStates",
-    dependencies: [
-      Tessera,
-      TesseraCore,
-      TesseraWidgets,
-    ],
-    path: "Examples/Sources/KindCatalogue"
-  ),
-  // The replay bench's reader and decoder, compiled from the examples' sources so the
-  // emitter's tests read what the emitter records through them.
-  .target(
-    name: "ReplayBenchDecoding",
-    dependencies: [
-      .byName(name: "KindCatalogueStates"),
-      TernWire,
-      Tessera,
-      TesseraWidgets,
-    ],
-    path: "Examples/Sources/ReplayBench"
-  ),
   .testTarget(
     name: "TesseraTernTests",
     dependencies: [
       CustomDump,
-      .byName(name: "KindCatalogueStates"),
-      .byName(name: "ReplayBenchDecoding"),
       TernCore,
       TernWire,
       Tessera,
@@ -757,6 +734,8 @@ package.targets.append(contentsOf: [
       TesseraRuntime,
       TesseraTern,
       TesseraWidgets,
+      _KindCatalogue,
+      _ReplayBench,
     ]
   ),
 ])
@@ -816,6 +795,47 @@ package.targets.append(contentsOf: [
     ]
   ),
 ])
+
+// MARK: _KindCatalogue
+
+// The two products whose names start with an underscore are internal to this repository and
+// carry no promise: they change or go in any release. They are here because the kind
+// catalogue and the replay bench use names of the library that only this package can see,
+// while the apps that show them are in `Examples/`, a package of its own. Their sources stay
+// beside those apps. No other product depends on them, so an app that uses Tessera builds
+// neither (scripts/check-package-boundaries.py).
+
+package.products.append(.library(name: "_KindCatalogue", targets: ["_KindCatalogue"]))
+
+package.targets.append(
+  .target(
+    name: "_KindCatalogue",
+    dependencies: [
+      Tessera,
+      TesseraCore,
+      TesseraHarness,
+      TesseraWidgets,
+    ],
+    path: "Examples/Sources/KindCatalogue"
+  )
+)
+
+// MARK: _ReplayBench
+
+package.products.append(.library(name: "_ReplayBench", targets: ["_ReplayBench"]))
+
+package.targets.append(
+  .target(
+    name: "_ReplayBench",
+    dependencies: [
+      TernWire,
+      Tessera,
+      TesseraWidgets,
+      _KindCatalogue,
+    ],
+    path: "Examples/Sources/ReplayBench"
+  )
+)
 
 // MARK: - ⚙️ Shared Swift Settings
 

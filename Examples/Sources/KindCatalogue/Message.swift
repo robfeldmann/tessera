@@ -83,6 +83,15 @@ extension WorkPage {
         })
     }
 
+    /// The reaction under the first message, which the person here can join.
+    private var goodIdea: Binding<[MessageReaction]> {
+      Binding(
+        get: {
+          [MessageReaction("Good idea", count: self.isLiked ? 2 : 1, isOn: self.isLiked)]
+        },
+        set: { self.isLiked = $0.first?.isOn ?? false })
+    }
+
     package init() {}
 
     package func apply(_ event: InputEvent) {}
@@ -90,11 +99,11 @@ extension WorkPage {
     private func view(of message: ConversationMessage) -> some View {
       let isOwn = message.author == nil
       // Your own message says under it what it answers, and when.
-      let reply = message.answered.map {
+      let answer = message.answered.map {
         "reply to \"\(ConversationMessage.quote($0))\"  \(message.time)"
       }
       return Message(
-        side: isOwn ? .end : .start, author: message.author, time: message.time
+        message.author, time: message.time, side: isOwn ? .trailing : .leading
       ) {
         Text(message.text)
       } avatar: {
@@ -102,20 +111,12 @@ extension WorkPage {
           Avatar("NL").controlSize(.sm)
         }
       }
-      .status(reply ?? (isOwn ? message.time : ""))
-      .reactions(
-        message.id == 0
-          ? [MessageReaction("Good idea", count: isLiked ? 2 : 1).on(isLiked)] : []
-      )
-      .onChange { _, isOn in self.isLiked = isOn }
-      .actions([
-        IconAct("copy"), IconAct("reply", icon: .cornerDownRight, help: "Reply"),
-      ])
-      .onAction { action in
-        if action == "reply" {
-          self.reply(to: message)
-        }
+      .status(answer ?? (isOwn ? message.time : ""))
+      .reactions(message.id == 0 ? goodIdea : .constant([]))
+      .actions {
+        Button("Reply", icon: .cornerDownRight) { self.reply(to: message) }
       }
+      .copyable()
     }
 
     private func reply(to message: ConversationMessage) {

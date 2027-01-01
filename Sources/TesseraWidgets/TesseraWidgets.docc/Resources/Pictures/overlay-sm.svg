@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="712" height="172" viewBox="-16 -16 712 172" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="712" height="172" rx="8" fill="#dce4e8"/>
+<rect x="149" y="49" width="11" height="1" fill="#7e807f"/>
+<rect x="290" y="49" width="240" height="1" fill="#7e807f"/>
+<rect x="144" y="54" width="1" height="31" fill="#7e807f"/>
+<rect x="534" y="54" width="1" height="31" fill="#7e807f"/>
+<rect x="149" y="89" width="381" height="1" fill="#7e807f"/>
+<path d="M144.5 54A4.5 4.5 0 0 1 149 49.5" fill="none" stroke="#7e807f"/>
+<path d="M534.5 54A4.5 4.5 0 0 0 530 49.5" fill="none" stroke="#7e807f"/>
+<path d="M144.5 85A4.5 4.5 0 0 0 149 89.5" fill="none" stroke="#7e807f"/>
+<path d="M534.5 85A4.5 4.5 0 0 1 530 89.5" fill="none" stroke="#7e807f"/>
+<text x="170" y="55" textLength="50" fill="#312e29" font-weight="bold">Quiet</text>
+<text x="230" y="55" textLength="50" fill="#312e29" font-weight="bold">hours</text>
+<text x="160" y="75" textLength="30" fill="#312e29">The</text>
+<text x="200" y="75" textLength="40" fill="#312e29">bats</text>
+<text x="250" y="75" textLength="50" fill="#312e29">sleep</text>
+<text x="310" y="75" textLength="50" fill="#312e29">until</text>
+<text x="370" y="75" textLength="50" fill="#312e29">dusk.</text>
+</svg>

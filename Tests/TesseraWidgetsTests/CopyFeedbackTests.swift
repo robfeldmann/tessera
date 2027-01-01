@@ -110,7 +110,7 @@ private let source = "let tide = 2\nprint(tide)"
 @MainActor private func message(
   _ side: MessageSide, onAction: @escaping (ActionName) -> Void
 ) -> some View {
-  Message(side: side, author: "Noor", time: "15:04") { Text("High water.") }
+  Message("Noor", time: "15:04", side: side) { Text("High water.") }
     .actions([IconAct("copy"), IconAct("reply")], reveal: .always)
     .onAction(onAction)
 }
@@ -529,7 +529,7 @@ private enum Block: CaseIterable {
     #expect(page.rows == before)
   }
 
-  @Test(arguments: [MessageSide.start, .end])
+  @Test(arguments: [MessageSide.leading, .trailing])
   func `a message moves the next action over only while it says Copied`(
     side: MessageSide
   ) throws {
@@ -550,7 +550,7 @@ private enum Block: CaseIterable {
     #expect(page.rows == before)
   }
 
-  @Test(arguments: [(MessageSide.start, 18), (.end, 14)])
+  @Test(arguments: [(MessageSide.leading, 18), (.trailing, 14)])
   func `a message too narrow for Copied shows the check mark alone`(
     side: MessageSide, columns: Int
   ) throws {
@@ -593,9 +593,11 @@ private enum Block: CaseIterable {
   @Test func `a copy action shorter than the check mark keeps its word`() throws {
     let page = Page(columns: 6) {
       VStack(spacing: 0) {
-        Message(side: .end, author: "N", time: "") { Text("Hi.") }
+        Message("N", time: "", side: .trailing) { Text("Hi.") }
           .actions(
-            [IconAct("copy", help: "cp"), IconAct("x", help: "Xx")], reveal: .always)
+            [IconAct("copy", help: "cp"), IconAct("x", help: "Xx")], reveal: .always
+          )
+          .onAction { _ in }
         Spacer()
       }
       .environment(\.charset, .ascii)
@@ -656,8 +658,9 @@ private enum Block: CaseIterable {
     let file = File()
     let page = Page {
       VStack(spacing: 0) {
-        Message(author: "Noor", time: "15:04") { Text(file.text) }
+        Message("Noor", time: "15:04") { Text(file.text) }
           .actions([IconAct("copy")], reveal: .always)
+          .onAction { _ in }
         Spacer()
       }
     }
@@ -760,10 +763,12 @@ struct `Copy feedback in the key legend` {
   @Test func `only the focused view's copy is named, and not once focus has left it`() {
     let page = Page(columns: 60, rows: 16) {
       VStack(alignment: .leading, spacing: 0) {
-        Message(side: .start, author: "Noor", time: "15:04") { Text("High water.") }
+        Message("Noor", time: "15:04", side: .leading) { Text("High water.") }
           .actions([IconAct("reply"), IconAct("copy")], reveal: .always)
-        Message(side: .start, author: "Ada", time: "15:05") { Text("Low water.") }
+          .onAction { _ in }
+        Message("Ada", time: "15:05", side: .leading) { Text("Low water.") }
           .actions([IconAct("reply"), IconAct("copy")], reveal: .always)
+          .onAction { _ in }
         Spacer()
         KeyLegend()
       }

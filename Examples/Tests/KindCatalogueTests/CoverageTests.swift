@@ -1,7 +1,7 @@
 import CustomDump
 import Foundation
-import KindCatalogue
 import Testing
+import _KindCatalogue
 
 /// The catalogue against the kind table: every kind has a state, a kind's states have
 /// distinct names, and a state left out as a gap is not also shown.

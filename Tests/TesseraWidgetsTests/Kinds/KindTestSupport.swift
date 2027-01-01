@@ -534,7 +534,10 @@ private func checkSwiftNames(
       checkSwiftNames(field, of: payload.value, at: "\(path).\(payload.label ?? "")")
     }
   case (.enum?, .name(let name)):
-    if mirror.children.isEmpty, !(value is CustomStringConvertible) {
+    // The host calls the sides of the window left and right.
+    if mirror.children.isEmpty,
+      !(value is CustomStringConvertible || value is OverlaySide)
+    {
       #expect(name == "\(value)", "\(path) is not \(value)'s case")
     } else if let payload = mirror.children.first {
       Issue.record(

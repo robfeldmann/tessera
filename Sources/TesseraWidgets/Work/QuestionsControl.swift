@@ -211,7 +211,7 @@ public struct QuestionsControl<Content: View>: InteractiveKind, SizeAwareView,
 extension QuestionsControl where Content == EmptyView {
   /// A questionnaire of `items` at question `step`, with `answers` by question id, a
   /// `hint` line and a `submit` label, holding no input views.
-  public init(
+  @_spi(Kinds) public init(
     items: [QuestionsControlItem] = [],
     step: Int? = nil,
     answers: [String: QuestionsControlAnswer] = [:],

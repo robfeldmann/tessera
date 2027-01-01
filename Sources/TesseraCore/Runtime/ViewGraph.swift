@@ -46,6 +46,8 @@ private struct Layer {
     var placement: LayerPlacement
     var policy: LayerPolicy
     var asksQuestion: Bool
+    var answersWhileDisabled: Bool
+    var leavesFocus: Bool
 
     init(_ view: any _LayerView) {
       avoidsFocus = view.avoidsFocus
@@ -59,6 +61,8 @@ private struct Layer {
       placement = view.placement
       policy = view.policy
       asksQuestion = view.asksQuestion
+      answersWhileDisabled = view.answersWhileDisabled
+      leavesFocus = view.leavesFocus
     }
   }
 
@@ -529,15 +533,28 @@ extension ViewGraph {
   }
 
   /// Whether an inert view, and whether a covered screen, holds `node` or the opener of a
-  /// layer that holds it: one walk answers both.
-  private func holders(of node: RuntimeNode) -> (isInert: Bool, isCovered: Bool) {
+  /// layer that holds it: one walk answers both. Past a layer that answers while disabled,
+  /// or from the start when `ignoringDisabled`, a view that is inert because it is
+  /// disabled holds nothing back.
+  private func holders(
+    of node: RuntimeNode, ignoringDisabled: Bool = false
+  ) -> (isInert: Bool, isCovered: Bool) {
     var isInert = false
     var isCovered = false
+    var ignoresDisabled = ignoringDisabled
     var ancestor: RuntimeNode? = node
     while let next = ancestor {
-      isInert = isInert || (next.view as? any _InertView)?.isInert == true
+      if let inert = next.view as? any _InertView, inert.isInert {
+        isInert = isInert || !(ignoresDisabled && inert.ownsKeys)
+      }
       isCovered = isCovered || (next.view as? any _ScreenView)?.isCovered == true
-      ancestor = parentAcrossLayers(of: next)
+      if let parent = next.parent {
+        ancestor = parent
+      } else {
+        let layer = layers.first { $0.root === next }
+        ignoresDisabled = ignoresDisabled || layer?.options.answersWhileDisabled == true
+        ancestor = layer?.opener
+      }
     }
     return (isInert, isCovered)
   }
@@ -3359,6 +3376,18 @@ extension ViewGraph {
     return shared ?? exclusiveLayerIndex
   }
 
+  /// Where in ``layers`` the topmost shared layer is that Escape closes although focus is
+  /// not in it, since no view in it takes focus: `nil` when there is none above the layer
+  /// that takes the keys.
+  private var unfocusableLayerIndex: Int? {
+    layers.indices.dropFirst((exclusiveLayerIndex ?? -1) + 1).last { index in
+      let layer = layers[index]
+      return layer.policy == .shared && !layer.takesNoInput
+        && (layer.opener.view as? any _LayerView)?.closes == true
+        && !focusRouter.order.contains { surfaceRoot(of: $0) === layer.root }
+    }
+  }
+
   /// The surfaces keys are offered to: the one with focus, the topmost layer that takes the
   /// keys or else the page, the shared layers above that one, and the companion layers
   /// above the surface with focus.
@@ -3552,7 +3581,8 @@ extension ViewGraph {
     }
     layoutIfNeeded()
     var offers = focusRouter.keyOffers(for: key, in: keyReach)
-    if let top = exclusiveLayerIndex, FocusRouter.closesLayer(key),
+    if let top = unfocusableLayerIndex ?? exclusiveLayerIndex,
+      FocusRouter.closesLayer(key),
       offers.first?.stage != .inputCapture
     {
       offers.append(KeyOffer(node: owner(of: layers[top]).identity, stage: .layer))
@@ -3775,7 +3805,7 @@ extension ViewGraph {
     }
     var keys = focusRouter.keyDeclarations(in: keyReach)
     // The layer answers Escape itself, after every view in it, unless a view captures input.
-    if let top = exclusiveLayerIndex, !focusRouter.isCapturing {
+    if let top = unfocusableLayerIndex ?? exclusiveLayerIndex, !focusRouter.isCapturing {
       keys.append(closeKey(of: layers[top]))
     }
     return keys
@@ -3889,6 +3919,11 @@ extension ViewGraph {
     let record = focusRouter.route(
       event, key: key, in: reach, receive: receive(_:at:view:),
       handDown: handDown(_:from:path:willAsk:))
+    if record.disposition == .ignored, let key, FocusRouter.closesLayer(key),
+      let index = unfocusableLayerIndex
+    {
+      return sendClose(of: layers[index], for: .escape, after: record)
+    }
     guard record.disposition == .ignored, let top = exclusiveLayerIndex else {
       return record
     }
@@ -4102,7 +4137,9 @@ extension ViewGraph {
     lapsedNodes.removeAll(keepingCapacity: true)
     scrollSettler.beginCollection()
     for index in layers.indices {
-      (layers[index].isInert, layers[index].isCovered) = holders(of: layers[index].opener)
+      (layers[index].isInert, layers[index].isCovered) = holders(
+        of: layers[index].opener,
+        ignoringDisabled: layers[index].options.answersWhileDisabled)
     }
     let top = exclusiveLayerIndex
     collectInputTargets(rootNode, into: &targets, reach: top == nil ? .full : .covered)
@@ -4121,6 +4158,7 @@ extension ViewGraph {
         case .shared:
           targets.focus.beginScope(
             layer.root, holder: owner(of: layer), isShared: true,
+            leavesFocus: layers[index].options.leavesFocus,
             after: followed(by: layer)
           )
           reach = isUnder ? .covered : .full
@@ -4583,14 +4621,20 @@ extension ViewGraph {
   /// view afterwards. A node that is placed but clipped away entirely is told too, with an
   /// empty visible part.
   private func tellLaidOut(_ node: RuntimeNode) {
-    guard routesInput, let sized = node.view as? any SizeAwareView else {
+    guard routesInput, var sized = node.view as? any SizeAwareView else {
       return
     }
-    var geometry = LaidOutGeometry(
-      frame: node.frame, clip: node.clip, environment: node.environment)
-    if sized.readsMarkedWords {
-      geometry.hasMarkedWords = node.hasMarkedText
+    // Noted first, so the view asked for focus and keys by this walk already knows.
+    if sized.readsMarkedWords,
+      let told = sized._notingMarkedWords(node.hasMarkedText)
+    {
+      node.view = told
+      node.needsFocusUpdate = true
+      outdatedNodes.append(node)
+      sized = told
     }
+    let geometry = LaidOutGeometry(
+      frame: node.frame, clip: node.clip, environment: node.environment)
     guard let told = sized._laidOut(at: geometry) else {
       return
     }

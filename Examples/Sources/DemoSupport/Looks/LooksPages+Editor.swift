@@ -1,5 +1,6 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
+import _KindCatalogue
 
 extension LooksPages {
   /// The open looks of the editor kind.
@@ -13,10 +14,10 @@ extension LooksPages {
       showsModes: true
     ) {
       Editor(text: "Summarize the failing test")
-        .buttons([
-          EditorButton("attach", icon: .plus),
-          EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
-        ])
+        .buttons {
+          Button(icon: .plus)
+          Button("Send", role: .primary).keyboardShortcut("enter")
+        }
         .onSubmit {}
     },
     LooksPage(
@@ -26,7 +27,7 @@ extension LooksPages {
         + "or at the end of its last row.",
       showsModes: true
     ) {
-      Editor(text: "git status").mode("NORMAL").kindLooksFocused()
+      EditorModeSample().kindLooksFocused()
     },
   ]
 }

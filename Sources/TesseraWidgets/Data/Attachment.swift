@@ -104,7 +104,7 @@ public struct Attachment: InteractiveKind, StatefulView, StyledView {
           return nil
         }
         return IconAct(
-          Self.action(of: attached), icon: button.icon,
+          attached.actionByPlace, icon: button.icon,
           help: button.ownHelp ?? button.title)
       }
   }
@@ -147,7 +147,7 @@ public struct Attachment: InteractiveKind, StatefulView, StyledView {
       button.ownStyle = button.ownStyle ?? buttonStyle
       buttons.append(
         AttachmentButton(
-          action: Self.action(of: attached),
+          action: attached.actionByPlace,
           title: button.title
             ?? (button.icon == nil ? button.ownHelp ?? "" : ""),
           icon: button.icon,
@@ -237,32 +237,12 @@ public struct Attachment: InteractiveKind, StatefulView, StyledView {
         .backspace, legend.remove, "delete", "remove", priority: 520, isListed: false)
     }
     // A key the program names for a button is that button's, before the keys above.
-    let shortcuts = programShortcuts
+    let shortcuts = programButtons.shortcutDeclarations(in: wording)
     guard !shortcuts.isEmpty else {
       return keys
     }
     let taken = shortcuts.map(\.key)
     return shortcuts + keys.filter { !taken.contains($0.key) }
-  }
-
-  private var programShortcuts: [KeyDeclaration] {
-    programButtons.compactMap { attached in
-      guard let button = attached.own, button.disabled == nil,
-        let pattern = button.ownedKeys.first
-      else {
-        return nil
-      }
-      let words = [button.title, button.ownHelp].compactMap(\.self).first { !$0.isEmpty }
-      var declaration = KeyDeclaration(
-        pattern,
-        label: words.map(wording.legend.buttonTitle)
-          ?? wording.legend.press,
-        event: DescribedEvent(
-          name: "action", value: .string(Self.action(of: attached).name)),
-        priority: 520, isDrawn: true, isListed: !button.isBusy)
-      declaration.actsOnce = true
-      return declaration
-    }
   }
 
   package var stateDescription: [String: DescriptionValue] {
@@ -328,12 +308,6 @@ public struct Attachment: InteractiveKind, StatefulView, StyledView {
     self.name = name
     self.size = size
     self.mime = mime
-  }
-
-  /// The name a button of the builder goes by, from its place there.
-  private static func action(of attached: AttachedButton) -> ActionName {
-    let path = attached.id.base as? [_ViewSlot] ?? []
-    return ActionName("action-\(path.map(\.description).joined(separator: "/"))")
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
@@ -580,7 +554,7 @@ public struct Attachment: InteractiveKind, StatefulView, StyledView {
       return .handled
     }
     if button.program != nil {
-      programButtons.first { Self.action(of: $0) == action }?.own?.action?()
+      programButtons.first { $0.actionByPlace == action }?.own?.action?()
     } else {
       if action == "remove" {
         onRemoveAction?()

@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 // MARK: - The page
 
@@ -120,6 +120,15 @@ extension LiveLogApp {
     ]
   }
 
+  /// A spinner before `word`, which reads in the text colour: a `ProgressView`'s own
+  /// label is drawn secondary.
+  private func spinning(_ word: String) -> some View {
+    HStack(spacing: 1) {
+      ProgressView()
+      Text(word).lineLimit(1)
+    }
+  }
+
   /// A time that stood `age` when it was drawn and counts on.
   private func elapsed(_ session: Session) -> some View {
     TimelineView(.none) { context in
@@ -138,10 +147,10 @@ extension LiveLogApp {
       HStack(alignment: .center, spacing: .sm) {
         switch session.connection {
         case .connecting:
-          Spinner("Connecting")
+          spinning("Connecting")
           elapsed(session)
         case .live:
-          Spinner("Live")
+          spinning("Live")
           elapsed(session)
         case .failed, .lost:
           offline
@@ -187,8 +196,8 @@ extension LiveLogApp {
           .lineLimit(1)
       }
       switch session.connection {
-      case .connecting: Spinner("Connecting")
-      case .live: Spinner("Live")
+      case .connecting: spinning("Connecting")
+      case .live: spinning("Live")
       case .failed, .lost: offline
       }
     }

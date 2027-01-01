@@ -1284,7 +1284,7 @@ private final class HoldApp: @MainActor Application {
       }
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
       if asks {
-        Confirm("Sure?", action: "Go").onCancel { self.log.append("cancel") }
+        Confirm("Sure?", action: "Go") {}.onCancel { self.log.append("cancel") }
       }
       MenuBar([
         MenuBarMenu("File", id: "file", items: [MenuItem(act: "new", label: "New")])

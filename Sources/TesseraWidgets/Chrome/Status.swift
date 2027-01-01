@@ -3,8 +3,7 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A row of short facts that runs along an edge of the window, most often in the dock
-/// (`status`).
+/// A row of short facts that runs along an edge of the window, most often the bottom one.
 ///
 /// It is two rows tall: a `border` line, and under it the segments, in the order written. A
 /// `Spacer` divides them into a group at each end, with whatever room is left between the two:
@@ -17,34 +16,29 @@ import TesseraTerminalCore
 /// }
 /// ```
 ///
-/// Without a `Spacer` every segment starts from the first column, and more than one shares
-/// the spare room between them. Unless it is transparent, the segment row is painted with
-/// the page's background. A strip with nothing to show keeps its two rows, so that the page
-/// above does not move when its segments come and go.
+/// Without a `Spacer` every segment starts from the first column, one after another. The
+/// segment row is painted with the page's background. A strip with nothing to show keeps
+/// its two rows, so that the page above does not move when its segments come and go. The
+/// strip takes no focus.
 ///
 /// When the row is too narrow, segments make room as follows. First each is measured: as
-/// wide as it wants to be, or, if smaller, its `minWidth` of text plus the padding, icon
-/// and children around the text. If those measures add up to more than the row, segments
-/// are removed one at a time, the lowest `layoutPriority` first. Between equals, the two
-/// groups are counted alternately from the outer edges toward the middle (outermost on the
-/// left, outermost on the right, the next on the left, and so on), and the one counted last
-/// goes first. The groups are the segments before the first `Spacer` and those after it. If
-/// what remains still does not fit at full width, the segments that set a `minWidth` are
-/// shortened, in that same order and never below that much text, and a sole survivor is cut
-/// to the row. A child other than a ``StatusItem`` keeps its natural width and is never
-/// removed; the exception is a view that adapts to its space, such as a ``KeyLegend``,
-/// which is offered the width of the row and therefore stays with in it.
-///
-/// With `stacking()`, a strip whose segments are wider together than the row removes and
-/// shortens nothing. Instead each segment takes a line, in the order written, starting at
-/// the left edge and truncated at the row's width. The dividing line goes away to make room,
-/// so a strip of two segments is two rows high either way. While everything fits on one row,
-/// stacking changes nothing.
+/// wide as it wants to be, or, if smaller, the least width of its text, set with
+/// `frame(minWidth: .characters(12))`, plus the padding, icon and children around the text. If those
+/// measures add up to more than the row, segments are removed one at a time, the lowest
+/// `layoutPriority` first. Between equals, the two groups are counted alternately from the
+/// outer edges toward the middle (outermost on the left, outermost on the right, the next
+/// on the left, and so on), and the one counted last goes first. The groups are the
+/// segments before the first `Spacer` and those after it. If what remains still does not
+/// fit at full width, the segments that set a `minWidth` are shortened, in that same order
+/// and never below that much text, and a sole survivor is cut to the row. A child other
+/// than a ``StatusItem`` keeps its natural width and is never removed; the exception is a
+/// view that adapts to its space, such as a ``KeyLegend``, which is offered the width of
+/// the row and therefore stays within it.
 ///
 /// Dropping a segment does not disable it: the strip binds the keys of all enabled buttons
-/// in its segments. When such a button's segment is gone, the key still works and sends
-/// that button's `click`, and the key legend names it.
-@_spi(Kinds) public struct Status<Content: View>: _DockView, InteractiveKind {
+/// in its segments. When such a button's segment is gone, its key still presses it, and
+/// the key legend names it.
+public struct Status<Content: View>: _DockView, InteractiveKind {
   package static var role: String { "status" }
 
   package static var cells: KindCells { .drawn }
@@ -54,7 +48,7 @@ import TesseraTerminalCore
   }
 
   /// Whether the strip has no fill, so it shows what is behind it.
-  public var isTransparent = false
+  @_spi(Kinds) public var isTransparent = false
 
   /// The fill of the segment row in place of the page's background, which its segments
   /// draw on, as a ``Confirm`` fills its row in its tone.
@@ -91,7 +85,7 @@ import TesseraTerminalCore
   }
 
   /// This strip with no fill, so it shows what is behind it.
-  public func transparent(_ transparent: Bool = true) -> Self {
+  @_spi(Kinds) public func transparent(_ transparent: Bool = true) -> Self {
     setting(\.isTransparent, transparent)
   }
 
@@ -232,10 +226,11 @@ private struct StatusRowLayout: Layout, Equatable {
         trailingDistance -= 1
         rank = 2 * trailingDistance + 1
       }
+      let floor =
+        subview[_FrameLeastWidthKey.self] ?? fit.least?.cells(of: proposal.width)
       items.append(
         PriorityFitItem(
-          width: width,
-          least: fit.least?.cells(of: proposal.width).map { $0 + width - fit.textWidth },
+          width: width, least: floor.map { $0 + width - fit.textWidth },
           priority: subview.priority, rank: rank))
     }
     if stacks, let available = proposal.width,

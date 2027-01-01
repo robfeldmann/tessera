@@ -61,9 +61,6 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
   package var disabled: Disabling?
   /// What the program does with an edited text.
   package var onChange: ((String) -> Void)?
-  /// What a press on a cell tells the program: the act `focus` and the cell now active.
-  package var onAction: ((_ action: ActionName, _ cell: Int) -> Void)?
-
   private var style = OneTimeCodeFieldStyle.automatic
   /// The words of the environment the view sits in.
   var wording = Wording()
@@ -127,16 +124,6 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
       write?($0)
       action($0)
     }
-  }
-
-  /// This code calling `action` with `focus` and the active cell, counted from 0, when a
-  /// press puts the caret in a cell.
-  @_spi(Kinds) public func onAction(
-    _ action: @escaping (_ action: ActionName, _ cell: Int) -> Void
-  )
-    -> Self
-  {
-    setting(\.onAction, action)
   }
 
   /// This code with `size` cells to a group, a dash between groups.
@@ -317,9 +304,6 @@ extension OneTimeCodeField {
         return .ignored
       }
       activate(cell, in: &state)
-      onAction?(
-        ActionName(Self.focus),
-        state.entry.edit.activeCell(in: text ?? "", length: cellCount))
       return .handled
     }
     switch entry.receive(event, state: &state.entry) {

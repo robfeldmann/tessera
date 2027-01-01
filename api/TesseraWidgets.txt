@@ -300,6 +300,7 @@ Code  func overview(_ overview: Bool = true) -> Code
 Code  func path(_ path: String) -> Code
 Code  func preview(lines: Int) -> Code
 Code  func preview(lines: Int, isExpanded: Binding<Bool>) -> Code
+Code  func scrollPosition(line: Binding<Int>) -> Code
 Code  init(_ text: String)
 Code  struct Code
 Code  var body: some View { get }
@@ -323,6 +324,15 @@ ColumnBuilder  static func buildExpression(_ column: Column) -> [Column]
 ColumnBuilder  static func buildOptional(_ columns: [Column]?) -> [Column]
 ConditionalView  : ButtonContent where FalseContent: ButtonContent, TrueContent: ButtonContent
 ConditionalView  : View where FalseContent: ButtonContent, TrueContent: ButtonContent
+Confirm  : View
+Confirm  func keyboardShortcut(_ first: String, _ more: String...) -> Confirm
+Confirm  func keyboardShortcut(_ keys: [String]) -> Confirm
+Confirm  func onCancel(_ perform: @escaping () -> Void) -> Confirm
+Confirm  init(_ question: some SpansConvertible, isPresented: Binding<Bool>? = nil, action: String, role: ButtonRole? = nil, perform: @escaping () -> Void)
+Confirm  init<Item, Question>(item: Binding<Item?>, action: String, role: ButtonRole? = nil, question: (Item) -> Question, perform: @escaping (Item) -> Void) where Item : Identifiable, Question : SpansConvertible
+Confirm  init<Item>(_ question: some SpansConvertible, item: Binding<Item?>, action: String, role: ButtonRole? = nil, perform: @escaping (Item) -> Void) where Item : Identifiable
+Confirm  struct Confirm
+Confirm  var body: some View { get }
 ControlSize  : CaseIterable
 ControlSize  : Equatable
 ControlSize  : Hashable
@@ -894,6 +904,46 @@ MenuStyle  : Sendable
 MenuStyle  static let automatic: MenuStyle
 MenuStyle  static let dense: MenuStyle
 MenuStyle  struct MenuStyle
+Message  : View
+Message  func actions<Actions>(visibility: MessageActionsVisibility = .automatic, @ViewBuilder _ actions: () -> Actions) -> Message<Content, Avatar> where Actions : ButtonContent
+Message  func continued(_ continued: Bool = true) -> Message<Content, Avatar>
+Message  func copyable(_ copyable: Bool = true) -> Message<Content, Avatar>
+Message  func pending(_ pending: Bool = true) -> Message<Content, Avatar>
+Message  func reactions(_ reactions: Binding<[MessageReaction]>) -> Message<Content, Avatar>
+Message  func reactions(_ reactions: [MessageReaction]) -> Message<Content, Avatar>
+Message  func status(_ status: String) -> Message<Content, Avatar>
+Message  init(_ author: String? = nil, time: String? = nil, side: MessageSide = .leading) where Avatar == EmptyView, Content == EmptyView
+Message  init(_ author: String? = nil, time: String? = nil, side: MessageSide = .leading, @ViewBuilder content: () -> Content) where Avatar == EmptyView, Content: View
+Message  init(_ author: String? = nil, time: String? = nil, side: MessageSide = .leading, @ViewBuilder content: () -> Content, @ViewBuilder avatar: () -> Avatar)
+Message  struct Message<Content, Avatar> where Content : View, Avatar : View
+Message  var body: some View { get }
+MessageActionsVisibility  : Equatable
+MessageActionsVisibility  : Hashable
+MessageActionsVisibility  : Sendable
+MessageActionsVisibility  static let automatic: MessageActionsVisibility
+MessageActionsVisibility  static let visible: MessageActionsVisibility
+MessageActionsVisibility  struct MessageActionsVisibility
+MessageReaction  : Equatable
+MessageReaction  : Hashable
+MessageReaction  : Sendable
+MessageReaction  init(_ text: String, count: Int? = nil, isOn: Bool = false)
+MessageReaction  struct MessageReaction
+MessageReaction  var count: Int?
+MessageReaction  var isOn: Bool { get set }
+MessageReaction  var text: String
+MessageSide  : CaseIterable
+MessageSide  : Equatable
+MessageSide  : Hashable
+MessageSide  : Sendable
+MessageSide  case leading
+MessageSide  case trailing
+MessageSide  enum MessageSide
+MessageStyle  : Equatable
+MessageStyle  : Sendable
+MessageStyle  static let automatic: MessageStyle
+MessageStyle  static let bubble: MessageStyle
+MessageStyle  static let flat: MessageStyle
+MessageStyle  struct MessageStyle
 NavigationStack  : View
 NavigationStack  init(path: Binding<[Element]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Element) -> Destination)
 NavigationStack  struct NavigationStack<Element, Root, Destination> where Element : Hashable, Root : View, Destination : View
@@ -933,6 +983,46 @@ OneTimeCodeFieldStyle  static let underline: OneTimeCodeFieldStyle
 OneTimeCodeFieldStyle  struct OneTimeCodeFieldStyle
 Optional  : ButtonContent where Wrapped: ButtonContent
 Optional  : View where Wrapped: ButtonContent
+Overlay  : View
+Overlay  func modal(_ modal: Bool = true) -> Overlay<Content, End, Foot>
+Overlay  func onDismiss(_ perform: @escaping () -> Void) -> Overlay<Content, End, Foot>
+Overlay  init(_ head: (any SpansConvertible)? = nil, isPresented: Binding<Bool>? = nil, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: () -> Content) where Content: View, End == EmptyView, Foot == EmptyView
+Overlay  init(_ head: (any SpansConvertible)? = nil, isPresented: Binding<Bool>? = nil, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: () -> Content, @ViewBuilder end: () -> End) where Content: View, End: View, Foot == EmptyView
+Overlay  init(_ head: (any SpansConvertible)? = nil, isPresented: Binding<Bool>? = nil, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: () -> Content, @ViewBuilder end: () -> End, @ViewBuilder foot: () -> Foot)
+Overlay  init(_ head: (any SpansConvertible)? = nil, isPresented: Binding<Bool>? = nil, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) where Content: View, End == EmptyView, Foot: View
+Overlay  init<Item, Body, EndBody, FootBody>(_ head: (any SpansConvertible)? = nil, item: Binding<Item?>, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: (Item) -> Body, @ViewBuilder end: (Item) -> EndBody, @ViewBuilder foot: (Item) -> FootBody) where Content == Body?, End == EndBody?, Foot == FootBody?, Item : Identifiable, Body : View, EndBody : View, FootBody : View where Content: View, End: View, Foot: View
+Overlay  init<Item, Body, EndBody>(_ head: (any SpansConvertible)? = nil, item: Binding<Item?>, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: (Item) -> Body, @ViewBuilder end: (Item) -> EndBody) where Content == Body?, End == EndBody?, Foot == EmptyView, Item : Identifiable, Body : View, EndBody : View where Content: View, End: View, Foot: View
+Overlay  init<Item, Body, FootBody>(_ head: (any SpansConvertible)? = nil, item: Binding<Item?>, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: (Item) -> Body, @ViewBuilder foot: (Item) -> FootBody) where Content == Body?, End == EmptyView, Foot == FootBody?, Item : Identifiable, Body : View, FootBody : View where Content: View, End: View, Foot: View
+Overlay  init<Item, Body>(_ head: (any SpansConvertible)? = nil, item: Binding<Item?>, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: (Item) -> Body) where Content == Body?, End == EmptyView, Foot == EmptyView, Item : Identifiable, Body : View where Content: View, End: View, Foot: View
+Overlay  init<Item, Title, Body, EndBody, FootBody>(item: Binding<Item?>, title: (Item) -> Title, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: (Item) -> Body, @ViewBuilder end: (Item) -> EndBody, @ViewBuilder foot: (Item) -> FootBody) where Content == Body?, End == EndBody?, Foot == FootBody?, Item : Identifiable, Title : SpansConvertible, Body : View, EndBody : View, FootBody : View where Content: View, End: View, Foot: View
+Overlay  init<Item, Title, Body, EndBody>(item: Binding<Item?>, title: (Item) -> Title, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: (Item) -> Body, @ViewBuilder end: (Item) -> EndBody) where Content == Body?, End == EndBody?, Foot == EmptyView, Item : Identifiable, Title : SpansConvertible, Body : View, EndBody : View where Content: View, End: View, Foot: View
+Overlay  init<Item, Title, Body, FootBody>(item: Binding<Item?>, title: (Item) -> Title, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: (Item) -> Body, @ViewBuilder foot: (Item) -> FootBody) where Content == Body?, End == EmptyView, Foot == FootBody?, Item : Identifiable, Title : SpansConvertible, Body : View, FootBody : View where Content: View, End: View, Foot: View
+Overlay  init<Item, Title, Body>(item: Binding<Item?>, title: (Item) -> Title, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil, size: OverlaySize? = nil, @ViewBuilder content: (Item) -> Body) where Content == Body?, End == EmptyView, Foot == EmptyView, Item : Identifiable, Title : SpansConvertible, Body : View where Content: View, End: View, Foot: View
+Overlay  struct Overlay<Content, End, Foot> where Content : View, End : View, Foot : View
+Overlay  var body: some View { get }
+OverlaySide  : CaseIterable
+OverlaySide  : Equatable
+OverlaySide  : Hashable
+OverlaySide  : Sendable
+OverlaySide  case bottom
+OverlaySide  case leading
+OverlaySide  case trailing
+OverlaySide  enum OverlaySide
+OverlaySize  : Equatable
+OverlaySize  : Hashable
+OverlaySize  : Sendable
+OverlaySize  case fraction(Double)
+OverlaySize  case full
+OverlaySize  case lg
+OverlaySize  case md
+OverlaySize  case sm
+OverlaySize  enum OverlaySize
+OverlayStyle  : Equatable
+OverlayStyle  : Sendable
+OverlayStyle  static let automatic: OverlayStyle
+OverlayStyle  static let edge: OverlayStyle
+OverlayStyle  static let inset: OverlayStyle
+OverlayStyle  struct OverlayStyle
 Pagination  : View
 Pagination  func loading(_ loading: Bool = true) -> Pagination
 Pagination  func more(_ more: Bool = true) -> Pagination
@@ -1466,6 +1556,18 @@ StatsItem  : Equatable
 StatsItem  : Sendable
 StatsItem  init(_ label: some SpansConvertible, value: some SpansConvertible, sub: (any SpansConvertible)? = nil, tone: Tone? = nil)
 StatsItem  struct StatsItem
+Status  : View
+Status  init(@ViewBuilder content: () -> Content)
+Status  struct Status<Content> where Content : View
+Status  var body: some View { get }
+StatusItem  : View
+StatusItem  func tone(_ tone: Tone?) -> StatusItem<Content>
+StatusItem  init(_ text: some SpansConvertible, icon: IconName? = nil) where Content == EmptyView
+StatusItem  init(_ text: some SpansConvertible, icon: IconName? = nil, @ViewBuilder content: () -> Content)
+StatusItem  init(icon: IconName? = nil) where Content == EmptyView
+StatusItem  init(icon: IconName? = nil, @ViewBuilder content: () -> Content)
+StatusItem  struct StatusItem<Content> where Content : View
+StatusItem  var body: some View { get }
 String  : SpansConvertible
 String  var spans: Spans { get }
 Substring  : SpansConvertible
@@ -1636,6 +1738,47 @@ TimelineView  : View
 TimelineView  init(_ schedule: TickRequirement, @ViewBuilder content: @escaping (TimelineContext) -> Content)
 TimelineView  struct TimelineView<Content> where Content : View
 TimelineView  var body: some View { get }
+Toasts  @discardableResult func show(_ text: String, detail: String? = nil, tone: Tone = .success, id: Toasts.ID? = nil, action: (() -> Button)? = nil, onDismiss: ((Toasts.Reason) -> Void)? = nil) -> Toasts.ID
+Toasts  @discardableResult func show(_ text: String, detail: String? = nil, tone: Tone = .success, id: Toasts.ID? = nil, duration: Duration?, action: (() -> Button)? = nil, onDismiss: ((Toasts.Reason) -> Void)? = nil) -> Toasts.ID
+Toasts  final class Toasts
+Toasts  func close(_ id: Toasts.ID)
+Toasts  func closeAll()
+Toasts  init()
+Toasts  var current: [Toasts.Item] { get }
+Toasts  var sender: Toasts.Sender { get }
+Toasts  var waiting: [Toasts.Item] { get }
+Toasts.ID  : Equatable
+Toasts.ID  : ExpressibleByExtendedGraphemeClusterLiteral
+Toasts.ID  : ExpressibleByStringLiteral
+Toasts.ID  : ExpressibleByUnicodeScalarLiteral
+Toasts.ID  : Hashable
+Toasts.ID  : Sendable
+Toasts.ID  init(_ name: String)
+Toasts.ID  init(stringLiteral value: String)
+Toasts.ID  struct ID
+Toasts.Item  : Equatable
+Toasts.Item  : Identifiable
+Toasts.Item  : Sendable
+Toasts.Item  let actionLabel: String?
+Toasts.Item  let detail: String?
+Toasts.Item  let duration: Duration?
+Toasts.Item  let id: Toasts.ID
+Toasts.Item  let text: String
+Toasts.Item  let tone: Tone
+Toasts.Item  struct Item
+Toasts.Reason  : Equatable
+Toasts.Reason  : Hashable
+Toasts.Reason  : Sendable
+Toasts.Reason  case action
+Toasts.Reason  case closed
+Toasts.Reason  case expired
+Toasts.Reason  case replaced
+Toasts.Reason  enum Reason
+Toasts.Sender  : Sendable
+Toasts.Sender  @discardableResult func show(_ text: String, detail: String? = nil, tone: Tone = .success, id: Toasts.ID? = nil, action: (@Sendable () -> Button)? = nil, onDismiss: (@Sendable (Toasts.Reason) -> Void)? = nil) -> Toasts.ID
+Toasts.Sender  @discardableResult func show(_ text: String, detail: String? = nil, tone: Tone = .success, id: Toasts.ID? = nil, duration: Duration?, action: (@Sendable () -> Button)? = nil, onDismiss: (@Sendable (Toasts.Reason) -> Void)? = nil) -> Toasts.ID
+Toasts.Sender  func close(_ id: Toasts.ID)
+Toasts.Sender  struct Sender
 Toggle  : View
 Toggle  func disabled(_ disabled: Bool = true) -> Toggle
 Toggle  func disabled(reason: String) -> Toggle
@@ -1733,8 +1876,10 @@ View  func link(_ link: String) -> some View
 View  func mark(_ mark: Mark?) -> some View
 View  func menuBarStyle(_ style: MenuBarStyle) -> some View
 View  func menuStyle(_ style: MenuStyle) -> some View
+View  func messageStyle(_ style: MessageStyle) -> some View
 View  func onScrollGeometryChange<T>(for type: T.Type, of transform: @escaping (ScrollGeometry) -> T, action: @escaping (T, T) -> Void) -> some View where T : Equatable
 View  func oneTimeCodeFieldStyle(_ style: OneTimeCodeFieldStyle) -> some View
+View  func overlayStyle(_ style: OverlayStyle) -> some View
 View  func paginationStyle(_ style: PaginationStyle) -> some View
 View  func pickerStyle(_ style: PickerStyle) -> some View
 View  func questionsStyle(_ style: QuestionsStyle) -> some View
@@ -1755,6 +1900,7 @@ View  func stacktraceStyle(_ style: StacktraceStyle) -> some View
 View  func syntaxHighlighter(_ highlighter: some SyntaxHighlighter) -> some View
 View  func tabBarStyle(_ style: TabBarStyle) -> some View
 View  func tabStopName(_ name: String) -> some View
+View  func toasts(_ toasts: Toasts) -> some View
 View  func toggleStyle(_ style: some ToggleStyle) -> some View
 View  func tone(_ tone: Tone?) -> some View
 WorkStatus  : CaseIterable

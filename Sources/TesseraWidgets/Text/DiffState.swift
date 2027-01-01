@@ -270,22 +270,68 @@ extension DiffState.Entry {
 // MARK: - Reading
 
 extension DiffState {
-  /// `hunks` as a unified diff.
-  static func text(of hunks: [DiffHunk]) -> String {
-    hunks.map { hunk in
+  /// `hunks` as a unified diff. With a `path`, the two lines that name that file come
+  /// first, as git writes them.
+  static func text(of hunks: [DiffHunk], path: String? = nil) -> String {
+    var body = ""
+    // Whether every hunk says the old file, or the new one, has no line at all.
+    var creates = true
+    var deletes = true
+    for hunk in hunks {
       let lines = hunk.signedLines
       guard !lines.isEmpty else {
-        return ""
+        continue
       }
       let (old, new) = hunk.ranges
-      let head = "@@ -\(old.start),\(old.count) +\(new.start),\(new.count) @@"
-      return ([head] + lines).map { $0 + "\n" }.joined()
-    }.joined()
+      creates = creates && old == (0, 0)
+      deletes = deletes && new == (0, 0)
+      body += "@@ -\(old.start),\(old.count) +\(new.start),\(new.count) @@\n"
+      for line in lines {
+        body += line
+        body += "\n"
+      }
+    }
+    guard let path, !body.isEmpty else {
+      return body
+    }
+    return "--- \(creates ? "/dev/null" : name(path, under: "a"))\n"
+      + "+++ \(deletes ? "/dev/null" : name(path, under: "b"))\n" + body
+  }
+
+  /// `path` as a `---` or `+++` line of git names it: under `side`, in quotes and with C
+  /// escapes when it holds a quote, a backslash, a control character or a byte outside
+  /// ASCII, and with a tab after it when it holds a space.
+  private static func name(_ path: String, under side: String) -> String {
+    var name = "\(side)/\(path.drop { $0 == "/" })"
+    let isPlain = name.utf8.allSatisfy { byte in
+      (0x20..<0x7F).contains(byte) && byte != UInt8(ascii: "\"")
+        && byte != UInt8(ascii: "\\")
+    }
+    if !isPlain {
+      var quoted = "\""
+      for byte in name.utf8 {
+        switch byte {
+        case 0x07...0x0D:
+          let letters: [Character] = ["a", "b", "t", "n", "v", "f", "r"]
+          quoted += "\\\(letters[Int(byte - 0x07)])"
+        case UInt8(ascii: "\""), UInt8(ascii: "\\"):
+          quoted += "\\\(Character(UnicodeScalar(byte)))"
+        case 0x20..<0x7F:
+          quoted.unicodeScalars.append(UnicodeScalar(byte))
+        default:
+          // Three octal digits.
+          quoted += "\\\(byte >> 6)\((byte >> 3) & 7)\(byte & 7)"
+        }
+      }
+      name = quoted + "\""
+    }
+    return path.contains(" ") ? name + "\t" : name
   }
 
   private mutating func read(_ diff: Diff, with highlighter: (any SyntaxHighlighter)?) {
     patch = diff.hunks.isEmpty ? DiffPatch(diff.text ?? "") : DiffPatch(hunks: diff.hunks)
-    source = diff.hunks.isEmpty ? diff.text ?? "" : Self.text(of: diff.hunks)
+    source =
+      diff.hunks.isEmpty ? diff.text ?? "" : Self.text(of: diff.hunks, path: diff.path)
 
     tokens = []
     var kinds: Set<DiffPatch.Line.Kind> = []

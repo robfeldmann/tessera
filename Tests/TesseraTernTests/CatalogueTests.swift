@@ -1,11 +1,11 @@
 import CustomDump
-import KindCatalogueStates
 import TernCore
 import TernWire
 import Tessera
 import TesseraCore
 import TesseraTern
 import Testing
+import _KindCatalogue
 
 @_spi(Kinds) import struct TesseraWidgets.Icon
 @_spi(Kinds) import struct TesseraWidgets.JSON

@@ -1,7 +1,7 @@
 import Foundation
-import ReplayBench
 import Tessera
 import TesseraHarness
+import _ReplayBench
 
 /// A recording as an app: the surface the recording shows, its nodes decoded into kind
 /// views, stepped through the recording's messages.

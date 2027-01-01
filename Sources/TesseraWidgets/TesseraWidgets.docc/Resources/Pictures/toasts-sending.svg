@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="192" viewBox="-16 -16 372 192" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="192" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="150" height="20" fill="#ced5d9"/>
+<rect x="10" y="20" width="180" height="20" fill="#ced5d9"/>
+<rect x="5" y="0" width="5" height="40" fill="#ced5d9"/>
+<rect x="160" y="0" width="5" height="20" fill="#ced5d9"/>
+<rect x="190" y="20" width="5" height="20" fill="#ced5d9"/>
+</g>
+<rect x="69" y="109" width="201" height="1" fill="#004f7a"/>
+<rect x="64" y="114" width="1" height="31" fill="#004f7a"/>
+<rect x="274" y="114" width="1" height="31" fill="#004f7a"/>
+<rect x="69" y="149" width="201" height="1" fill="#004f7a"/>
+<path d="M64.5 114A4.5 4.5 0 0 1 69 109.5" fill="none" stroke="#004f7a"/>
+<path d="M274.5 114A4.5 4.5 0 0 0 270 109.5" fill="none" stroke="#004f7a"/>
+<path d="M64.5 145A4.5 4.5 0 0 0 69 149.5" fill="none" stroke="#004f7a"/>
+<path d="M274.5 145A4.5 4.5 0 0 1 270 149.5" fill="none" stroke="#004f7a"/>
+<text x="10" y="15" textLength="40" fill="#312e29">Send</text>
+<text x="60" y="15" textLength="30" fill="#312e29">the</text>
+<text x="100" y="15" textLength="30" fill="#312e29">log</text>
+<text x="150" y="15" fill="#646562">s</text>
+<text x="10" y="35" textLength="30" fill="#312e29">The</text>
+<text x="50" y="35" textLength="30" fill="#312e29">log</text>
+<text x="90" y="35" textLength="70" fill="#312e29">arrived</text>
+<text x="180" y="35" fill="#646562">a</text>
+<text x="80" y="135" fill="#004f7a">ℹ</text>
+<text x="100" y="135" textLength="70" fill="#312e29">Sending</text>
+<text x="180" y="135" textLength="30" fill="#312e29">the</text>
+<text x="220" y="135" textLength="30" fill="#312e29">log</text>
+<text x="250" y="135" fill="#312e29">…</text>
+</svg>

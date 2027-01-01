@@ -163,7 +163,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a confirm.
-  @_spi(Kinds) public var confirm: Confirm {
+  public var confirm: Confirm {
     _read { yield storage.groups.confirm }
     _modify {
       ensureUniqueStorage()
@@ -318,7 +318,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a message.
-  @_spi(Kinds) public var message: Message {
+  public var message: Message {
     _read { yield storage.groups.message }
     _modify {
       ensureUniqueStorage()
@@ -336,7 +336,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of an overlay.
-  @_spi(Kinds) public var overlay: Overlay {
+  public var overlay: Overlay {
     _read { yield storage.groups.overlay }
     _modify {
       ensureUniqueStorage()

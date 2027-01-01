@@ -39,14 +39,15 @@ import TesseraLayout
 ///
 /// It holds a toast's closures until the toast ends, and lets go of them right after. When
 /// the object goes away its toasts go with it, and nobody is told.
-@_spi(Kinds) public final class Toasts {
+public final class Toasts {
   /// How many toasts the screen has room for at a time.
   private static let maxShown = 3
 
   /// The toasts on the screen, oldest first.
   ///
-  /// They are here from the moment they are shown, also while no view shows them: their time
-  /// starts when they are first drawn.
+  /// A toast shown on this object is here at once, also while no view shows it: its time
+  /// starts when it is first drawn. One that the ``sender`` asked for is here once a view
+  /// with the toasts has read it, which it does as the screen is next brought up to date.
   public var current: [Item] {
     shown.map(\.item)
   }
@@ -719,14 +720,14 @@ extension View {
   ///
   /// Put it around the whole of the app's screen, or around each screen of a
   /// ``NavigationStack``, never around a part of one. The toasts take no room from the
-  /// view, stay above a ``dock()`` at the bottom, and no focus: while the focused view is
-  /// where they would be, they are at the top.
+  /// view and no focus. They stay above a `Status` or a `Confirm` at the bottom, and while
+  /// the focused view is where they would be, they are at the top.
   ///
   /// Toasts shown before the view is on the screen appear with it, with their whole time.
   /// When several views have the same `toasts`, one that is in sight draws them. Another one
   /// takes over when that one is covered, left out or gone, and each toast stays for the rest
   /// of its time. While none of them is in sight, the time of the toasts stands still.
-  @_spi(Kinds) public func toasts(_ toasts: Toasts) -> some View {
+  public func toasts(_ toasts: Toasts) -> some View {
     ToastsView(content: self, toasts: toasts)
   }
 }

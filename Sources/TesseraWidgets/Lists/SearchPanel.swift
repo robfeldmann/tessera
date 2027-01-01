@@ -259,7 +259,7 @@ public struct SearchPanel<Value: Hashable, Preview: View>: View {
 
   /// This panel laying its rows out as `layout` says.
   public func layout(_ layout: SearchPanelLayout) -> Self {
-    setting(\.control.layout, layout)
+    setting(\.control.layout, layout.controlLayout)
   }
 
   /// This panel with the facts of its rows in `columns`, each under its head. The facts are
@@ -379,11 +379,6 @@ public struct SearchPanel<Value: Hashable, Preview: View>: View {
   /// This panel with the buttons `actions` in the bar at its foot.
   public func actions(_ actions: [SearchPanelAction<Value>]) -> Self {
     setting(\.buttons, actions)
-  }
-
-  /// This panel drawn where it stands in the page rather than over it.
-  @_spi(Kinds) public func inPlace(_ inPlace: Bool = true) -> Self {
-    setting(\.control, control.inPlace(inPlace))
   }
 
   // MARK: What a person does

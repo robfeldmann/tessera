@@ -56,6 +56,13 @@ extension EnvironmentValues {
     set { self[IsEnabledKey.self] = isEnabled && !newValue }
   }
 
+  /// Undoes what the views around disabled, for what stands here: the way out of a window
+  /// works though the view that declares the window is disabled.
+  var restoresEnabled: Bool {
+    get { isEnabled }
+    set { self[IsEnabledKey.self] = isEnabled || newValue }
+  }
+
   /// `disabled`, or ``Disabling/yes`` where the views around disable what stands here.
   func disabling(_ disabled: Disabling?) -> Disabling? {
     isEnabled ? disabled : disabled ?? .yes

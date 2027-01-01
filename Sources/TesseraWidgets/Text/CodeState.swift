@@ -147,7 +147,8 @@ package struct CodeState: Equatable, Sendable {
   ///
   /// A changed `open`, on a fold or the preview, and a changed `top` take the place of a
   /// person's choice. A choice the program does not hold yet is not undone by an earlier
-  /// one coming back.
+  /// one coming back. While the program's `top` is the first line in view it stays so,
+  /// whatever changed around it.
   ///
   /// - Parameter tokens: The highlighter's, for the whole text.
   package mutating func reconcile(
@@ -158,6 +159,7 @@ package struct CodeState: Equatable, Sendable {
     height: Int?,
     longestBeside: Int = 0
   ) {
+    let heldTop = topNumber == sentTop ? sentTop : nil
     let tabWidth = max(tabWidth, 1)
     let isNewText = code.text != source.text
     // Text that is still arriving only adds to its end.
@@ -259,6 +261,10 @@ package struct CodeState: Equatable, Sendable {
       }
     }
     layOut(keepingPlace: !isNewText)
+    if let heldTop, heldTop == sentTop, topNumber != heldTop {
+      wantedTop = heldTop
+      layOut(keepingPlace: true)
+    }
     if sentTop == topNumber {
       askedTop = Unanswered()
     }

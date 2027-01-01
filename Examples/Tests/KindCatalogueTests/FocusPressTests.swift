@@ -1,8 +1,8 @@
-import KindCatalogue
 import Tessera
 import TesseraCore
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
+import _KindCatalogue
 
 /// A program with a focus value.
 private final class Page {

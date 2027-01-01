@@ -89,15 +89,16 @@ ALLOWED_PRODUCT_DEPENDENCIES: dict[str, frozenset[str]] = {
     target: ALLOWED_EXTERNAL_PRODUCTS.get(target, frozenset())
     for target in ALLOWED_DIRECT_DEPENDENCIES
 }
-# Targets nothing else imports, each beside the targets that may: its own tests.
+# Targets nothing else imports, each beside the targets that may, such as its own tests.
 LEAF_IMPORTERS: dict[str, frozenset[str]] = {
-    "ReplayBenchDecoding": frozenset({"TesseraTernTests"}),
     "TesseraTern": frozenset({"TesseraTernTests"}),
+    "_KindCatalogue": frozenset({"TesseraTernTests", "_ReplayBench"}),
+    "_ReplayBench": frozenset({"TesseraTernTests"}),
 }
 # The SDK's products, which a target outside the allowlist takes only when it belongs to the
 # emitter: its tests, and the replay bench's reader they compile.
 SDK_PRODUCTS = frozenset({"TernCore", "TernSDK", "TernWire"})
-SDK_PRODUCT_IMPORTERS = frozenset({"ReplayBenchDecoding", "TesseraTernTests"})
+SDK_PRODUCT_IMPORTERS = frozenset({"TesseraTernTests", "_ReplayBench"})
 
 
 
@@ -191,6 +192,21 @@ def check_package_boundaries(package: Mapping[str, Any]) -> list[str]:
             for product in sorted(product_dependencies[target] & SDK_PRODUCTS):
                 violations.append(f"{target} -> product {product}")
 
+    violations.extend(shared_internal_products(package))
+    return violations
+
+
+def shared_internal_products(package: Mapping[str, Any]) -> list[str]:
+    """Return each target of an internal product that another product offers too.
+
+    A product whose name starts with an underscore is internal to the repository
+    (Package.swift), so an app that uses any other product must not build its target.
+    """
+    violations: list[str] = []
+    for product in package.get("products", []):
+        for target in sorted(product["targets"]):
+            if target.startswith("_") and target != product["name"]:
+                violations.append(f"product {product['name']} -> {target}")
     return violations
 
 

@@ -155,13 +155,6 @@ public struct BreadcrumbItem<Value: Hashable> {
     return copy
   }
 
-  /// This crumb with a link a modified click opens.
-  @_spi(Kinds) public func href(_ href: String) -> Self {
-    var copy = self
-    copy.link = href
-    return copy
-  }
-
   /// The crumb as the trail draws and sends it, under `id`.
   func crumb(_ id: BreadcrumbID) -> BreadcrumbCrumb {
     // A crumb with no label of its own shows the id its value gave, not the number after it.

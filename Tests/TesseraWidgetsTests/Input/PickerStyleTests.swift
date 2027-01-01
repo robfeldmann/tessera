@@ -274,13 +274,7 @@ struct `Picker styles` {
   // MARK: The text of an option
 
   @Test
-  func `an option is sent as its id, before the text its value has`() {
-    #expect(PickerOption("Bell", value: Sound.bell, id: "ring").text == "ring")
-    #expect(PickerOption("Main", value: "main", id: "trunk").text == "trunk")
-  }
-
-  @Test
-  func `an option with no id is sent as the text of its value`() {
+  func `an option is sent as the text of its value`() {
     #expect(PickerOption("Main", value: "main").text == "main")
     #expect(PickerOption("Bell", value: Sound.bell).text == "bell")
   }
@@ -313,31 +307,31 @@ struct `Picker styles` {
   }
 
   @Test
-  func `a host is sent the texts and labels, and its answer comes back as the value`()
+  func `a host is sent each option's text, and its answer comes back as the value`()
     throws
   {
     let app = StyleApp { app in
       Picker(
         "Theme", selection: app.binding,
         options: [
-          PickerOption("Light", value: .light, id: "day"),
-          PickerOption("Dark", value: .dark, id: "night"),
+          PickerOption("Light", value: .light),
+          PickerOption("Dark", value: .dark),
         ])
     }
     let graph = app.makeGraph()
     let description = try #require(selects(graph).first)
 
-    #expect(description.props["selection"] == .string("day"))
+    #expect(description.props["selection"] == .string("Light"))
     #expect(
       description.props["options"]
         == .list([
-          .record(["value": .string("day"), "label": .string("Light")]),
-          .record(["value": .string("night"), "label": .string("Dark")]),
+          .record(["value": .string("Light")]),
+          .record(["value": .string("Dark")]),
         ]))
 
     let picker = try #require(
       graph.diagnostics.nodes.first { $0.viewDescription?.role == "select" })
-    let answer = DescribedEvent(name: "change", value: .string("night"))
+    let answer = DescribedEvent(name: "change", value: .string("Dark"))
     #expect(try graph.deliver(answer, to: picker.identity) == .handled)
     #expect(app.told == ["wrote dark"])
   }
@@ -349,14 +343,6 @@ struct `Picker styles` {
 
     #expect(text.viewDescription?.props["selection"] == .string("gone"))
     #expect(value.viewDescription?.props["selection"] == nil)
-  }
-
-  @Test
-  func `a choice that is only another option's id is nothing chosen`() throws {
-    let options = [PickerOption("Europe", value: "europe", id: "eu")]
-    let picker = try describedRoot(Picker(selection: "eu", options: options))
-
-    #expect(picker.viewDescription?.props["selection"] == nil)
   }
 
   // MARK: The value

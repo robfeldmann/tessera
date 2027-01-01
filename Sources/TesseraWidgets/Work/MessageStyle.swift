@@ -2,7 +2,7 @@ import TesseraCore
 
 /// How a ``Message`` sets one person's words apart from another's, set with
 /// ``TesseraCore/View/messageStyle(_:)``.
-@_spi(Kinds) public struct MessageStyle: Equatable, Sendable {
+public struct MessageStyle: Equatable, Sendable {
   // swiftformat:sort:begin
   /// A block at the right for your own words, and the others' plain under their avatar and
   /// name: a talk in which the others say more.
@@ -42,7 +42,6 @@ extension View {
   /// VStack { comments }
   ///   .messageStyle(.flat)
   /// ```
-  @_spi(Kinds)
   public func messageStyle(_ style: MessageStyle) -> some View {
     environment(\.messageStyle, style)
   }

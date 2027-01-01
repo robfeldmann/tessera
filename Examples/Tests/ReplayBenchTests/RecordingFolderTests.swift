@@ -1,7 +1,7 @@
 import Foundation
-import ReplayBench
 import Tessera
 import Testing
+import _ReplayBench
 
 @testable import DemoSupport
 @testable import TesseraHarness

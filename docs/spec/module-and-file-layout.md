@@ -24,6 +24,8 @@ Products:
   TesseraTestSupport       // public view-layer test and snapshot support
   TesseraHarness           // public harness: registry, scenarios, CLI; for test and dev targets
   TesseraTern              // optional emitter: sends described views as TSP through swift-tern-sdk
+  _KindCatalogue           // internal to this repository, no promise: the catalogue of states, for Examples
+  _ReplayBench             // internal to this repository, no promise: the replay bench's decoder, for Examples
 
 Targets:
   Tessera                  // re-export target for the view/runtime product
@@ -45,7 +47,12 @@ Targets:
   TesseraTerminalRendering
   TesseraTerminalSnapshotSupport
   TesseraTerminalTestSupport
+
+  _KindCatalogue           // compiled from Examples/Sources/KindCatalogue
+  _ReplayBench             // compiled from Examples/Sources/ReplayBench
 ```
+
+The two targets with an underscore use names that only this package can see, and the apps that show them are in the Examples package. So this package compiles them, from the sources beside those apps, and Examples takes them as products. No other product depends on them, so an app that uses Tessera builds neither.
 
 The `tessera` executable in the Examples package and the `Tessera` library share a name but for its case, so their build products must stay distinct on the case-insensitive file systems of macOS and Windows.
 
@@ -298,7 +305,7 @@ Tests/
     ApplicationTests.swift        // adoption shapes written against `import Tessera`
 ```
 
-A kind's states live in the catalogue of states under `Examples/Sources/KindCatalogue/<Page>.swift`, one file per reference page, so the elements app, scenarios, goldens, and the emitter's round trip read the same list ([testing posture](phase-4/testing-posture.md)).
+A kind's states live in the catalogue of states under `Examples/Sources/KindCatalogue/<Page>.swift`, one file per reference page, compiled once as `_KindCatalogue`, so the elements app, scenarios, goldens, and the emitter's round trip read the same list ([testing posture](phase-4/testing-posture.md)).
 
 Optional examples can sit outside the module graph and import the public products:
 

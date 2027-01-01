@@ -10,10 +10,42 @@ import Testing
 @_spi(Kinds) @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// What a message told its program.
+/// A binding that draws `reactions` as a person can press them and takes no write, telling
+/// `heard` of the one a press would have changed.
 @MainActor
+func refusing(
+  _ reactions: [MessageReaction],
+  heard: @escaping @MainActor (String, Bool) -> Void = { _, _ in }
+) -> Binding<[MessageReaction]> {
+  Binding(
+    get: { reactions },
+    set: { written in
+      for (old, new) in zip(reactions, written) where old.isOn != new.isOn {
+        heard(new.text, new.isOn)
+      }
+    })
+}
+
+/// What a message told its program.
+@MainActor @Observable
 private final class Heard {
   var lines: [String] = []
+  // swiftlint:disable:next discouraged_optional_collection
+  private var written: [MessageReaction]?
+
+  /// A binding that holds `reactions` once a press has written them, and tells of the one
+  /// each write changed.
+  func keeping(_ reactions: [MessageReaction]) -> Binding<[MessageReaction]> {
+    Binding(
+      get: { self.written ?? reactions },
+      set: { written in
+        for (old, new) in zip(self.written ?? reactions, written)
+        where old.isOn != new.isOn {
+          self.lines.append("\(new.text) \(new.isOn ? "on" : "off")")
+        }
+        self.written = written
+      })
+  }
 }
 
 /// A row of a program's own, which draws through its `body`.
@@ -27,7 +59,7 @@ private struct NamedRow: View {
 private func noor<Content: View>(
   _ time: String, @ViewBuilder content: () -> Content
 ) -> Message<Content, some View> {
-  Message(author: "Noor Lindqvist", time: time, content: content) {
+  Message("Noor Lindqvist", time: time, content: content) {
     Avatar("NL").controlSize(.sm)
   }
 }
@@ -35,18 +67,19 @@ private func noor<Content: View>(
 /// The message of the flat thread that says its actions are always in sight.
 @MainActor
 private func turnThem() -> some View {
-  Message(author: "Ida Berg", time: "15:21") {
+  Message("Ida Berg", time: "15:21") {
     Text("Turn them by forty-five degrees and leave out every second one.")
   } avatar: {
     Avatar("IB").controlSize(.sm)
   }
   .actions([IconAct("copy"), IconAct("reply")], reveal: .always)
+  .onAction { _ in }
   .status("Edited")
 }
 
 @MainActor
 private func question(status: String) -> some View {
-  Message(side: .end) {
+  Message(side: .trailing) {
     Text("Look at Skerry Point in the file. What is its lamp?")
   }
   .status(status)
@@ -67,7 +100,7 @@ private func anatomy() -> some View {
     noor("15:23") { Text("It says null! So there is no colour to ask for.") }
     noor("15:23") { Text("I'll draw a grey dot there instead.") }
       .continued()
-      .reactions([MessageReaction("Good idea", count: 1).on()])
+      .reactions(refusing([MessageReaction("Good idea", count: 1, isOn: true)]))
   }
 }
 
@@ -76,8 +109,8 @@ private func bubbles() -> some View {
   VStack(spacing: .none) {
     opening()
     noor("15:04") { Text("I ran it twice.") }.continued()
-    Message(side: .end) { Text("Look at Skerry Point in the file.") }
-    Message(side: .end, time: "15:21") { Text("What is its lamp?") }.continued()
+    Message(side: .trailing) { Text("Look at Skerry Point in the file.") }
+    Message(time: "15:21", side: .trailing) { Text("What is its lamp?") }.continued()
   }
   .messageStyle(.bubble)
 }
@@ -86,7 +119,7 @@ private func bubbles() -> some View {
 private func shortBubbles() -> some View {
   VStack(spacing: .none) {
     opening()
-    Message(side: .end, time: "15:21") { Text("Look at Skerry Point in the file.") }
+    Message(time: "15:21", side: .trailing) { Text("Look at Skerry Point in the file.") }
   }
   .messageStyle(.bubble)
 }
@@ -97,9 +130,9 @@ private func flatThread() -> some View {
     noor("15:04") {
       Text("I added a scale to the plot, but the labels sit on top of each other.")
     }
-    .reactions([MessageReaction("Same here", count: 2)])
+    .reactions(refusing([MessageReaction("Same here", count: 2)]))
     turnThem()
-    Message(author: "Tomas Okoye", time: "15:30") {
+    Message("Tomas Okoye", time: "15:30") {
       Text("That worked for mine.")
     } avatar: {
       Avatar("TO").controlSize(.sm)
@@ -119,7 +152,7 @@ private func attached() -> some View {
 
 @MainActor
 private func sending() -> some View {
-  Message(side: .end) { Text("Look at Skerry Point.") }
+  Message(side: .trailing) { Text("Look at Skerry Point.") }
     .pending()
     .status("Sending")
 }
@@ -127,10 +160,11 @@ private func sending() -> some View {
 @MainActor
 private func twoReactions() -> some View {
   opening()
-    .reactions([
-      MessageReaction("Same here", count: 2),
-      MessageReaction("Good question", count: 1).on(),
-    ])
+    .reactions(
+      refusing([
+        MessageReaction("Same here", count: 2),
+        MessageReaction("Good question", count: 1, isOn: true),
+      ]))
 }
 
 @MainActor
@@ -145,8 +179,8 @@ private func monochrome() -> some View {
 private func asciiThread() -> some View {
   VStack(spacing: .none) {
     twoReactions()
-    Message(side: .end) { Text("Look at Skerry Point in the file.") }
-    Message(side: .end) { Text("What is its lamp?") }
+    Message(side: .trailing) { Text("Look at Skerry Point in the file.") }
+    Message(side: .trailing) { Text("What is its lamp?") }
       .continued()
       .pending()
       .status("Sending")
@@ -205,10 +239,9 @@ private func move(column: Int, row: Int) -> InputEvent {
 @MainActor
 private func answerable(_ heard: Heard) -> some View {
   noor("15:04") { Text("It stops.") }
-    .reactions([MessageReaction("Good idea", count: 1)])
+    .reactions(heard.keeping([MessageReaction("Good idea", count: 1)]))
     .actions([IconAct("reply", help: "Reply")])
     .onAction { heard.lines.append($0.name) }
-    .onChange { heard.lines.append("\($0) \($1 ? "on" : "off")") }
 }
 
 /// What `copy` on a message holding `content` asks of the clipboard, and what its program
@@ -247,7 +280,7 @@ struct MessageTests {
   {
     let graph = ViewGraph(
       root: {
-        Message(side: .end, author: "Ada", time: "14:01") {
+        Message("Ada", time: "14:01", side: .trailing) {
           List { Item("Deploy") }
           Gauge(value: 1)
           Text("own").style(Style(background: .indexed(1)))
@@ -281,7 +314,7 @@ struct MessageTests {
   func `a status sign wider than the cell beside the tile stands in the header row`(
     charset: Charset, header: String
   ) {
-    let view = Message(author: "Omar", time: "14:01") {
+    let view = Message("Omar", time: "14:01") {
       Text("Done.")
     } avatar: {
       Avatar("Omar").status(.success)
@@ -314,7 +347,9 @@ struct MessageTests {
         ForEach(0..<2, id: \.self) { index in
           noor("15:0\(index)") { Text("It stops.") }
             .actions(
-              [IconAct("reply")], reveal: cursor.message == index ? .always : .hover)
+              [IconAct("reply")], reveal: cursor.message == index ? .always : .hover
+            )
+            .onAction { _ in }
         }
         Elsewhere().prefersDefaultFocus()
       }
@@ -508,7 +543,7 @@ struct MessageTests {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Message(side: .end) {
+          Message(side: .trailing) {
             Text("SkerryPointLighthouseKeeperColourTableIsMissingItsLamp")
           }
         }
@@ -529,7 +564,7 @@ struct MessageTests {
   ) throws {
     let heard = Heard()
     func message() -> some View {
-      Message(author: "Noor") { Text("High water.") }
+      Message("Noor") { Text("High water.") }
         .actions([IconAct("reply"), IconAct("delete")], reveal: .always)
         .onAction { heard.lines.append($0.name) }
     }
@@ -568,11 +603,14 @@ struct MessageTests {
   ) throws {
     let heard = Heard()
     let screen = StyledScreen(columns: 40, rows: rows) {
-      Message(author: "Noor") { Text("High water.") }
+      Message("Noor") { Text("High water.") }
         .actions([IconAct("reply")], reveal: .always)
-        .reactions([MessageReaction("Good", count: 1)])
+        .reactions(
+          refusing([MessageReaction("Good", count: 1)]) { value, _ in
+            heard.lines.append(value)
+          }
+        )
         .onAction { heard.lines.append($0.name) }
-        .onChange { value, _ in heard.lines.append(value) }
     }
     try screen.click("Good")
     if rows > 4 {
@@ -610,7 +648,9 @@ struct MessageTests {
   }
 
   @Test
-  func `a click on a reaction flips it until the program answers`() async throws {
+  func `a click on a reaction writes the binding and draws what it then reads`()
+    async throws
+  {
     let heard = Heard()
     try await hosting(
       { answerable(heard) },
@@ -628,7 +668,7 @@ struct MessageTests {
     let heard = Heard()
     try await hosting(
       {
-        Message(side: .end, time: "15:21") { Text("Which key?") }
+        Message(time: "15:21", side: .trailing) { Text("Which key?") }
           .actions([IconAct("copy"), IconAct("reply")])
           .onAction { heard.lines.append($0.name) }
       },
@@ -647,8 +687,9 @@ struct MessageTests {
   func `your own status that fills its row keeps the actions under it`() async throws {
     try await hosting(
       {
-        Message(side: .end, time: "15:21") { Text("Minus.") }
+        Message(time: "15:21", side: .trailing) { Text("Minus.") }
           .actions([IconAct("copy"), IconAct("reply")], reveal: .always)
+          .onAction { _ in }
           .status("answer to the question about the key")
       },
       steps: { host in
@@ -664,6 +705,7 @@ struct MessageTests {
       {
         noor("15:04") { Text("It stops.") }
           .actions([IconAct("copy"), IconAct("reply")])
+          .onAction { _ in }
       },
       steps: { host in
         try await host.send(move(column: 12, row: 3))
@@ -696,8 +738,9 @@ struct MessageTests {
           Text("Look at Skerry Point.")
           Text("What is its lamp?")
         }
-        .reactions([MessageReaction("Good idea", count: 1)])
+        .reactions(refusing([MessageReaction("Good idea", count: 1)]))
         .actions([IconAct("copy")], reveal: .always)
+        .onAction { _ in }
         .status("Read 15:21")
       }, size: size)
     graph.clipboardLimit = 1_000
@@ -713,12 +756,12 @@ struct MessageTests {
 @Test
 func `a line separator in a reaction's words keeps them apart`() {
   let drawn = drawnText(
-    Message(author: "Noor", time: "15:04") {
+    Message("Noor", time: "15:04") {
       Text("Hello")
     } avatar: {
       Avatar("NL").controlSize(.sm)
     }
-    .reactions([MessageReaction("Good\u{2028}idea", count: 1)]),
+    .reactions(refusing([MessageReaction("Good\u{2028}idea", count: 1)])),
     columns: 40, rows: 4)
 
   #expect(drawn.contains("Good idea 1"))

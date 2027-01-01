@@ -123,6 +123,7 @@ final class FocusRouter {
       let root: RuntimeNode
       let holder: RuntimeNode
       let isShared: Bool
+      var leavesFocus = false
       /// How many views of the order stand before those of a shared layer.
       var slot: Int
       var candidates = Candidates()
@@ -180,12 +181,15 @@ final class FocusRouter {
     /// layer join the order where `anchor` stands, the control the layer follows: after the
     /// last view in it, or at the end of the order when it follows none.
     mutating func beginScope(
-      _ root: RuntimeNode, holder: RuntimeNode, isShared: Bool, after anchor: RuntimeNode?
+      _ root: RuntimeNode, holder: RuntimeNode, isShared: Bool, leavesFocus: Bool = false,
+      after anchor: RuntimeNode?
     ) {
       endScope()
       let slot = anchor.map(slot(after:)) ?? nodes.count
       scopes.append(
-        DeclaredScope(root: root, holder: holder, isShared: isShared, slot: slot))
+        DeclaredScope(
+          root: root, holder: holder, isShared: isShared, leavesFocus: leavesFocus,
+          slot: slot))
       if slot < nodes.count {
         place = Place(
           index: slot, start: nodes.count, returnableCount: returnable.count,
@@ -912,8 +916,19 @@ extension FocusRouter {
             names: names)
         cause = requested == nil ? .layerClosed : .programmatic
       case .opened:
-        placed = defaultFocus(of: scopes.indices.last, in: targets, names: names)
         cause = .layerOpened
+        // A layer that says so, with nothing to focus, leaves focus below it.
+        var surface = scopes.indices.last
+        if let top = surface, targets.scopes[top].leavesFocus,
+          targets.scopes[top].candidates.first == nil
+        {
+          if let identity, let current = order.first(where: { $0.identity == identity }) {
+            placed = current
+            break
+          }
+          surface = scopes.lastIndex { !$0.isShared }
+        }
+        placed = defaultFocus(of: surface, in: targets, names: names)
       }
       return settle(on: placingDefault ? placed : nil, cause: cause, in: targets)
     }

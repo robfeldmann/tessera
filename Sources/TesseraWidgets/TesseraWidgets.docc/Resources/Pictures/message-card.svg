@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="40" y="40" width="20" height="20" fill="#c9d0d3"/>
+<rect x="150" y="120" width="220" height="40" fill="#ced5d9"/>
+<rect x="35" y="40" width="5" height="20" fill="#c9d0d3"/>
+<rect x="60" y="40" width="5" height="20" fill="#c9d0d3"/>
+</g>
+<text x="40" y="55" textLength="20" fill="#312e29" font-weight="bold">IB</text>
+<text x="80" y="55" textLength="30" fill="#312e29" font-weight="bold">Ida</text>
+<text x="120" y="55" textLength="40" fill="#312e29" font-weight="bold">Berg</text>
+<text x="180" y="55" textLength="50" fill="#646562">15:21</text>
+<text x="80" y="75" textLength="40" fill="#312e29">Have</text>
+<text x="130" y="75" textLength="30" fill="#312e29">the</text>
+<text x="170" y="75" textLength="60" fill="#312e29">otters</text>
+<text x="240" y="75" textLength="30" fill="#312e29">had</text>
+<text x="280" y="75" textLength="50" fill="#312e29">their</text>
+<text x="80" y="95" textLength="50" fill="#312e29">fish?</text>
+<text x="160" y="135" textLength="60" fill="#312e29">Twice.</text>
+<text x="230" y="135" textLength="40" fill="#312e29">They</text>
+<text x="280" y="135" textLength="30" fill="#312e29">are</text>
+<text x="320" y="135" textLength="40" fill="#312e29">very</text>
+<text x="160" y="155" textLength="110" fill="#312e29">convincing.</text>
+<text x="320" y="175" textLength="50" fill="#646562">15:22</text>
+</svg>
