@@ -6,8 +6,8 @@ package enum DataKinds: KindPageIndex {
     [
       KeyValueView.self,
       Stats.self,
-      Table.self,
-      Tree.self,
+      TableControl.self,
+      TreeControl.self,
       JSON.self,
       Badge.self,
       KeyCaps.self,

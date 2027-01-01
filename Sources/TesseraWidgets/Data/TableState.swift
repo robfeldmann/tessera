@@ -3,41 +3,65 @@ import TesseraTerminalInput
 
 // MARK: - Rows
 
-extension Table {
+extension TableControl {
   /// The ids of the rows that show picked, in row order.
   var pickedIDs: [String] {
-    isMulti ? ordered(picked) : []
+    guard isMulti else {
+      return []
+    }
+    return program == nil ? ordered(picked) : viewState.program.picked
   }
 
-  /// The row whose id is `id`.
-  fileprivate func row(_ id: String) -> TableRow? {
-    rows.first { $0.id == id }
-  }
-
-  /// The row whose id is `id`, when a reader can act on it.
-  fileprivate func enabledRow(_ id: String) -> TableRow? {
-    row(id).flatMap { $0.disabled == nil ? $0 : nil }
+  /// Where the row whose id is `id` is, when a reader can act on it.
+  func enabledRow(_ id: String?) -> Int? {
+    source.index(of: id).flatMap { source.isEnabled($0) ? $0 : nil }
   }
 
   /// `ids` that name a row, in row order.
   func ordered(_ ids: [String]) -> [String] {
-    let wanted = Set(ids)
-    return rows.map(\.id).filter(wanted.contains)
+    let rows = source
+    if case .sent(let rows) = rows {
+      let wanted = Set(ids)
+      return rows.map(\.id).filter(wanted.contains)
+    }
+    return Set(ids.compactMap { rows.index(of: $0) }).sorted().map { rows.id(at: $0) }
   }
 
-  /// The id of the row the cursor starts on, as keys and clicks move it.
-  func start(of move: TableMove, from cursor: String?) -> String? {
-    let enabled = rows.indices.filter { rows[$0].disabled == nil }
-    let place = cursor.flatMap { id in rows.firstIndex { $0.id == id } }
+  /// The id of the row a move goes to from the cursor of `state`, or from where it was
+  /// when its row left the table.
+  func start(of move: TableMove, from state: TableState) -> String? {
+    let rows = source
+    let place = rows.index(of: state.cursor)
+    let gap = place == nil ? state.gap(in: self) : nil
     let target: Int?
     switch move {
-    case .next: target = enabled.first { $0 > (place ?? -1) }
-    case .previous: target = enabled.last { $0 < (place ?? rows.count) }
-    case .first: target = enabled.first
-    case .last: target = enabled.last
+    case .next: target = enabled(from: place.map { $0 + 1 } ?? gap ?? 0)
+    case .previous: target = enabled(before: place ?? gap ?? rows.count)
+    case .first: target = enabled(from: 0)
+    case .last: target = enabled(before: rows.count)
     }
-    return target.map { rows[$0].id }
+    return target.map { rows.id(at: $0) }
   }
+
+  /// The first row at or after `place` that takes events.
+  fileprivate func enabled(from place: Int) -> Int? {
+    let rows = source
+    return (place..<rows.count).first { rows.isEnabled($0) }
+  }
+
+  /// The last row before `place` that takes events.
+  fileprivate func enabled(before place: Int) -> Int? {
+    let rows = source
+    return (0..<place).last { rows.isEnabled($0) }
+  }
+}
+
+/// What the later presses of a multiple click do nothing to.
+enum TableRest: Equatable, Sendable {
+  /// The selection bar, which an earlier press opened under the pointer.
+  case bar
+  /// The whole table: an earlier press acted on a row, and another may be in its place.
+  case everywhere
 }
 
 /// Where a key moves the cursor.
@@ -51,17 +75,15 @@ enum TableMove: Equatable, Sendable {
 // MARK: - State
 
 /// What a table keeps for itself: the cursor of a table that is picked from and not
-/// selectable, the row picked last, the sort a reader asked for, and how far its rows are
-/// scrolled.
+/// selectable, the row picked last, and how far its rows are scrolled.
 package struct TableState: Equatable, Sendable {
   /// The id of the row the cursor is on.
   var cursor: String?
+  /// Where the row the cursor was last on is, which says where the cursor was once that row
+  /// leaves the table.
+  var last: TablePlace?
   /// The id of the row picked or unpicked last, where a range from a shift-click starts.
   var anchor: String?
-  /// The sort the table shows: the program's, until a reader asks for another.
-  var sort: TableSort?
-  /// The sort the program last stated, so that a changed one is noticed.
-  var declaredSort: TableSort?
   /// How far the rows are scrolled: the index of the first row in view.
   var scroll = ListScroll()
   /// The cursor the rows last scrolled to show, so the rows scroll to the cursor when it
@@ -71,33 +93,75 @@ package struct TableState: Equatable, Sendable {
   /// leaves the cursor where the reader scrolled it from; anything else that moves the rows
   /// shows the cursor.
   var wheeled = false
+  /// Whether some row was out of view at the last layout.
+  var overflows = false
+  /// The column whose head the keys are on, `nil` while they are on the rows.
+  var head: String?
+  /// What the rest of the click that came last does nothing to, in the table of a program.
+  var rest: TableRest?
+  /// The rows and the selection of the program the table is written in.
+  var program = TableProgramState()
 
   package init() {}
 
-  /// This state for `table`: the program's sort once it changes, the cursor on the row
-  /// that is selected or, without a selection, on a row that shows and takes events, and an
-  /// anchor that still names a row.
-  func reconciled(with table: Table) -> Self {
-    var state = self
-    if declaredSort != table.sort {
-      state.sort = table.sort
-      state.declaredSort = table.sort
+  /// What the rest of a click does nothing to once `event` changed `table`, which was in
+  /// this state.
+  func rest(after event: TableEvent, on table: TableControl) -> TableRest? {
+    guard let program = table.program else {
+      return nil
     }
-    if let anchor, table.row(anchor) == nil {
+    return switch event {
+    case .action, .barAction, .change(_, nil): .everywhere
+    case .activate: program.activate == nil ? rest : .everywhere
+    case .change: table.pickedCount == 0 ? .bar : nil
+    case .consume: rest
+    // The table's own choice of a row in the place of one that is gone is no click.
+    case .select: event.described == table.owedEvent ? rest : nil
+    default: nil
+    }
+  }
+
+  /// This state for `table`: the cursor on the row that is selected or, without a
+  /// selection, on a row that shows and takes events, and an anchor that still names a row.
+  func reconciled(with table: TableControl) -> Self {
+    var state = self
+    let rows = table.source
+    if let anchor, rows.index(of: anchor) == nil {
       state.anchor = nil
     }
-    if table.isSelectable || !table.isMulti {
-      state.cursor = table.selected.flatMap { table.row($0)?.id }
-    } else if cursor.flatMap({ table.enabledRow($0) }) == nil {
-      let enabled = table.rows.filter { $0.disabled == nil }
-      let picks = Set(table.pickedIDs)
-      state.cursor = (enabled.first { picks.contains($0.id) } ?? enabled.first)?.id
+    if !table.keepsCursor {
+      state.cursor = rows.index(of: table.selectedID).map { rows.id(at: $0) }
+    } else if table.enabledRow(cursor) == nil {
+      let heir = gap(in: table).flatMap {
+        table.enabled(from: $0) ?? table.enabled(before: $0)
+      }
+      let picked = table.pickedIDs.first { table.enabledRow($0) != nil }
+      state.cursor =
+        heir.map { rows.id(at: $0) } ?? picked
+        ?? table.enabled(from: 0).map { rows.id(at: $0) }
+    }
+    if let index = rows.index(of: state.cursor) {
+      state.last = TablePlace(of: index, in: rows)
+      state.program.shown = table.program?.selected
+    } else if let last, rows.index(of: last.id) != nil {
+      // The program selected no row, and the one it had selected is still there.
+      state.last = nil
     }
     return state
   }
 
+  /// The index in `table` of the first row after where the cursor was last.
+  func gap(in table: TableControl) -> Int? {
+    guard let last else {
+      return nil
+    }
+    let rows = table.source
+    return rows.index(of: last.next) ?? rows.index(of: last.previous).map { $0 + 1 }
+      ?? min(last.index, rows.count)
+  }
+
   /// The outcome of `event` on `table` in this state.
-  func applying(_ event: TableEvent, to table: Table) -> TableOutcome {
+  func applying(_ event: TableEvent, to table: TableControl) -> TableOutcome {
     var state = reconciled(with: table)
     func handled(_ reports: [TableReport] = []) -> TableOutcome {
       TableOutcome(state: state, reports: reports, isHandled: true)
@@ -112,36 +176,53 @@ package struct TableState: Equatable, Sendable {
         return refused
       }
       return handled()
+    case .head(let column):
+      if let column {
+        guard table.sortsHeads,
+          table.columns.contains(where: { $0.id == column && $0.sortable })
+        else {
+          return refused
+        }
+      }
+      state.head = column
+      return handled()
     case .page(let id, _):
       return applying(table.isSelectable ? .select(id) : .cursor(id), to: table)
     case .select(let id):
-      guard table.isSelectable, table.enabledRow(id) != nil else {
+      guard table.isSelectable, table.choosesRows, table.enabledRow(id) != nil else {
         return refused
       }
+      state.head = nil
+      // A program that keeps its selection after this is not asked again.
+      state.program.shown = nil
       state.cursor = id
       state.anchor = id
-      return handled(table.selected == id ? [] : [.select(id)])
+      return handled(table.selectedID == id ? [] : [.select(id)])
     case .cursor(let id):
-      guard !table.isSelectable, table.isMulti, table.enabledRow(id) != nil else {
+      guard table.keepsCursor, table.enabledRow(id) != nil else {
         return refused
       }
+      state.head = nil
       state.cursor = id
       return handled()
     case .activate(let id):
-      guard table.takesFocus, table.enabledRow(id) != nil else {
+      guard table.choosesRows, table.enabledRow(id) != nil else {
         return refused
       }
       // A row that is not chosen is chosen first.
       var reports: [TableReport] = []
-      if table.isSelectable, table.selected != id {
+      if table.isSelectable, table.selectedID != id {
         state.anchor = id
         reports.append(.select(id))
       }
       state.cursor = id
       return handled(reports + [.activate(id)])
     case .change(let ids, let row):
-      guard table.isMulti else {
+      guard table.isMulti, table.choosesRows else {
         return refused
+      }
+      if row == nil, ids.isEmpty, table.program != nil {
+        return handled([.clear])
       }
       var reports: [TableReport] = [.change(table.ordered(ids))]
       if let row {
@@ -149,8 +230,9 @@ package struct TableState: Equatable, Sendable {
           return refused
         }
         state.anchor = row
+        state.head = nil
         if table.isSelectable {
-          if table.selected != row {
+          if table.selectedID != row {
             reports.append(.select(row))
           }
         } else {
@@ -169,9 +251,26 @@ package struct TableState: Equatable, Sendable {
       guard table.columns.contains(where: { $0.id == sort.column && $0.sortable }) else {
         return refused
       }
-      state.sort = sort
+      if state.head != nil {
+        state.head = sort.column
+      }
       return handled([.sort(sort)])
     }
+  }
+}
+
+/// Where a row of a table is: its index, and the rows beside it.
+struct TablePlace: Equatable, Sendable {
+  var id: String
+  var index: Int
+  var previous: String?
+  var next: String?
+
+  init(of index: Int, in rows: TableRows) {
+    id = rows.id(at: index)
+    self.index = index
+    previous = index > 0 ? rows.id(at: index - 1) : nil
+    next = index + 1 < rows.count ? rows.id(at: index + 1) : nil
   }
 }
 
@@ -191,10 +290,12 @@ enum TableReport: Equatable, Sendable {
   case activate(String)
   /// The rows that should be picked.
   case change([String])
+  /// Nothing should be picked any more: of a program's picks, also those without a row.
+  case clear
   /// A row was selected.
   case select(String)
   /// A sort was asked for.
-  case sort(TableSort)
+  case sort(TableControlSort)
 }
 
 // MARK: - Events
@@ -259,6 +360,8 @@ enum TableEvent: Equatable, Sendable {
   case consume
   /// The cursor of a table that is not selectable to a row.
   case cursor(String)
+  /// The keys to the head of a column, or back to the rows.
+  case head(String?)
   /// A page key: the cursor or the selection to a row, and the rows scrolled the same
   /// number of rows, down or, when negative, up.
   case page(String, rows: Int)
@@ -270,7 +373,7 @@ enum TableEvent: Equatable, Sendable {
   /// A row selected.
   case select(String)
   /// A sortable head asked for a sort.
-  case sort(TableSort)
+  case sort(TableControlSort)
   /// A move with nowhere to go: nothing changes but the rows, which scroll back to a cursor
   /// out of view. The table takes it only when they do.
   case stay
@@ -302,6 +405,8 @@ enum TableEvent: Equatable, Sendable {
       DescribedEvent(name: "consume")
     case .cursor(let id):
       DescribedEvent(name: "cursor", value: .string(id))
+    case .head(let column):
+      DescribedEvent(name: "head", value: column.map(DescriptionValue.string))
     case .page(let id, let rows):
       DescribedEvent(
         name: "page", value: .record(["row": .string(id), "rows": .integer(rows)]))
@@ -330,7 +435,7 @@ enum TableEvent: Equatable, Sendable {
     case .action(_, let item): item
     case .activate(let id), .cursor(let id), .page(let id, _), .select(let id): id
     case .change(_, let row): row
-    case .barAction, .consume, .press, .scroll, .sort, .stay: nil
+    case .barAction, .consume, .head, .press, .scroll, .sort, .stay: nil
     }
   }
 
@@ -352,6 +457,10 @@ enum TableEvent: Equatable, Sendable {
       self = .press(button)
     case ("select", .string(let id)?):
       self = .select(id)
+    case ("head", nil):
+      self = .head(nil)
+    case ("head", .string(let column)?):
+      self = .head(column)
     case ("cursor", .string(let id)?):
       self = .cursor(id)
     case ("page", .record(let fields)?):
@@ -392,7 +501,7 @@ enum TableEvent: Equatable, Sendable {
       // form writes the column and the direction beside the act.
       if case .record(let data)? = action.data, case .string(let column)? = data["col"] {
         let isDescending = data["dir"] == .string("desc")
-        self = .sort(TableSort(column, isDescending ? .descending : .ascending))
+        self = .sort(TableControlSort(column, isDescending ? .descending : .ascending))
         return
       }
       if case .string(let column)? = action.fields["column"] {
@@ -400,7 +509,7 @@ enum TableEvent: Equatable, Sendable {
           return nil
         }
         self = .sort(
-          TableSort(column, direction == "descending" ? .descending : .ascending))
+          TableControlSort(column, direction == "descending" ? .descending : .ascending))
         return
       }
     }
@@ -442,7 +551,7 @@ enum TableEvent: Equatable, Sendable {
   // swiftlint:enable discouraged_optional_collection
 
   /// The act a button runs: `click` when it names none.
-  static func action(of button: TableButton) -> ActionName {
+  static func action(of button: TableControlButton) -> ActionName {
     button.action ?? ActionName("click")
   }
 
@@ -453,11 +562,12 @@ enum TableEvent: Equatable, Sendable {
   /// activates that row when it is the row under the release, whatever moved since. Only
   /// a table that is selectable and not picked from selects a row with a single press.
   static func released(
-    on target: TableTarget, pointer: PointerEvent, table: Table, state: TableState
+    on target: TableTarget, pointer: PointerEvent, table: TableControl, state: TableState
   ) -> Self? {
     if case .row(let id) = target {
       guard pointer.clickCount == 1, pointer.environment.rowActivation == .firstPress,
-        pointer.pressEvent == Self.select(id).described
+        let chosen = Self.chosen(id, in: table), !table.isMulti,
+        pointer.pressEvent == chosen.described
       else {
         return nil
       }
@@ -478,16 +588,13 @@ enum TableEvent: Equatable, Sendable {
 
   /// The event a press on `target` sends, none when the press does nothing.
   static func pressed(
-    _ target: TableTarget, pointer: PointerEvent, table: Table, state: TableState
+    _ target: TableTarget, pointer: PointerEvent, table: TableControl, state: TableState
   ) -> Self? {
     switch target {
     case .head(let column):
-      let direction: TableSortDirection =
-        state.sort?.column == column && state.sort?.direction == .ascending
-        ? .descending : .ascending
-      return .sort(TableSort(column, direction))
+      return .sort(table.nextSort(by: column))
     case .button(let row, let column):
-      guard case .button(let button)? = table.row(row)?.cells[column]?.content else {
+      guard case .button(let button)? = table.cell(row, column)?.content else {
         return nil
       }
       return button.disabled
@@ -498,11 +605,10 @@ enum TableEvent: Equatable, Sendable {
       return .press(.clear)
     case .row(let id):
       // The row as chosen, which is all a later press of a click does.
-      let chosen: Self? =
-        table.isSelectable ? .select(id) : table.isMulti ? .cursor(id) : nil
+      let chosen = chosen(id, in: table)
       switch pointer.clickCount {
       case 1:
-        if table.isMulti {
+        if table.isMulti, table.choosesRows {
           return picking(id, shift: pointer.modifiers.contains(.shift), table, state)
         }
         return chosen
@@ -514,18 +620,26 @@ enum TableEvent: Equatable, Sendable {
     }
   }
 
+  /// What makes the row `id` the current one, `nil` where no row can be.
+  private static func chosen(_ id: String, in table: TableControl) -> Self? {
+    guard table.choosesRows else {
+      return nil
+    }
+    return table.isSelectable ? .select(id) : .cursor(id)
+  }
+
   /// The picks after the row `id` is clicked: toggled, or with the enabled rows from the one
   /// picked last up to it added when `shift` is held.
-  static func picking(_ id: String, shift: Bool, _ table: Table, _ state: TableState)
+  static func picking(
+    _ id: String, shift: Bool, _ table: TableControl, _ state: TableState
+  )
     -> Self
   {
     var picks = Set(table.pickedIDs)
-    if shift, let anchor = state.anchor,
-      let from = table.rows.firstIndex(where: { $0.id == anchor }),
-      let to = table.rows.firstIndex(where: { $0.id == id })
-    {
-      for row in table.rows[min(from, to)...max(from, to)] where row.disabled == nil {
-        picks.insert(row.id)
+    let rows = table.source
+    if shift, let from = rows.index(of: state.anchor), let to = rows.index(of: id) {
+      for row in min(from, to)...max(from, to) where rows.isEnabled(row) {
+        picks.insert(rows.id(at: row))
       }
     } else if picks.contains(id) {
       picks.remove(id)
@@ -540,7 +654,7 @@ enum TableEvent: Equatable, Sendable {
 
 /// The keys a table declares in a state.
 struct TableKeys {
-  let table: Table
+  let table: TableControl
   let state: TableState
   /// Where the table was last laid out; `nil` before its first layout.
   let geometry: LaidOutGeometry?
@@ -554,12 +668,42 @@ struct TableKeys {
     guard table.takesFocus else {
       return []
     }
-    return (table.isSelectable && !reads.selection ? [] : navigation) + commands + buttons
+    let pressed = buttons
+    var keys = pressed
+    if table.program != nil, table.choosesRows, table.pickedCount > 0 {
+      var clear = KeyDeclaration(
+        KeyPattern(.escape), label: table.wording.table.clear,
+        event: TableEvent.change([], row: nil).described, priority: 520, isDrawn: true)
+      clear.actsOnce = true
+      keys.append(clear)
+    }
+    let moves: [KeyDeclaration] =
+      if let head {
+        headKeys(head)
+      } else if table.choosesRows {
+        (table.isSelectable && !reads.selection ? [] : navigation) + commands
+      } else {
+        scrolling
+      }
+    let taken = table.program == nil ? [] : pressed.map(\.key) + disabledButtons
+    guard !taken.isEmpty else {
+      return moves + keys
+    }
+    // A letter that stands for a key gives way to a button that shows it.
+    return moves.filter { move in
+      guard case .character(let letter) = move.key.code, letter != " " else {
+        return true
+      }
+      return !taken.contains(move.key)
+    } + keys
   }
+
+  /// Whether some key presses a button.
+  var pressButtons: Bool { !buttons.isEmpty }
 
   private var navigation: [KeyDeclaration] {
     var keys =
-      key(.up, words.move, move(.previous), 550)
+      key(.up, words.move, up, 550)
       + key(.down, words.move, move(.next), 550)
       + key(.home, "first", move(.first), 510, isListed: false)
       + key(.end, "last", move(.last), 510, isListed: false)
@@ -580,7 +724,11 @@ struct TableKeys {
     }
     var keys: [KeyDeclaration] = []
     if reads.activation {
-      keys += key(.enter, words.open, .activate(id), 535)
+      keys += key(.enter, words.open, .activate(id), 535).map { declaration in
+        var declaration = declaration
+        declaration.actsOnce = table.program != nil
+        return declaration
+      }
     }
     if table.isMulti, reads.change {
       let picks = Set(table.pickedIDs)
@@ -599,10 +747,12 @@ struct TableKeys {
   /// The keys of the enabled buttons in the cursor row and in the selection bar.
   private var buttons: [KeyDeclaration] {
     keyedButtons.filter { !$0.button.disabled }.flatMap { button, event in
-      button.keys.compactMap(Self.pattern).map { pattern in
-        KeyDeclaration(
+      Self.patterns(button).map { pattern in
+        var declaration = KeyDeclaration(
           pattern, label: button.text ?? TableEvent.action(of: button).name,
           event: event.described, priority: 520, isDrawn: true)
+        declaration.actsOnce = table.program != nil
+        return declaration
       }
     }
   }
@@ -613,62 +763,41 @@ struct TableKeys {
       return []
     }
     return keyedButtons.filter(\.button.disabled)
-      .flatMap { $0.button.keys.compactMap(Self.pattern) }
+      .flatMap { Self.patterns($0.button) }
   }
 
   /// The buttons whose keys the table binds while they are enabled, each with the event it
   /// sends: those in the cursor row and in the selection bar.
-  private var keyedButtons: [(button: TableButton, event: TableEvent)] {
-    var buttons: [(button: TableButton, event: TableEvent)] = []
+  private var keyedButtons: [(button: TableControlButton, event: TableEvent)] {
+    var buttons: [(button: TableControlButton, event: TableEvent)] = []
     guard reads.action else {
       return buttons
     }
-    if let id = state.cursor, table.enabledRow(id) != nil,
-      let row = table.rows.first(where: { $0.id == id })
-    {
-      let cells = table.columns.compactMap { column -> (String, TableButton)? in
-        if case .button(let button)? = row.cells[column.id]?.content, !button.keys.isEmpty
-        {
-          return (column.id, button)
-        }
-        return nil
-      }
-      let shown = cells.isEmpty ? [] : shownColumns
-      for (column, button) in cells where shown.contains(column) {
-        buttons.append((button, .action(TableEvent.action(of: button), item: id)))
+    if let id = state.cursor {
+      buttons += table.keyedRowButtons(in: state) { !$0.keys.isEmpty }.map { _, button in
+        (button, .action(TableEvent.action(of: button), item: id))
       }
     }
-    let picks = table.pickedIDs
-    if !picks.isEmpty {
-      for button in table.bar {
+    if table.pickedCount > 0 {
+      let picks = table.pickedIDs
+      for button in table.bar(in: state) {
         buttons.append((button, .barAction(TableEvent.action(of: button), picks: picks)))
       }
     }
     return buttons
   }
 
-  /// The ids of the columns drawn at least in part on screen; every column before the
-  /// first layout.
-  private var shownColumns: Set<String> {
-    guard let geometry else {
-      return Set(table.columns.map(\.id))
+  /// The rows in view at the last layout; `nil` before the first.
+  private var window: RowWindow? {
+    geometry.map {
+      TableDrawing(table, state: state, isFocused: true)
+        .window(width: $0.size.columns, height: $0.size.rows, in: $0.environment)
     }
-    let environment = EnvironmentValues(charset: geometry.charset)
-    return TableDrawing(table, state: state, isFocused: true)
-      .shownColumns(
-        size: geometry.size, visible: geometry.visible.columnRange, in: environment)
   }
 
   /// Whether the cursor row is out of the rows in view at the last layout.
   private var cursorIsHidden: Bool {
-    guard let geometry else {
-      return false
-    }
-    let environment = EnvironmentValues(charset: geometry.charset)
-    let drawing = TableDrawing(table, state: state, isFocused: true)
-    let window = drawing.window(
-      width: geometry.size.columns, height: geometry.size.rows, in: environment)
-    guard let index = drawing.cursorIndex else {
+    guard let window, let index = table.source.index(of: state.cursor) else {
       return false
     }
     return !(window.first..<(window.first + window.count)).contains(index)
@@ -679,8 +808,16 @@ struct TableKeys {
     geometry.map {
       TableDrawing(table, state: state, isFocused: true)
         .viewRows(
-          in: $0.visible, size: $0.size, in: EnvironmentValues(charset: $0.charset))
+          in: $0.visible, size: $0.size, in: $0.environment)
     }
+  }
+
+  /// The keys that press `button`, each by itself.
+  static func patterns(_ button: TableControlButton) -> [KeyPattern] {
+    if button.isChord {
+      return KeyPattern(chord: button.keys).map { [$0] } ?? []
+    }
+    return button.keys.compactMap(pattern)
   }
 
   /// The key a button's text names: a character as written, a name, or a chord of
@@ -738,7 +875,7 @@ struct TableKeys {
 
   /// A move to `move`'s row: a select or a cursor, or nowhere.
   private func move(_ move: TableMove) -> TableEvent {
-    guard let id = table.start(of: move, from: state.cursor) else {
+    guard let id = table.start(of: move, from: state) else {
       return .stay
     }
     if id == state.cursor, move == .first || move == .last {
@@ -747,17 +884,90 @@ struct TableKeys {
     return table.isSelectable ? .select(id) : .cursor(id)
   }
 
+}
+
+// MARK: - Heads
+
+extension TableKeys {
+  /// The columns whose heads the keys reach at the width of the table, left to right.
+  private var shownHeads: [String] { table.reachedHeads(in: state).map(\.id) }
+
+  /// The column whose head the keys are on.
+  private var head: String? { table.keyedHead(in: state)?.id }
+
+  /// A move up: to the row before, and from the first one to the heads.
+  private var up: TableEvent {
+    let event = move(.previous)
+    guard event == .stay, !cursorIsHidden,
+      let head = table.columns.nearest(to: table.firstHead, of: shownHeads)
+    else {
+      return event
+    }
+    return .head(head)
+  }
+
+  /// The keys while they are on the head of the column `head`. A key that moves nowhere is
+  /// left to the views around the table.
+  private func headKeys(_ head: String) -> [KeyDeclaration] {
+    let heads = shownHeads
+    let place = heads.firstIndex(of: head) ?? 0
+    let sort = TableEvent.sort(table.nextSort(by: head))
+    var keys =
+      key(.enter, words.sort, sort, 535)
+      + key(.character(" "), words.sort, sort, 520, isListed: false)
+    if place > 0 {
+      keys += key(.left, words.move, .head(heads[place - 1]), 550)
+    }
+    if place + 1 < heads.count {
+      keys += key(.right, words.move, .head(heads[place + 1]), 550)
+    }
+    if state.head != nil, !table.source.isEmpty {
+      let first = table.choosesRows && state.cursor == nil ? move(.next) : .stay
+      keys += key(.down, words.move, first == .stay ? .head(nil) : first, 550)
+    }
+    return keys
+  }
+
+}
+
+// MARK: - Scrolling
+
+extension TableKeys {
+  /// The keys that scroll rows nobody can choose, none while they all show. From the first
+  /// row, up goes to the heads.
+  private var scrolling: [KeyDeclaration] {
+    guard state.overflows, let visible = window?.count else {
+      return []
+    }
+    let count = table.source.count
+    let isAtEnd = state.scroll.offset >= count - visible
+    let page = max(visible - 1, 1)
+    let head =
+      state.scroll.offset == 0
+      ? table.columns.nearest(to: table.firstHead, of: shownHeads) : nil
+    func scroll(_ code: KeyCode, by rows: Int, isListed: Bool = false) -> [KeyDeclaration]
+    {
+      key(code, words.scroll, .scroll(rows), 530, isListed: isListed)
+    }
+    return
+      (head.map { key(.up, words.move, .head($0), 530, isListed: false) }
+      ?? scroll(.up, by: -1)) + scroll(.down, by: 1)
+      + scroll(.home, by: -count) + scroll(.end, by: count)
+      + scroll(.pageUp, by: -page, isListed: isAtEnd)
+      + scroll(.pageDown, by: page, isListed: !isAtEnd)
+  }
+
   /// A page's move of `rows` rows: the cursor moves that many rows, and the rows scroll as
   /// many, so the cursor keeps its line. At the last or the first row it only scrolls the
   /// rows back to a cursor out of view, and is not declared when the cursor shows.
   private func page(_ rows: Int, down: Bool) -> TableEvent? {
-    let place = state.cursor.flatMap { id in table.rows.firstIndex { $0.id == id } }
+    let source = table.source
     let target = RowCursor.target(
-      down ? .pageDown(rows) : .pageUp(rows), from: place,
-      enabled: table.rows.map { $0.disabled == nil })
+      down ? .pageDown(rows) : .pageUp(rows), from: source.index(of: state.cursor),
+      count: source.count, isEnabled: source.isEnabled)
     guard let target else {
       return cursorIsHidden ? .stay : nil
     }
-    return .page(table.rows[target].id, rows: down ? rows : -rows)
+    return .page(source.id(at: target), rows: down ? rows : -rows)
   }
 }

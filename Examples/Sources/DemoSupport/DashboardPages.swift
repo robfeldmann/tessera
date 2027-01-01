@@ -347,15 +347,15 @@ extension DashboardDemo {
   }
 
   private var deployTable: some View {
-    let table = Table(
+    let table = TableControl(
       columns: [
-        TableColumn("version", head: "Version", priority: 4, monospaced: true),
-        TableColumn("change", head: "Change", priority: 3, grow: 1),
-        TableColumn("state", head: "State", priority: 2),
-        TableColumn("when", head: "When", alignment: .trailing, priority: 1),
+        TableControlColumn("version", head: "Version", priority: 4, monospaced: true),
+        TableControlColumn("change", head: "Change", priority: 3, grow: 1),
+        TableControlColumn("state", head: "State", priority: 2),
+        TableControlColumn("when", head: "When", alignment: .trailing, priority: 1),
       ],
       rows: deploys.map { deploy in
-        TableRow(
+        TableControlRow(
           deploy.version,
           cells: [
             "version": TableCell(deploy.version),
@@ -512,7 +512,7 @@ extension DashboardDemo {
   }
 
   private var podTree: some View {
-    let tree = Tree(
+    let tree = TreeControl(
       Pods.zones.map { zone in
         TreeNode(
           zone.name, id: zone.id,

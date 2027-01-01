@@ -583,7 +583,8 @@ struct SliderKindTests {
     SliderDrawing(
       label: "Level", value: .single(4),
       scale: SliderScale(bounds: SliderBounds(0...16), step: 1),
-      text: SliderText(format: nil, unit: nil, decimals: 0, units: Wording().units),
+      text: SliderText(
+        format: nil, unit: nil, decimals: 0, units: Wording().units, point: "."),
       ticks: nil,
       isAccent: false, isDisabled: false, isFocused: isFocused, active: .low,
       heldThumb: nil, isHeld: false)
@@ -743,7 +744,8 @@ struct SliderKindTests {
       let drawing = SliderDrawing(
         label: "Level", value: .single(4),
         scale: SliderScale(bounds: SliderBounds(0...16), step: 1),
-        text: SliderText(format: nil, unit: nil, decimals: 0, units: Wording().units),
+        text: SliderText(
+          format: nil, unit: nil, decimals: 0, units: Wording().units, point: "."),
         ticks: nil,
         isAccent: isAccent, isDisabled: false, isFocused: false, active: .low,
         heldThumb: nil, isHeld: false)

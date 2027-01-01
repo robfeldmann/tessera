@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="20" y="60" width="120" height="20" fill="#005657"/>
+<rect x="140" y="60" width="170" height="20" fill="#c5cbce"/>
+<rect x="220" y="100" width="60" height="20" fill="#c5cbce"/>
+<rect x="300" y="140" width="10" height="20" fill="#c5cbce"/>
+<rect x="20" y="100" width="200" height="20" fill="#504d00"/>
+<rect x="20" y="140" width="280" height="20" fill="#5c1b24"/>
+</g>
+<text x="320" y="75" textLength="60" fill="#646562">towels</text>
+<text x="290" y="115" fill="#504d00">⚠</text>
+<text x="310" y="115" textLength="70" fill="#646562">bedding</text>
+<text x="320" y="155" fill="#5c1b24">✘</text>
+<text x="340" y="155" textLength="40" fill="#646562">bibs</text>
+</svg>

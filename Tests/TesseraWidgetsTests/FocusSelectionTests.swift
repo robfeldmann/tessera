@@ -59,17 +59,18 @@ private final class ChoosingApp: @MainActor Application {
       }
       .onSelect { [self] id in choose(id) }
     case .table:
-      Table(
-        columns: [TableColumn("name", head: "Name", grow: 1)],
+      TableControl(
+        columns: [TableControlColumn("name", head: "Name", grow: 1)],
         rows: rows.map { id in
-          TableRow(id, cells: ["name": "row \(id)"]).disabled(self.disabled.contains(id))
+          TableControlRow(id, cells: ["name": "row \(id)"]).disabled(
+            self.disabled.contains(id))
         }
       )
       .selectable()
       .selected(selection)
       .onSelect { [self] id in choose(id) }
     case .tree:
-      Tree(rows.map { id in TreeNode("row \(id)", id: id) })
+      TreeControl(rows.map { id in TreeNode("row \(id)", id: id) })
         .cursor(selection)
         .onCursor { [self] id in choose(id) }
     }
@@ -113,9 +114,9 @@ private final class SwappingApp: @MainActor Application {
   private var subject: AnyView {
     if asTable {
       AnyView(
-        Table(
-          columns: [TableColumn("name", head: "Name", grow: 1)],
-          rows: ["a", "b"].map { TableRow($0, cells: ["name": "row \($0)"]) }
+        TableControl(
+          columns: [TableControlColumn("name", head: "Name", grow: 1)],
+          rows: ["a", "b"].map { TableControlRow($0, cells: ["name": "row \($0)"]) }
         )
         .selectable()
         .selected(selection)
@@ -323,8 +324,8 @@ struct `A view that gains focus with no row chosen` {
     send([.key(Key(code: .character("y")))], to: app, in: graph)
 
     #expect(app.rows == ["a", "b", "d"])
-    // A list knows the row after the one that left.
-    #expect(app.sent == [subject == .list ? "d" : "a"])
+    // A list and a table know the row after the one that left.
+    #expect(app.sent == [subject == .tree ? "a" : "d"])
   }
 
   @Test(arguments: [ChoosingSubject.list, .table, .tree])

@@ -60,12 +60,18 @@ package enum ButtonVariant: NamedOption {
   case quiet
 }
 
-/// The size of a ``Picker``'s trigger.
+/// The size of a control, such as a ``Gauge`` or a ``Picker``'s trigger.
 public enum ControlSize: NamedOption {
+  /// The large size, which a ``Gauge`` has. A control without one, such as a button or a
+  /// picker, takes the standard size instead.
+  case lg
   /// The standard size.
   case md
   /// The compact size.
   case sm
+
+  /// The size a control with no large form takes.
+  package var cappedAtStandard: Self { self == .lg ? .md : self }
 }
 
 /// A mark drawn on a view for a drag in progress.

@@ -23,7 +23,7 @@ extension StatsItem: WireDecodable {
   }
 }
 
-extension TableColumn: WireDecodable {
+extension TableControlColumn: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("id"))
@@ -39,7 +39,7 @@ extension TableColumn: WireDecodable {
   }
 }
 
-extension TableSort: WireDecodable {
+extension TableControlSort: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(try f.required("col"), try f.optional("dir") ?? .ascending)
@@ -47,7 +47,7 @@ extension TableSort: WireDecodable {
   }
 }
 
-extension TableButton: WireDecodable {
+extension TableControlButton: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     let variant: ButtonVariant? = try f.optional("variant")
@@ -107,7 +107,7 @@ extension TableCell: WireDecodable {
   }
 }
 
-extension TableRow: WireDecodable {
+extension TableControlRow: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     let id: String = try f.required("id")

@@ -246,7 +246,7 @@ extension DataPage {
   }
 }
 
-// MARK: - Table
+// MARK: - TableControl
 
 extension DataPage {
   private static let usageThresholds = Thresholds(warn: 0.7, bad: 0.9)
@@ -257,17 +257,18 @@ extension DataPage {
   /// head is `action` with `act` `sort`, the `column` and the `direction`.
   @ViewBuilder
   private static func tablePods() -> some View {
-    Table(
+    TableControl(
       columns: [
-        TableColumn("name", head: "Pod", truncation: .middle, priority: 3, grow: 1),
-        TableColumn(
+        TableControlColumn(
+          "name", head: "Pod", truncation: .middle, priority: 3, grow: 1),
+        TableControlColumn(
           "cpu", head: "CPU", alignment: .trailing, priority: 1, monospaced: true,
           sortable: true
         ),
-        TableColumn("mem", head: "Memory", priority: 2, grow: 1),
+        TableControlColumn("mem", head: "Memory", priority: 2, grow: 1),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "api-6c8e7b5d4-p3nrv",
           cells: [
             "name": "api-6c8e7b5d4-p3nrv",
@@ -275,7 +276,7 @@ extension DataPage {
             "mem": .meter(0.42, thresholds: usageThresholds, help: "42% of 2Gi"),
           ]
         ),
-        TableRow(
+        TableControlRow(
           "worker-4b7c6e8a3-h5wqz",
           cells: [
             "name": "worker-4b7c6e8a3-h5wqz",
@@ -284,7 +285,7 @@ extension DataPage {
           ],
           help: "The worker pod"
         ),
-        TableRow(
+        TableControlRow(
           "scheduler-5a8b3c7e6-kk4tm",
           cells: [
             "name": "scheduler-5a8b3c7e6-kk4tm",
@@ -294,7 +295,7 @@ extension DataPage {
         ),
       ]
     )
-    .sort(TableSort("cpu", .ascending))
+    .sort(TableControlSort("cpu", .ascending))
   }
 
   /// The section `table text`: every kind of cell, a disabled row and a row with a menu.
@@ -303,31 +304,34 @@ extension DataPage {
   /// row's id as `item`.
   @ViewBuilder
   private static func tableText() -> some View {
-    Table(
+    TableControl(
       columns: [
-        TableColumn("name", head: "Service", truncation: .head, priority: 9, grow: 1),
-        TableColumn("state", head: "State", alignment: .center, priority: 6),
-        TableColumn("act", head: "Action", alignment: .trailing, priority: 8),
-        TableColumn("trend", head: "Latency", priority: 1),
-        TableColumn("usage", head: "Usage", priority: 2),
+        TableControlColumn(
+          "name", head: "Service", truncation: .head, priority: 9, grow: 1),
+        TableControlColumn("state", head: "State", alignment: .center, priority: 6),
+        TableControlColumn("act", head: "Action", alignment: .trailing, priority: 8),
+        TableControlColumn("trend", head: "Latency", priority: 1),
+        TableControlColumn("usage", head: "Usage", priority: 2),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "api",
           cells: [
             "name": .text("api", dot: .success, help: "Live"),
             "state": .badge("live", tone: .success, help: "Serving traffic"),
             "act": .button(
-              TableButton("Restart", action: "restart", icon: .repeat, role: .primary)
-                .keyboardShortcut("r")
+              TableControlButton(
+                "Restart", action: "restart", icon: .repeat, role: .primary
+              )
+              .keyboardShortcut("r")
             ),
             "trend": .spark(
               [4, 5, 3, 6, 4], tone: .success, min: 0, max: 10, help: "last hour"
             ),
             "usage": .meter(
               parts: [
-                MeterPart(0.5, token: .host("toolDiffAdded"), label: "used"),
-                MeterPart(0.2, token: .error, label: "cache", hatch: true),
+                GaugePart(0.5, token: .host("toolDiffAdded"), label: "used"),
+                GaugePart(0.2, token: .error, label: "cache", hatch: true),
               ],
               tone: .info,
               thresholds: usageThresholds,
@@ -335,25 +339,26 @@ extension DataPage {
             ),
           ]
         ),
-        TableRow(
+        TableControlRow(
           "worker",
           cells: [
             "name": .text("worker", icon: .cpu, tone: .warning),
             "state": .badge("degraded", tone: .warning),
             "act": .button(
-              TableButton("Promote", action: "promote", style: .plain).disabled()
+              TableControlButton("Promote", action: "promote", style: .plain).disabled()
             ),
             "trend": .spark([9, 7, 8, 6, 7]),
             "usage": .meter(0.8, tone: .warning),
           ]
         )
         .disabled(),
-        TableRow(
+        TableControlRow(
           "scheduler",
           cells: [
             "name": [span("scheduler", .strong)],
             "state": .badge("down", tone: .error),
-            "act": .button(TableButton("Delete", action: "delete", role: .destructive)),
+            "act": .button(
+              TableControlButton("Delete", action: "delete", role: .destructive)),
             "trend": "flat",
             "usage": .meter(),
           ],
@@ -378,18 +383,19 @@ extension DataPage {
   ///   in `item`.
   @ViewBuilder
   private static func tablePick() -> some View {
-    Table(
+    TableControl(
       columns: [
-        TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
-        TableColumn("state", head: "State", priority: 6),
-        TableColumn("version", head: "Version", priority: 2, monospaced: true),
-        TableColumn(
+        TableControlColumn(
+          "name", head: "Service", truncation: .middle, priority: 9, grow: 1),
+        TableControlColumn("state", head: "State", priority: 6),
+        TableControlColumn("version", head: "Version", priority: 2, monospaced: true),
+        TableControlColumn(
           "p95", head: "p95", alignment: .trailing, priority: 7, monospaced: true),
-        TableColumn("trend", head: "Latency", priority: 1),
-        TableColumn("act", alignment: .trailing, priority: 8),
+        TableControlColumn("trend", head: "Latency", priority: 1),
+        TableControlColumn("act", alignment: .trailing, priority: 8),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "booking-api",
           cells: [
             "name": .text("booking-api", dot: .success),
@@ -401,7 +407,7 @@ extension DataPage {
           ],
           menu: ["logs", "restart"]
         ),
-        TableRow(
+        TableControlRow(
           "billing",
           cells: [
             "name": .text("billing", dot: .pending),
@@ -410,14 +416,15 @@ extension DataPage {
             "p95": "96 ms",
             "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
             "act": .button(
-              TableButton("Promote", action: "promote", role: .primary).keyboardShortcut(
-                "p")
+              TableControlButton("Promote", action: "promote", role: .primary)
+                .keyboardShortcut(
+                  "p")
             ),
           ],
           help: "Owned by the billing team",
           menu: ["logs", "restart"]
         ),
-        TableRow(
+        TableControlRow(
           "legacy",
           cells: [
             "name": .text("legacy", dot: .muted, icon: .box),
@@ -425,11 +432,11 @@ extension DataPage {
             "version": "0.9.8",
             "p95": "340 ms",
             "trend": .spark([5, 5, 5, 5, 5], tone: .muted, min: 0, max: 10),
-            "act": .button(TableButton("Promote", action: "promote")),
+            "act": .button(TableControlButton("Promote", action: "promote")),
           ],
           menu: ["logs"]
         ),
-        TableRow(
+        TableControlRow(
           "worker",
           cells: [
             "name": .text("worker", dot: .error),
@@ -453,8 +460,8 @@ extension DataPage {
   /// Nothing to press: there are no rows.
   @ViewBuilder
   private static func tableEmpty() -> some View {
-    Table(
-      columns: [TableColumn("name", head: "Service", grow: 1)],
+    TableControl(
+      columns: [TableControlColumn("name", head: "Service", grow: 1)],
       rows: []
     )
     .empty("No services match that search")
@@ -475,19 +482,19 @@ extension DataPage {
   ///   sortable head is `action` with `act` `sort`, the `column` and the `direction`.
   @ViewBuilder
   private static func tableBulk() -> some View {
-    Table(
+    TableControl(
       columns: [
-        TableColumn(
+        TableControlColumn(
           "name", head: "Service", priority: 9, grow: 1, monospaced: true, sortable: true
         ),
-        TableColumn("status", head: "Status", priority: 5, sortable: true),
-        TableColumn(
+        TableControlColumn("status", head: "Status", priority: 5, sortable: true),
+        TableControlColumn(
           "age", head: "Updated", alignment: .trailing, priority: 7, monospaced: true,
           sortable: true
         ),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "billing",
           cells: [
             "name": "billing",
@@ -495,7 +502,7 @@ extension DataPage {
             "age": "4m 12s",
           ]
         ),
-        TableRow(
+        TableControlRow(
           "web",
           cells: [
             "name": "web",
@@ -503,7 +510,7 @@ extension DataPage {
             "age": "18m",
           ]
         ),
-        TableRow(
+        TableControlRow(
           "api",
           cells: [
             "name": "api",
@@ -511,7 +518,7 @@ extension DataPage {
             "age": "1h 2m",
           ]
         ),
-        TableRow(
+        TableControlRow(
           "worker",
           cells: [
             "name": "worker",
@@ -524,12 +531,12 @@ extension DataPage {
     )
     .multi()
     .picked(["billing", "web"])
-    .sort(TableSort("name", .descending))
+    .sort(TableControlSort("name", .descending))
     .bar([
-      TableButton("Restart", action: "restart", icon: .repeat),
-      TableButton("Delete", action: "delete", role: .destructive)
+      TableControlButton("Restart", action: "restart", icon: .repeat),
+      TableControlButton("Delete", action: "delete", role: .destructive)
         .help("Delete the picked services"),
-      TableButton("Hold", action: "hold", style: .plain).disabled(),
+      TableControlButton("Hold", action: "hold", style: .plain).disabled(),
     ])
     .hint([
       span("Space", .key), TextSpan(" picks, "), span("cmd+a", .key), TextSpan(" all"),
@@ -552,20 +559,20 @@ extension DataPage {
   ///   sortable head is `action` with `act` `sort`, the `column` and the `direction`.
   @ViewBuilder
   private static func tableBar() -> some View {
-    Table(
+    TableControl(
       columns: [
-        TableColumn(
+        TableControlColumn(
           "branch", head: "Branch", truncation: .head, priority: 9, grow: 1,
           monospaced: true
         ),
-        TableColumn("status", head: "Status", priority: 5),
-        TableColumn(
+        TableControlColumn("status", head: "Status", priority: 5),
+        TableControlColumn(
           "age", head: "Updated", alignment: .trailing, priority: 7, monospaced: true,
           sortable: true
         ),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "main",
           cells: [
             "branch": "main",
@@ -574,7 +581,7 @@ extension DataPage {
           ]
         )
         .disabled(),
-        TableRow(
+        TableControlRow(
           "feature-photo-resize-for-large-galleries",
           cells: [
             "branch": "feature/photo-resize-for-large-galleries",
@@ -582,7 +589,7 @@ extension DataPage {
             "age": "12m",
           ]
         ),
-        TableRow(
+        TableControlRow(
           "fix-price-rounding",
           cells: [
             "branch": "fix/price-rounding",
@@ -590,7 +597,7 @@ extension DataPage {
             "age": "1h",
           ]
         ),
-        TableRow(
+        TableControlRow(
           "chore-bump-deps",
           cells: [
             "branch": "chore/bump-deps",
@@ -602,13 +609,13 @@ extension DataPage {
     )
     .multi()
     .picked(["chore-bump-deps"])
-    .sort(TableSort("age", .descending))
+    .sort(TableControlSort("age", .descending))
     .hint([span("Enter", .key), TextSpan(" opens the chosen row")])
     .bar([
-      TableButton("Merge", action: "merge", icon: .merge),
-      TableButton("Delete", action: "delete", role: .destructive).keyboardShortcut(
+      TableControlButton("Merge", action: "merge", icon: .merge),
+      TableControlButton("Delete", action: "delete", role: .destructive).keyboardShortcut(
         "delete"),
-      TableButton("Rebase", action: "rebase", style: .plain).disabled()
+      TableControlButton("Rebase", action: "rebase", style: .plain).disabled()
         .help("Nothing to rebase"),
     ])
     .tableStyle(.bar)
@@ -620,17 +627,18 @@ extension DataPage {
   /// `table pick` apply.
   @ViewBuilder
   private static func tableSelectablePreview() -> some View {
-    Table(
+    TableControl(
       columns: [
-        TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
-        TableColumn("state", head: "State", priority: 6),
-        TableColumn(
+        TableControlColumn(
+          "name", head: "Service", truncation: .middle, priority: 9, grow: 1),
+        TableControlColumn("state", head: "State", priority: 6),
+        TableControlColumn(
           "p95", head: "p95", alignment: .trailing, priority: 7, monospaced: true),
-        TableColumn("trend", head: "Latency", priority: 1),
-        TableColumn("act", alignment: .trailing, priority: 8),
+        TableControlColumn("trend", head: "Latency", priority: 1),
+        TableControlColumn("act", alignment: .trailing, priority: 8),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "booking-api",
           cells: [
             "name": .text("booking-api", dot: .success),
@@ -640,7 +648,7 @@ extension DataPage {
           ],
           menu: ["logs", "restart"]
         ),
-        TableRow(
+        TableControlRow(
           "billing",
           cells: [
             "name": .text("billing", dot: .pending),
@@ -648,10 +656,10 @@ extension DataPage {
             "p95": "96 ms",
             "trend": .spark([2, 3, 4, 7]),
             "act": .button(
-              TableButton("Promote", action: "promote").keyboardShortcut("p")),
+              TableControlButton("Promote", action: "promote").keyboardShortcut("p")),
           ]
         ),
-        TableRow(
+        TableControlRow(
           "worker",
           cells: [
             "name": .text("worker", dot: .error),
@@ -674,26 +682,27 @@ extension DataPage {
   /// `table bulk` apply.
   @ViewBuilder
   private static func tableMultiPreview() -> some View {
-    Table(
+    TableControl(
       columns: [
-        TableColumn("name", head: "Service", grow: 1, monospaced: true, sortable: true),
-        TableColumn("status", head: "Status", sortable: true),
-        TableColumn(
+        TableControlColumn(
+          "name", head: "Service", grow: 1, monospaced: true, sortable: true),
+        TableControlColumn("status", head: "Status", sortable: true),
+        TableControlColumn(
           "age", head: "Updated", alignment: .trailing, monospaced: true, sortable: true
         ),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "web",
           cells: [
             "name": "web", "status": .text("degraded", dot: .warning), "age": "18m",
           ]
         ),
-        TableRow(
+        TableControlRow(
           "billing",
           cells: ["name": "billing", "status": .text("live", dot: .success), "age": "4m"]
         ),
-        TableRow(
+        TableControlRow(
           "api",
           cells: ["name": "api", "status": .text("live", dot: .success), "age": "1h"]
         ),
@@ -701,10 +710,10 @@ extension DataPage {
     )
     .multi()
     .picked(["billing", "web"])
-    .sort(TableSort("name", .descending))
+    .sort(TableControlSort("name", .descending))
     .bar([
-      TableButton("Restart", action: "restart", icon: .repeat),
-      TableButton("Delete", action: "delete", role: .destructive),
+      TableControlButton("Restart", action: "restart", icon: .repeat),
+      TableControlButton("Delete", action: "delete", role: .destructive),
     ])
     .hint([span("Space", .key), TextSpan(" picks")])
     .inert()
@@ -716,20 +725,20 @@ extension DataPage {
   /// The previews draw unfocused, so no key reaches them; the table takes no focus.
   @ViewBuilder
   private static func tableHotkeysPreview() -> some View {
-    Table(
+    TableControl(
       columns: [
-        TableColumn("keys", head: "Key"),
-        TableColumn("action", head: "Action", grow: 1),
+        TableControlColumn("keys", head: "Key"),
+        TableControlColumn("action", head: "Action", grow: 1),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "0",
           cells: [
             "keys": [span("alt+left", .key), span(" ", .dim), span("alt+right", .key)],
             "action": "Move by word",
           ]
         ),
-        TableRow(
+        TableControlRow(
           "1",
           cells: [
             "keys": [span("enter", .key)],
@@ -761,15 +770,15 @@ extension DataPage {
   /// This tree keeps its cursor itself and says nothing of it. `kinds/tree/driven` shows a
   /// program that owns the cursor: it states the row with `cursor`, and a key or a click that
   /// asks for another row is `cursor` with that row's id, which `onCursor` reports.
-  private static func tree() -> Tree {
-    Tree(treeItems.map(\.node))
+  private static func tree() -> TreeControl {
+    TreeControl(treeItems.map(\.node))
   }
 
   /// The preview of `tree`: an open folder, a closed one, and a leaf. It is inert, so it
   /// draws unfocused and no key reaches it; the events of `tree` apply.
   @ViewBuilder
   private static func treePreview() -> some View {
-    Tree([
+    TreeControl([
       TreeNode(
         "src", id: "src", icon: .folder,
         children: [
@@ -791,8 +800,8 @@ extension DataPage {
   /// folder, a closed folder, another open folder, and two files. The cursor is on the first
   /// row; the tree draws the rows from the top, with the scroll mark in the last column, and a
   /// turn of the wheel moves the rows and leaves the cursor where it was.
-  private static func treeBounded() -> Tree {
-    Tree([
+  private static func treeBounded() -> TreeControl {
+    TreeControl([
       TreeNode(
         "src", id: "src", icon: .folder,
         children: [
@@ -851,7 +860,7 @@ extension DataPage {
       VStack(alignment: .leading, spacing: 0) {
         Text("cursor: \(cursor ?? "none") x\(asked)")
         Text("fold: \(fold)")
-        Tree(items.map(\.node))
+        TreeControl(items.map(\.node))
           .cursor(cursor)
           .onCursor {
             self.cursor = $0
@@ -963,7 +972,7 @@ extension DataPage {
   /// is inert, so it draws unfocused and no key reaches it; the events of `tree` apply.
   @ViewBuilder
   private static func treeTone() -> some View {
-    Tree([
+    TreeControl([
       TreeNode("untoned", id: "untoned", icon: .rocket),
       TreeNode("success", id: "success", icon: .rocket, tone: .success),
       TreeNode("warning", id: "warning", icon: .warning, tone: .warning),

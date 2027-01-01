@@ -27,17 +27,21 @@ A ``Button`` runs an action when it is clicked or its key is pressed, ``Buttons`
 
 An ``Input`` takes a line of text, an ``Editor`` many, and a ``OneTimeCodeField`` a code of one character to a cell. A ``Field`` puts a label over any control, and a hint or an error under it.
 
-A ``JSON`` view shows a JSON text as a tree that folds, such as a server's reply.
+A ``Tree`` shows your own values as an outline whose branches fold, such as files in folders, and a ``JSON`` view does the same for a JSON text, such as a server's reply.
 
 A ``List`` shows rows a person moves through and selects one of, each usually an ``Item``. It scrolls when it has more rows than its room. A ``SearchPanel`` is a sheet over the page that finds one row among many, such as a command palette.
 
+A ``Table`` shows rows of cells in columns, which a person can select, pick and sort.
+
 A ``TabBar`` shows the places of an app, one of them current, a ``Breadcrumb`` the path to the current one, and a ``Pagination`` the page of a long collection. A ``Carousel`` shows views one at a time.
 
-A ``KeyValueView`` states the facts about one thing, and ``Stats`` the headline figures of a page.
+While something is on its way, a ``ProgressView`` shows how far it has got, a ``Skeleton`` its shape, and a ``Shimmer`` a line about it. ``Elapsed`` counts how long it takes, and a ``Rate`` follows a changing speed.
+
+A ``KeyValueView`` states the facts about one thing, and ``Stats`` the headline figures of a page. A ``Gauge`` shows how full something is.
 
 A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the menus of an app in one row. Each row is a ``MenuItem``.
 
-The tables and charts in the pictures of whole apps are in this module too, but they are not public yet.
+The charts in the pictures of whole apps are in this module too, but they are not public yet.
 
 ## Topics
 
@@ -123,8 +127,19 @@ The tables and charts in the pictures of whole apps are in this module too, but 
 - ``SearchPanelState``
 - ``Chip``
 
+### Tables
+
+- ``Table``
+- ``TableColumn``
+- ``TableCell``
+- ``TableSort``
+- ``TableSortOrder``
+- ``ColumnBuilder``
+
 ### Data
 
+- ``Tree``
+- ``TreeItem``
 - ``JSON``
 
 ### Frames and headings
@@ -144,6 +159,22 @@ The tables and charts in the pictures of whole apps are in this module too, but 
 - ``EmptyStyle``
 - ``TesseraCore/View/emptyStyle(_:)``
 
+### Waiting
+
+- ``ProgressView``
+- ``SpinnerStyle``
+- ``TesseraCore/View/spinnerStyle(_:)``
+- ``Elapsed``
+- ``ElapsedFormat``
+- ``Rate``
+- ``Skeleton``
+- ``SkeletonShape``
+- ``SkeletonStyle``
+- ``TesseraCore/View/skeletonStyle(_:)``
+- ``Shimmer``
+- ``ShimmerStyle``
+- ``TesseraCore/View/shimmerStyle(_:)``
+
 ### Facts and figures
 
 - ``KeyValueView``
@@ -152,6 +183,15 @@ The tables and charts in the pictures of whole apps are in this module too, but 
 - ``TesseraCore/View/keyValueViewStyle(_:)``
 - ``Stats``
 - ``StatsItem``
+
+### Levels
+
+- ``Gauge``
+- ``GaugePart``
+- ``GaugeMark``
+- ``Thresholds``
+- ``GaugeStyle``
+- ``TesseraCore/View/gaugeStyle(_:)``
 
 ### Stack options
 

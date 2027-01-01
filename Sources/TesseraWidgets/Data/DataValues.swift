@@ -63,7 +63,7 @@ package enum CarouselVariant: NamedOption {
 }
 
 /// The direction a table is sorted in.
-@_spi(Kinds) public enum TableSortDirection: NamedOption {
+@_spi(Kinds) public enum TableControlSortDirection: NamedOption {
   /// Smallest first, the arrow pointing up.
   case ascending
   /// Largest first, the arrow pointing down.
@@ -336,7 +336,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
 }
 
 /// The column a table is sorted by, and the direction.
-@_spi(Kinds) public struct TableSort: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct TableControlSort: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["column", "direction"] }
@@ -344,21 +344,21 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   /// The column's id.
   public var column: String
   /// The direction.
-  public var direction: TableSortDirection
+  public var direction: TableControlSortDirection
 
   package var descriptionValue: DescriptionValue {
     .record(["column": .string(column), "direction": direction.descriptionValue])
   }
 
   /// The sort by the column whose id is `column`, in `direction`.
-  public init(_ column: String, _ direction: TableSortDirection = .ascending) {
+  public init(_ column: String, _ direction: TableControlSortDirection = .ascending) {
     self.column = column
     self.direction = direction
   }
 }
 
 /// A column of a table.
-@_spi(Kinds) public struct TableColumn: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct TableControlColumn: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -431,7 +431,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
 }
 
 /// A small button of a table: a button cell, or an action of its selection bar.
-@_spi(Kinds) public struct TableButton: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct TableControlButton: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -446,6 +446,9 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   public var icon: IconName?
   /// The keycaps after the label.
   public var keys: [String]
+  /// Whether ``keys`` are those of one chord, as a ``Button``'s are, and not keys that each
+  /// press the button.
+  private(set) var isChord = false
   /// What the button is for, which decides its look whatever its style.
   public var role: ButtonRole?
   /// The button's style, or `nil` for the one around the table.
@@ -466,7 +469,8 @@ public struct StatsItem: Equatable, PropValue, Sendable {
     fields["act"] = action?.descriptionValue
     fields["icon"] = icon?.descriptionValue
     if !keys.isEmpty {
-      fields["keys"] = keys.descriptionValue
+      fields["keys"] =
+        (isChord ? [keys.joined(separator: "+")] : keys).descriptionValue
     }
     fields["variant"] = variant(in: .automatic)?.descriptionValue
     if disabled {
@@ -491,6 +495,21 @@ public struct StatsItem: Equatable, PropValue, Sendable {
     keys = []
   }
 
+  /// The button a program wrote as `button`, which is sent and answered as `act`. A busy
+  /// one is inert.
+  init(_ button: Button, act: ActionName) {
+    self.init(
+      button.title, action: act, icon: button.icon, role: button.role,
+      style: button.ownStyle)
+    keys = button.keys
+    isChord = true
+    disabled = button.disabled != nil || button.isBusy
+    help = button.ownHelp
+    if case .reason(let reason)? = button.disabled, !reason.isEmpty {
+      help = reason
+    }
+  }
+
   /// The look the button is drawn and sent as where buttons draw in `style`, `nil` for an
   /// ordinary button.
   func variant(in style: ButtonStyle) -> ButtonVariant? {
@@ -502,20 +521,20 @@ public struct StatsItem: Equatable, PropValue, Sendable {
     self.style == nil ? changing { $0.style = style } : self
   }
 
-  /// This button showing `key` as a keycap after its label. Display only: the program
-  /// handles the key.
+  /// This button showing `key` as a keycap after its label. The table binds
+  /// it while the button can be pressed.
   public func keyboardShortcut(_ key: String) -> Self {
     changing { $0.keys = [key] }
   }
 
-  /// This button showing `keys` as keycaps after its label. Display only: the program
-  /// handles the keys.
+  /// This button showing `keys` as keycaps after its label. The table
+  /// binds each while the button can be pressed.
   public func keyboardShortcut(_ keys: [String]) -> Self {
     changing { $0.keys = keys }
   }
 
   /// This button showing the keys `first`, `second` and `more` as keycaps after its
-  /// label. Display only: the program handles the keys.
+  /// label. The table binds each while the button can be pressed.
   public func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
     -> Self
   {
@@ -539,24 +558,35 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   }
 }
 
-/// A cell of a table row: text, a badge, a button, a sparkline or a meter.
+/// What a cell of a ``Table`` shows: text, a badge, a small chart or a button.
 ///
-/// A string literal, a string interpolation and an array literal of `TextSpan` go in a
-/// row's `cells:` bare; a `String` variable, a single `TextSpan` and ``Spans`` are
-/// wrapped, as `TableCell(name)` or `.text(name)`.
-@_spi(Kinds)
+/// ```swift
+/// TableColumn("Keeper") { $0.keeper ?? "nobody" }
+/// TableColumn("Mood") { .badge($0.mood, tone: .success) }
+/// ```
+///
+/// A string literal, a string interpolation and an array literal of `TextSpan` are cells as
+/// they stand. A `String` that a program holds goes in ``init(_:)``, and text with a dot, an
+/// icon or a color in ``text(_:dot:icon:tone:)``.
 public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   ExpressibleByStringInterpolation, PropValue, Sendable
 {
   /// What the cell holds.
   enum Content: Equatable, Sendable {
     case badge(String, tone: Tone?, help: String?)
-    case button(TableButton)
+    case button(TableControlButton)
     case meter(
-      Double?, parts: [MeterPart], tone: Tone?, thresholds: Thresholds?, help: String?)
+      Double?, parts: [GaugePart], tone: Tone?, thresholds: Thresholds?, help: String?)
     case plain(Spans)
     case spark([Double], tone: Tone?, min: Double?, max: Double?, help: String?)
     case text(Spans, dot: Tone?, icon: IconName?, tone: Tone?, help: String?)
+  }
+
+  /// What a button a program wrote does, which tells no two cells apart.
+  private struct Press: Equatable, @unchecked Sendable {
+    let run: (() -> Void)?
+
+    static func == (_: Self, _: Self) -> Bool { true }
   }
 
   package static var propKinds: PropKinds { .record }
@@ -565,7 +595,16 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     ["badge", "button", "meter", "plain", "spark", "text"]
   }
 
-  let content: Content
+  private(set) var content: Content
+  private var action = Press(run: nil)
+
+  /// What the button of this cell does, `nil` in a cell without one a person can press.
+  var press: (() -> Void)? {
+    guard case .button(let button) = content, !button.disabled else {
+      return nil
+    }
+    return action.run
+  }
 
   package var descriptionValue: DescriptionValue {
     switch content {
@@ -611,60 +650,87 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     self.content = content
   }
 
-  /// A cell of the text `text`, as written: a string, or spans.
+  /// A cell showing `text`.
   public init(_ text: some SpansConvertible) {
     self.init(content: .plain(text.spans))
   }
 
-  /// A cell of the plain text `value`.
+  /// A cell showing the text `value`.
   public init(stringLiteral value: String) {
     self.init(content: .plain(value.spans))
   }
 
-  /// A cell of the plain text an interpolation makes.
+  /// A cell showing the text an interpolation makes.
   public init(stringInterpolation: DefaultStringInterpolation) {
     self.init(content: .plain(stringInterpolation.description.spans))
   }
 
-  /// A cell of the styled runs `elements`.
+  /// A cell showing the runs `elements`, each in its own look.
   public init(arrayLiteral elements: TextSpan...) {
     self.init(content: .plain(Spans(elements)))
   }
 
-  /// A cell of `text` after a status dot in `dot`'s color, or after `icon` in `tone`'s
-  /// color (the icon's own color is the muted one without a tone), with `help` as its
-  /// tooltip.
+  /// A cell showing `text` in the color of `tone`, after a dot in the color of `dot` and
+  /// after `icon`.
   public static func text(
-    _ text: some SpansConvertible,
-    dot: Tone? = nil,
-    icon: IconName? = nil,
-    tone: Tone? = nil,
-    help: String? = nil
+    _ text: some SpansConvertible, dot: Tone? = nil, icon: IconName? = nil,
+    tone: Tone? = nil
+  ) -> Self {
+    .text(text, dot: dot, icon: icon, tone: tone, help: nil)
+  }
+
+  /// A cell of `text`, with `help` as its tooltip.
+  @_spi(Kinds) public static func text(
+    _ text: some SpansConvertible, dot: Tone? = nil, icon: IconName? = nil,
+    tone: Tone? = nil, help: String?
   ) -> Self {
     Self(content: .text(text.spans, dot: dot, icon: icon, tone: tone, help: help))
   }
 
-  /// A cell holding a badge reading `text` in `tone`, with `help` as its tooltip.
-  public static func badge(_ text: String, tone: Tone? = nil, help: String? = nil) -> Self
-  {
+  /// A cell showing `text` in a badge, in the color of `tone`.
+  public static func badge(_ text: String, tone: Tone? = nil) -> Self {
+    .badge(text, tone: tone, help: nil)
+  }
+
+  /// A cell with a badge that has `help` as its tooltip.
+  @_spi(Kinds) public static func badge(
+    _ text: String, tone: Tone? = nil, help: String?
+  ) -> Self {
     Self(content: .badge(text, tone: tone, help: help))
+  }
+
+  /// A cell holding `button`.
+  ///
+  /// A click on it does what the button does and leaves the selection alone. The key it shows
+  /// presses it while its row is the current one and the table has the focus. A busy button
+  /// cannot be pressed.
+  public static func button(_ button: Button) -> Self {
+    var cell = Self.button(TableControlButton(button, act: ActionName("click")))
+    cell.action = Press(run: button.action)
+    return cell
   }
 
   /// A cell holding the small button `button`; its click runs its act with the row, and
   /// does not select the row. Its tooltip is not read.
-  public static func button(_ button: TableButton) -> Self {
+  @_spi(Kinds) public static func button(_ button: TableControlButton) -> Self {
     Self(content: .button(button))
   }
 
-  /// A cell holding a sparkline of `values`, oldest first, in `tone` (by default the
-  /// accent), over the domain `min` to `max` (by default the values' range, so give both
-  /// to make rows share a scale), with `help` as its tooltip.
+  /// A cell with a bar for each of `values`, oldest first, in the color of `tone` or else the
+  /// accent.
+  ///
+  /// The bars stand between `min` and `max`, and without them between the lowest and the
+  /// highest of `values`. Give both, so that the charts of two rows can be compared.
   public static func spark(
-    _ values: [Double],
-    tone: Tone? = nil,
-    min: Double? = nil,
-    max: Double? = nil,
-    help: String? = nil
+    _ values: [Double], tone: Tone? = nil, min: Double? = nil, max: Double? = nil
+  ) -> Self {
+    .spark(values, tone: tone, min: min, max: max, help: nil)
+  }
+
+  /// A cell with a small chart that has `help` as its tooltip.
+  @_spi(Kinds) public static func spark(
+    _ values: [Double], tone: Tone? = nil, min: Double? = nil, max: Double? = nil,
+    help: String?
   ) -> Self {
     Self(content: .spark(values, tone: tone, min: min, max: max, help: help))
   }
@@ -673,9 +739,9 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   /// what `parts` add up to; given parts, they are drawn one after another. `tone` colors
   /// it; without one, `thresholds` do once the level reaches them. `help` is the tooltip.
   /// Without a value and without parts, the cell shows that the level is not known.
-  public static func meter(
+  @_spi(Kinds) public static func meter(
     _ value: Double? = nil,
-    parts: [MeterPart] = [],
+    parts: [GaugePart] = [],
     tone: Tone? = nil,
     thresholds: Thresholds? = nil,
     help: String? = nil
@@ -684,10 +750,21 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
       content: .meter(value, parts: parts, tone: tone, thresholds: thresholds, help: help)
     )
   }
+
+  /// This cell with its button, when it has one, sent and answered as `act`.
+  func answering(to act: ActionName) -> Self {
+    guard case .button(var button) = content else {
+      return self
+    }
+    var copy = self
+    button.action = act
+    copy.content = .button(button)
+    return copy
+  }
 }
 
 /// A row of a table.
-@_spi(Kinds) public struct TableRow: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct TableControlRow: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["cells", "disabled", "help", "id", "menu"] }

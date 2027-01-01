@@ -80,7 +80,7 @@ public struct Buttons<Content: View>: InteractiveKind, StyledView {
 
   /// These buttons all at `size`, winning over their own.
   @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
-    setting(\.controlSize, size)
+    setting(\.controlSize, size.cappedAtStandard)
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {

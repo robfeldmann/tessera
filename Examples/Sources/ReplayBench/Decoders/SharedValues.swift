@@ -193,7 +193,7 @@ extension IconAct: WireDecodable {
   }
 }
 
-extension MeterPart: WireDecodable {
+extension GaugePart: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var fields = try Fields(wire)
     self.init(

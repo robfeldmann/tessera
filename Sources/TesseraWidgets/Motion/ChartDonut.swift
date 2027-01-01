@@ -45,7 +45,7 @@ struct ChartDonutPlan {
     self.segments = segments
     let extent = min(chart.widthCap, width ?? chart.widthCap)
     self.extent = extent
-    self.barRows = chart.size == .lg ? 2 : 1
+    self.barRows = chart.controlSize == .lg ? 2 : 1
     var largest = 0.0
     for segment in segments where segment.value.isFinite && segment.value > largest {
       largest = segment.value

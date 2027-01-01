@@ -33,7 +33,7 @@ let dataTable: [KindTableRow] = [
   ),
   KindTableRow(
     "table",
-    Table.self,
+    TableControl.self,
     props: [
       TableProp(
         "cols",
@@ -69,7 +69,7 @@ let dataTable: [KindTableRow] = [
   ),
   KindTableRow(
     "tree",
-    Tree.self,
+    TreeControl.self,
     props: [
       TableProp(
         "nodes",
@@ -242,9 +242,9 @@ private var samples: [any View] {
       StatsItem("Error rate", value: "0.42%", sub: "past 15 min", tone: .warning),
       StatsItem("Latency", value: "182 ms"),
     ]),
-    Table(
+    TableControl(
       columns: [
-        TableColumn(
+        TableControlColumn(
           "name",
           head: "Name",
           alignment: .center,
@@ -254,34 +254,34 @@ private var samples: [any View] {
           monospaced: true,
           sortable: true
         ),
-        TableColumn("state"),
+        TableControlColumn("state"),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "alpha",
           cells: ["name": "alpha", "state": .badge("live", tone: .success)],
           help: "The first",
           menu: ["copy"]
         ),
-        TableRow("beta", cells: ["name": "beta"]).disabled(),
-        TableRow("gamma").disabled(reason: "Locked"),
+        TableControlRow("beta", cells: ["name": "beta"]).disabled(),
+        TableControlRow("gamma").disabled(reason: "Locked"),
       ]
     )
     .selectable()
     .selected("alpha")
     .empty("No rows")
-    .sort(TableSort("name", .descending))
+    .sort(TableControlSort("name", .descending))
     .multi()
     .picked(["alpha", "beta"])
     .bar([
-      TableButton("Delete", action: "delete", icon: .folder, role: .destructive)
+      TableControlButton("Delete", action: "delete", icon: .folder, role: .destructive)
         .keyboardShortcut("⌫")
         .disabled()
         .help("Delete the rows")
     ])
     .hint("2 picked")
     .tableStyle(.check),
-    Tree([
+    TreeControl([
       TreeNode(
         "src", id: "src", icon: .folder, children: [TreeNode("main.swift", id: "main")]
       )
@@ -372,7 +372,8 @@ struct `Data kinds` {
   @Test
   func `a kind leaves out a prop it was not given`() throws {
     let description = try #require(
-      describedRoot(Table(columns: [TableColumn("name")], rows: [])).viewDescription
+      describedRoot(TableControl(columns: [TableControlColumn("name")], rows: []))
+        .viewDescription
     )
     #expect(Set(description.props.keys) == ["columns"])
   }
@@ -382,21 +383,21 @@ struct `Data kinds` {
     `a table's sort, a column and a disabled row describe under their Swift field names`()
   {
     #expect(
-      TableSort("name", .descending).descriptionValue
+      TableControlSort("name", .descending).descriptionValue
         == .record(["column": .string("name"), "direction": .name("descending")])
     )
     #expect(
-      TableColumn("name", alignment: .center, monospaced: true).descriptionValue
+      TableControlColumn("name", alignment: .center, monospaced: true).descriptionValue
         == .record([
           "id": .string("name"), "alignment": .name("center"), "monospaced": .bool(true),
         ])
     )
     #expect(
-      TableRow("a").disabled().descriptionValue
+      TableControlRow("a").disabled().descriptionValue
         == .record(["id": .string("a"), "disabled": .name("yes")])
     )
     #expect(
-      TableRow("a", help: "First").disabled(reason: "Locked").descriptionValue
+      TableControlRow("a", help: "First").disabled(reason: "Locked").descriptionValue
         == .record([
           "id": .string("a"), "help": .string("First"),
           "disabled": .record(["reason": .string("Locked")]),
@@ -409,14 +410,15 @@ struct `Data kinds` {
     let pairs: [(key: String, value: TableCell)] = [
       ("name", "alpha"), ("state", .badge("live", tone: .success)),
     ]
-    let fromPairs = TableRow("a", cellPairs: pairs, help: "First")
-    let literal = TableRow(
+    let fromPairs = TableControlRow("a", cellPairs: pairs, help: "First")
+    let literal = TableControlRow(
       "a",
       cells: ["name": "alpha", "state": .badge("live", tone: .success)],
       help: "First"
     )
     #expect(fromPairs.descriptionValue == literal.descriptionValue)
-    #expect(TableRow("a", cellPairs: pairs + [("name", "beta")]).cells["name"] == "beta")
+    #expect(
+      TableControlRow("a", cellPairs: pairs + [("name", "beta")]).cells["name"] == "beta")
   }
 
   @Test
@@ -437,7 +439,7 @@ struct `Data kinds` {
         == .record(["spark": .record(["values": .list([.number(1), .number(2)])])])
     )
     #expect(
-      TableCell.button(TableButton("Open", action: "open").help("Not read"))
+      TableCell.button(TableControlButton("Open", action: "open").help("Not read"))
         .descriptionValue
         == .record(["button": .record(["text": .string("Open"), "act": .name("open")])])
     )

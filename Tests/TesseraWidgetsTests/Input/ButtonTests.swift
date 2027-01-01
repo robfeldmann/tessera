@@ -743,6 +743,17 @@ struct `Button looks` {
   }
 
   @Test
+  func `takes the standard size for a size it does not have`() {
+    #expect(Button("Feed").controlSize(.lg).controlSize == .md)
+    #expect(Button("Feed").controlSize(.sm).controlSize == .sm)
+    #expect(Buttons { Button("Feed") }.controlSize(.lg).controlSize == .md)
+    #expect(Menu("Pets", items: []).controlSize(.lg).controlSize == .md)
+    let picker = Picker(
+      "Pet", selection: "dog", options: [PickerOption("Dog", value: "dog")])
+    #expect(picker.controlSize(.lg).controlSize == .md)
+  }
+
+  @Test
   func `the padded size pads an md button inside its caps and leaves sm alone`()
     async throws
   {

@@ -31,8 +31,8 @@ private func treeKeys(cursor id: String) -> [KeyDeclaration] {
     )
     .open()
   ]
-  var tree = Tree(nodes)
-  tree.viewState = TreeState().applying(.cursor(id), to: nodes).state
+  var tree = TreeControl(nodes)
+  tree.viewState = TreeState().applying(.cursor(TreeName(id)), to: nodes).state
   return tree.keyBindings
 }
 
@@ -61,14 +61,14 @@ struct KeyLegendTiersTests {
   func
     `a table declares move 550, page 530, open 535, pick 520 and its buttons' keys 520`()
   {
-    var table = Table(
-      columns: [TableColumn("name"), TableColumn("act")],
+    var table = TableControl(
+      columns: [TableControlColumn("name"), TableControlColumn("act")],
       rows: (1...20).map { number in
-        TableRow(
+        TableControlRow(
           "r\(number)",
           cells: [
             "name": "r\(number)",
-            "act": .button(TableButton("Go", action: "go").keyboardShortcut("p")),
+            "act": .button(TableControlButton("Go", action: "go").keyboardShortcut("p")),
           ])
       }
     )

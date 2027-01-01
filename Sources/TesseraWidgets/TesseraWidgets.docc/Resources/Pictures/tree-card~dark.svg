@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="90" y="40" width="230" height="20" fill="#29444a"/>
+<rect x="80" y="40" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<rect x="104" y="60" width="1" height="40" fill="#6b7475"/>
+<text x="100" y="55" fill="#888e8d">▾</text>
+<text x="140" y="55" textLength="50" fill="#d8d4cd">Night</text>
+<text x="200" y="55" textLength="50" fill="#d8d4cd">house</text>
+<text x="160" y="75" textLength="30" fill="#d8d4cd">Owl</text>
+<text x="160" y="95" textLength="30" fill="#d8d4cd">Bat</text>
+<text x="100" y="115" fill="#888e8d">▸</text>
+<text x="140" y="115" textLength="50" fill="#d8d4cd">River</text>
+<text x="200" y="115" textLength="40" fill="#d8d4cd">bank</text>
+<text x="100" y="135" fill="#888e8d">▸</text>
+<text x="140" y="135" textLength="40" fill="#d8d4cd">Sick</text>
+<text x="190" y="135" textLength="30" fill="#d8d4cd">bay</text>
+<text x="140" y="155" textLength="40" fill="#d8d4cd">Gate</text>
+<text x="190" y="155" textLength="50" fill="#d8d4cd">lodge</text>
+</svg>

@@ -20,20 +20,21 @@ private final class TableApp: Application {
   let calls: Calls
 
   var body: some View {
-    Table(
+    TableControl(
       columns: [
-        TableColumn("name", head: "Service", grow: 1),
-        TableColumn("act", head: "Act"),
-        TableColumn("note", head: "Note", grow: 1),
+        TableControlColumn("name", head: "Service", grow: 1),
+        TableControlColumn("act", head: "Act"),
+        TableControlColumn("note", head: "Note", grow: 1),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "api",
           cells: [
-            "name": "api", "act": .button(TableButton("Restart now", action: "restart")),
+            "name": "api",
+            "act": .button(TableControlButton("Restart now", action: "restart")),
             "note": "ok",
           ]),
-        TableRow("old", cells: ["name": "old", "note": "gone"]).disabled(
+        TableControlRow("old", cells: ["name": "old", "note": "gone"]).disabled(
           reason: "Retired"),
       ]
     )
@@ -56,11 +57,12 @@ private final class ButtonRowApp: Application {
   let calls: Calls
 
   var body: some View {
-    Table(
-      columns: [TableColumn("act", head: "Act", grow: 1)],
+    TableControl(
+      columns: [TableControlColumn("act", head: "Act", grow: 1)],
       rows: [
-        TableRow(
-          "api", cells: ["act": .button(TableButton("Restart now", action: "restart"))])
+        TableControlRow(
+          "api",
+          cells: ["act": .button(TableControlButton("Restart now", action: "restart"))])
       ]
     )
     .onAction { action, rows in
@@ -79,7 +81,7 @@ private final class TreeApp: Application {
   let calls: Calls
 
   var body: some View {
-    Tree([
+    TreeControl([
       TreeNode(
         "src", id: "src",
         children: [

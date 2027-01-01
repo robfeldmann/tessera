@@ -249,7 +249,7 @@ struct MessageTests {
       root: {
         Message(side: .end, author: "Ada", time: "14:01") {
           List { Item("Deploy") }
-          Meter(1)
+          Gauge(value: 1)
           Text("own").style(Style(background: .indexed(1)))
         }
       }, size: TerminalSize(columns: 40, rows: 6))

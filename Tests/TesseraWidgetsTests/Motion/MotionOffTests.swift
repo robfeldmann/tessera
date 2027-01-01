@@ -51,7 +51,8 @@ struct `Motion turned off for a view` {
 
   @Test
   func `leaves a running timer and a toast the instants they ask for`() {
-    let timer = ViewGraph(root: { Elapsed(age: 0).reducesMotion() }, size: size)
+    let timer = ViewGraph(
+      root: { Elapsed(age: 0, stopped: nil).reducesMotion() }, size: size)
     timer.layoutIfNeeded()
     let toast = ViewGraph(root: { Toast("Saved").reducesMotion() }, size: size)
     toast.layoutIfNeeded()

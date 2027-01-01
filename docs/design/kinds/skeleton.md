@@ -20,6 +20,8 @@ props:
 
 A grey stand-in outlining what is about to appear, which holds its room so that nothing jumps when the real thing arrives.
 
+The view is public: its DocC page shows it and says how to use it, and this page keeps the rules.
+
 TSP reference: `elements/motion.md#skeleton`.
 
 A skeleton is the loading state of a view ([the four states](../guide.md#the-four-states)). It takes the view's place and its height. Where the work can be named, a [`Spinner`](spinner.md) or a [`Shimmer`](shimmer.md) says more; a list inside a [`SearchPanel`](picker.md) has a loading state of its own.

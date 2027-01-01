@@ -76,9 +76,10 @@ extension View {
   /// but a table, a list and a tree reads it.
   ///
   /// ```swift
-  /// Table(columns: columns, rows: rows)
-  ///   .selectable()
-  ///   .rowHover(false)
+  /// Table(animals, selection: $selected) {
+  ///   TableColumn("Animal", value: \.name)
+  /// }
+  /// .rowHover(false)
   /// ```
   ///
   /// - Parameter isEnabled: Whether the row under the pointer draws as hovered.

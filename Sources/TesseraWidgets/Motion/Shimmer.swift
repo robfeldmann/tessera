@@ -10,7 +10,7 @@ import TesseraTerminalCore
 /// ``TesseraCore/View/shimmerStyle(_:)`` sets. A
 /// span's colour does not show while the band runs, and its other tokens do. Where motion
 /// is reduced the text stands still in its own colours. It takes no focus and no input.
-@_spi(Kinds) public struct Shimmer: KindView, StyledView {
+public struct Shimmer: KindView, StyledView {
   package static var role: String { "shimmer" }
 
   package static var cells: KindCells { .drawn }
@@ -24,9 +24,9 @@ import TesseraTerminalCore
   }
 
   /// The text the band sweeps across.
-  public var text: Spans
+  package var text: Spans
   /// The colors of the sweep.
-  public var palette: ShimmerPalette?
+  package var palette: ShimmerPalette?
   private var style = ShimmerStyle.automatic
 
   /// The look the shimmer is sent as, `nil` under no style.
@@ -62,7 +62,7 @@ import TesseraTerminalCore
   }
 
   /// This shimmer with the three colors of its sweep.
-  public func palette(_ palette: ShimmerPalette) -> Self {
+  @_spi(Kinds) public func palette(_ palette: ShimmerPalette) -> Self {
     setting(\.palette, palette)
   }
 }

@@ -25,10 +25,11 @@ struct WireActTests {
   @Test
   func `a table hears a row's button, the bar's, its picks and a sort`() throws {
     let heard = Heard()
-    let table = Table(
-      columns: [TableColumn("name", head: "Name", grow: 1, sortable: true)],
+    let table = TableControl(
+      columns: [TableControlColumn("name", head: "Name", grow: 1, sortable: true)],
       rows: [
-        TableRow("r1", cells: ["name": "one"]), TableRow("r2", cells: ["name": "two"]),
+        TableControlRow("r1", cells: ["name": "one"]),
+        TableControlRow("r2", cells: ["name": "two"]),
       ]
     )
     .multi()

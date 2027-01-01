@@ -184,7 +184,7 @@ extension ListBox: _PartlyBuiltView {
 }
 
 /// The line a list shows while it has no rows, in `secondary`.
-private struct ListEmptyLine: Equatable, LeafView {
+struct ListEmptyLine: Equatable, LeafView {
   var spans: Spans
   var look: ListEmptyLook
 

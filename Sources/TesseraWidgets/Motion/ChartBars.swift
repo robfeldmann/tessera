@@ -61,7 +61,7 @@ struct ChartColumnsPlan {
     self.scale = .columns(
       bars.lazy.map(\.value), marks: chart.marks, min: chart.min, max: chart.max)
     let rows: Int
-    switch chart.size ?? .md {
+    switch chart.controlSize ?? .md {
     case _ where isSpark: rows = 1
     case .lg: rows = 8
     case .md: rows = 4

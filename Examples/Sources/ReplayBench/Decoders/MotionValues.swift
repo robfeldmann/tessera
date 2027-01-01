@@ -12,15 +12,13 @@ extension ChartLast: WireDecodable {
   }
 }
 
-extension MeterMark: WireDecodable {
+extension GaugeMark: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    var v = Self(at: try f.required("at"))
-    try f.set(&v, "tone", \.tone)
-    try f.set(&v, "title", \.title)
-    v.icon = f.icon()
+    self.init(
+      at: try f.required("at"), tone: try f.optional("tone"),
+      help: try f.optional("title"), icon: f.icon())
     try f.finish()
-    self = v
   }
 }
 
@@ -117,7 +115,7 @@ enum SkeletonVariant: WireCases {
 }
 
 /// The look of a `meter`, a style of the view that draws it.
-enum MeterVariant: WireCases {
+enum GaugeVariant: WireCases {
   case bar
   case blocks
   case ring

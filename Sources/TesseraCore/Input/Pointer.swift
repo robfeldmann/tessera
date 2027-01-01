@@ -178,6 +178,10 @@ package struct PointerEvent {
   /// of a multiple click. A view that must not take the rest of such a click for an answer
   /// reads this instead.
   package var isSoonAfterPress = false
+  /// Whether a press that ``isSoonAfterPress`` is on the cell of that last press or one that
+  /// touches it, as the rest of a multiple click is when the hand slips; `false` for every
+  /// other event. Quick presses on two rows apart are two clicks.
+  package var isNearLastPress = false
 
   /// Whether `position` falls on the view.
   package var isInside: Bool {

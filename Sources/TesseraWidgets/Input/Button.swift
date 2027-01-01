@@ -141,7 +141,7 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
 
   /// This button's size.
   @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
-    setting(\.controlSize, size)
+    setting(\.controlSize, size.cappedAtStandard)
   }
 
   /// This button drawn pressed when `pressed` is true.

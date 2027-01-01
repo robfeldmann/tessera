@@ -134,6 +134,7 @@ ControlSize  : CaseIterable
 ControlSize  : Equatable
 ControlSize  : Hashable
 ControlSize  : Sendable
+ControlSize  case lg
 ControlSize  case md
 ControlSize  case sm
 ControlSize  enum ControlSize
@@ -159,6 +160,19 @@ EditorStyle  static let automatic: EditorStyle
 EditorStyle  static let field: EditorStyle
 EditorStyle  static let well: EditorStyle
 EditorStyle  struct EditorStyle
+Elapsed  : View
+Elapsed  func format(_ format: ElapsedFormat) -> Elapsed
+Elapsed  init(_ age: Duration = .zero)
+Elapsed  init(stopped: Duration)
+Elapsed  struct Elapsed
+Elapsed  var body: some View { get }
+ElapsedFormat  : CaseIterable
+ElapsedFormat  : Equatable
+ElapsedFormat  : Hashable
+ElapsedFormat  : Sendable
+ElapsedFormat  case clock
+ElapsedFormat  case short
+ElapsedFormat  enum ElapsedFormat
 Empty  : View
 Empty  func dropZone(_ dropZone: Bool = true) -> Empty<Content>
 Empty  func framed(_ framed: Bool = true) -> Empty<Content>
@@ -204,6 +218,38 @@ FieldStyle  static let stacked: FieldStyle
 FieldStyle  struct FieldStyle
 ForEach  : ButtonContent where Content: ButtonContent, Data: RandomAccessCollection, ID: Copyable, ID: Escapable, ID: Hashable
 ForEach  : View where Content: ButtonContent, Data: RandomAccessCollection, ID: Copyable, ID: Escapable, ID: Hashable
+Gauge  : View
+Gauge  func controlSize(_ size: ControlSize) -> Gauge
+Gauge  func currentValueLabel(_ label: some SpansConvertible) -> Gauge
+Gauge  func marks(_ marks: [GaugeMark]) -> Gauge
+Gauge  func steps(_ count: Int) -> Gauge
+Gauge  func thresholds(_ thresholds: Thresholds) -> Gauge
+Gauge  func total(_ total: some SpansConvertible) -> Gauge
+Gauge  init(_ title: some SpansConvertible, parts: [GaugePart], value: Double? = nil, in bounds: ClosedRange<Double> = 0...1)
+Gauge  init(_ title: some SpansConvertible, value: Double?, in bounds: ClosedRange<Double> = 0...1)
+Gauge  init(parts: [GaugePart], value: Double? = nil, in bounds: ClosedRange<Double> = 0...1)
+Gauge  init(value: Double?, in bounds: ClosedRange<Double> = 0...1)
+Gauge  struct Gauge
+Gauge  var body: some View { get }
+GaugeMark  : Equatable
+GaugeMark  : Hashable
+GaugeMark  : Sendable
+GaugeMark  init(at: Double, tone: Tone? = nil, icon: IconName? = nil)
+GaugeMark  struct GaugeMark
+GaugePart  : Equatable
+GaugePart  : Hashable
+GaugePart  : Sendable
+GaugePart  init(_ value: Double, token: SpanToken? = nil, hatch: Bool = false)
+GaugePart  static func gap(_ value: Double) -> GaugePart
+GaugePart  struct GaugePart
+GaugeStyle  : Equatable
+GaugeStyle  : Hashable
+GaugeStyle  : Sendable
+GaugeStyle  static let automatic: GaugeStyle
+GaugeStyle  static let bar: GaugeStyle
+GaugeStyle  static let blocks: GaugeStyle
+GaugeStyle  static let ring: GaugeStyle
+GaugeStyle  struct GaugeStyle
 HStack  func justify(_ justification: Justification) -> HStack<Content> where Content: View
 HStack  func wrap(_ wrap: Bool = true) -> HStack<Content> where Content: View
 HStack  init(alignment: VerticalAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content) where Content: View
@@ -662,6 +708,17 @@ PickerStyle  static let quietMenu: PickerStyle
 PickerStyle  static let radioGroup: PickerStyle
 PickerStyle  static let segmented: PickerStyle
 PickerStyle  struct PickerStyle
+ProgressView  : View
+ProgressView  init()
+ProgressView  init(_ title: some SpansConvertible)
+ProgressView  init(_ title: some SpansConvertible, value: Double?, total: Double = 1)
+ProgressView  init(value: Double?, total: Double = 1)
+ProgressView  struct ProgressView
+ProgressView  var body: some View { get }
+Rate  : View
+Rate  init(_ value: Double? = nil, unit: String? = nil)
+Rate  struct Rate
+Rate  var body: some View { get }
 RowActivation  : Equatable
 RowActivation  : Hashable
 RowActivation  : Sendable
@@ -872,6 +929,40 @@ Section  init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> He
 Section  init(_ head: some SpansConvertible, @ViewBuilder content: () -> Content) where Content: View, Head == EmptyView
 Section  struct Section<Content, Head> where Content : View, Head : View
 Section  var body: some View { get }
+Shimmer  : View
+Shimmer  init(_ text: some SpansConvertible)
+Shimmer  struct Shimmer
+Shimmer  var body: some View { get }
+ShimmerStyle  : Equatable
+ShimmerStyle  : Sendable
+ShimmerStyle  static let automatic: ShimmerStyle
+ShimmerStyle  static let classic: ShimmerStyle
+ShimmerStyle  static let kitt: ShimmerStyle
+ShimmerStyle  struct ShimmerStyle
+Skeleton  : View
+Skeleton  func lines(_ count: Int) -> Skeleton
+Skeleton  func rows(_ count: Int) -> Skeleton
+Skeleton  func tiles(_ count: Int) -> Skeleton
+Skeleton  init(_ shape: SkeletonShape? = nil)
+Skeleton  struct Skeleton
+Skeleton  var body: some View { get }
+SkeletonShape  : CaseIterable
+SkeletonShape  : Equatable
+SkeletonShape  : Hashable
+SkeletonShape  : Sendable
+SkeletonShape  case avatar
+SkeletonShape  case block
+SkeletonShape  case card
+SkeletonShape  case rows
+SkeletonShape  case text
+SkeletonShape  enum SkeletonShape
+SkeletonStyle  : Equatable
+SkeletonStyle  : Sendable
+SkeletonStyle  static let automatic: SkeletonStyle
+SkeletonStyle  static let pulse: SkeletonStyle
+SkeletonStyle  static let shimmer: SkeletonStyle
+SkeletonStyle  static let wire: SkeletonStyle
+SkeletonStyle  struct SkeletonStyle
 Slider  : View
 Slider  func disabled(_ disabled: Bool = true) -> Slider
 Slider  func disabled(reason: String) -> Slider
@@ -959,6 +1050,14 @@ Spans  var runs: [TextSpan]
 Spans  var spans: Spans { get }
 SpansConvertible  protocol SpansConvertible
 SpansConvertible  requirement var spans: Spans { get }
+SpinnerStyle  : Equatable
+SpinnerStyle  : Sendable
+SpinnerStyle  static let automatic: SpinnerStyle
+SpinnerStyle  static let braille: SpinnerStyle
+SpinnerStyle  static let dots: SpinnerStyle
+SpinnerStyle  static let orbit: SpinnerStyle
+SpinnerStyle  static let starburst: SpinnerStyle
+SpinnerStyle  struct SpinnerStyle
 SplitView  : View
 SplitView  func height(_ height: Extent) -> SplitView<Content>
 SplitView  func inset(_ inset: Bool = true) -> SplitView<Content>
@@ -1051,6 +1150,62 @@ TabBarStyle  static let automatic: TabBarStyle
 TabBarStyle  static let filled: TabBarStyle
 TabBarStyle  static let underlined: TabBarStyle
 TabBarStyle  struct TabBarStyle
+Table  : View
+Table  func empty(_ text: some SpansConvertible) -> Table<Row, ID>
+Table  func onActivate(_ perform: @escaping (ID) -> Void) -> Table<Row, ID>
+Table  func onSelect(_ perform: @escaping (ID) -> Void) -> Table<Row, ID>
+Table  func rowDisabled(_ isDisabled: @escaping (Row) -> Bool) -> Table<Row, ID>
+Table  func selectionBar(hint: (any SpansConvertible)? = nil, @ViewBuilder _ content: () -> some ButtonContent) -> Table<Row, ID>
+Table  func sortOrder<Key>(_ order: Binding<TableSort<Key>?>) -> Table<Row, ID> where Key : Hashable
+Table  init(_ data: some RandomAccessCollection<Row>, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>]) where ID == Row.ID, Row: Identifiable
+Table  init(_ data: some RandomAccessCollection<Row>, id: KeyPath<Row, ID>, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>])
+Table  init(_ data: some RandomAccessCollection<Row>, id: KeyPath<Row, ID>, selection: Binding<ID>, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>])
+Table  init(_ data: some RandomAccessCollection<Row>, id: KeyPath<Row, ID>, selection: Binding<ID?>, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>])
+Table  init(_ data: some RandomAccessCollection<Row>, id: KeyPath<Row, ID>, selection: Binding<Set<ID>>, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>])
+Table  init(_ data: some RandomAccessCollection<Row>, id: KeyPath<Row, ID>, selection: ID?, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>])
+Table  init(_ data: some RandomAccessCollection<Row>, selection: Binding<ID>, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>]) where ID == Row.ID, Row: Identifiable
+Table  init(_ data: some RandomAccessCollection<Row>, selection: Binding<ID?>, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>]) where ID == Row.ID, Row: Identifiable
+Table  init(_ data: some RandomAccessCollection<Row>, selection: Binding<Set<ID>>, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>]) where ID == Row.ID, Row: Identifiable
+Table  init(_ data: some RandomAccessCollection<Row>, selection: ID?, @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>]) where ID == Row.ID, Row: Identifiable
+Table  struct Table<Row, ID> where ID : Hashable
+Table  var body: some View { get }
+TableCell  : Equatable
+TableCell  : ExpressibleByArrayLiteral
+TableCell  : ExpressibleByExtendedGraphemeClusterLiteral
+TableCell  : ExpressibleByStringInterpolation
+TableCell  : ExpressibleByStringLiteral
+TableCell  : ExpressibleByUnicodeScalarLiteral
+TableCell  : Sendable
+TableCell  init(_ text: some SpansConvertible)
+TableCell  init(arrayLiteral elements: TextSpan...)
+TableCell  init(stringInterpolation: DefaultStringInterpolation)
+TableCell  init(stringLiteral value: String)
+TableCell  static func badge(_ text: String, tone: Tone? = nil) -> TableCell
+TableCell  static func button(_ button: Button) -> TableCell
+TableCell  static func spark(_ values: [Double], tone: Tone? = nil, min: Double? = nil, max: Double? = nil) -> TableCell
+TableCell  static func text(_ text: some SpansConvertible, dot: Tone? = nil, icon: IconName? = nil, tone: Tone? = nil) -> TableCell
+TableCell  struct TableCell
+TableColumn  func grow(_ share: Double = 1) -> TableColumn<Row>
+TableColumn  func priority(_ priority: Int) -> TableColumn<Row>
+TableColumn  func sortable(by key: some Hashable) -> TableColumn<Row>
+TableColumn  func trailing(_ trailing: Bool = true) -> TableColumn<Row>
+TableColumn  func truncationMode(_ mode: TruncationMode) -> TableColumn<Row>
+TableColumn  init(_ title: some SpansConvertible, cell: @escaping (Row) -> TableCell)
+TableColumn  init(_ title: some SpansConvertible, value: KeyPath<Row, String>)
+TableColumn  struct TableColumn<Row>
+TableSort  : Equatable
+TableSort  : Hashable
+TableSort  : Sendable where Key: Copyable, Key: Escapable, Key: Hashable, Key: Sendable
+TableSort  init(_ key: Key, order: TableSortOrder = .forward)
+TableSort  struct TableSort<Key> where Key : Hashable
+TableSort  var key: Key
+TableSort  var order: TableSortOrder
+TableSortOrder  : Equatable
+TableSortOrder  : Hashable
+TableSortOrder  : Sendable
+TableSortOrder  case forward
+TableSortOrder  case reverse
+TableSortOrder  enum TableSortOrder
 Text  : Equatable
 Text  : LeafView
 Text  : View
@@ -1086,6 +1241,11 @@ TextWrap  case character
 TextWrap  case none
 TextWrap  case word
 TextWrap  enum TextWrap
+Thresholds  : Equatable
+Thresholds  : Hashable
+Thresholds  : Sendable
+Thresholds  init(warn: Double? = nil, bad: Double? = nil)
+Thresholds  struct Thresholds
 TimelineContext  : Equatable
 TimelineContext  : Sendable
 TimelineContext  let appeared: Duration
@@ -1137,6 +1297,26 @@ Tone  case success
 Tone  case user
 Tone  case warning
 Tone  enum Tone
+Tree  : View
+Tree  func empty(_ text: some SpansConvertible) -> Tree<Data, ID>
+Tree  func expanded(_ values: Binding<Set<ID>>) -> Tree<Data, ID>
+Tree  func onActivate(_ perform: @escaping (ID) -> Void) -> Tree<Data, ID>
+Tree  func onSelect(_ perform: @escaping (ID) -> Void) -> Tree<Data, ID>
+Tree  init(_ data: Data, children: KeyPath<Data.Element, Data?>, content: @escaping (Data.Element) -> TreeItem) where Data.Element: Identifiable, Data: RandomAccessCollection, ID == Data.Element.ID
+Tree  init(_ data: Data, children: KeyPath<Data.Element, Data?>, selection: Binding<ID>, content: @escaping (Data.Element) -> TreeItem) where Data.Element: Identifiable, Data: RandomAccessCollection, ID == Data.Element.ID
+Tree  init(_ data: Data, children: KeyPath<Data.Element, Data?>, selection: Binding<ID?>, content: @escaping (Data.Element) -> TreeItem) where Data.Element: Identifiable, Data: RandomAccessCollection, ID == Data.Element.ID
+Tree  init(_ data: Data, children: KeyPath<Data.Element, Data?>, selection: ID?, content: @escaping (Data.Element) -> TreeItem) where Data.Element: Identifiable, Data: RandomAccessCollection, ID == Data.Element.ID
+Tree  init(_ data: Data, id: KeyPath<Data.Element, ID>, children: KeyPath<Data.Element, Data?>, content: @escaping (Data.Element) -> TreeItem)
+Tree  init(_ data: Data, id: KeyPath<Data.Element, ID>, children: KeyPath<Data.Element, Data?>, selection: Binding<ID>, content: @escaping (Data.Element) -> TreeItem)
+Tree  init(_ data: Data, id: KeyPath<Data.Element, ID>, children: KeyPath<Data.Element, Data?>, selection: Binding<ID?>, content: @escaping (Data.Element) -> TreeItem)
+Tree  init(_ data: Data, id: KeyPath<Data.Element, ID>, children: KeyPath<Data.Element, Data?>, selection: ID?, content: @escaping (Data.Element) -> TreeItem)
+Tree  struct Tree<Data, ID> where Data : RandomAccessCollection, ID : Hashable
+Tree  var body: some View { get }
+TreeItem  func expanded(_ isExpanded: Bool = true) -> TreeItem
+TreeItem  func icon(_ icon: IconName) -> TreeItem
+TreeItem  func tone(_ tone: Tone?) -> TreeItem
+TreeItem  init(_ title: some SpansConvertible)
+TreeItem  struct TreeItem
 TupleView  : ButtonContent where each Content: ButtonContent
 TupleView  : View where each Content: ButtonContent
 VStack  func justify(_ justification: Justification) -> VStack<Content> where Content: View
@@ -1154,6 +1334,7 @@ View  func editorStyle(_ style: EditorStyle) -> some View
 View  func emptyStyle(_ style: EmptyStyle) -> some View
 View  func fieldStyle(_ style: FieldStyle) -> some View
 View  func frame(minWidth: Extent? = nil, maxWidth: Extent? = nil, minHeight: Extent? = nil, maxHeight: Extent? = nil) -> some View
+View  func gaugeStyle(_ style: GaugeStyle) -> some View
 View  func grow(_ grow: Double = 1) -> some View
 View  func help(_ text: String) -> some View
 View  func hidden(_ hidden: Bool = true) -> some View
@@ -1175,8 +1356,11 @@ View  func scrollIndicatorPlacement(_ placement: ScrollIndicatorPlacement) -> so
 View  func scrollIndicatorStyle(_ style: ScrollIndicatorStyle) -> some View
 View  func scrollIndicators(_ visibility: ScrollIndicatorVisibility) -> some View
 View  func scrollViewStyle(_ style: ScrollViewStyle) -> some View
+View  func shimmerStyle(_ style: ShimmerStyle) -> some View
 View  func shrink(_ shrink: Double = 1) -> some View
+View  func skeletonStyle(_ style: SkeletonStyle) -> some View
 View  func sliderStyle(_ style: SliderStyle) -> some View
+View  func spinnerStyle(_ style: SpinnerStyle) -> some View
 View  func splitViewStyle(_ style: SplitViewStyle) -> some View
 View  func tabBarStyle(_ style: TabBarStyle) -> some View
 View  func tabStopName(_ name: String) -> some View

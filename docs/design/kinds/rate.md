@@ -17,21 +17,23 @@ props:
 
 Shows a changing speed, such as tokens a second, running smoothly from one reading to the next.
 
+The view is public: its DocC page shows it and says how to use it, and this page keeps the rules.
+
 TSP reference: `elements/motion.md#rate`.
 
 ## Anatomy
 
-- **Number.** In `primary`, right-aligned in four cells. Under 100 it keeps one decimal place, and from 100 on it shows whole numbers: `7.5`, `42.3`, `104`, `1234`. It is rounded to the nearest, so 99.96 is `100`. There are no thousands marks and no `k`; a program that wants `1.2M` divides and says so in the unit.
+- **Number.** In `primary`, right-aligned in four cells. Under 100 it keeps one decimal place, and from 100 on it shows whole numbers: `7.5`, `42.3`, `104`, `1,234`. It is rounded to the nearest, so 99.96 is `100`. A comma stands between every three digits, as in other numbers, and there is no `k`; a program that wants `1.2M` divides and says so in the unit.
 - **Unit.** One blank after the number, in `secondary`. Without one the number stands alone.
 - **No value.** `–` in `primary`, at the right of the four cells, with the unit after it. A `value` that is not finite gets the same dash. It is not `0.0`, which says that nothing arrives and not that nothing is known.
 
-A number longer than four cells, `12345` or `-12.5`, takes the cells it needs.
+A number longer than four cells, `1,234` or `-12.5`, takes the cells it needs.
 
 ## Frames
 
 When `value` changes, the number goes from what it shows to the new value in 420 ms, fast at first and slow at the end. It is drawn on the 80 ms beats of [the clock every moving kind shares](../tokens.md#motion): `start` is the beat the change arrived on, `t = floor(now / 80) * 80 - start`, `p = min(1, t / 420)`, and the number is `from + (to - from) * (1 - (1 - p)^3)`. The sixth frame after the change is the value itself.
 
-From 42.26 to 88.5, and from 88.5 to 1234, in milliseconds after the change:
+From 42.26 to 88.5, and from 88.5 to 1,234, in milliseconds after the change:
 
 ```text
     ms    to 88.5
@@ -47,10 +49,10 @@ From 42.26 to 88.5, and from 88.5 to 1234, in milliseconds after the change:
      0    88.5
     80     626
    160     962
-   240    1144
-   320    1219
-   400    1234
-   480    1234
+   240   1,144
+   320   1,219
+   400   1,234
+   480   1,234
 ```
 
 A value that arrives while the number still moves takes over from the number shown. Here 20 arrives at 160 ms, when the first change has come to 77.5:
@@ -80,7 +82,7 @@ A rate with a unit, one of four digits, and one with no value and no unit.
 
 ```wireframe 80x3 id=default-80
 42.3 row/s
-1234 req/s
+1,234 req/s
    –
 ```
 
@@ -88,18 +90,18 @@ A rate with a unit, one of four digits, and one with no value and no unit.
 Callouts (80x3, 0-based):
 1. r0 c0-c3  Number -- `primary`, the last digit always in column 3
 2. r0 c5-c9  Unit -- `secondary`; it never moves
-3. r1 c0-c3  Number of 100 or more -- no decimal
+3. r1 c0-c4  Number of 1,000 or more -- no decimal, a comma, one cell more
 4. r2 c3     No value -- a dash where the last digit would stand
 ```
 
 ```text
 ── chars ──
 42.3 row/s
-1234 req/s
+1,234 req/s
    –
 ── style ──
 aaaa.bbbbb
-aaaa.bbbbb
+aaaaa.bbbbb
 ...a
 ── legend ──
 .  default
@@ -109,18 +111,18 @@ b  fg=secondary -- the unit
 
 ```wireframe 40x3 id=default-40
 42.3 row/s
-1234 req/s
+1,234 req/s
    –
 ```
 
 ```text
 ── chars ──
 42.3 row/s
-1234 req/s
+1,234 req/s
    –
 ── style ──
 aaaa.bbbbb
-aaaa.bbbbb
+aaaaa.bbbbb
 ...a
 ── legend ──
 .  default
@@ -130,18 +132,18 @@ b  fg=secondary -- the unit
 
 ```wireframe 40x3 id=default-ascii-40
 42.3 row/s
-1234 req/s
+1,234 req/s
    -
 ```
 
 ```text
 ── chars ──
 42.3 row/s
-1234 req/s
+1,234 req/s
    -
 ── style ──
 aaaa.bbbbb
-aaaa.bbbbb
+aaaaa.bbbbb
 ...a
 ── legend ──
 .  default
@@ -155,18 +157,18 @@ New values, 88.5 for the first and 7.5 for the last. 80 ms after they arrive the
 
 ```wireframe 80x3 id=default-step-1-moving-80
 64.0 row/s
-1234 req/s
+1,234 req/s
  7.5
 ```
 
 ```text
 ── chars ──
 64.0 row/s
-1234 req/s
+1,234 req/s
  7.5
 ── style ──
 aaaa.bbbbb
-aaaa.bbbbb
+aaaaa.bbbbb
 .aaa
 ── legend ──
 .  default
@@ -178,18 +180,18 @@ At rest, from 480 ms on, and at once on a page built with these values:
 
 ```wireframe 80x3 id=default-step-1-80
 88.5 row/s
-1234 req/s
+1,234 req/s
  7.5
 ```
 
 ```text
 ── chars ──
 88.5 row/s
-1234 req/s
+1,234 req/s
  7.5
 ── style ──
 aaaa.bbbbb
-aaaa.bbbbb
+aaaaa.bbbbb
 .aaa
 ── legend ──
 .  default
@@ -199,18 +201,18 @@ b  fg=secondary -- the unit
 
 ```wireframe 40x3 id=default-step-1-40
 88.5 row/s
-1234 req/s
+1,234 req/s
  7.5
 ```
 
 ```text
 ── chars ──
 88.5 row/s
-1234 req/s
+1,234 req/s
  7.5
 ── style ──
 aaaa.bbbbb
-aaaa.bbbbb
+aaaaa.bbbbb
 .aaa
 ── legend ──
 .  default
@@ -262,7 +264,7 @@ Units stand under each other, and nothing beside a number moves when it gets lon
 in  8.4 row/s  gpt-5
 in 42.3 row/s  gpt-5
 in  104 row/s  gpt-5
-in 1234 row/s  gpt-5
+in  962 row/s  gpt-5
 ```
 
 ```text
@@ -270,7 +272,7 @@ in 1234 row/s  gpt-5
 in  8.4 row/s  gpt-5
 in 42.3 row/s  gpt-5
 in  104 row/s  gpt-5
-in 1234 row/s  gpt-5
+in  962 row/s  gpt-5
 ── style ──
 aa..bbb.aaaaa..aaaaa
 aa.bbbb.aaaaa..aaaaa
@@ -317,7 +319,7 @@ With motion off the number goes to its new value in one frame: a moving number i
 
 1. The blanks before the number go: `7.5 row/s`.
 2. The unit goes with its blank: `7.5`.
-3. A number that does not fit draws `…`, or `~` in ASCII. It is never cut, since `12` for `1234` is another number.
+3. A number that does not fit draws `…`, or `~` in ASCII. It is never cut, since `12` for `1,234` is another number.
 
 ## Key table
 
@@ -358,7 +360,7 @@ Text whose value is the program's value and unit, "88.5 row/s", never a number o
 | ------------------------- | ------ | ----------------------------------- |
 | nil x nil, 42.26, `row/s` | 10x1   | four cells, a blank, the unit       |
 | nil x nil, 7.5            | 4x1    | a blank before the number           |
-| nil x nil, 12345, `req/s` | 11x1   | a longer number takes what it needs |
+| nil x nil, 12345, `req/s` | 12x1   | a longer number takes what it needs |
 | 80 x nil, 42.26, `row/s`  | 10x1   | it never stretches                  |
 | 9 x nil, 7.5, `row/s`     | 9x1    | no blank before the number          |
 | 8 x nil, 7.5, `row/s`     | 3x1    | no unit                             |

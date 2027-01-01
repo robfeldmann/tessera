@@ -26,6 +26,8 @@ props:
 
 Rows of cells under column heads. A row can be selected, several rows can be picked, a column can be sorted, and a row's buttons and menu act on that row. The table never orders, filters or selects rows itself: the program gives the rows in order, and the selection, the picks and the sort, and hears what the reader asks for.
 
+The view is public: its DocC page shows it and says how to use it, and this page keeps the rules. Programs write [`Table`](#a-table-of-a-program) with their own rows; a host's rows, already described, are `TableControl`, whose modifiers are the props named below. Both draw and answer alike but for what that section says.
+
 TSP reference: `elements/data.md#table`.
 
 ## Anatomy
@@ -38,7 +40,7 @@ From the top: the header row, a `─` rule in `border`, one row per item, and, w
 - **Header.** Each head in `secondary`, aligned like its column. The sorted column's head is bold in `accent` with `↑` (ascending) or `↓` (descending): after the label in a start- or centre-aligned column, before it in an end-aligned one. A sortable head always keeps the two cells its arrow needs, so sorting never shifts a column or its label.
 - **Rows.** Each cell aligned at the start, the centre or the end of its column. The cursor row and every picked row draw the selection fill behind their cells, starting after the bar: `selection.fill` while the table is focused, `selection.inactive` otherwise. A disabled row draws every cell in `disabled` and sends nothing.
 - **Scroll mark.** While the rows are more than the frame holds, the last column beside the rows in view is a [ScrollIndicator](../primitives/scroll-indicator.md), as a capped list draws one: an `accent` `█` thumb on a `│` track in `border`, as long as the share of rows in view and placed at the offset. The columns are laid out two cells narrower, so the last column's text never touches the mark; the cell between them is the row's own last cell, and the selection fill runs through it up to the mark, so the fill, the rules and the selection bar end where they do in a table that fits. A table one cell wide draws no mark. A table whose rows fit draws no mark and keeps its full width.
-- **Selection bar.** Under the rule: the count, bold; a `·` and the hint in `secondary`; the bar's buttons two cells apart; and, against the right edge, `Clear` followed by an `esc` keycap. When the bar is wider than the table it breaks after the hint, and again before `Clear` if the buttons fill their row.
+- **Selection bar.** Under the rule: the count, bold; when there is a hint, a `·` and the hint in `secondary`; the bar's buttons two cells apart; and, against the right edge, `Clear` followed by an `esc` keycap. When the bar is wider than the table it breaks after the hint, and again before `Clear` if the buttons fill their row.
 
 `check` and `bar` are styles, set with `tableStyle(_:)` on a table or on anything that holds one. They draw alike in cells: picked rows carry `●` and the fill, and the sorted column is marked by its head alone.
 
@@ -50,7 +52,7 @@ Columns are sized by one rule, and one answer holds for every row. A column's na
 2. **Grow.** Spare width is split among the `grow` columns by the ratio of their `grow` values, each share rounded down, and the last of them also gets what the rounding leaves. A meter or sparkline in a `grow` column fills it. Without a `grow` column every column keeps its natural width and the rest of the row is blank; the rules still span the full width.
 3. **Shrink.** Where the columns that are kept still overflow, the excess comes out of the `grow` columns, each losing in proportion to what it has above 24 cells and none going below that. That covers the excess whenever two or more columns are left; a lone column narrows to the table's width. A cell that is too wide loses text where its column's `truncation` says (`end`, `start` or `middle`), and `…` marks the gap.
 
-`TableColumn` carries `priority`, `grow`, `alignment`, `truncation`, `monospaced` and `sortable`. It has no width, minimum, maximum, percentage or line limit. The kind follows the reference: a column takes the width its cells need, and leaves when the table is too narrow for it.
+A host's column carries `priority`, `grow`, `alignment`, `truncation`, `monospaced` and `sortable`; `TableColumn` has all but the centre alignment and `monospaced`. It has no width, minimum, maximum, percentage or line limit. The kind follows the reference: a column takes the width its cells need, and leaves when the table is too narrow for it.
 
 ### Scrolling
 
@@ -75,7 +77,7 @@ A program that loads its rows a page at a time still pages them with a [Paginati
 | `badge`            | a solid [`Badge`](badge.md) chip in its tone                                                                                                                                                               |
 | `button`           | a small [`Button`](button.md) with its variant, icon and key                                                                                                                                               |
 | `spark`            | one bar of `▁`…`█` per value, the [chart glyphs](../tokens.md#chart-glyphs) of a [`Chart`](chart.md) sparkline, scaled between `min` and `max` (the values' own range when unset), in its tone or `accent` |
-| `meter`            | a small [`Meter`](meter.md) bar: fill, hatched parts, level mark and unknown track as the meter page draws them                                                                                            |
+| `meter`            | a small [`Gauge`](meter.md) bar: fill, hatched parts, level mark and unknown track as the gauge page draws them                                                                                            |
 
 A cell's `help` is its tooltip, as are a row's `help` and its disabled `reason`; cells draw none of them.
 
@@ -797,6 +799,20 @@ The table takes focus when it is `selectable` or `multi`; the keys below reach i
 | Tab, Shift-Tab                      | always                                                                                                                                              | none; focus moves to the next or the previous stop                                                                                                                                                                                             | no       |
 | other keys                          | always                                                                                                                                              | none; they go on to the program, such as the keys a `hint` names                                                                                                                                                                               | no       |
 
+### A table of a program
+
+`Table(data, selection:) { TableColumn(…) }` is the same kind over the program's own values. The binding says what the rows do: the id of one row is `selectable`, a set of ids `multi`, and none leaves rows to read, or with `onActivate(_:)` a cursor of the table's own. Every id is told to the program at once, and the cells are read from the data row by row, only those in view when they are drawn. The widths come from all the rows and are kept until the data changes.
+
+- **Heads.** A table given `sortOrder(_:)` whose columns `sortable(by:)` can sort takes the keys on its heads. Up from the first row goes to the sorted head, or the first that sorts; Up held stops there. Left and Right move along the heads that sort and show, and go on to the views around the table at either end, as Up does. Enter and Space sort, Down goes back to the rows, and focus that leaves the table takes the keys back to them. The head with the keys draws as the cursor row does, the bar in the gap before it and the fill behind it, and the row keeps its unfocused look meanwhile. The arrow is the program's and turns once it sorts. Where the wanted head has no room, the keys are on the nearest that has, and it is the one drawn.
+- **Esc.** Empties the set of picks, as Clear does, with the ids that have no row; with none it goes on to the program.
+- **Rows only read.** Where they overflow, ↑, ↓, PgUp, PgDn, Home and End scroll them. Where they fit, the keys start on the heads, and a table without heads that sort takes no focus.
+- **A row that leaves.** When the selected row leaves the data, the enabled row in its place is chosen, or the last one before it, and told once.
+- **Picks of rows that left.** They stay in the program's set, and a pick never drops them: a filter that hides a row does not unpick it. The bar shows while the set holds anything, with the count of all of it, since its buttons act on all of it. A program takes out the ids of the rows it deletes.
+- **A constant binding.** The selection, the picks or the sort is drawn and takes no key or press; the rows still scroll, and the buttons of the current row and the bar keep their keys. The bar draws no Clear.
+- **Acting once.** A press that presses a button, activates a row or clears the picks acts once: the repeats of the key and the rest of a multiple click do nothing more, whatever row is under them by then. The rest of a click that opened the bar presses none of its buttons. A terminal that sends repeats as plain key presses may let a held key act twice.
+- **Whose key it is.** The arrows, Home, End, PgUp, PgDn, Enter, Space and Esc are the table's. A button's letter wins over `h`, `j`, `k`, `l`, `g` and `G`, and a button of the current row over one of the bar, which then draws no key.
+- **Buttons.** A cell's and the bar's are the program's own [`Button`](button.md), each with its action. `rowDisabled(_:)` takes no reason, since the table draws none.
+
 ## Mouse table
 
 | Event        | Region        | Precondition                       | Effect                                                                                                                                                                                            | Consumed |
@@ -811,7 +827,7 @@ The table takes focus when it is `selectable` or `multi`; the keys below reach i
 | wheel-up     | Rows          | the rows overflow the frame        | scrolls the rows three up, clamped to the first; the cursor stays                                                                                                                                 | yes      |
 | wheel-down   | Rows          | the rows fit the frame             | none; the wheel goes on to the view behind                                                                                                                                                        | no       |
 | wheel-up     | Rows          | the rows fit the frame             | none; the wheel goes on to the view behind                                                                                                                                                        | no       |
-| click        | Sortable head | always                             | sends `action` `sort` with the column and a direction, ascending unless the column is already sorted that way, in which case descending; the head's arrow flips without waiting for the program   | yes      |
+| click        | Sortable head | always                             | sends `action` `sort` with the column and a direction, ascending unless the column is already sorted that way, in which case descending; the head's arrow turns when the program states that sort | yes      |
 | click        | Button cell   | the button enabled                 | the button's `act` is sent as `action`, naming the row in `item`; the row is not selected                                                                                                         | yes      |
 | click        | Button cell   | the button disabled                | none; the row is neither chosen nor activated                                                                                                                                                     | yes      |
 | click        | Bar buttons   | the button enabled                 | the button's `act` is sent as `action`, naming the picks in `value`                                                                                                                               | yes      |

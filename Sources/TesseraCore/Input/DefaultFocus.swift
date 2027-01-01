@@ -47,9 +47,10 @@ extension View {
   /// ```swift
   /// VStack {
   ///   Filters()
-  ///   Table(columns: columns, rows: rows)
-  ///     .selectable()
-  ///     .prefersDefaultFocus()
+  ///   Table(animals, selection: $selected) {
+  ///     TableColumn("Animal", value: \.name)
+  ///   }
+  ///   .prefersDefaultFocus()
   /// }
   /// ```
   ///

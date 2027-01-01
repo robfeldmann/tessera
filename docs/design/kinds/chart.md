@@ -42,7 +42,7 @@ Numbers as a picture: bars, a sparkline, a grid shaded by value, lines and areas
 
 TSP reference: `elements/motion.md#chart`.
 
-Use a chart for the shape of many numbers. One number against a limit is a [`Meter`](meter.md), a few numbers side by side are [`Stats`](stats.md), and numbers the user looks up are a [`Table`](table.md), whose cells can hold a sparkline.
+Use a chart for the shape of many numbers. One number against a limit is a [`Gauge`](meter.md), a few numbers side by side are [`Stats`](stats.md), and numbers the user looks up are a [`Table`](table.md), whose cells can hold a sparkline.
 
 ## Anatomy
 

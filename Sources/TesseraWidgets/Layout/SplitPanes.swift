@@ -1023,5 +1023,5 @@ extension DocumentView: _RowTakingView {}
 extension Editor: _RowTakingView {}
 extension JSON: _RowTakingView {}
 extension Stacktrace: _RowTakingView {}
-extension Table: _RowTakingView {}
-extension Tree: _RowTakingView {}
+extension TableControl: _RowTakingView {}
+extension TreeControl: _RowTakingView {}

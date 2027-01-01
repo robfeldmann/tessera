@@ -42,6 +42,8 @@ struct HeldKeys {
     case fallback(NodeIdentity)
     /// Nothing the graph knows of.
     case nobody
+    /// A view, by a key that acts once a press (``KeyDeclaration/actsOnce``).
+    case once
     /// A move of focus, or a layer that keeps the keys from the page.
     case other
     /// The scroll view at the node with this identity.
@@ -59,6 +61,11 @@ struct HeldKeys {
   /// Keyboards usually repeat a key ten to thirty times a second, so this leaves room for one
   /// that comes late, and is shorter than the pause between most presses of one key.
   private static let longestGapBetweenRepeats = Duration.milliseconds(200)
+
+  /// The longest a press may come after another of a key that acts once and be its repeat,
+  /// from a terminal that sends repeats as presses: as far apart as a slow keyboard repeats,
+  /// and closer than a person presses a key twice.
+  private static let longestGapOfPresses = Duration.milliseconds(100)
 
   /// More keys than two hands hold down.
   private static let limit = 16
@@ -128,6 +135,23 @@ struct HeldKeys {
       && index == held.count - 1
   }
 
+  /// Notes that `key` came at `time`, as ``see(_:at:)`` does, and answers whether it repeats
+  /// a press that acts once.
+  ///
+  /// Where a terminal sends the repeats of the key as presses and tells of no release, the
+  /// first repeat reads as another press, and those that follow it closely as repeats.
+  mutating func seeRepeatOfOnce(_ key: Key, at time: Duration?) -> Bool {
+    var isClose = false
+    if key.kind == .press, !hasReleased, let time, let newest = held.last,
+      newest.taker == .once, index(of: key.code) == held.count - 1,
+      let last = newest.lastSeen
+    {
+      isClose = time - last <= Self.longestGapOfPresses
+    }
+    see(key, at: time)
+    return isClose || taker(ofRepeated: key) == .once
+  }
+
   /// Notes that `key`, which is not being let go, came at `time`. A character that moved
   /// focus or was taken is forgotten when it comes as text too late to be its repeat, so
   /// that it is a new press.
@@ -157,9 +181,13 @@ struct HeldKeys {
   }
 
   /// Notes that `taker` took the held `key`, by its press or by a repeat, unless something
-  /// took it before.
+  /// took it before. A key that acts once took a new press, whatever took the one before,
+  /// and what comes after it and is no repeat of it is a new press too.
   mutating func note(_ taker: Taker, of key: Key) {
-    if let index = index(of: key.code), held[index].taker == nil {
+    guard let index = index(of: key.code) else {
+      return
+    }
+    if held[index].taker == nil || held[index].taker == .once || taker == .once {
       held[index].taker = taker
     }
   }

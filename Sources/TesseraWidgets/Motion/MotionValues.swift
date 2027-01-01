@@ -61,7 +61,7 @@ package enum SkeletonVariant: NamedOption {
 }
 
 /// What a skeleton stands for.
-@_spi(Kinds) public enum SkeletonShape: NamedOption {
+public enum SkeletonShape: NamedOption {
   /// A square for a portrait with two lines of text next to it, the lower one shorter.
   case avatar
   /// One block as wide as the view.
@@ -75,15 +75,15 @@ package enum SkeletonVariant: NamedOption {
 }
 
 /// How an elapsed timer reads.
-@_spi(Kinds) public enum ElapsedFormat: NamedOption {
+public enum ElapsedFormat: NamedOption {
   /// A clock: `0:12`, `4:05`, `1:02:03`.
   case clock
   /// Tenths, minutes and hours: `12.3s`, `4m 05s`, `1h 02m`.
   case short
 }
 
-/// A meter's shape.
-package enum MeterVariant: NamedOption {
+/// The shape a gauge is sent as.
+package enum GaugeVariant: NamedOption {
   /// A single horizontal track with rounded ends, filled from the left.
   case bar
   /// A grid of squares, ten columns wide.
@@ -92,30 +92,20 @@ package enum MeterVariant: NamedOption {
   case ring
 }
 
-/// A meter's or a chart's size.
-@_spi(Kinds) public enum MeterSize: NamedOption {
-  /// Large.
-  case lg
-  /// Medium.
-  case md
-  /// Small.
-  case sm
-}
-
-/// A tick on a meter's track: a limit or a point of interest.
-@_spi(Kinds) public struct MeterMark: Hashable, PropValue, Sendable {
+/// A tick on a ``Gauge``'s bar: a limit or a point of interest.
+public struct GaugeMark: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["at", "icon", "title", "tone"] }
 
-  /// Where on the track, from 0 to 1.
-  public var at: Double
+  /// Where on the track, in the units of the gauge's range.
+  package var at: Double
   /// The tick's color.
-  public var tone: Tone?
-  /// Its tooltip, on a bar.
-  public var title: String?
+  package var tone: Tone?
+  /// Its tooltip on a bar, which only a host shows.
+  package var title: String?
   /// The icon drawn on the track, which breaks the track around it, on a bar.
-  public var icon: IconName?
+  package var icon: IconName?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["at": .number(at)]
@@ -125,17 +115,19 @@ package enum MeterVariant: NamedOption {
     return .record(fields)
   }
 
-  /// A tick at `at`, in `tone`, with the tooltip `title`, drawing `icon`.
-  public init(
-    at: Double,
-    tone: Tone? = nil,
-    title: String? = nil,
-    icon: IconName? = nil
-  ) {
+  /// A tick at `at`, in the units of the gauge's range, colored by `tone`, drawing `icon`.
+  public init(at: Double, tone: Tone? = nil, icon: IconName? = nil) {
     self.at = at
     self.tone = tone
-    self.title = title
     self.icon = icon
+  }
+
+  /// A tick with `help` as the tooltip a host shows for it.
+  @_spi(Kinds) public init(
+    at: Double, tone: Tone? = nil, help: String?, icon: IconName? = nil
+  ) {
+    self.init(at: at, tone: tone, icon: icon)
+    title = help
   }
 }
 

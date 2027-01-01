@@ -159,7 +159,7 @@ public struct Menu: Disablable, InteractiveKind, SizeAwareView, StyledView {
 
   /// This menu's trigger size.
   @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
-    setting(\.controlSize, size)
+    setting(\.controlSize, size.cappedAtStandard)
   }
 
   /// This menu's popover lined up with `alignment` of its trigger.

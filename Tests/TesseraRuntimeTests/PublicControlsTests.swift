@@ -68,6 +68,31 @@ struct PublicControlsTests {
   }
 
   @Test
+  func `every public form of a gauge compiles`() {
+    let parts = [
+      GaugePart(3, token: .info), .gap(1),
+      GaugePart(2, token: .warning, hatch: true),
+    ]
+    let gauges = [
+      Gauge(value: 0.7),
+      Gauge(value: nil),
+      Gauge("Water", value: 5.2, in: 0...8),
+      Gauge(parts: parts, in: 0...10),
+      Gauge("Feed", parts: parts, value: 5, in: 0...10),
+    ]
+    let full = Gauge(value: 0.7)
+      .thresholds(Thresholds(warn: 0.8, bad: 0.95))
+      .marks([GaugeMark(at: 0.9, tone: .error, icon: .warning)])
+      .currentValueLabel("70%")
+      .total("of the tank")
+      .steps(10)
+      .controlSize(.lg)
+    _ = (gauges, GaugeStyle.automatic)
+    _ = full.gaugeStyle(.bar).gaugeStyle(.blocks).gaugeStyle(.ring)
+    _ = (ControlSize.sm, ControlSize.md, ControlSize.lg)
+  }
+
+  @Test
   func `the words of the controls are the program's to change`() {
     var wording = Wording()
     wording.legend.press = "appuyer"
@@ -334,6 +359,94 @@ struct PublicTextEntryTests {
     wording.lines.inText = { "(\($0) lignes)" }
     wording.legend.openBranch = "ouvrir"
     wording.legend.out = "sortir"
+    #expect(wording != Wording())
+  }
+
+  @Test
+  func `the views a program waits with are written without SPI`() {
+    let progress: [ProgressView] = [
+      ProgressView(),
+      ProgressView("Looking for otters"),
+      ProgressView(value: 0.4),
+      ProgressView("3 of 12 pods", value: 3, total: 12),
+    ]
+    let timers: [Elapsed] = [
+      Elapsed(), Elapsed(.seconds(150)).format(.clock),
+      Elapsed(stopped: .milliseconds(7_500)).format(.short),
+    ]
+    let rates = [Rate(), Rate(42.3, unit: "tok/s")]
+    let skeletons = [
+      Skeleton(), Skeleton(.text).lines(3), Skeleton(.rows).rows(3),
+      Skeleton(.card).tiles(3), Skeleton(.avatar), Skeleton(.block),
+    ]
+    let shimmer = Shimmer("Fetching the sticks")
+    for style in [SpinnerStyle.automatic, .braille, .dots, .orbit, .starburst] {
+      _ = progress[0].spinnerStyle(style)
+    }
+    for style in [SkeletonStyle.automatic, .pulse, .shimmer, .wire] {
+      _ = skeletons[0].skeletonStyle(style)
+    }
+    for style in [ShimmerStyle.automatic, .classic, .kitt] {
+      _ = shimmer.shimmerStyle(style)
+    }
+    _ = (timers, rates)
+
+    var wording = Wording()
+    wording.decimalSeparator = ","
+    wording.units.second = " s"
+    #expect(wording != Wording())
+  }
+
+  @Test
+  func `a table that is chosen from, picked in, sorted, and read is written without SPI`()
+  {
+    enum Trait { case name, weight }
+    struct Animal: Identifiable {
+      var id: Int
+      var name: String
+      var weight: Double
+    }
+    let animals = [Animal(id: 1, name: "otter", weight: 9)]
+    var picked: Set<Int> = []
+    var sort: TableSort<Trait>? = TableSort(.weight, order: .reverse)
+
+    @ColumnBuilder<TableColumn<Animal>>
+    func columns() -> [TableColumn<Animal>] {
+      TableColumn("Animal", value: \.name).grow().truncationMode(.middle)
+        .sortable(by: Trait.name)
+      TableColumn("Weight") { "\($0.weight) kg" }.trailing().priority(-1)
+        .sortable(by: Trait.weight)
+      if !animals.isEmpty {
+        TableColumn("Mood") { _ in .badge("calm", tone: .success) }
+        TableColumn("") { _ in .button(Button("Feed") {}) }
+      }
+    }
+
+    _ = Table(animals, columns: columns).empty("All out")
+    _ = Table(animals, selection: 1, columns: columns).onSelect { (_: Int) in }
+      .onActivate { _ in }.rowDisabled { $0.weight > 100 }
+    _ = Table(animals, selection: .constant(1), columns: columns)
+    _ = Table(animals, selection: .constant(nil), columns: columns)
+    _ = Table(["ant", "bee"], id: \.self) { TableColumn("Animal", value: \.self) }
+    _ = Table(["ant", "bee"], id: \.self, selection: .constant("bee")) {
+      TableColumn("Animal", value: \.self)
+    }
+    let table = Table(
+      animals, selection: Binding(get: { picked }, set: { picked = $0 }), columns: columns
+    )
+    .sortOrder(Binding(get: { sort }, set: { sort = $0 }))
+    .selectionBar(hint: "for the night") {
+      Button("Feed") {}
+      Button("Release", role: .destructive) {}
+    }
+    _ = table
+    sort = nil
+    picked = []
+
+    var wording = Wording()
+    wording.table.clear = "Vider"
+    wording.table.selected = { "\($0) choisis" }
+    wording.legend.sort = "trier"
     #expect(wording != Wording())
   }
 }

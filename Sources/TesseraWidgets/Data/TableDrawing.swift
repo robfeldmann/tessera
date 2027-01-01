@@ -73,15 +73,23 @@ struct TableDrawing: Equatable, Sendable {
   /// the row's own last cell before it, which the row fills as it fills its gutter.
   static let markCells = 2
 
-  let columns: [TableColumn]
-  let rows: [TableRow]
-  let isSelectable: Bool
-  let selected: String?
+  let columns: [TableControlColumn]
+  let rows: TableRows
+  /// Whether some row can be the current one, or the keys reach the heads.
+  let hasBar: Bool
+  /// The column whose head the keys want, which may not show: they are on the nearest that
+  /// does, and on the rows where none does.
+  let head: String?
   let empty: Spans?
-  let sort: TableSort?
+  let sort: TableControlSort?
   let isMulti: Bool
-  let picked: [String]
-  let bar: [TableButton]
+  /// The ids of the picked rows that show, in row order.
+  let pickedRows: [String]
+  /// How many are picked, with those that have no row now.
+  let pickedCount: Int
+  /// Whether the selection bar has `Clear`.
+  let clears: Bool
+  let bar: [TableControlButton]
   /// The look of the buttons that name none. The drawing takes it from the table, so a
   /// button is as wide where a click is found as where it is drawn.
   let buttonStyle: ButtonStyle
@@ -98,23 +106,19 @@ struct TableDrawing: Equatable, Sendable {
   let wheeled: Bool
 
   /// The cells on the left that carry the bar and the pick mark: two for a table whose
-  /// rows are selected, three when rows are picked, none otherwise.
+  /// rows are selected or whose heads take keys, three when rows are picked, none
+  /// otherwise.
   var gutter: Int {
-    isMulti ? 3 : (isSelectable || selected != nil ? 2 : 0)
+    isMulti ? 3 : (hasBar ? 2 : 0)
   }
 
   private var hasHead: Bool {
     columns.contains { $0.head != nil }
   }
 
-  /// The ids of the picked rows that show, in row order.
-  var pickedRows: [String] {
-    isMulti ? rows.map(\.id).filter(picked.contains) : []
-  }
-
   /// The index of the cursor row.
   var cursorIndex: Int? {
-    cursor.flatMap { id in rows.firstIndex { $0.id == id } }
+    rows.index(of: cursor)
   }
 
   /// The lines above the first row: the header and its rule, when some column has a head.
@@ -190,8 +194,30 @@ struct TableDrawing: Equatable, Sendable {
   }
 
   func naturalWidth(in environment: EnvironmentValues) -> Int {
-    let layout = layout(width: nil, in: environment)
+    let layout = layout(width: nil, showing: nil, in: environment)
     return gutter + layout.total
+  }
+
+  private func layout(size: TerminalSize, in environment: EnvironmentValues) -> Layout {
+    let window = window(width: size.columns, height: size.rows, in: environment)
+    return layout(
+      width: columnsWidth(size.columns, marked: marks(window, width: size.columns)),
+      showing: window, in: environment)
+  }
+
+  /// The columns drawn at `size` whose heads sort, left to right, with their cells.
+  func sortableHeads(size: TerminalSize, in environment: EnvironmentValues) -> [(
+    id: String, columns: Range<Int>
+  )] {
+    guard hasHead, columns.contains(where: \.sortable) else {
+      return []
+    }
+    let layout = layout(size: size, in: environment)
+    return layout.indices.enumerated().compactMap { position, index in
+      let start = layout.starts[position]
+      return columns[index].sortable
+        ? (columns[index].id, start..<start + layout.widths[position]) : nil
+    }
   }
 
   /// The ids of the columns drawn at `size` that overlap `visible`, the columns on screen,
@@ -199,10 +225,7 @@ struct TableDrawing: Equatable, Sendable {
   func shownColumns(
     size: TerminalSize, visible: Range<Int>, in environment: EnvironmentValues
   ) -> Set<String> {
-    let window = window(width: size.columns, height: size.rows, in: environment)
-    let layout = layout(
-      width: columnsWidth(size.columns, marked: marks(window, width: size.columns)),
-      in: environment)
+    let layout = layout(size: size, in: environment)
     var shown: Set<String> = []
     for (position, index) in layout.indices.enumerated() {
       let span =
@@ -216,8 +239,15 @@ struct TableDrawing: Equatable, Sendable {
 
   // MARK: Layout
 
-  private func layout(width: Int?, in environment: EnvironmentValues) -> Layout {
-    let natural = columns.map { naturalWidth(of: $0, in: environment) }
+  private func layout(
+    width: Int?, showing window: RowWindow?, in environment: EnvironmentValues
+  ) -> Layout {
+    let first = min(window?.first ?? offset, rows.count)
+    // Without a window, as many rows as a tall screen shows.
+    let sight = first..<min(first + (window?.count ?? 100), rows.count)
+    let natural = columns.indices.map {
+      naturalWidth(ofColumnAt: $0, sight: sight, in: environment)
+    }
     let fit = ColumnFit.resolve(
       columns.indices.map { index in
         ColumnFitColumn(
@@ -239,16 +269,27 @@ struct TableDrawing: Equatable, Sendable {
     return layout
   }
 
-  private func naturalWidth(of column: TableColumn, in environment: EnvironmentValues)
-    -> Int
-  {
-    var width = head(of: column, in: environment).width
-    for row in rows {
-      if let cell = row.cells[column.id] {
-        width = max(width, art(of: cell, in: column, width: nil, environment).natural)
-      }
+  private func naturalWidth(
+    ofColumnAt place: Int, sight: Range<Int>, in environment: EnvironmentValues
+  ) -> Int {
+    let column = columns[place]
+    func measure(_ row: Int) -> Int {
+      rows.cell(row, place, column).map {
+        art(of: $0, in: column, width: nil, environment).natural
+      } ?? 0
     }
-    return width
+    let headWidth = head(of: column, in: environment).width
+    switch rows {
+    case .program(_, let data):
+      let terms = TableWidths.Terms(
+        charset: environment.charset, buttonStyle: buttonStyle,
+        looks: environment.kindLooks, wording: environment.wording, columns: columns)
+      let widest = data.widths.widest(
+        column: place, count: rows.count, sight: sight, terms: terms, measure: measure)
+      return max(headWidth, widest)
+    case .sent(let sent):
+      return sent.indices.reduce(headWidth) { max($0, measure($1)) }
+    }
   }
 
   // MARK: Drawing
@@ -277,7 +318,8 @@ struct TableDrawing: Equatable, Sendable {
     let window = window(height: height, barLines: bar?.lines.count)
     let marked = marks(window, width: width)
     let rowsWidth = marked ? width - 1 : width
-    let layout = layout(width: columnsWidth(width, marked: marked), in: environment)
+    let layout = layout(
+      width: columnsWidth(width, marked: marked), showing: window, in: environment)
     let border = roles[.border]
     let rule = RowLine([
       RowRun(
@@ -286,6 +328,10 @@ struct TableDrawing: Equatable, Sendable {
         style: border)
     ])
     var frame = TableFrame(lines: [], hits: [])
+    let keyedHead = columns.nearest(
+      to: head,
+      of: hasHead
+        ? layout.indices.filter { columns[$0].sortable }.map { columns[$0].id } : [])
 
     if hasHead {
       var cells: [RowLine] = []
@@ -306,15 +352,17 @@ struct TableDrawing: Equatable, Sendable {
               target: .head(column.id)))
         }
       }
-      frame.lines.append(
+      let line =
         RowLine([RowRun(text: String(repeating: " ", count: gutter), style: Style())])
-          + joined(cells))
+        + joined(cells)
+      frame.lines.append(
+        focusing(line, on: keyedHead, among: frame.hits, in: environment))
       frame.lines.append(rule)
     }
 
     appendRows(
       window.first..<(window.first + window.count), to: &frame, layout: layout,
-      width: rowsWidth, in: environment)
+      width: rowsWidth, hasKeys: isFocused && keyedHead == nil, in: environment)
     if marked {
       let indicator = ScrollIndicator(
         axis: .vertical, contentExtent: rows.count, viewportExtent: window.count,
@@ -358,10 +406,41 @@ struct TableDrawing: Equatable, Sendable {
     return frame
   }
 
-  /// The selection bar at `width` cells, its targets on its own lines; none while no row is
+  /// `line`, the header, with `head`, which the keys are on, drawn as a current row is.
+  /// `heads` are the targets of the heads that sort.
+  private func focusing(
+    _ line: RowLine, on head: String?, among heads: [TableHit],
+    in environment: EnvironmentValues
+  ) -> RowLine {
+    guard isFocused, let head,
+      let cells = heads.first(where: { $0.target == .head(head) })?.columns,
+      cells.lowerBound >= 2
+    else {
+      return line
+    }
+    let roles = environment.styleRoles
+    let fill = roles.currentRowFill(isFocused: true)
+    var marked = RowLine()
+    var used = 0
+    for cell in line.cells {
+      if used == cells.lowerBound - 2 {
+        marked.append(
+          GlyphMark.selectionBar.glyph(in: environment.charset).text,
+          roles.currentRowBar(isFocused: true))
+      } else if (cells.lowerBound - 1..<cells.upperBound).contains(used) {
+        marked.append(String(cell.character), fill.merging(cell.style))
+      } else {
+        marked.append(String(cell.character), cell.style)
+      }
+      used += cell.width
+    }
+    return marked
+  }
+
+  /// The selection bar at `width` cells, its targets on its own lines; none while nothing is
   /// picked.
   private func barFrame(width: Int, in environment: EnvironmentValues) -> TableFrame? {
-    guard !pickedRows.isEmpty else {
+    guard pickedCount > 0 else {
       return nil
     }
     var frame = TableFrame(lines: [], hits: [])
@@ -371,7 +450,7 @@ struct TableDrawing: Equatable, Sendable {
 
   private func appendRows(
     _ shown: Range<Int>, to frame: inout TableFrame, layout: Layout, width: Int,
-    in environment: EnvironmentValues
+    hasKeys isFocused: Bool, in environment: EnvironmentValues
   ) {
     let roles = environment.styleRoles
     let charset = environment.charset
@@ -379,10 +458,10 @@ struct TableDrawing: Equatable, Sendable {
     let accent = roles[.accent]
     let picks = Set(pickedRows)
     for rowIndex in shown {
-      let row = rows[rowIndex]
-      let isDisabled = row.disabled != nil
-      let isCursor = row.id == cursor
-      let isPicked = picks.contains(row.id)
+      let id = rows.id(at: rowIndex)
+      let isDisabled = !rows.isEnabled(rowIndex)
+      let isCursor = id == cursor
+      let isPicked = picks.contains(id)
       let isHovered =
         rowIndex == environment.hoveredPart && !isDisabled && !isCursor && !isPicked
       // Whether the row's first text, which the pointer underlines, is still to come.
@@ -391,7 +470,7 @@ struct TableDrawing: Equatable, Sendable {
       for (position, index) in layout.indices.enumerated() {
         let column = columns[index]
         let room = layout.widths[position]
-        guard let cell = row.cells[column.id] else {
+        guard let cell = rows.cell(rowIndex, index, column) else {
           cells.append(RowLine().padded(to: room))
           continue
         }
@@ -425,7 +504,7 @@ struct TableDrawing: Equatable, Sendable {
             TableHit(
               row: frame.lines.count,
               columns: start..<start + min(art.line.width, room),
-              target: .button(row: row.id, column: column.id)))
+              target: .button(row: id, column: column.id)))
         }
         cells.append(line)
       }
@@ -449,10 +528,10 @@ struct TableDrawing: Equatable, Sendable {
       }
       if !isDisabled {
         frame.hits.append(
-          TableHit(row: frame.lines.count, columns: 0..<width, target: .row(row.id)))
+          TableHit(row: frame.lines.count, columns: 0..<width, target: .row(id)))
       }
       frame.rowLines.append(
-        TableRowLine(row: frame.lines.count, id: row.id, isDisabled: isDisabled))
+        TableRowLine(row: frame.lines.count, id: id, isDisabled: isDisabled))
       frame.lines.append(line)
     }
   }
@@ -469,23 +548,25 @@ struct TableDrawing: Equatable, Sendable {
     let words = environment.wording.table
 
     var count = RowLine()
-    count.append(words.selected(pickedRows.count), countStyle)
+    count.append(words.selected(pickedCount), countStyle)
     var first = count.blanksUnstyled()
-    first.append(" ")
-    first.append(GlyphMark.separator.glyph(in: charset).text, secondary)
-    first.append(" ")
     if let hint {
+      first.append(" ")
+      first.append(GlyphMark.separator.glyph(in: charset).text, secondary)
+      first.append(" ")
       first.append(
         hint.rowLine(base: secondary, in: environment).blanksUnstyled())
     }
     first = first.truncated(to: width, mark: charset.truncationMark)
 
     var clear = RowLine()
-    clear.append(words.clear, roles[.primary])
-    clear.append(charset == .ascii ? "  " : " ")
-    clear.append(
-      Spans([TextSpan("esc", tokens: [.key])])
-        .rowLine(base: roles[.primary], in: environment))
+    if clears {
+      clear.append(words.clear, roles[.primary])
+      clear.append(charset == .ascii ? "  " : " ")
+      clear.append(
+        Spans([TextSpan("esc", tokens: [.key])])
+          .rowLine(base: roles[.primary], in: environment))
+    }
 
     let buttons = bar.map { chip($0, in: environment) }
     let buttonsWidth =
@@ -519,25 +600,24 @@ struct TableDrawing: Equatable, Sendable {
       }
       return pieces
     }
-    let clearPiece: (column: Int, line: RowLine, target: TableTarget?) = (
-      width - clear.width, clear, .clear
-    )
+    let clearPieces: [(column: Int, line: RowLine, target: TableTarget?)] =
+      clears ? [(width - clear.width, clear, .clear)] : []
+    let clearWidth = clears ? Self.gap + clear.width : 0
 
     let fitsOneRow =
-      first.width + Self.gap + buttonsWidth + (buttons.isEmpty ? 0 : Self.gap)
-      + clear.width <= width
+      first.width + (buttons.isEmpty ? 0 : Self.gap + buttonsWidth) + clearWidth <= width
     if fitsOneRow {
-      row([(0, first, nil)] + buttonPieces(from: first.width + Self.gap) + [clearPiece])
+      row([(0, first, nil)] + buttonPieces(from: first.width + Self.gap) + clearPieces)
       return
     }
     row([(0, first, nil)])
     if buttons.isEmpty {
-      row([clearPiece])
-    } else if buttonsWidth + Self.gap + clear.width <= width {
-      row(buttonPieces(from: 0) + [clearPiece])
+      row(clearPieces)
+    } else if buttonsWidth + clearWidth <= width {
+      row(buttonPieces(from: 0) + clearPieces)
     } else {
       row(buttonPieces(from: 0))
-      row([clearPiece])
+      row(clearPieces)
     }
   }
 
@@ -556,7 +636,7 @@ struct TableDrawing: Equatable, Sendable {
 
   /// `line` in `width` cells, cut where its column cuts it or set at its alignment.
   private func aligned(
-    _ line: RowLine, in width: Int, _ column: TableColumn, _ charset: Charset
+    _ line: RowLine, in width: Int, _ column: TableControlColumn, _ charset: Charset
   ) -> (line: RowLine, lead: Int) {
     guard line.width <= width else {
       let cut: RowCut =
@@ -583,7 +663,8 @@ struct TableDrawing: Equatable, Sendable {
   }
 
   /// A column's head: its label, and where the sort arrow goes or would go.
-  private func head(of column: TableColumn, in environment: EnvironmentValues) -> RowLine
+  private func head(of column: TableControlColumn, in environment: EnvironmentValues)
+    -> RowLine
   {
     let roles = environment.styleRoles
     let charset = environment.charset
@@ -624,7 +705,7 @@ struct TableDrawing: Equatable, Sendable {
 
   /// `cell` drawn for a column `width` cells wide, or at its natural width without one.
   private func art(
-    of cell: TableCell, in column: TableColumn, width: Int?,
+    of cell: TableCell, in column: TableControlColumn, width: Int?,
     _ environment: EnvironmentValues
   ) -> CellArt {
     let roles = environment.styleRoles
@@ -667,14 +748,21 @@ struct TableDrawing: Equatable, Sendable {
 
   /// A small button: its label, icon and keys between caps in its variant's fill, or bare
   /// when quiet, and as a ``Button`` draws a disabled one when disabled.
-  private func chip(_ button: TableButton, in environment: EnvironmentValues) -> RowLine {
+  private func chip(_ button: TableControlButton, in environment: EnvironmentValues)
+    -> RowLine
+  {
     let roles = environment.styleRoles
     let charset = environment.charset
     var label = button.icon?.glyph(in: charset).beforeLabel ?? ""
     label += button.text ?? ""
-    var keys = button.keys.map {
-      Self.keyLabel($0, in: charset, wording: environment.wording)
-    }.joined(separator: " ")
+    // A chord is spelled as a ``Button`` spells it.
+    var keys =
+      button.isChord
+      ? KeyGlyph.keycapLabels(button.keys, in: charset, wording: environment.wording)
+        .joined(separator: charset == .ascii ? "-" : " ")
+      : button.keys.map {
+        Self.keyLabel($0, in: charset, wording: environment.wording)
+      }.joined(separator: " ")
     if !keys.isEmpty {
       keys = "  " + keys
     }
@@ -703,7 +791,8 @@ struct TableDrawing: Equatable, Sendable {
   /// A small button drawn as a ``Button`` draws itself: its palette, its caps in the
   /// squared shape, none when quiet.
   private func paletteChip(
-    _ button: TableButton, label: String, keys: String, in environment: EnvironmentValues
+    _ button: TableControlButton, label: String, keys: String,
+    in environment: EnvironmentValues
   ) -> RowLine {
     let look: ButtonLook
     switch button.variant(in: buttonStyle) {
@@ -749,12 +838,12 @@ struct TableDrawing: Equatable, Sendable {
 
   /// A thin meter: a bar, and the mark of the level past a threshold.
   private func meter(
-    _ value: Double?, parts: [MeterPart], tone: Tone?, thresholds: Thresholds?,
+    _ value: Double?, parts: [GaugePart], tone: Tone?, thresholds: Thresholds?,
     width: Int?, grows: Bool, in environment: EnvironmentValues
   ) -> CellArt {
     let roles = environment.styleRoles
     let charset = environment.charset
-    func isTrack(_ part: MeterPart) -> Bool {
+    func isTrack(_ part: GaugePart) -> Bool {
       part.token?.name == "track"
     }
     let total =
@@ -815,13 +904,20 @@ struct TableDrawing: Equatable, Sendable {
 }
 
 extension TableDrawing {
-  /// The drawing of `table` in `state`, focused or not.
-  init(_ table: Table, state: TableState, isFocused: Bool) {
+  /// The drawing of `table` in `state`, focused or not. The buttons of the selection bar
+  /// have the keys the program wrote with `barAsWritten`, else those that show in `state`.
+  init(
+    _ table: TableControl, state: TableState, isFocused: Bool,
+    barAsWritten: Bool = false
+  ) {
     let state = state.reconciled(with: table)
     self.init(
-      columns: table.columns, rows: table.rows, isSelectable: table.isSelectable,
-      selected: table.selected, empty: table.empty, sort: state.sort,
-      isMulti: table.isMulti, picked: table.picked, bar: table.bar,
+      columns: table.columns, rows: table.source, hasBar: table.hasBar,
+      head: table.wantedHead(in: state),
+      empty: table.empty, sort: table.sort,
+      isMulti: table.isMulti, pickedRows: table.pickedIDs,
+      pickedCount: table.pickedCount, clears: table.clears,
+      bar: barAsWritten ? table.bar : table.bar(in: state),
       buttonStyle: table.buttonStyle, hint: table.hint, cursor: state.cursor,
       isFocused: isFocused, offset: state.scroll.offset,
       revealsCursor: state.cursor != state.shown, wheeled: state.wheeled)
@@ -829,12 +925,20 @@ extension TableDrawing {
 }
 
 extension EnvironmentValues {
-  /// What a table is measured in away from the graph, for a surface that draws `charset`.
-  /// Everything else is the default, so what a table reads from around it to measure by,
-  /// such as the style of its buttons, its ``TableDrawing`` holds.
+  /// What a table that was never laid out is measured in, for a surface that draws
+  /// `charset`.
   init(charset: Charset) {
     self.init()
     self.charset = charset
+  }
+}
+
+extension PointerEvent {
+  /// The environment the view under the pointer was drawn in, in the charset it shows now.
+  var drawnEnvironment: EnvironmentValues {
+    var environment = environment
+    environment.charset = charset
+    return environment
   }
 }
 

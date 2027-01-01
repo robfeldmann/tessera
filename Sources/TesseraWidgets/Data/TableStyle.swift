@@ -1,6 +1,6 @@
 import TesseraCore
 
-/// How a ``Table`` shows its picks and its sort, set with
+/// How a ``TableControl`` shows its picks and its sort, set with
 /// ``TesseraCore/View/tableStyle(_:)``. The two looks draw alike in cells and differ on
 /// a surface that draws pixels.
 @_spi(Kinds) public struct TableStyle: Equatable, Sendable {
@@ -35,10 +35,10 @@ extension View {
   ///
   /// Each table takes the style of the nearest `tableStyle(_:)` above it;
   /// ``TableStyle/automatic`` is the default. A style is not part of a table, so the
-  /// modifiers that belong to ``Table`` come before it.
+  /// modifiers that belong to ``TableControl`` come before it.
   ///
   /// ```swift
-  /// Table(columns: columns, rows: rows)
+  /// TableControl(columns: columns, rows: rows)
   ///   .multi()
   ///   .tableStyle(.bar)
   /// ```

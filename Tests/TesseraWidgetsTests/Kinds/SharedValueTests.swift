@@ -23,7 +23,7 @@ enum SharedSpellings {
   static let basisFields = ["<0…1>": "fraction"]
   static let buttonVariant = spelled("danger", "default", "primary", "quiet")
   static let chipFields = ["text": "text", "title": "help", "tone": "tone"]
-  static let controlSize = spelled("md", "sm")
+  static let controlSize = spelled("lg", "md", "sm")
   /// A `disabled` that is a flag or a reason, as ``Disabling`` describes it.
   static let disabled = TableProp(
     "disabled", "disabled", [.name, .record], names: ["true": "yes"],
@@ -37,7 +37,7 @@ enum SharedSpellings {
     "app-<program>": "app", "mi-<id>": "material", "provider:<id>": "provider",
   ]
   static let mark = spelled("drop", "pick")
-  static let meterPartFields = spelled("hatch", "label", "token", "value")
+  static let gaugePartFields = spelled("hatch", "label", "token", "value")
   static let spanToken = spelled(
     "accent", "code", "dim", "error", "hide", "icon", "info", "key", "link", "mark",
     "muted",
@@ -134,7 +134,7 @@ struct `Shared values` {
     #expect(Set(SharedSpellings.icon.values) == IconName.names)
     #expect(Set(SharedSpellings.iconFields.values) == IconName.fields)
     #expect(Set(SharedSpellings.mark.values) == Mark.names)
-    #expect(Set(SharedSpellings.meterPartFields.values) == MeterPart.fields)
+    #expect(Set(SharedSpellings.gaugePartFields.values) == GaugePart.fields)
     #expect(Set(SharedSpellings.spanToken.values) == SpanToken.names)
     #expect(Set(SharedSpellings.thresholdsFields.values) == Thresholds.fields)
     #expect(Set(SharedSpellings.tone.values) == Tone.names)

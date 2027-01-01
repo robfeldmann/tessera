@@ -17,7 +17,6 @@ extension Mark: WireCases {}
 extension MenuAlign: WireCases {}
 extension MessageReveal: WireCases {}
 extension MessageSide: WireCases {}
-extension MeterSize: WireCases {}
 extension OneTimeCodeFieldState: WireCases {}
 extension OverlayAnchorSide: WireCases {}
 extension OverlaySide: WireCases {}
@@ -107,7 +106,7 @@ extension Axis: WireDecodable {
   }
 }
 
-extension TableSortDirection: WireDecodable {
+extension TableControlSortDirection: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     switch wire {
     case .string("asc"): self = .ascending

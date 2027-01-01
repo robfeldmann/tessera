@@ -40,11 +40,22 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Badge``
 }
 
+### Show that something is on its way
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/ProgressView``
+    - ``/TesseraWidgets/Elapsed``
+    - ``/TesseraWidgets/Rate``
+    - ``/TesseraWidgets/Skeleton``
+    - ``/TesseraWidgets/Shimmer``
+}
+
 ### State facts and figures
 
 @Links(visualStyle: detailedGrid) {
     - ``/TesseraWidgets/KeyValueView``
     - ``/TesseraWidgets/Stats``
+    - ``/TesseraWidgets/Gauge``
 }
 
 ### Scroll and split
@@ -87,11 +98,13 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/List``
     - ``/TesseraWidgets/Item``
     - ``/TesseraWidgets/SearchPanel``
+    - ``/TesseraWidgets/Table``
 }
 
 ### Explore data
 
 @Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Tree``
     - ``/TesseraWidgets/JSON``
 }
 

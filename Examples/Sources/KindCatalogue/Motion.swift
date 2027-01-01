@@ -65,12 +65,12 @@ extension MotionPage {
       },
       KindState("progress", "moving-step-2") { progressMoving(value: 1, label: "Done") },
 
-      KindState("meter", "bar") { meterBar() },
-      KindState("meter", "level") { meterLevel(value: 0.84, label: "84%") },
-      KindState("meter", "level-step-1") { meterLevel(value: 0.97, label: "97%") },
-      KindState("meter", "ring") { meterRing() },
-      KindState("meter", "blocks") { meterBlocks() },
-      KindState("meter", "preview") { meterPreview() },
+      KindState("meter", "bar") { gaugeBar() },
+      KindState("meter", "level") { gaugeLevel(value: 0.84, label: "84%") },
+      KindState("meter", "level-step-1") { gaugeLevel(value: 0.97, label: "97%") },
+      KindState("meter", "ring") { gaugeRing() },
+      KindState("meter", "blocks") { gaugeBlocks() },
+      KindState("meter", "preview") { gaugePreview() },
 
       KindState("chart", "heatmap") { chartHeatmap() },
       KindState("chart", "bars") { chartBars() },
@@ -92,7 +92,7 @@ extension MotionPage {
   /// The Motion states the kinds cannot show yet.
   public static var gaps: [KindGap] {
     [
-      KindGap("meter", "preview-wave", lacks: "a `wave` look in `MeterStyle`")
+      KindGap("meter", "preview-wave", lacks: "a `wave` look in `GaugeStyle`")
     ]
   }
 }
@@ -211,14 +211,14 @@ extension MotionPage {
   @ViewBuilder
   private static func elapsed(building: Bool) -> some View {
     if building {
-      Elapsed(age: 12_345)
+      Elapsed(.milliseconds(12_345))
     } else {
-      Elapsed(stopped: 13_800)
+      Elapsed(stopped: .milliseconds(13_800))
     }
-    Elapsed(stopped: 18_400)
-    Elapsed(age: -30_000).format(.clock)
-    Elapsed(age: 3_725_000).format(.clock)
-    Elapsed(age: 3_725_000).format(.short)
+    Elapsed(stopped: .milliseconds(18_400))
+    Elapsed(age: -30_000, stopped: nil).format(.clock)
+    Elapsed(.seconds(3_725)).format(.clock)
+    Elapsed(.seconds(3_725)).format(.short)
     Elapsed()
   }
 
@@ -227,8 +227,8 @@ extension MotionPage {
   @ViewBuilder
   private static func elapsedPreview() -> some View {
     HStack(spacing: .sm) {
-      Elapsed(age: 12_345)
-      Elapsed(stopped: 245_000).format(.clock)
+      Elapsed(.milliseconds(12_345))
+      Elapsed(stopped: .seconds(245)).format(.clock)
     }
   }
 }
@@ -264,92 +264,95 @@ extension MotionPage {
   /// bar.
   @ViewBuilder
   private static func progress() -> some View {
-    ProgressView(0.4, label: [span("40% ", .strong), span("12 MB", .muted)])
-    ProgressView(0.85, label: "85%").tone(.success)
-    ProgressView(nil, label: "Preparing…")
-    ProgressView(0.6, label: "neutral").tone(.neutral)
-    ProgressView(0.3, label: "30%").tone(.warning)
-    ProgressView(0.9, label: "90%").tone(.error)
-    ProgressView(0.5).tone(.info)
-    ProgressView(0)
+    ProgressView([span("40% ", .strong), span("12 MB", .muted)], value: 0.4)
+    ProgressView("85%", value: 0.85).tone(.success)
+    ProgressView("Preparing…")
+    ProgressView("neutral", value: 0.6).tone(.neutral)
+    ProgressView("30%", value: 0.3).tone(.warning)
+    ProgressView("90%", value: 0.9).tone(.error)
+    ProgressView(value: 0.5).tone(.info)
+    ProgressView(value: 0)
   }
 
   /// The section `progress moving`: one bar at `value` with `label`.
   @ViewBuilder
   private static func progressMoving(value: Double, label: String) -> some View {
-    ProgressView(value, label: label)
+    ProgressView(label, value: value)
   }
 }
 
-// MARK: - Meter
+// MARK: - Gauge
 
 extension MotionPage {
   /// The section `meter bar`: thresholds and marks, every size, a tone, stacked parts, and
   /// an unknown level.
   @ViewBuilder
-  private static func meterBar() -> some View {
-    Meter(0.84)
+  private static func gaugeBar() -> some View {
+    Gauge(value: 0.84)
       .thresholds(Thresholds(warn: 0.8, bad: 0.95))
       .marks([
-        MeterMark(at: 0.9, tone: .warning, title: "quota"),
-        MeterMark(at: 0.5, title: "trims here", icon: .bolt),
+        GaugeMark(at: 0.9, tone: .warning, help: "quota"),
+        GaugeMark(at: 0.5, help: "trims here", icon: .bolt),
       ])
-      .label("84%")
+      .currentValueLabel("84%")
       .total("512G")
-    Meter(0.5).size(.sm).label("sm").meterStyle(.bar)
-    Meter(0.5).size(.md).label("md").meterStyle(.bar)
-    Meter(0.5).size(.lg).label("lg").meterStyle(.bar)
-    Meter(0.6).thresholds(Thresholds(warn: 0.5)).label("60%").tone(.success)
-    Meter(parts: diskParts + [MeterPart(0.5, label: "overflow")])
-      .label("50%")
+    Gauge(value: 0.5).controlSize(.sm).currentValueLabel("sm").gaugeStyle(.bar)
+    Gauge(value: 0.5).controlSize(.md).currentValueLabel("md").gaugeStyle(.bar)
+    Gauge(value: 0.5).controlSize(.lg).currentValueLabel("lg").gaugeStyle(.bar)
+    Gauge(value: 0.6).thresholds(Thresholds(warn: 0.5)).currentValueLabel("60%").tone(
+      .success)
+    Gauge(parts: diskParts + [GaugePart(0.5, label: "overflow")])
+      .currentValueLabel("50%")
       .help("Disk: used and cached")
-    Meter().label("waiting")
+    Gauge(value: nil).currentValueLabel("waiting")
   }
 
-  /// The section `meter level`: a quota meter at `value`, labeled `label`.
+  /// The section `meter level`: a quota gauge at `value`, labeled `label`.
   @ViewBuilder
-  private static func meterLevel(value: Double, label: String) -> some View {
-    Meter(value)
+  private static func gaugeLevel(value: Double, label: String) -> some View {
+    Gauge(value: value)
       .thresholds(Thresholds(warn: 0.8, bad: 0.95))
-      .marks([MeterMark(at: 0.9, tone: .warning, title: "quota")])
-      .label(label)
+      .marks([GaugeMark(at: 0.9, tone: .warning, help: "quota")])
+      .currentValueLabel(label)
       .total("512G")
   }
 
   /// The section `meter ring`: a ring in each size, with a value, with parts, and with
   /// thresholds and marks.
   @ViewBuilder
-  private static func meterRing() -> some View {
-    Meter(0.5).size(.sm).meterStyle(.ring)
-    Meter(parts: Array(diskParts.prefix(2))).size(.md).label("50%").meterStyle(.ring)
-    Meter(0.75)
-      .size(.lg)
+  private static func gaugeRing() -> some View {
+    Gauge(value: 0.5).controlSize(.sm).gaugeStyle(.ring)
+    Gauge(parts: Array(diskParts.prefix(2))).controlSize(.md).currentValueLabel("50%")
+      .gaugeStyle(
+        .ring)
+    Gauge(value: 0.75)
+      .controlSize(.lg)
       .thresholds(Thresholds(warn: 0.7, bad: 0.9))
-      .marks([MeterMark(at: 0.5, tone: .muted), MeterMark(at: 0.9, tone: .error)])
-      .label("75%")
-      .meterStyle(.ring)
+      .marks([GaugeMark(at: 0.5, tone: .muted), GaugeMark(at: 0.9, tone: .error)])
+      .currentValueLabel("75%")
+      .gaugeStyle(.ring)
   }
 
   /// The section `meter blocks`: a block grid in each size, a step count, and parts.
   @ViewBuilder
-  private static func meterBlocks() -> some View {
-    Meter(0.6).size(.sm).label("60%").meterStyle(.blocks)
-    Meter(0.6).size(.md).label("60%").meterStyle(.blocks)
-    Meter(0.6).size(.lg).label("60%").meterStyle(.blocks)
-    Meter(0.6).steps(5).total("5 steps").meterStyle(.blocks)
-    Meter(parts: [
-      MeterPart(0.3, token: .success),
-      MeterPart(0.2, token: .warning, hatch: true),
+  private static func gaugeBlocks() -> some View {
+    Gauge(value: 0.6).controlSize(.sm).currentValueLabel("60%").gaugeStyle(.blocks)
+    Gauge(value: 0.6).controlSize(.md).currentValueLabel("60%").gaugeStyle(.blocks)
+    Gauge(value: 0.6).controlSize(.lg).currentValueLabel("60%").gaugeStyle(.blocks)
+    Gauge(value: 0.6).steps(5).total("5 steps").gaugeStyle(.blocks)
+    Gauge(parts: [
+      GaugePart(0.3, token: .success),
+      GaugePart(0.2, token: .warning, hatch: true),
     ])
-    .size(.md)
-    .label("50%")
-    .meterStyle(.blocks)
+    .controlSize(.md)
+    .currentValueLabel("50%")
+    .gaugeStyle(.blocks)
   }
 
-  /// The meter of the fallback preview: a label and no level.
+  /// The gauge of the fallback preview: a label and no level.
   @ViewBuilder
-  private static func meterPreview() -> some View {
-    Meter().label("context")
+  private static func gaugePreview() -> some View {
+    Gauge(value: nil).currentValueLabel("context")
   }
 }
 
@@ -386,15 +389,15 @@ extension MotionPage {
       ])
       .tips(tips)
       .summary("412 builds")
-    Chart(heatmap: small).size(.sm)
-    Chart(heatmap: large).size(.lg).token(.info)
+    Chart(heatmap: small).controlSize(.sm)
+    Chart(heatmap: large).controlSize(.lg).token(.info)
   }
 
   /// The section `chart bars`: a week of bars, bars with a domain, a mark, a summary and
   /// tones, and unlabeled bars.
   @ViewBuilder
   private static func chartBars() -> some View {
-    Chart(bars: weekBars).size(.sm)
+    Chart(bars: weekBars).controlSize(.sm)
     Chart(bars: [
       ChartBar(6, label: "Mon", title: "6 runs"),
       ChartBar(8, label: "Tue", tone: .success),
@@ -402,17 +405,17 @@ extension MotionPage {
       ChartBar(12, label: "Thu", tone: .error),
       ChartBar(-2, label: "Fri"),
     ])
-    .size(.md)
+    .controlSize(.md)
     .domain(min: 0, max: 10)
     .marks([ChartMark(8, tone: .warning, title: "target")])
     .summary("jobs per day")
-    Chart(bars: [ChartBar(2), ChartBar(5), ChartBar(8)]).size(.lg).token(.info)
+    Chart(bars: [ChartBar(2), ChartBar(5), ChartBar(8)]).controlSize(.lg).token(.info)
   }
 
   /// The section `chart bars grow`: the week of bars, then `extra` bars after it.
   @ViewBuilder
   private static func chartBarsGrow(extra: [ChartBar]) -> some View {
-    Chart(bars: weekBars + extra).size(.sm)
+    Chart(bars: weekBars + extra).controlSize(.sm)
   }
 
   /// The section `chart spark`: a trend with a summary, and a sparkline with a domain, a
@@ -428,7 +431,7 @@ extension MotionPage {
       ChartBar(-1, label: "b"),
       ChartBar(12, label: "c", tone: .error),
     ])
-    .size(.lg)
+    .controlSize(.lg)
     .domain(min: 0, max: 10)
     .marks([ChartMark(6, tone: .warning, title: "limit")])
   }
@@ -438,7 +441,7 @@ extension MotionPage {
   @ViewBuilder
   private static func chartLine() -> some View {
     Chart(line: latencyBefore)
-      .size(.md)
+      .controlSize(.md)
       .unit("ms")
       .last(true)
       .labels(dayLabels)
@@ -449,13 +452,13 @@ extension MotionPage {
       ChartValue(66, label: "12h", title: "Noon peak"),
       ChartValue(nil, label: "18h"),
     ])
-    .size(.sm)
+    .controlSize(.sm)
     .token(.pending)
     .unit("req/s")
     .last(span("now", .strong))
     let goal: [Double?] = [40, 55, nil, 70, 78, 79]
     Chart(line: goal)
-      .size(.lg)
+      .controlSize(.lg)
       .domain(min: 0, max: 100)
       .unit("%")
       .last(false)
@@ -479,14 +482,14 @@ extension MotionPage {
         values: [45, 48, nil, 52, 44, 40, ChartValue(61, title: "deploy spike")]),
       ChartSeries("p99", token: .warning, values: [80, 85, 90, 88, 79, 75, 82]),
     ])
-    .size(.lg)
+    .controlSize(.lg)
     .unit("ms")
     .labels(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
     Chart(areas: [
       ChartSeries("read", token: .info, values: [12, 30, 22, 18]),
       ChartSeries("write", token: .success, values: [4, 9, 14, 6]),
     ])
-    .size(.sm)
+    .controlSize(.sm)
     .unit("MB/s")
     .labels(["06h", "12h", "18h", "24h"])
   }
@@ -543,12 +546,12 @@ extension MotionPage {
       ChartSegment(24, label: "cache"),
       ChartSegment(0, label: "empty"),
     ])
-    .size(.sm)
+    .controlSize(.sm)
     .unit("GB")
     .total(span("64 GB", .strong))
     .caption(span("used", .muted))
     Chart(donut: [ChartSegment(882, label: "tokens", token: .success)])
-      .size(.lg)
+      .controlSize(.lg)
       .caption("tokens")
   }
 }
@@ -557,11 +560,11 @@ extension MotionPage {
 
 extension MotionPage {
   /// The disk parts of the sample data: used, cached, and free.
-  private static var diskParts: [MeterPart] {
+  private static var diskParts: [GaugePart] {
     [
-      MeterPart(0.42, token: .info, label: "used"),
-      MeterPart(0.08, token: .muted, label: "cache", hatch: true),
-      MeterPart(0.1, token: "track", label: "free"),
+      GaugePart(0.42, token: .info, label: "used"),
+      GaugePart(0.08, token: .muted, label: "cache", hatch: true),
+      GaugePart(0.1, token: "track", label: "free"),
     ]
   }
 

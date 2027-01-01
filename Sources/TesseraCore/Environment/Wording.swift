@@ -66,6 +66,8 @@ public struct Wording: Equatable, Sendable {
     var table = Table()
     var toggle = Toggle()
     var units = Units()
+    var decimalSeparator = "."
+    var groupingSeparator = ","
   }
 
   /// Every view that draws a word holds a wording, so a wording is one reference, shared
@@ -141,6 +143,8 @@ public struct Wording: Equatable, Sendable {
     _read { yield storage.groups.code }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.code.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.code
     }
   }
@@ -163,12 +167,53 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
+  /// The mark between a number and its decimals, `.` in English: `1.5s`, `2.4 MB`, `42.3`.
+  ///
+  /// An empty string is read as `.`. It should differ from ``groupingSeparator``, or `1,234`
+  /// could be read either way.
+  public var decimalSeparator: String {
+    _read { yield storage.groups.decimalSeparator }
+    _modify {
+      ensureUniqueStorage()
+      defer {
+        if storage.groups.decimalSeparator.isEmpty {
+          storage.groups.decimalSeparator = "."
+        }
+      }
+      yield &storage.groups.decimalSeparator
+    }
+  }
+
   /// The words of a diff.
   @_spi(Kinds) public var diff: Diff {
     _read { yield storage.groups.diff }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.diff.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.diff
+    }
+  }
+  /// The mark between the thousands of a rate and of the counts in these sentences, `,`
+  /// in English: `1,250`, `Page 1,024`. An empty string groups nothing.
+  ///
+  /// The sentences are those of ``lines``, ``pagination`` and ``searchPanel``, and the
+  /// counted words of a code view, a diff and a JSON tree. Every other number is written
+  /// without a grouping, and a sentence the program wrote itself is left as it is. The mark
+  /// of this wording holds for a group put in from another one.
+  ///
+  /// It should differ from ``decimalSeparator``, or `1,234` could be read either way.
+  public var groupingSeparator: String {
+    _read { yield storage.groups.groupingSeparator }
+    set {
+      ensureUniqueStorage()
+      storage.groups.groupingSeparator = newValue
+      storage.groups.code.grouping = newValue
+      storage.groups.diff.grouping = newValue
+      storage.groups.json.grouping = newValue
+      storage.groups.lines.grouping = newValue
+      storage.groups.pagination.grouping = newValue
+      storage.groups.searchPanel.grouping = newValue
     }
   }
 
@@ -213,6 +258,8 @@ public struct Wording: Equatable, Sendable {
     _read { yield storage.groups.json }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.json.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.json
     }
   }
@@ -240,6 +287,8 @@ public struct Wording: Equatable, Sendable {
     _read { yield storage.groups.lines }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.lines.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.lines
     }
   }
@@ -276,6 +325,8 @@ public struct Wording: Equatable, Sendable {
     _read { yield storage.groups.pagination }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.pagination.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.pagination
     }
   }
@@ -294,6 +345,8 @@ public struct Wording: Equatable, Sendable {
     _read { yield storage.groups.searchPanel }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.searchPanel.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.searchPanel
     }
   }
@@ -335,7 +388,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a table.
-  @_spi(Kinds) public var table: Table {
+  public var table: Table {
     _read { yield storage.groups.table }
     _modify {
       ensureUniqueStorage()
@@ -362,7 +415,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words for the units of a length of time.
-  @_spi(Kinds) public var units: Units {
+  public var units: Units {
     _read { yield storage.groups.units }
     _modify {
       ensureUniqueStorage()
@@ -450,21 +503,30 @@ public struct _WordingSentence<Function: Sendable>: Equatable, Sendable {
 }
 
 extension Wording {
-  /// `number` with a comma between every three digits, as the English words write one.
-  package static func grouped(_ number: Int) -> String {
+  /// `number` with `separator` between every three digits; an empty one groups nothing.
+  package static func grouped(_ number: Int, by separator: String) -> String {
     let digits = String(abs(number))
     var grouped = ""
     for (offset, digit) in digits.enumerated() {
       if offset > 0, (digits.count - offset).isMultiple(of: 3) {
-        grouped.append(",")
+        grouped.append(separator)
       }
       grouped.append(digit)
     }
     return number < 0 ? "-" + grouped : grouped
   }
 
+  /// A number as the library writes it: the digits of `whole`, then `point` and `fraction`
+  /// where there is a fraction. A sign, a unit and a grouping of the thousands are the
+  /// caller's.
+  package static func number(
+    _ whole: some StringProtocol, fraction: some StringProtocol = "", point: String
+  ) -> String {
+    fraction.isEmpty ? String(whole) : "\(whole)\(point)\(fraction)"
+  }
+
   /// `bytes` in the decimal unit that keeps it under a thousand, with one decimal below ten.
-  static func size(_ bytes: Int) -> String {
+  static func size(_ bytes: Int, decimalSeparator: String = ".") -> String {
     let units = ["B", "kB", "MB", "GB", "TB"]
     var unit = 0
     var divisor = 1
@@ -477,6 +539,22 @@ extension Wording {
       return "\(whole) \(units[unit])"
     }
     let tenth = bytes % divisor * 10 / divisor
-    return tenth == 0 ? "\(whole) \(units[unit])" : "\(whole).\(tenth) \(units[unit])"
+    let digits = number(
+      String(whole), fraction: tenth == 0 ? "" : String(tenth), point: decimalSeparator)
+    return "\(digits) \(units[unit])"
   }
+}
+
+/// The sentence a program wrote in place of the library's, `nil` while it wrote none. The
+/// library writes its own from the group's marks, so it cannot be held as a function.
+@propertyWrapper
+struct _WordingOverride<Function: Sendable>: Equatable, Sendable {
+  private var sentence: _WordingSentence<Function>?
+
+  var wrappedValue: Function? {
+    get { sentence?.wrappedValue }
+    set { sentence = newValue.map { _WordingSentence(wrappedValue: $0) } }
+  }
+
+  init() {}
 }

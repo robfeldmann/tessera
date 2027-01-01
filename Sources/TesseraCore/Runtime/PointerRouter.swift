@@ -78,6 +78,11 @@ private struct PressRecord {
   var activated: Bool
   /// The ``RuntimeNode/serial`` of the newest node there was at the press.
   let newestSerial: Int
+
+  /// Whether `other` is the cell of the press or one that touches it.
+  func isNear(_ other: TerminalPosition) -> Bool {
+    abs(other.column - position.column) <= 1 && abs(other.row - position.row) <= 1
+  }
 }
 
 /// The part of a view the pointer rests on, which the view draws otherwise.
@@ -100,6 +105,8 @@ private struct ClickCount {
   let previous: Int
   /// Whether the press comes soon after another, as ``PointerEvent/isSoonAfterPress`` says.
   var isSoonAfterPress = false
+  /// Whether it is beside that other as well, as ``PointerEvent/isNearLastPress`` says.
+  var isNearLastPress = false
 
   func count(for node: RuntimeNode) -> Int {
     node === taker ? previous + 1 : 1
@@ -627,7 +634,8 @@ extension PointerRouter {
       let continued = recent?.position == mouse.position ? recent : nil
       let clicks = ClickCount(
         taker: continued?.taker, previous: continued?.clickCount ?? 0,
-        isSoonAfterPress: recent != nil)
+        isSoonAfterPress: recent != nil,
+        isNearLastPress: recent.map { $0.isNear(mouse.position) } ?? false)
       let taker: RuntimeNode?
       if let capture, capture.button != button {
         taker = offerCaptured(
@@ -986,6 +994,7 @@ extension PointerRouter {
       // The pointer is followed after the event, so this is what the last frame drew.
       pointer.hoveredPart = hoveredPart(of: node)
       pointer.isSoonAfterPress = clicks.isSoonAfterPress
+      pointer.isNearLastPress = clicks.isNearLastPress
       guard let described = view.describedEvent(for: pointer) else {
         continue
       }

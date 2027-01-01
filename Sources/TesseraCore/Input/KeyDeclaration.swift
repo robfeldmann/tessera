@@ -172,6 +172,11 @@ package struct KeyDeclaration: Equatable, Sendable {
   /// has. The keys of a closed menu's rows are such keys: they work wherever focus is, as a
   /// binding's do, and the menu does not show them.
   package var isListedWithProgram = false
+  /// Whether a press of the key acts once: while the key is held, its repeats reach no view,
+  /// whatever has the focus by then, and a key held since before the view had it does not
+  /// press it. What the view acts on may be gone after the press, and the next repeat would
+  /// act on what took its place.
+  package var actsOnce = false
 
   /// What the key has just done, or `nil` when it has nothing to say.
   package var confirmation: Confirmation?

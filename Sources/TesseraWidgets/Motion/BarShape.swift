@@ -39,7 +39,7 @@ struct BarMark: Equatable {
 enum BarContent: Equatable {
   /// Parts, left to right, that fill the track.
   case parts([BarPart])
-  /// A level the meter does not know: a dashed track.
+  /// A level the gauge does not know: a dashed track.
   case unknown
 }
 
@@ -67,21 +67,20 @@ struct Bar: Equatable {
     let track = BarCell(
       text: (slim ? BarGlyph.trackSmall : BarGlyph.track).glyph(in: charset).text,
       role: .border)
-    let parts: [BarPart]
+    var cells: [BarCell]
     switch content {
     case .unknown:
       let dash = BarCell(
         text: BarGlyph.unknownTrack.glyph(in: charset).text, role: .border)
-      return Array(repeating: dash, count: columns)
-    case .parts(let content):
-      parts = content
-    }
-    var cells = Array(repeating: track, count: columns)
-    let filled = (slim ? BarGlyph.fillSmall : BarGlyph.fill).glyph(in: charset).text
-    let hatched = BarGlyph.hatched.glyph(in: charset).text
-    for (part, range) in zip(parts, partRanges(parts, of: columns)) where !part.gap {
-      for index in range {
-        cells[index] = BarCell(text: part.hatched ? hatched : filled, role: part.role)
+      cells = Array(repeating: dash, count: columns)
+    case .parts(let parts):
+      cells = Array(repeating: track, count: columns)
+      let filled = (slim ? BarGlyph.fillSmall : BarGlyph.fill).glyph(in: charset).text
+      let hatched = BarGlyph.hatched.glyph(in: charset).text
+      for (part, range) in zip(parts, partRanges(parts, of: columns)) where !part.gap {
+        for index in range {
+          cells[index] = BarCell(text: part.hatched ? hatched : filled, role: part.role)
+        }
       }
     }
     for mark in marks {
@@ -147,6 +146,21 @@ struct BlockGrid: Equatable {
   var steps = false
   var parts: [BarPart]
 
+  /// The cells a row takes: steps stand side by side, blocks a blank apart.
+  var width: Int { steps ? columns : columns * 2 - 1 }
+
+  /// The grid without the columns and rows that do not fit, at least one of each.
+  func fitted(columns width: Int?, rows height: Int?) -> Self {
+    var grid = self
+    if let width {
+      grid.columns = max(min(columns, steps ? width : (width + 1) / 2), 1)
+    }
+    if let height {
+      grid.rows = max(min(rows, height), 1)
+    }
+    return grid
+  }
+
   /// The cells of one row: a block, a blank, the next block.
   func cells(in charset: Charset) -> [[BarCell]] {
     let lit = (steps ? BarGlyph.stepLit : BarGlyph.blockLit).glyph(in: charset).text
@@ -179,14 +193,30 @@ enum BarShape: Equatable {
   case ring(fraction: Double?, role: StyleRole)
 }
 
+/// What a shape with too few cells to show a share draws instead: one ring.
+struct BarRing: Equatable {
+  /// The level, from 0 to 1, `nil` when unknown.
+  var fraction: Double?
+  var role: StyleRole
+}
+
 /// A bar, a ring or a block grid, drawn in the cells it is given.
 ///
 /// A bar takes the width it is proposed and at least its own least width; a ring and a
 /// grid take their own size.
+///
+/// A leaf with a `ring` fits what it is given instead, as ``GaugeLayout`` places it: a
+/// bar takes exactly that width, a grid drops the columns and rows that do not fit, and
+/// either one left fewer than four cells to show a level draws the ring, so that no share
+/// is cut off.
 struct BarLeaf: Equatable, LeafView {
   typealias Body = Never
 
+  /// The fewest cells a bar or a grid shows a level in.
+  static let fewestCells = 4
+
   let shape: BarShape
+  var ring: BarRing?
 
   func sizeThatFits(
     _ proposal: ProposedSize,
@@ -195,10 +225,18 @@ struct BarLeaf: Equatable, LeafView {
   ) -> TerminalSize {
     switch shape {
     case .bar(let bar):
-      return TerminalSize(columns: max(proposal.width ?? 0, bar.minimum), rows: bar.rows)
-    case .grid(let grid):
-      let width = grid.steps ? grid.columns : grid.columns * 2 - 1
-      return TerminalSize(columns: width, rows: grid.rows)
+      guard ring != nil else {
+        return TerminalSize(
+          columns: max(proposal.width ?? 0, bar.minimum), rows: bar.rows)
+      }
+      return TerminalSize(
+        columns: proposal.width ?? bar.minimum,
+        rows: min(proposal.height ?? bar.rows, bar.rows))
+    case .grid(var grid):
+      if ring != nil {
+        grid = grid.fitted(columns: proposal.width, rows: proposal.height)
+      }
+      return TerminalSize(columns: grid.width, rows: grid.rows)
     case .ring:
       return TerminalSize(columns: 1, rows: 1)
     }
@@ -210,14 +248,27 @@ struct BarLeaf: Equatable, LeafView {
     environment: EnvironmentValues
   ) {
     let rows: [[BarCell]]
+    let size = region.bounds.size
     switch shape {
     case .bar(let bar):
-      rows = bar.cells(columns: region.bounds.size.columns, in: environment.charset)
+      if case .parts = bar.content, let ring, size.columns < Self.fewestCells {
+        rows = cells(of: ring, in: environment.charset)
+      } else {
+        rows = bar.cells(columns: size.columns, in: environment.charset)
+      }
     case .grid(let grid):
-      rows = grid.cells(in: environment.charset)
+      guard let ring else {
+        rows = grid.cells(in: environment.charset)
+        break
+      }
+      let fitted = grid.fitted(columns: size.columns, rows: size.rows)
+      if fitted != grid, fitted.columns * fitted.rows < Self.fewestCells {
+        rows = cells(of: ring, in: environment.charset)
+      } else {
+        rows = fitted.cells(in: environment.charset)
+      }
     case .ring(let fraction, let role):
-      let glyph = Ramp.ring.step(fraction ?? 0, in: environment.charset).text
-      rows = [[BarCell(text: glyph, role: fraction == nil ? .border : role)]]
+      rows = cells(of: BarRing(fraction: fraction, role: role), in: environment.charset)
     }
     let roles = environment.styleRoles
     for (row, cells) in rows.enumerated() {
@@ -234,21 +285,34 @@ struct BarLeaf: Equatable, LeafView {
       }
     }
   }
+
+  private func cells(of ring: BarRing, in charset: Charset) -> [[BarCell]] {
+    let glyph = Ramp.ring.step(ring.fraction ?? 0, in: charset).text
+    return [[BarCell(text: glyph, role: ring.fraction == nil ? .border : ring.role)]]
+  }
 }
 
-/// The label or total after a bar: drawn as a text draws it, in `secondary`, each span keeping
-/// the look its tokens gave.
-func barText(_ spans: Spans, in environment: EnvironmentValues) -> some View {
+/// The texts after a bar, a blank apart: drawn as a text draws them, in `secondary`, each
+/// span keeping the look its tokens gave.
+func barText(_ texts: Spans..., in environment: EnvironmentValues) -> InnerText {
+  barText(texts, in: environment)
+}
+
+func barText(_ texts: [Spans], in environment: EnvironmentValues) -> InnerText {
   let roles = environment.styleRoles
-  return InnerText(
-    Text(
-      spans.runs.map { run in
-        var run = run
-        if run.look == nil {
-          run.style = roles[.secondary].merging(run.style)
-        }
-        return run
-      }))
+  var runs: [TextSpan] = []
+  for spans in texts {
+    if !runs.isEmpty {
+      runs.append(TextSpan(" "))
+    }
+    for var run in spans.runs {
+      if run.look == nil {
+        run.style = roles[.secondary].merging(run.style)
+      }
+      runs.append(run)
+    }
+  }
+  return InnerText(Text(runs))
 }
 
 /// A bar or another shape with its texts after it, each one blank cell apart: a bar takes

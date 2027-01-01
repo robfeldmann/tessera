@@ -644,12 +644,16 @@ private final class TablePageApp: @MainActor Application {
   }
 
   private var table: some View {
-    Table(
-      columns: [TableColumn("name", head: "Name", grow: 1), TableColumn("act")],
+    TableControl(
+      columns: [
+        TableControlColumn("name", head: "Name", grow: 1), TableControlColumn("act"),
+      ],
       rows: (0..<5).map {
-        TableRow(
+        TableControlRow(
           "r\($0)",
-          cells: ["name": "row \($0)", "act": .button(TableButton("Go", action: "go"))])
+          cells: [
+            "name": "row \($0)", "act": .button(TableControlButton("Go", action: "go")),
+          ])
       }
     )
     .selectable()

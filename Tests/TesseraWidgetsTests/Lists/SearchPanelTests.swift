@@ -57,6 +57,8 @@ private final class SearchPanelApp: @MainActor Application {
   var isConfirming = false
   var activation = RowActivation.secondPress
   var isBold = false
+  /// The words of the program once a row other than the first is selected.
+  var laterWording = Wording()
   private(set) var reports: [String] = []
   /// The keys the picker left to the program.
   private(set) var passed: [InputEvent] = []
@@ -94,6 +96,7 @@ private final class SearchPanelApp: @MainActor Application {
       }
       Spacer()
     }.rowActivates(on: activation).bold(isBold)
+      .wording(selection == "ant" ? Wording() : laterWording)
   }
 
   private var items: [SearchPanelRow] {
@@ -175,6 +178,25 @@ struct `SearchPanel keys` {
 
     // The first `q` is the query's; the line that finds no row repeats it.
     #expect(styles(of: "q", in: screen).first?.contains("bold") == true)
+  }
+
+  @Test
+  func `a number column is measured again when the program's marks change`() async throws
+  {
+    let app = SearchPanelApp { picker, _ in
+      var picker = picker
+      picker.items = [
+        SearchPanelRow("ant", id: "ant").facts(["n": 1.25]),
+        SearchPanelRow("bee", id: "bee").facts(["n": 42.5]),
+      ]
+      return picker.columns([SearchPanelColumnRecord(id: "n", head: "n", format: .num)])
+    }
+    app.laterWording.decimalSeparator = " dot "
+    let screen = try await show(app, [down])
+
+    let drawn = screen.textRows.joined(separator: "\n")
+    #expect(drawn.contains("1 dot 3"))
+    #expect(drawn.contains("42 dot 5"))
   }
 
   @Test

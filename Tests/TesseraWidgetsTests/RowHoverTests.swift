@@ -29,16 +29,16 @@ enum RowKind: String, CaseIterable, CustomTestStringConvertible {
       }
       .onSelect { _ in }
     case .table:
-      Table(
-        columns: [TableColumn("name", grow: 1)],
+      TableControl(
+        columns: [TableControlColumn("name", grow: 1)],
         rows: [
-          TableRow("alpha", cells: ["name": "alpha"]),
-          TableRow("beta", cells: ["name": "beta"]),
+          TableControlRow("alpha", cells: ["name": "alpha"]),
+          TableControlRow("beta", cells: ["name": "beta"]),
         ]
       )
       .selectable()
     case .tree:
-      Tree([
+      TreeControl([
         TreeNode("alpha", id: "alpha"), TreeNode("beta", id: "beta"),
         TreeNode("gamma", id: "gamma"),
       ])
@@ -58,24 +58,25 @@ enum RowKind: String, CaseIterable, CustomTestStringConvertible {
       .onSelect { (_: String) in }
       .max(.lines(6))
     case .table:
-      Table(
-        columns: [TableColumn("name", grow: 1)],
-        rows: names.map { name in TableRow(name, cells: ["name": .text(name)]) }
+      TableControl(
+        columns: [TableControlColumn("name", grow: 1)],
+        rows: names.map { name in TableControlRow(name, cells: ["name": .text(name)]) }
       )
       .selectable()
     case .tree:
-      Tree(names.map { TreeNode($0, id: $0) })
+      TreeControl(names.map { TreeNode($0, id: $0) })
     }
   }
 }
 
 /// A table whose second row holds a button in its last four columns.
-@MainActor private let tableWithButton = Table(
-  columns: [TableColumn("name", grow: 1), TableColumn("act")],
+@MainActor private let tableWithButton = TableControl(
+  columns: [TableControlColumn("name", grow: 1), TableControlColumn("act")],
   rows: [
-    TableRow("alpha", cells: ["name": "alpha"]),
-    TableRow(
-      "beta", cells: ["name": "beta", "act": .button(TableButton("Go", action: "go"))]),
+    TableControlRow("alpha", cells: ["name": "alpha"]),
+    TableControlRow(
+      "beta",
+      cells: ["name": "beta", "act": .button(TableControlButton("Go", action: "go"))]),
   ])
 
 /// A line that owns an open layer under it, which holds `rows`.
