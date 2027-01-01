@@ -40,7 +40,11 @@
       poll:
         @escaping @Sendable (
           UnsafeMutablePointer<pollfd>?, nfds_t, CInt
-        ) -> CInt = { _, _, _ in 0 },
+        ) -> CInt = { _, _, _ in
+          // Without a limit a real `poll` would not return, so at least do not spin.
+          usleep(1_000)
+          return 0
+        },
       read:
         @escaping @Sendable (
           CInt, UnsafeMutableRawPointer?, Int

@@ -53,19 +53,64 @@
     }
 
     @Test
-    func `windows input loop yields idle chunks on wait timeout`() async {
+    func `windows input loop says once that the input went idle and then waits long`()
+      async
+    {
       let state = WindowsInputState(
-        waitResults: [WindowsWaitStatus.timeout, WindowsWaitStatus.failed]
+        waitResults: [
+          WindowsWaitStatus.timeout, WindowsWaitStatus.object, WindowsWaitStatus.timeout,
+          WindowsWaitStatus.timeout, WindowsWaitStatus.failed,
+        ],
+        peekResults: [.success([.key(0x1B)])],
+        readConsoleResults: [.success([.key(0x1B)])]
       )
       let loop = WindowsInputLoop(
         inputHandle: 0x10, outputHandle: 0x20, system: state.system)
       var iterator = loop.bytes().makeAsyncIterator()
 
+      let chunk = await iterator.next()
       let idle = await iterator.next()
       let end = await iterator.next()
 
+      expectNoDifference(chunk, [0x1B])
       expectNoDifference(idle, [])
       expectNoDifference(end, nil)
+      expectNoDifference(state.waitTimeouts, [1_000, 1_000, 25, 1_000, 1_000])
+    }
+
+    @Test
+    func `windows input loop waits long once an unfinished paste counts as over`()
+      async
+    {
+      let paste = Array("\u{1B}[200~cut".utf8)
+      let pasteRecords = paste.map { WindowsInputRecord.key(UInt16($0)) }
+      let keyRecords = [WindowsInputRecord.key(0x03)]
+      let timeouts = Array(repeating: WindowsWaitStatus.timeout, count: 40)
+      let state = WindowsInputState(
+        waitResults: [WindowsWaitStatus.object] + timeouts
+          + [
+            WindowsWaitStatus.object, WindowsWaitStatus.timeout, WindowsWaitStatus.failed,
+          ],
+        peekResults: [.success(pasteRecords), .success(keyRecords)],
+        readConsoleResults: [.success(pasteRecords), .success(keyRecords)]
+      )
+      let loop = WindowsInputLoop(
+        inputHandle: 0x10, outputHandle: 0x20, system: state.system)
+
+      // The empty chunks the loop sends are enough for the parser to let Ctrl-C through.
+      var events: [InputEvent] = []
+      var parser = InputParser()
+      for await chunk in loop.bytes() {
+        events +=
+          chunk.isEmpty ? parser.flushPendingEscape() : parser.feed(contentsOf: chunk)
+      }
+
+      expectNoDifference(
+        events,
+        [.unknown(paste), .key(Key(code: .character("c"), modifiers: .control))])
+      expectNoDifference(
+        state.waitTimeouts,
+        [1_000] + Array(repeating: 25, count: 40) + [1_000, 25, 1_000])
     }
 
     @Test
@@ -185,6 +230,7 @@
       // cancelled while the new consumer has not registered yet. The consumer stays
       // registered until the wait has parked: releasing it earlier lets the cancellation
       // reach the run before its next wait, and the run would exit without parking.
+      state.queueKey([0x62])
       let first = Task {
         var iterator = loop.bytes().makeAsyncIterator()
         let chunk = await iterator.next()
@@ -192,8 +238,8 @@
         let parked = await state.waitUntilHeld()
         return (chunk, parked)
       }
-      let (idle, parked) = await first.value
-      expectNoDifference(idle, [])
+      let (chunk, parked) = await first.value
+      expectNoDifference(chunk, [0x62])
       #expect(parked)
       // The last consumer is unregistered, so the run has been cancelled.
       let unregistered = await loop.waitForRegisteredStreamCount(0)
@@ -420,11 +466,12 @@
     private let windowSize: TerminalSize?
     private(set) var readConsoleCounts: [UInt32] = []
     private(set) var readFileCallCount = 0
+    private(set) var waitTimeouts: [UInt32] = []
 
     var system: WindowsConsoleSystem {
       .stub(
         terminalSize: { handle in handle == 0x20 ? self.windowSize : nil },
-        waitForSingleObject: { _, _ in self.wait() },
+        waitForSingleObject: { _, timeout in self.wait(timeout) },
         peekConsoleInput: { _, _ in try self.peek() },
         readConsoleInput: { _, count in try self.readConsoleInput(count: count) },
         readFile: { _, buffer, count in self.readFile(buffer: buffer, count: count) }
@@ -443,7 +490,8 @@
       self.windowSize = windowSize
     }
 
-    private func wait() -> UInt32 {
+    private func wait(_ timeout: UInt32) -> UInt32 {
+      waitTimeouts.append(timeout)
       guard waitResults.isEmpty == false else {
         return WindowsWaitStatus.failed
       }

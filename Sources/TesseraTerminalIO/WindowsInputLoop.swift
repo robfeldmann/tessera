@@ -2,6 +2,7 @@
 
   import Foundation
   import TesseraTerminalCore
+  import TesseraTerminalInput
 
   /// Shared Windows console input owner that fans out bytes and resize events.
   ///
@@ -23,6 +24,10 @@
       let generation: Int
       let continuation: AsyncStream<Element>.Continuation
     }
+
+    /// How long one wait lasts while nothing is due, which is how long a cancelled reader can
+    /// outlive its run. It takes no input meanwhile.
+    private static let idleWaitMilliseconds: UInt32 = 1_000
 
     private let inputHandle: UInt
     private let outputHandle: UInt
@@ -63,8 +68,13 @@
     /// Blocks on the console input handle until the thread is cancelled, the wait fails, or
     /// a console call throws, yielding each event into `events`.
     ///
-    /// Runs on a dedicated thread so the 25 ms waits never occupy a cooperative-pool
-    /// thread. Always finishes `events` on return.
+    /// Once no input has come for `pollTimeoutMilliseconds` after some did, it yields one
+    /// empty chunk, which is enough to tell a lone Escape from the start of a sequence. After
+    /// a paste whose end has not come it yields one each `pollTimeoutMilliseconds` until the
+    /// paste counts as stalled, so that Ctrl-C can end it.
+    ///
+    /// Runs on a dedicated thread so the waits never occupy a cooperative-pool thread.
+    /// Always finishes `events` on return.
     private static func run(
       inputHandle: UInt,
       outputHandle: UInt,
@@ -75,11 +85,24 @@
     ) {
       defer { events.finish() }
 
+      var isIdleChunkDue = false
       var keys = UTF16KeyDecoder()
+      // Asked only whether an unfinished paste needs further empty chunks.
+      var scanner = QuitKeyScanner()
       while !Thread.current.isCancelled {
-        let waitResult = system.waitForSingleObject(inputHandle, pollTimeoutMilliseconds)
+        let isWaitShort = isIdleChunkDue || scanner.isCountingIdleChunks
+        let waitResult = system.waitForSingleObject(
+          inputHandle, isWaitShort ? pollTimeoutMilliseconds : idleWaitMilliseconds)
+        // The input that ended the wait belongs to the run that came after this one.
+        guard !Thread.current.isCancelled else {
+          return
+        }
         if waitResult == WindowsWaitStatus.timeout {
-          events.yield(.bytes([]))
+          if isWaitShort {
+            _ = scanner.scan([])
+            events.yield(.bytes([]))
+            isIdleChunkDue = false
+          }
           continue
         }
         guard waitResult == WindowsWaitStatus.object else {
@@ -112,7 +135,9 @@
             let bytes = keys.bytes(codeUnit: codeUnit, repeatCount: repeatCount)
             // An empty chunk would read as the input going idle.
             if bytes.isEmpty == false {
+              _ = scanner.scan(bytes)
               events.yield(.bytes(bytes))
+              isIdleChunkDue = true
             }
           case .resize:
             if let size = system.terminalSize(outputHandle) {
