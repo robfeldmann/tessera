@@ -1,5 +1,5 @@
 import Benchmark
-@_spi(Kinds) import Tessera
+import Tessera
 import TesseraTerminal
 import TesseraTerminalInMemory
 
