@@ -1,0 +1,7 @@
+# The first screen in 16 colors.
+app dive
+size 80x24
+term colors=16 theme=dark
+
+shot first
+check

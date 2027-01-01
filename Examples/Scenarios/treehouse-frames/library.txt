@@ -4,7 +4,7 @@ m Talk plain   a Ask steps   s Steps list   t Trace card
      Not in my tree, I hope.               │    ✘ Ask what you would like
      [Sorry! 1] [Hoo 2]                    │      failed
                                            │    ○ Make a way up
-▐Tw▌ Twig  9:00                            █  ▸ Up the tree  0/3
+▐TW▌ Twig  9:00                            █  ▸ Up the tree  0/3
      Sorry, I nodded off. What was the     █  ▸ Moving in  0/3
      question?                             █
      Try again                             █

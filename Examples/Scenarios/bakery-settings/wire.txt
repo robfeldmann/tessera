@@ -18,6 +18,6 @@
 │ 24.4 a minute coming out           │  │ ╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌       │
 ╰────────────────────────────────────╯  ╰──────────────────────────────────────╯
 
-[Spinner dots  s] [Skeleton wire  k] [Sign classic  g] [Motion on  m]
+[Spinner dots  s] [Skeleton wire  k] [Shimmer classic  g] [Motion on  m]
 [Times short  f] [Speed 1x  v] [Pause  space] [Bake again  r]
 = reset · q quit

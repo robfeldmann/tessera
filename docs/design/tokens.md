@@ -793,7 +793,7 @@ The spinner glyph is `accent`, or the tone's role. Its frames follow the rules e
 
 Seven kinds move: [`Spinner`](kinds/spinner.md), [`ProgressView`](kinds/progress.md) with no value, [`Shimmer`](kinds/shimmer.md), [`Skeleton`](kinds/skeleton.md), [`Elapsed`](kinds/elapsed.md), [`Rate`](kinds/rate.md), and [`Toast`](kinds/toast.md), which goes away by itself. Three more move while they wait: a busy [`Button`](kinds/button.md), a loading [`Pagination`](kinds/pager.md) and a running [`Card`](kinds/card.md), each with the `braille` spinner. They all read one clock from the environment and store no timer.
 
-Motion keeps its speed when the terminal loses the focus, since a log is often watched beside an editor. Everything moving in the live log costs 1 to 2% of a core and about 1 KB a second.
+Motion keeps its speed when the terminal loses the focus, since a log is often watched beside an editor. Everything moving on a page of live logs costs 1 to 2% of a core and about 1 KB a second.
 
 - **One clock.** It counts milliseconds from the first frame, where it is zero. A frame is worked out from the clock, `floor(now / interval) mod frames`, and never from the moment a view appeared, so kinds with one interval change in the same frame wherever they stand. A program reads the clock through [`TimelineView`](../spec/phase-4/motion-views-and-the-tick-requirement.md#time-in-a-program) alone.
 - **Time zero.** Every kind draws its first frame. Snapshots and still pictures are taken there unless they name another instant.

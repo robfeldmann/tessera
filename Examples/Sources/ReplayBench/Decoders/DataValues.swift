@@ -147,12 +147,6 @@ extension TreeNode: WireDecodable {
   }
 }
 
-/// The looks of an avatar, which the view takes as the argument `square(_:)`.
-enum AvatarVariant: WireCases {
-  case circle
-  case square
-}
-
 /// How an `attachment`'s upload stands, by the names it is sent with.
 enum AttachmentPhaseName: WireCases {
   case done
@@ -236,7 +230,8 @@ extension AvatarsItem: WireDecodable {
     try f.set(&v, "seed", \.seed)
     v.icon = f.icon()
     try f.set(&v, "blob", \.blob)
-    v.isSquare = try f.optional("variant", AvatarVariant.self) == .square
+    // A shape a recording may still ask for, which an avatar does not have.
+    _ = try f.optional("variant") as String?
     try f.set(&v, "status", \.status)
     try f.set(&v, "title", \.help)
     try f.finish()

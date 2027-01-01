@@ -1,12 +1,12 @@
-r lines  g country  l icon  s large
-╭─ Cheese counter   Any milk ▾  ── esc ╮
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
+╭─ Cheese shop   Any milk ▾  ───── esc ╮
 │ Which cheese?                    251 │
 ├──────────────────────────────────────┤
-│ [Counter 251] Board 3                │
+│ [All 251] On your board 3            │
 │  France 50                     Smell │
-│  ☾ Brillat-Savarin  Burgundy   ≈≈    │
-│  ✦ Brocciu ▐PDO▌  Corsica      ≈     █
-│  ☾ Cabécou  Occitania          ≈≈    │
+│  ✦ Brocciu ▐PDO▌  Corsica      ≈     │
+│  ☾ Cabécou  Occitania          ≈≈    █
 │▌ ☾ Camembert de Normandie      ≈≈≈≈  │
 │  ≋ Cantal ▐PDO▌  Auvergne      ≈≈≈   │
 │  ☾ Chabichou du Poitou ▐PDO▌   ≈≈    │
@@ -15,6 +15,6 @@ r lines  g country  l icon  s large
 │  ☾ Chavignol ▐PDO▌  Berry      ≈≈≈   │
 │  ✔ Comté ▐PDO▌  Jura           ≈≈≈   │
 ├──────────────────────────────────────┤
-│          [Eat]  Blue  Lucky  ▐Serve▌ │
+│            [Eat]  Blue  Lucky  ▐Add▌ │
 ╰──────────────────────────────────────╯
-⏎ serve · ⌃x eat · ⌃b blue · ⌃p lucky
+⌃n back to your board · ⌃q quit

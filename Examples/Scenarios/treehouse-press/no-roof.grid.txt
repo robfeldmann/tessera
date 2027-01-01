@@ -1,12 +1,12 @@
 ── chars ──
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
-▐Tw▌ Twig  9:47                            │  ▸ On the ground  ✔ 2/2
+▐TW▌ Twig  9:47                            │  ▸ On the ground  ✔ 2/2
      Walls are up. Now the roof. Watch     │  ▸ Up the tree  ✔ 3/3
      this!                                 │  ▾ Moving in  ✔ 3/3
      [Careful 1]                           │    ✔ Carry in the slide
                                            │    ✔ Paint the name
-▐Tw▌ Twig  9:54                            │    ⊘ Move the owl out  cancelled
+▐TW▌ Twig  9:54                            │    ⊘ Move the owl out  cancelled
      I let go of the roof to wave at the   │      She was here first
      owl. It is in the next garden now.    │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                                            │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -18,7 +18,7 @@ m Talk plain   a Ask steps   s Steps list   t Trace card
      It is rather cosy, I admit.           █  ░░░░░░░░░░░░░light on░░░░░░░░░░░░░
      [Welcome 1]                           █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-▐Tw▌ Twig  10:22                           █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▐TW▌ Twig  10:22                           █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      The treehouse is ready. Come on up!   █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      [Hooray 2]                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      Build another                         █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -39,20 +39,19 @@ ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
 ...............B..........................BB..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .......................................BBBBA..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.EE..AAA.AAAA..BBBBB.......................A..BBBBBBBB.BBBBBBBBB.BBBB.BBBBBBBBBB
+.CC..AAA.AAAA..BBBBB.......................A..BBBBBBBB.BBBBBBBBB.BBBB.BBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .CC..AAAA..BBBBB...........................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-....EEEEEEEEEEEEEEE........................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-FBBBBBBBBBBFBBBBBBBBBBBBBBBBBFBBBBBBBBBFBBBBBBBBBBBBBBBBBFBBBBBBBBBFBBBBB
+....CCCCCCCCCCCCCCC........................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EBBBBBBBBBBEBBBBBBBBBBBBBBBBBEBBBBBBBBBEBBBBBBBBBBBBBBBBBEBBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
-C  reverse
+C  bold reverse
 D  dim strikethrough
-E  bold reverse
-F  bold dim
+E  bold dim

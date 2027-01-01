@@ -1,4 +1,7 @@
-/// A structural container whose children are identified by stable hashable keys.
+/// A view for each element of a collection, identified by stable hashable keys.
+///
+/// A key must stay the same from one update to the next and differ between elements: focus
+/// and scroll position follow it. The views are arranged by the container around them.
 public struct ForEach<Data: RandomAccessCollection, ID: Hashable, Content: View>: View,
   _StructuralView, _ViewList
 {

@@ -1,0 +1,36 @@
+# A boat that sinks goes on from the same depth in a page of another size. Once it rests, no
+# number of sizes takes it from its depth. A page that is all in sight has nothing to sink
+# through.
+app dive
+size 80x24
+term colors=none motion=off
+
+key ]
+key ]
+key Space
+wait 1s
+expect text "1,750 m"
+resize 40x20
+expect text "1,807 m"
+wait 1s
+expect text "2,115 m"
+resize 80x24
+expect text "2,125 m"
+key Space
+wait 1s
+expect text "2,125 m"
+expect ticks none
+
+resize 40x20
+resize 80x24
+resize 40x20
+resize 80x24
+expect text "2,125 m"
+
+resize 80x230
+key Space
+expect node label=Sink visible
+expect ticks none
+resize 80x24
+expect text "2,125 m"
+check

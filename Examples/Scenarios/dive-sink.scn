@@ -1,0 +1,31 @@
+# Space or the button lets the boat sink a row each quarter second until it is stopped, the
+# page is scrolled, or it is down.
+app dive
+size 80x24
+term colors=none motion=off
+
+expect ticks none
+key Space
+expect node label=Stop visible
+wait 2s
+expect state id=sea scroll 8
+key Space
+wait 2s
+expect state id=sea scroll 8
+expect ticks none
+click label=Sink
+wait 1s
+expect state id=sea scroll 12
+wheel up 1 20,10
+expect state id=sea scroll 11
+wait 2s
+expect state id=sea scroll 11
+expect ticks none
+
+wheel down 200 20,10
+wheel up 4 20,10
+click label=Sink
+wait 5s
+expect text "10,935 m"
+expect ticks none
+check

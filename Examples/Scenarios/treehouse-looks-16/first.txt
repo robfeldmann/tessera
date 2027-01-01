@@ -1,7 +1,7 @@
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
                                               ▾ On the ground  0/2
-▐Tw▌ Twig  9:00                                 ⚠ Ask what you would like
+▐TW▌ Twig  9:00                                 ⚠ Ask what you would like
      I have a tree, two hundred nails and a       Twig is all ears
      free afternoon. What shall I build?        ○ Make a way up
      ▐Yes! 1▌                                 ▸ Up the tree  0/3

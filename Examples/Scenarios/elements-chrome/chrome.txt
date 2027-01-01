@@ -1,24 +1,24 @@
-elements · Chrome · page 7 of 8
-Layout Text Data Lists Motion Input [Chrome] Work
+ Layout  Text  Data  Lists  Motion  Input ▐Chrome▌ Work
 ────────────────────────────────────────────────────────────────────────────────
-status/default
-Deployments: booking-api, billing, search
+status/default                                                                 █
+Deployments: booking-api, billing, search                                      █
+───────────────────────────────────────────────────────────────────────────────█
+ ⎇ main  src/server.lua  ready                                ⚠ 2  menu  12:00 │
+                                                                               │
+status/transparent                                                             │
+The strip shows the view behind it.                                            │
+───────────────────────────────────────────────────────────────────────────────│
+ ⎇ main                                                                    ⚠ 2 │
+                                                                               │
+seg/tones                                                                      │
+ ℹ outside a status                                                            │
+───────────────────────────────────────────────────────────────────────────────│
+ neutral  accent  ℹ info  success  ⚠ warning  ⚠ error  ◷ pending  muted  user  │
+                                                                               │
+toast/default                                                                  │
+Covers the screen: kinds/toast/default                                         │
+                                                                               │
+toast/default-step-1                                                           │
+Covers the screen: kinds/toast/default-step-1                                  │
 ────────────────────────────────────────────────────────────────────────────────
- ⎇ main  src/server.lua  ready                                 ⚠ 2  menu  12:00
-
-status/transparent
-The strip shows the view behind it.
-────────────────────────────────────────────────────────────────────────────────
- ⎇ main                                                                     ⚠ 2
-
-seg/tones
- ℹ outside a status
-────────────────────────────────────────────────────────────────────────────────
- neutral  accent  ℹ info  success  ⚠ warning  ⚠ error  ◷ pending  muted  user
-
-toast/default
-Covers the screen: kinds/toast/default
-
-toast/default-step-1
-────────────────────────────────────────────────────────────────────────────────
-[ ] page  ↑↓ jk state  Home top  q quit
+[/] view · ⇟ scroll · q quit

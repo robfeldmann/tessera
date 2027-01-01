@@ -11,7 +11,7 @@ A bar that shows which part of something longer is in view.
 
 ![Four bees, numbers 1 to 4, with a thin vertical track beside them and a thick thumb at its top.](indicator-window)
 
-Mostly you never write this view. A ``ScrollView`` places one itself when its content does not fit, and takes it away when it does.
+Mostly you never write this view. A ``ScrollView``, a ``List``, a ``Table``, and other views that scroll place one themselves when their content does not fit, and take it away when it does.
 
 Place one yourself when your program does the scrolling: it keeps the position, and draws only the rows in view. Give the bar the number of rows there are, the number in view, and the first one in view:
 
@@ -40,7 +40,7 @@ A horizontal bar is one row high. With one cell in view at a time it shows which
 
 ### Choose a style
 
-`scrollIndicatorStyle(_:)` chooses the thumb and the track of every bar in a view, those placed by a scroll view included. Here are the eight styles in a row:
+`scrollIndicatorStyle(_:)` chooses the thumb and the track of every bar in a view, those placed by a scroll view or a list included. Here are the eight styles in a row:
 
 ![Eight horizontal bars, named standard, thin, inner, outer, dashed, dotted, heavy, and thumbOnly, which has no track.](indicator-styles)
 

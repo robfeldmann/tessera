@@ -1,24 +1,24 @@
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
-│ Which cheese?                                                            250 │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ ▐Counter 250▌ Board 3                                                        │
-│  France 49                                         Kind       Milk     Smell │
-│  ☾ Brie de Melun ▐PDO▌  Île-de-France              bloomy     cow      ≈≈≈≈  │
-│  ☾ Brillat-Savarin  Burgundy                       bloomy     cow      ≈≈    █
-│  ✦ Brocciu ▐PDO▌  Corsica                          fresh      mixed    ≈     │
-│  ☾ Cabécou  Occitania                              bloomy     goat     ≈≈    │
-│▌ ≋ Cantal ▐PDO▌  Auvergne                          semi-hard  cow      ≈≈≈   │
-│  ☾ Chabichou du Poitou ▐PDO▌  Poitou               bloomy     goat     ≈≈    │
-│  ☾ Chaource ▐PDO▌  Champagne                       bloomy     cow      ≈≈    │
-│  ☾ Charolais ▐PDO▌  Burgundy                       bloomy     goat     ≈≈    │
-│  ☾ Chavignol ▐PDO▌  Berry                          bloomy     goat     ≈≈≈   │
-│  ✔ Comté ▐PDO▌  Jura                               hard       cow      ≈≈≈   │
-├──────────────────────────────────────────────────────────────────────────────┤
-│   ▄▄▄▀███▀  Cantal  Auvergne, France                                         │
-│ ▀▀▀▀▀▀▀▀█▀  Slices well. Gone by midnight.                                   │
-│ ▀▀▀▀▀▀▀▀▀▀                                                                   │
-├──────────────────────────────────────────────────────────────────────────────┤
-│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
-╰──────────────────────────────────────────────────────────────────────────────╯
-↑↓ move · ⇥ next part
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+          ╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮▄▄
+    ▄▄████│ Which cheese?                                        250 │██
+██▀▀██████├──────────────────────────────────────────────────────────┤██
+██▀▀██████│ ▐All 250▌ On your board 3                                │██
+▀▀████████│  France 49                     Kind       Milk     Smell │██
+████████▀▀│  ☾ Brie de Melun ▐PDO▌         bloomy     cow      ≈≈≈≈  │
+Stilton   │  ☾ Brillat-Savarin  Burgundy   bloomy     cow      ≈≈    █
+England   │  ✦ Brocciu ▐PDO▌  Corsica      fresh      mixed    ≈     │
+          │  ☾ Cabécou  Occitania          bloomy     goat     ≈≈    │
+          │▌ ≋ Cantal ▐PDO▌  Auvergne      semi-hard  cow      ≈≈≈   │
+          │  ☾ Chabichou du Poitou ▐PDO▌   bloomy     goat     ≈≈    │
+          │  ☾ Chaource ▐PDO▌  Champagne   bloomy     cow      ≈≈    │
+          │  ☾ Charolais ▐PDO▌  Burgundy   bloomy     goat     ≈≈    │
+          │  ☾ Chavignol ▐PDO▌  Berry      bloomy     goat     ≈≈≈   │
+          ├──────────────────────────────────────────────────────────┤
+          │   ▄▄▄▀███▀  Cantal  Auvergne, France                     │
+          │ ▀▀▀▀▀▀▀▀█▀  Slices well. Gone by midnight.               │
+          │ ▀▀▀▀▀▀▀▀▀▀                                               │
+          ├──────────────────────────────────────────────────────────┤
+          │              ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+          ╰──────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit

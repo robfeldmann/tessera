@@ -61,7 +61,7 @@ struct CrewMember {
       ]),
     Self(
       name: "Pip", fullName: "Pip", role: "survey drone", status: .info,
-      watch: "Charging", home: "The locker", since: "Jun 2024", isDrone: true,
+      watch: "Charging", home: "The locker", since: "Jun 2024",
       figures: [
         StatsItem("Sorties", value: "97", sub: "one in fog"),
         StatsItem("Range", value: "12 km", sub: "with wind"),
@@ -82,8 +82,6 @@ struct CrewMember {
   var watch: String
   var home: String
   var since: String
-  /// Whether it is a machine, whose tile writes its initials as they are.
-  var isDrone = false
   var figures: [StatsItem]
   var portrait: Picture
   var papers: [Paper]

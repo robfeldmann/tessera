@@ -1110,7 +1110,9 @@ extension ViewGraph {
   /// are drawn. While an exclusive layer is open, only the views of the topmost one and of
   /// the shared layers above it, and its owner while no view in it takes focus, are offered
   /// a key or a paste, and no other view and not the application gets one but Ctrl-C, which
-  /// goes on to the page's views in steps 4 and 5. A layer opened inside an inert view takes
+  /// goes on to the page's views in steps 4 and 5. The keys the program put on an owner that
+  /// offers them to its layer, as a search panel does, come after the layer's own. A layer
+  /// opened inside an inert view takes
   /// no input. Then, in order:
   ///
   /// 1. A visible view that captures input, such as an open menu, takes every key and paste
@@ -3445,6 +3447,26 @@ extension ViewGraph {
     let bottomRoot = bottom.map { layers[$0].root } ?? rootNode
     var reach = FocusRouter.KeyReach(
       root: bottomRoot, page: bottom == nil ? nil : rootNode)
+    if let bottom {
+      if (owner(of: layers[bottom]).view as? any DescribedView)?
+        .offersLayerItsProgramKeys == true
+      {
+        reach.attached = programKeyHolders(of: layers[bottom])
+      }
+      // A key put outside `disabled(true)` is not disabled with the layer inside it.
+      for layer in layers.reversed() where layer.policy == .exclusive {
+        reach.attachedToAny += programKeyHolders(of: layer).filter { node in
+          let held = holders(
+            of: node, ignoringDisabled: layer.options.answersWhileDisabled)
+          return !held.isInert && !held.isCovered
+        }
+        // The views around the layer are the page's, disabled or not as it is.
+        reach.aroundOwners += programKeys(around: owner(of: layer)).filter { node in
+          let held = holders(of: node)
+          return !held.isInert && !held.isCovered
+        }
+      }
+    }
     guard layers.count > (bottom ?? -1) + 1 else {
       return reach
     }
@@ -3590,9 +3612,44 @@ extension ViewGraph {
     }
     layoutIfNeeded()
     return focusRouter.isKeyOwned(key, below: rootNode)
-      || layers.contains {
-        !isInSample($0.opener) && focusRouter.isKeyOwned(key, below: $0.root)
+      || layers.contains { layer in
+        !isInSample(layer.opener)
+          && (focusRouter.isKeyOwned(key, below: layer.root)
+            // The owner may take no room on the page, as a search panel does.
+            || programKeyHolders(of: layer).contains { holder in
+              (holder.view as? any _ProgramKeyView)?.ownedKeys
+                .contains { $0.matches(key) || $0.matches(key.standard) } == true
+            })
       }
+  }
+
+  /// The views that hold the keys the program put on the owner of `layer`, innermost first.
+  /// A view that arranges the owner, or holds others beside it, is of the page, and so are
+  /// the keys on it.
+  private func programKeyHolders(of layer: Layer) -> [RuntimeNode] {
+    var holders: [RuntimeNode] = []
+    var node = owner(of: layer).parent
+    while let next = node, !next.isLayout, next.children.count == 1 {
+      if next.holdsProgramKeys {
+        holders.append(next)
+      }
+      node = next.parent
+    }
+    return holders
+  }
+
+  /// The views of the page that hold `owner` and keys the program put on them, innermost
+  /// first.
+  private func programKeys(around owner: RuntimeNode) -> [RuntimeNode] {
+    var holders: [RuntimeNode] = []
+    var node = owner.parent
+    while let next = node {
+      if next.holdsProgramKeys {
+        holders.append(next)
+      }
+      node = next.parent
+    }
+    return owner.isWithin(rootNode) ? holders : []
   }
 
   /// Whether an inert view that does not own its keys holds `node`, or the opener of a
@@ -3620,7 +3677,8 @@ extension ViewGraph {
   /// a key the program declares, at ``DispatchStage/program``. A view that is offered a
   /// key may still decline it from its `receive`, which this cannot know: the list names
   /// who is asked, never who answers. While a layer that takes the keys is open, only the
-  /// topmost one is asked, as ``dispatch(_:)`` says, and after it the page for Ctrl-C;
+  /// topmost one is asked, as ``dispatch(_:)`` says, then the keys the program put on its
+  /// owner when that offers them, and after it the page for Ctrl-C;
   /// Escape goes last to the layer's owner, at ``DispatchStage/layer``. Empty when no view
   /// is offered the key, or when the graph routes no input. The graph lays out first when
   /// layout is pending.

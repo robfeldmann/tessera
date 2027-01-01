@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="52" viewBox="-16 -16 372 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="52" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="80" y="0" width="30" height="20" fill="#312e29"/>
+<rect x="140" y="0" width="50" height="20" fill="#312e29"/>
+<rect x="220" y="0" width="40" height="20" fill="#312e29"/>
+<rect x="75" y="0" width="5" height="20" fill="#312e29"/>
+<rect x="110" y="0" width="5" height="20" fill="#312e29"/>
+<rect x="135" y="0" width="5" height="20" fill="#312e29"/>
+<rect x="190" y="0" width="5" height="20" fill="#312e29"/>
+<rect x="215" y="0" width="5" height="20" fill="#312e29"/>
+<rect x="260" y="0" width="5" height="20" fill="#312e29"/>
+</g>
+<text x="0" y="15" textLength="60" fill="#312e29">Awake:</text>
+<text x="80" y="15" textLength="30" fill="#dce4e8" font-weight="bold">Owl</text>
+<text x="140" y="15" textLength="50" fill="#dce4e8" font-weight="bold">Otter</text>
+<text x="220" y="15" textLength="40" fill="#dce4e8" font-weight="bold">Newt</text>
+</svg>

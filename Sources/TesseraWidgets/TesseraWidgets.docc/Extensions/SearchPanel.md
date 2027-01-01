@@ -12,7 +12,7 @@ A sheet over the page in which a person searches rows and chooses one.
 ![A panel titled Residents with a search field, a count, and four rows, the first selected.](searchpanel-open)
 
 Use a search panel for a command palette, a file finder, or any choice among more options
-than a ``Picker`` shows well. It is open from when it is in the page, and takes every key
+than a ``Picker`` shows well. It is open from when it is in the page, and takes the keys
 until your app takes it out:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/SearchPanelViews", slice: "open")
@@ -129,6 +129,19 @@ binding, and you give the panel the rows of it:
 Tab moves the keys from the rows to the scopes, then to the tabs. When the new rows take a while, set
 `state(_:)` to `.loading` until they are there: the rows of the old scope could be chosen until
 then. A panel with no room for the scopes at its side lists them in a menu in its head.
+
+### Keep keys of your own while it is open
+
+The keys of the page under the panel do nothing while it is open. A key written on the panel
+itself with `keyBinding` still works there, and a ``KeyLegend`` lists it:
+
+@Snippet(path: "tessera/Snippets/TesseraWidgets/SearchPanelViews", slice: "keys")
+
+Use chords with Ctrl or keys such as F2: a letter goes to the search field. A key the panel has a
+use for stays the panel's. All of them wait while it asks a question or shows a menu, but for
+Ctrl-C. Write `keyBinding` before any modifier that lays out or adds a layer, such as `padding`,
+`frame` or `toasts`: a key written after one, or on a stack that holds the panel, is one of the
+page's.
 
 ### Find the rows yourself
 

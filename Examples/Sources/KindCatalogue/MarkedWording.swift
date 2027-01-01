@@ -57,7 +57,7 @@ extension Wording {
       \.moreTabs,
       \.move,
       \.moveDivider, \.newest, \.newLine, \.next, \.nextPart, \.nextQuestion, \.open,
-      \.openBranch, \.openOrSearch,
+      \.openBranch,
       \.otherThumb, \.out, \.page, \.pickDay, \.pickRow, \.preset, \.press, \.previous,
       \.remove, \.resetDivider, \.scopes, \.scroll, \.select, \.show, \.showOrHide,
       \.skip, \.sort, \.submit, \.switchScope, \.switchSection, \.switchTab, \.switchView,

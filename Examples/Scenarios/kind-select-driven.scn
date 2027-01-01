@@ -34,6 +34,7 @@ expect state role=select nth=0 open false
 expect text 0 "model m11, region -, theme dark"
 
 key Tab
+key Enter
 type "東"
 expect state role=select nth=1 open true
 expect state role=select nth=1 query "東"
@@ -51,9 +52,11 @@ expect state role=select nth=1 open false
 expect text 0 "model m11, region tokyo, theme dark"
 expect text 1 "toggles: 12 query:"
 
+key Enter
 type "大"
 key Enter
 expect text 0 "model m11, region osaka, theme dark"
+key Enter
 type "a!"
 expect state role=select nth=1 open false
 expect text 1 "toggles: 15 query: a!"

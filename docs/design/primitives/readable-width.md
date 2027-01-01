@@ -1,6 +1,6 @@
 ---
 kind: primitive
-status: ready
+status: implemented
 swift: []
 ---
 

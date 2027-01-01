@@ -1,29 +1,29 @@
 ── chars ──
-r lines  g country  l icon  s large
-╭─ Cheese counter   Any milk ▾  ── esc ╮
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
+╭─ Cheese shop   Any milk ▾  ───── esc ╮
 │ Which cheese?                    251 │
 ├──────────────────────────────────────┤
-│ [Counter 251] Board 3                │
+│ [All 251] On your board 3            │
 │  France 50                     Smell │
-│  ☾ Brillat-Savarin  Burgundy   ≈≈    █
-│  ✦ Brocciu ▐PDO▌  Corsica      ≈     │
+│  ✦ Brocciu ▐PDO▌  Corsica      ≈     █
 │  ☾ Cabécou  Occitania          ≈≈    │
 │▌ ☾ Camembert de Normandie      ≈≈≈≈  │
 ╰──────────────────────────────────────╯
-⏎ serve · ⌃x eat · ⌃b blue · ⌃p lucky
+⌃n back to your board · ⌃q quit
 ── style ──
-A.AAAAA..A.AAAAAAA..A.AAAA..A.AAAAA
-AA.BBBBBBBBBBBBBB...............AA.AAA.A
+AA.AAAAA.AA.AAAAAAA.AA.AAAA.AA.AAAAA
+AAAA.AAAAA..A.AAAAAAA
+AA.BBBBBBBBBBB...............AAAAA.AAA.A
 A.AAAAAAAAAAAAA....................AAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.BBBBBBBBBBBBB........................A
+A.BBBBBBBBB............................A
 A..AAAAAAAAA.....................AAAAA.A
-A..B..................AAAAAAAA...AA....B
-A..B..........CCC...AAAAAAA......A.....A
+A..B..........CCC...AAAAAAA......A.....B
 A..B..........AAAAAAAAA..........AA....A
 ABCDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.AAAAA.A.AA.AAA.A.AA.AAAA.A.AA.AAAAA
+AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAA
 ── legend ──
 .  default
 A  dim

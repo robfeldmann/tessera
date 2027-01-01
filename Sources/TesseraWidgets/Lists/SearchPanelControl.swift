@@ -152,6 +152,9 @@ package struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAw
   /// Read for the environment the sheet's parts are measured in: see `placeMenu`.
   package var laidOut: LaidOutGeometry?
 
+  /// A question is answered before anything else is done.
+  package var offersLayerItsProgramKeys: Bool { !isAsking(viewState) }
+
   private var isDrawnInPlace = false
   private let previewContent: Preview
 

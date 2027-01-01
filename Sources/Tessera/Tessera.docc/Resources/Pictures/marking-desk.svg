@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1032" height="632" viewBox="-16 -16 1032 632" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="1032" height="632" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="400" y="260" width="70" height="20" fill="#ced5d9"/>
+<rect x="550" y="280" width="450" height="20" fill="#c1c7c9"/>
+<rect x="10" y="320" width="490" height="20" fill="#b9cdd1"/>
+<rect x="30" y="420" width="470" height="20" fill="#c8c4c9"/>
+<rect x="10" y="540" width="230" height="20" fill="#005657"/>
+<rect x="560" y="110" width="30" height="10" fill="#8a8577"/>
+<rect x="560" y="120" width="10" height="20" fill="#8a8577"/>
+<rect x="580" y="120" width="10" height="20" fill="#8a8577"/>
+<rect x="560" y="140" width="30" height="40" fill="#8a8577"/>
+<rect x="540" y="180" width="60" height="20" fill="#8a8577"/>
+<rect x="600" y="190" width="10" height="10" fill="#8a8577"/>
+<rect x="540" y="200" width="70" height="20" fill="#8a8577"/>
+<rect x="610" y="210" width="20" height="10" fill="#8a8577"/>
+<rect x="540" y="220" width="100" height="20" fill="#8a8577"/>
+<rect x="630" y="110" width="10" height="10" fill="#e9e2c0"/>
+<rect x="780" y="110" width="20" height="10" fill="#e9e2c0"/>
+<rect x="720" y="120" width="10" height="10" fill="#e9e2c0"/>
+<rect x="770" y="120" width="20" height="20" fill="#e9e2c0"/>
+<rect x="670" y="140" width="10" height="10" fill="#e9e2c0"/>
+<rect x="780" y="140" width="20" height="10" fill="#e9e2c0"/>
+<rect x="740" y="160" width="10" height="10" fill="#e9e2c0"/>
+<rect x="800" y="170" width="10" height="10" fill="#e9e2c0"/>
+<rect x="395" y="260" width="5" height="20" fill="#ced5d9"/>
+<rect x="470" y="260" width="5" height="20" fill="#ced5d9"/>
+<rect x="540" y="280" width="5" height="20" fill="#646562"/>
+<rect x="10" y="320" width="5" height="20" fill="#005657"/>
+<rect x="5" y="540" width="5" height="20" fill="#005657"/>
+<rect x="240" y="540" width="5" height="20" fill="#005657"/>
+<rect x="60" y="420" width="5" height="20" fill="#5c1b24"/>
+</g>
+<rect x="0" y="29" width="1000" height="1" fill="#7e807f"/>
+<rect x="0" y="69" width="80" height="1" fill="#7e807f"/>
+<rect x="150" y="69" width="850" height="1" fill="#7e807f"/>
+<rect x="0" y="249" width="520" height="1" fill="#7e807f"/>
+<rect x="530" y="249" width="470" height="1" fill="#7e807f"/>
+<rect x="9" y="269" width="11" height="1" fill="#7e807f"/>
+<rect x="150" y="269" width="230" height="1" fill="#7e807f"/>
+<rect x="490" y="269" width="10" height="1" fill="#7e807f"/>
+<rect x="4" y="274" width="1" height="191" fill="#7e807f"/>
+<rect x="504" y="274" width="1" height="191" fill="#7e807f"/>
+<rect x="20" y="369" width="200" height="1" fill="#7e807f"/>
+<rect x="280" y="369" width="210" height="1" fill="#7e807f"/>
+<rect x="64" y="380" width="1" height="40" fill="#7e807f"/>
+<rect x="64" y="440" width="1" height="20" fill="#7e807f"/>
+<rect x="9" y="469" width="491" height="1" fill="#7e807f"/>
+<rect x="0" y="489" width="520" height="1" fill="#7e807f"/>
+<rect x="530" y="489" width="470" height="1" fill="#7e807f"/>
+<rect x="0" y="569" width="1000" height="1" fill="#7e807f"/>
+<rect x="80" y="69" width="70" height="2" fill="#005657"/>
+<rect x="524" y="80" width="1" height="410" fill="#646562"/>
+<rect x="520" y="249" width="10" height="1" fill="#646562"/>
+<rect x="520" y="489" width="10" height="1" fill="#646562"/>
+<path d="M4.5 274A4.5 4.5 0 0 1 9 269.5" fill="none" stroke="#7e807f"/>
+<path d="M504.5 274A4.5 4.5 0 0 0 500 269.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 465A4.5 4.5 0 0 0 9 469.5" fill="none" stroke="#7e807f"/>
+<path d="M504.5 465A4.5 4.5 0 0 1 500 469.5" fill="none" stroke="#7e807f"/>
+<text x="10" y="15" textLength="60" fill="#312e29">Second</text>
+<text x="80" y="15" textLength="50" fill="#312e29">Draft</text>
+<text x="150" y="15" textLength="40" fill="#312e29">File</text>
+<text x="210" y="15" textLength="40" fill="#312e29">Work</text>
+<text x="270" y="15" textLength="40" fill="#312e29">Note</text>
+<text x="330" y="15" textLength="40" fill="#312e29">View</text>
+<text x="10" y="55" textLength="60" fill="#646562">Report</text>
+<text x="90" y="55" textLength="30" fill="#312e29" font-weight="bold">Run</text>
+<text x="130" y="55" fill="#5c1b24">✘</text>
+<text x="160" y="55" textLength="70" fill="#646562">Program</text>
+<text x="250" y="55" textLength="40" fill="#646562">Data</text>
+<text x="670" y="55" textLength="40" fill="#312e29" font-weight="bold">Noor</text>
+<text x="720" y="55" textLength="90" fill="#312e29" font-weight="bold">Lindqvist</text>
+<text x="830" y="55" fill="#5c1b24">✘</text>
+<text x="850" y="55" textLength="70" fill="#312e29">stopped</text>
+<text x="930" y="55" fill="#646562">·</text>
+<text x="950" y="55" textLength="50" fill="#646562">15:06</text>
+<text x="0" y="95" textLength="40" fill="#312e29" font-weight="bold">What</text>
+<text x="50" y="95" textLength="20" fill="#312e29" font-weight="bold">it</text>
+<text x="80" y="95" textLength="70" fill="#312e29" font-weight="bold">printed</text>
+<text x="170" y="95" textLength="30" fill="#646562">run</text>
+<text x="210" y="95" fill="#646562">1</text>
+<text x="230" y="95" fill="#646562">·</text>
+<text x="250" y="95" textLength="50" fill="#646562">15:06</text>
+<text x="540" y="95" textLength="40" fill="#312e29" font-weight="bold">What</text>
+<text x="590" y="95" textLength="20" fill="#312e29" font-weight="bold">it</text>
+<text x="620" y="95" textLength="40" fill="#312e29" font-weight="bold">drew</text>
+<text x="680" y="95" textLength="70" fill="#646562">picture</text>
+<text x="760" y="95" fill="#646562">4</text>
+<text x="780" y="95" textLength="20" fill="#646562">of</text>
+<text x="810" y="95" fill="#646562">5</text>
+<text x="0" y="115" textLength="70" fill="#312e29">Reading</text>
+<text x="80" y="115" textLength="140" fill="#312e29">harbours.json:</text>
+<text x="230" y="115" fill="#312e29">5</text>
+<text x="250" y="115" textLength="80" fill="#312e29">harbours</text>
+<text x="0" y="135" fill="#007439">✓</text>
+<text x="20" y="135" textLength="40" fill="#312e29">Gull</text>
+<text x="70" y="135" textLength="40" fill="#312e29">Quay</text>
+<text x="170" y="135" textLength="50" fill="#007439">green</text>
+<text x="230" y="135" textLength="40" fill="#312e29">lamp</text>
+<text x="280" y="135" textLength="40" fill="#312e29">tide</text>
+<text x="330" y="135" textLength="30" fill="#312e29">3.1</text>
+<text x="370" y="135" fill="#312e29">m</text>
+<text x="0" y="155" fill="#007439">✓</text>
+<text x="20" y="155" textLength="30" fill="#312e29">Old</text>
+<text x="60" y="155" textLength="40" fill="#312e29">Mole</text>
+<text x="170" y="155" textLength="30" fill="#7d2934">red</text>
+<text x="210" y="155" textLength="40" fill="#312e29">lamp</text>
+<text x="280" y="155" textLength="40" fill="#312e29">tide</text>
+<text x="330" y="155" textLength="30" fill="#312e29">2.4</text>
+<text x="370" y="155" fill="#312e29">m</text>
+<text x="840" y="155" textLength="20" fill="#646562">no</text>
+<text x="870" y="155" textLength="40" fill="#646562">lamp</text>
+<text x="920" y="155" textLength="30" fill="#646562">and</text>
+<text x="960" y="155" textLength="20" fill="#646562">no</text>
+<text x="0" y="175" fill="#007439">✓</text>
+<text x="20" y="175" textLength="70" fill="#312e29">Fennick</text>
+<text x="170" y="175" textLength="50" fill="#312e29">white</text>
+<text x="230" y="175" textLength="40" fill="#312e29">lamp</text>
+<text x="280" y="175" textLength="40" fill="#312e29">tide</text>
+<text x="330" y="175" textLength="30" fill="#312e29">0.9</text>
+<text x="370" y="175" fill="#312e29">m</text>
+<text x="840" y="175" textLength="60" fill="#646562">water:</text>
+<text x="910" y="175" textLength="20" fill="#646562">it</text>
+<text x="0" y="195" fill="#7d2934">✗</text>
+<text x="20" y="195" textLength="60" fill="#312e29">Skerry</text>
+<text x="90" y="195" textLength="50" fill="#312e29">Point</text>
+<text x="840" y="195" textLength="70" fill="#646562">stopped</text>
+<text x="920" y="195" textLength="40" fill="#646562">here</text>
+<text x="0" y="215" textLength="100" fill="#7d2934">TypeError:</text>
+<text x="110" y="215" textLength="100" fill="#7d2934">'NoneType'</text>
+<text x="220" y="215" textLength="60" fill="#7d2934">object</text>
+<text x="290" y="215" textLength="20" fill="#7d2934">is</text>
+<text x="320" y="215" textLength="30" fill="#7d2934">not</text>
+<text x="360" y="215" textLength="130" fill="#7d2934">subscriptable</text>
+<text x="0" y="235" textLength="70" fill="#312e29" font-weight="bold">Stopped</text>
+<text x="80" y="235" textLength="50" fill="#312e29" font-weight="bold">after</text>
+<text x="140" y="235" fill="#312e29" font-weight="bold">3</text>
+<text x="160" y="235" textLength="20" fill="#312e29" font-weight="bold">of</text>
+<text x="190" y="235" fill="#312e29" font-weight="bold">5</text>
+<text x="210" y="235" textLength="80" fill="#312e29" font-weight="bold">pictures</text>
+<text x="30" y="275" fill="#5c1b24" font-weight="bold">✘</text>
+<text x="50" y="275" textLength="90" fill="#5c1b24" font-weight="bold">TypeError</text>
+<text x="400" y="275" textLength="40" fill="#312e29">Copy</text>
+<text x="460" y="275" fill="#646562">c</text>
+<text x="540" y="275" textLength="40" fill="#312e29" font-weight="bold">What</text>
+<text x="590" y="275" textLength="20" fill="#312e29" font-weight="bold">it</text>
+<text x="620" y="275" textLength="30" fill="#312e29" font-weight="bold">was</text>
+<text x="660" y="275" textLength="50" fill="#312e29" font-weight="bold">given</text>
+<text x="730" y="275" textLength="70" fill="#646562">harbour</text>
+<text x="810" y="275" fill="#646562">4</text>
+<text x="830" y="275" textLength="20" fill="#646562">of</text>
+<text x="860" y="275" fill="#646562">5</text>
+<text x="20" y="295" textLength="100" fill="#312e29">'NoneType'</text>
+<text x="130" y="295" textLength="60" fill="#312e29">object</text>
+<text x="200" y="295" textLength="20" fill="#312e29">is</text>
+<text x="230" y="295" textLength="30" fill="#312e29">not</text>
+<text x="270" y="295" textLength="130" fill="#312e29">subscriptable</text>
+<text x="580" y="295" textLength="40" fill="#312e29">name</text>
+<text x="670" y="295" textLength="70" fill="#005a2b">"Skerry</text>
+<text x="750" y="295" textLength="60" fill="#005a2b">Point"</text>
+<text x="580" y="315" textLength="70" fill="#312e29">weather</text>
+<text x="670" y="315" textLength="70" fill="#005a2b">"clear"</text>
+<text x="30" y="335" textLength="40" fill="#312e29" font-weight="bold">main</text>
+<text x="390" y="335" textLength="70" fill="#646562">draw.py</text>
+<text x="460" y="335" textLength="30" fill="#312e29" font-weight="bold">:23</text>
+<text x="580" y="335" textLength="40" fill="#312e29">lamp</text>
+<text x="670" y="335" textLength="40" fill="#442459">null</text>
+<text x="30" y="355" textLength="80" fill="#312e29">&lt;module&gt;</text>
+<text x="390" y="355" textLength="70" fill="#646562">draw.py</text>
+<text x="460" y="355" textLength="30" fill="#312e29" font-weight="bold">:31</text>
+<text x="580" y="355" textLength="40" fill="#312e29">tide</text>
+<text x="670" y="355" textLength="30" fill="#442459">1.7</text>
+<text x="230" y="375" textLength="40" fill="#646562">main</text>
+<text x="580" y="375" textLength="50" fill="#312e29">boats</text>
+<text x="670" y="375" fill="#646562">[</text>
+<text x="680" y="375" textLength="80" fill="#005a2b">"Petrel"</text>
+<text x="760" y="375" fill="#646562">,</text>
+<text x="780" y="375" textLength="80" fill="#005a2b">"Fulmar"</text>
+<text x="860" y="375" fill="#646562">]</text>
+<text x="30" y="395" textLength="20" fill="#646562">21</text>
+<text x="120" y="395" textLength="30" fill="#312e29">for</text>
+<text x="160" y="395" textLength="70" fill="#312e29">harbour</text>
+<text x="240" y="395" textLength="20" fill="#312e29">in</text>
+<text x="270" y="395" textLength="90" fill="#312e29">harbours:</text>
+<text x="30" y="415" textLength="20" fill="#646562">22</text>
+<text x="160" y="415" textLength="230" fill="#312e29">sky(harbour["weather"])</text>
+<text x="30" y="435" textLength="20" fill="#5c1b24" font-weight="bold">23</text>
+<text x="160" y="435" textLength="310" fill="#312e29">lamp(harbour["lamp"]["colour"])</text>
+<text x="30" y="455" textLength="20" fill="#646562">24</text>
+<text x="160" y="455" textLength="220" fill="#312e29">water(harbour["tide"])</text>
+<text x="0" y="515" textLength="40" fill="#312e29">From</text>
+<text x="50" y="515" textLength="30" fill="#312e29">the</text>
+<text x="90" y="515" textLength="60" fill="#312e29">brief:</text>
+<text x="160" y="515" textLength="30" fill="#312e29">One</text>
+<text x="200" y="515" textLength="70" fill="#312e29">harbour</text>
+<text x="280" y="515" textLength="30" fill="#312e29">has</text>
+<text x="320" y="515" textLength="20" fill="#312e29">no</text>
+<text x="350" y="515" textLength="50" fill="#312e29">lamp.</text>
+<text x="410" y="515" textLength="40" fill="#312e29">Your</text>
+<text x="460" y="515" textLength="70" fill="#312e29">program</text>
+<text x="540" y="515" textLength="60" fill="#312e29">should</text>
+<text x="610" y="515" textLength="50" fill="#312e29">still</text>
+<text x="670" y="515" textLength="40" fill="#312e29">draw</text>
+<text x="720" y="515" textLength="30" fill="#312e29">it.</text>
+<text x="10" y="555" textLength="30" fill="#dce4e8" font-weight="bold">Ask</text>
+<text x="50" y="555" textLength="30" fill="#dce4e8" font-weight="bold">for</text>
+<text x="90" y="555" fill="#dce4e8" font-weight="bold">a</text>
+<text x="110" y="555" textLength="60" fill="#dce4e8" font-weight="bold">second</text>
+<text x="180" y="555" textLength="30" fill="#dce4e8" font-weight="bold">try</text>
+<text x="230" y="555" fill="#dce4e8">a</text>
+<text x="0" y="595" fill="#646562" font-weight="bold">↑</text>
+<text x="10" y="595" fill="#646562" font-weight="bold">↓</text>
+<text x="30" y="595" textLength="40" fill="#646562">move</text>
+<text x="80" y="595" fill="#7e807f">·</text>
+<text x="100" y="595" fill="#646562" font-weight="bold">⏎</text>
+<text x="120" y="595" textLength="40" fill="#646562">open</text>
+<text x="170" y="595" fill="#7e807f">·</text>
+<text x="190" y="595" textLength="30" fill="#646562" font-weight="bold">[/]</text>
+<text x="230" y="595" textLength="40" fill="#646562">view</text>
+<text x="280" y="595" fill="#7e807f">·</text>
+<text x="300" y="595" textLength="30" fill="#646562" font-weight="bold">F10</text>
+<text x="340" y="595" textLength="50" fill="#646562">menus</text>
+<text x="400" y="595" fill="#7e807f">·</text>
+<text x="420" y="595" fill="#646562" font-weight="bold">⇥</text>
+<text x="440" y="595" textLength="50" fill="#646562">given</text>
+<text x="500" y="595" fill="#7e807f">·</text>
+<text x="520" y="595" fill="#646562" font-weight="bold">m</text>
+<text x="540" y="595" textLength="40" fill="#646562">mark</text>
+<text x="590" y="595" fill="#7e807f">·</text>
+<text x="610" y="595" fill="#646562" font-weight="bold">w</text>
+<text x="630" y="595" textLength="50" fill="#646562">write</text>
+<text x="690" y="595" fill="#7e807f">·</text>
+<text x="710" y="595" textLength="30" fill="#646562" font-weight="bold">esc</text>
+<text x="750" y="595" textLength="60" fill="#646562">report</text>
+<text x="820" y="595" fill="#7e807f">·</text>
+<text x="840" y="595" fill="#646562" font-weight="bold">?</text>
+<text x="860" y="595" textLength="30" fill="#646562">all</text>
+</svg>

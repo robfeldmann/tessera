@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -646,39 +646,9 @@ struct `Button routing` {
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Button looks` {
-  private func text(
-    _ content: some View, columns: Int = 40, looks: KindLooks = KindLooks()
-  ) async throws -> String {
-    try await drawnPicture(
-      content.environment(\.kindLooks, looks), columns: columns, rows: 1,
-      profile: .unicode
-    ).rows.joined(separator: "\n")
-  }
-
-  @Test
-  func `the alternative danger look adds the warn mark to a danger button`() async throws
-  {
-    var warn = KindLooks()
-    warn.buttonDanger = .warnMark
-
-    let drawn = try await text(Button("Delete", role: .destructive))
-    let marked = try await text(Button("Delete", role: .destructive), looks: warn)
-    let other = try await text(Button("Delete"), looks: warn)
-
-    #expect(drawn == "▐Delete▌")
-    #expect(marked == "▐⚠ Delete▌")
-    #expect(other == "▐Delete▌")
-  }
-
-  @Test
-  func `the warn mark leads the icon of a danger button`() async throws {
-    var warn = KindLooks()
-    warn.buttonDanger = .warnMark
-
-    let marked = try await text(
-      Button("Delete", icon: .repeat, role: .destructive), looks: warn)
-
-    #expect(marked == "▐⚠ ↻ Delete▌")
+  private func text(_ content: some View, columns: Int = 40) async throws -> String {
+    try await drawnPicture(content, columns: columns, rows: 1, profile: .unicode)
+      .rows.joined(separator: "\n")
   }
 
   @Test
@@ -760,22 +730,6 @@ struct `Button looks` {
     #expect(picker.controlSize(.xs).controlSize == .sm)
     #expect(Gauge(value: 0.5).controlSize(.xs).controlSize == .sm)
     #expect(Chart(line: [1.0, 2]).controlSize(.xs).controlSize == .sm)
-  }
-
-  @Test
-  func `the padded size pads an md button inside its caps and leaves sm alone`()
-    async throws
-  {
-    var padded = KindLooks()
-    padded.buttonSize = .padded
-
-    let md = try await text(Button("Deploy"), looks: padded)
-    let sm = try await text(Button("Deploy").controlSize(.sm), looks: padded)
-    let quiet = try await text(Button("More").buttonStyle(.plain), looks: padded)
-
-    #expect(md == "▐ Deploy ▌")
-    #expect(sm == "▐Deploy▌")
-    #expect(quiet == "More")
   }
 
   @Test

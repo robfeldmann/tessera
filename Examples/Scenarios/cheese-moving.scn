@@ -1,9 +1,11 @@
-# The arrows and the pages move over the counter, Ctrl-P far off, and a milk leaves only its own
+# The arrows and the pages move over the shop, Ctrl-P far off, and a milk leaves only its own
 # cheeses.
 app cheese
 size 120x40
 term colors=true theme=dark
 
+key Ctrl+n
+key Ctrl+s
 expect text "Normandy, France"
 key ArrowDown
 expect text "Auvergne, France"

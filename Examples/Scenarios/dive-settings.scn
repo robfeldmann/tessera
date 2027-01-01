@@ -1,0 +1,36 @@
+# Each key of the head changes what it names, and `=` puts all of it back.
+app dive
+size 80x24
+term colors=none
+
+wheel down 14 20,10
+wheel up 1 id=log
+key b
+expect text "▐thin▌"
+shot bar-thin
+key b
+shot bar-dots
+key b
+shot bar-bare
+key b
+shot bar-off
+key b
+expect text "▐full▌"
+key e
+shot edge-fade
+key e
+key s
+shot log-gap
+key s
+key p
+shot log-bar-inside
+check
+
+key =
+expect text "▐full▌"
+expect text "▐hard▌"
+expect text "▐0▌"
+expect text "▐follows▌"
+expect text "▐frame▌"
+expect text "0 m"
+expect text "Cast off"

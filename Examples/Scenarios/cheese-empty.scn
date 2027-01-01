@@ -1,8 +1,10 @@
-# Nothing found says so and offers another try, and a bare board points back to the counter.
+# Nothing found says so and offers another try, and an empty board points back to the cheeses.
 app cheese
 size 80x24
 term colors=true theme=dark
 
+key Ctrl+n
+key Ctrl+s
 type "cheddar in a tin"
 expect text "No cheddar in a tin. The mouse got it."
 shot nothing
@@ -14,7 +16,7 @@ click 18,4
 key Enter
 key Enter
 key Enter
-expect text "A bare board. The counter is one tab away."
+expect text "Nothing on your board yet. All the cheeses are one tab away."
 shot bare
 check
 key Escape

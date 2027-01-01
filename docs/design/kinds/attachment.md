@@ -93,16 +93,16 @@ F  fg=contrast bg=focus bold -- its label
 
 ## Shape
 
-| Style            | Looks like                                     | For                                       |
-| ---------------- | ---------------------------------------------- | ----------------------------------------- |
-| `chip` (default) | one row: type, name, meta, bar, actions        | files listed in a message, a card, a page |
-| `tile`           | a picture 16 by 4 cells with the name under it | pictures side by side                     |
-| `pill`           | the name and its actions in a capsule          | files waiting to be sent, above an editor |
+| Style            | Looks like                                 | For                                       |
+| ---------------- | ------------------------------------------ | ----------------------------------------- |
+| `chip` (default) | one row: type, name, meta, bar, actions    | files listed in a message, a card, a page |
+| `tile`           | a picture or a page with the name under it | pictures side by side                     |
+| `pill`           | the name and its actions in a capsule      | files waiting to be sent, above an editor |
 
 - **Style.** The three looks are styles, set with `attachmentStyle(_:)` on an attachment or on anything that holds one; `.automatic` draws `chip`.
 - **Type.** `ext` when given, else the ending of `name`, else what `mime` says. More than four letters are cut to four.
 - **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile keeps the `×` on its name row and puts the other buttons under its state. `×` sends `remove` and `Retry` sends `retry`. `retry` and `remove` are reserved: an action of the program takes another name.
-- **Picture.** `blob` is a picture as [Image](image.md) takes it. Where that cannot be drawn, for want of pixels or of colour, the tile shows the type. A chip and a pill show the type or the name only.
+- **Picture.** `blob` is a picture as [Image](image.md) takes it. Where that cannot be drawn, for want of pixels or of colour, the tile shows a page with the type on it. A chip and a pill show the type or the name only.
 - **Name.** It wraps in a chip. In a tile and a pill it takes one row, so there it is cut in the middle and keeps its extension.
 
 `Attachment` is public:
@@ -248,10 +248,10 @@ Callouts (40x4, 0-based):
 At rest, uploading, failed and processing:
 
 ```wireframe 80x8 id=tiles-80
-  █▄        ▄
-  ██ ▄█▄ ▄▄ ██▄           CSV                 PDF                  MD
-▄███▄██████▄▀██
-▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+  █▄        ▄       ╭────┬──╮           ╭────┬──╮           ╭────┬──╮
+  ██ ▄█▄ ▄▄ ██▄     │    ╰──┤           │    ╰──┤           │    ╰──┤
+▄███▄██████▄▀██     │ CSV   │           │ PDF   │           │ MD    │
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄     ╰───────╯           ╰───────╯           ╰───────╯
 harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×      report.md  ×
                     ███████░░░░░ 62%    The file is over    ⠋ Checking the
                                         10 MB                 spelling
@@ -261,7 +261,7 @@ harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×      report.md  ×
 ```text
 Callouts (80x8, 0-based):
 1. r0-r3 c0-c15 Picture -- the file's own picture as [Image](image.md) draws it, in its own colours
-2. r0-r3 c20-c35 Type -- a file without a picture: the extension on a `surface` fill
+2. r0-r3 c20-c28 Type -- a file without a picture: a page 9 by 4 cells with its corner folded over, in `border`, and the extension on it, bold in `primary`
 3. r4 c0-c10 Name -- one row, cut in the middle; 13 cells with `×` beside it, else 16
 4. r5 c20-c35 Progress -- the bar of a chip and the percentage; a spinner and `Uploading` without `progress`
 5. r5-r6 c40-c55 Error -- `error`, wraps at the width of the tile
@@ -270,20 +270,20 @@ Callouts (80x8, 0-based):
 ```
 
 ```wireframe 40x15 id=tiles-40
-  █▄        ▄
-  ██ ▄█▄ ▄▄ ██▄           PDF
-▄███▄██████▄▀██
-▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+  █▄        ▄       ╭────┬──╮
+  ██ ▄█▄ ▄▄ ██▄     │    ╰──┤
+▄███▄██████▄▀██     │ PDF   │
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄     ╰───────╯
 harbour.png  ×      ✘ notes.pdf  ×
                     The file is over
                     10 MB
                     ▐Retry▌
 
 
-
-       PY
-
-
+╭────┬──╮
+│    ╰──┤
+│ PY    │
+╰───────╯
 draw.py
 ```
 
@@ -383,6 +383,7 @@ An action runs when the button is let go on the place where it was pressed.
 | Part                    | Role                                           |
 | ----------------------- | ---------------------------------------------- |
 | type, pill              | `primary` on `surface`                         |
+| page of a tile          | `border`; the type on it `primary`, bold       |
 | name                    | `primary`; `accent` underlined with an address |
 | meta, `×`               | `secondary`                                    |
 | bar                     | `accent` on a `border` track                   |
@@ -393,7 +394,7 @@ An action runs when the button is let go on the place where it was pressed.
 
 ## Degradation
 
-Where `surface` paints nothing, brackets take the blank cell on each side of the type, and the caps of the pill; the type in a tile gets an outline on the same 16 by 4 cells. A picture needs colour, so its tile shows the type too. `NO_COLOR`:
+Where `surface` paints nothing, brackets take the blank cell on each side of the type, and the caps of the pill; the page of a tile stays as it is. A picture needs colour, so its tile shows the type too. `NO_COLOR`:
 
 ```wireframe 40x10 id=mono-40
 [PY]   draw.py  1.2 kB
@@ -415,10 +416,10 @@ Callouts (40x10, 0-based):
 ```
 
 ```wireframe 40x8 id=mono-tiles-40
-╭──────────────╮    ╭──────────────╮
-│     CSV      │    │     PDF      │
-│              │    │              │
-╰──────────────╯    ╰──────────────╯
+╭────┬──╮           ╭────┬──╮
+│    ╰──┤           │    ╰──┤
+│ CSV   │           │ PDF   │
+╰───────╯           ╰───────╯
 harbours.csv  ×     ✘ notes.pdf  ×
 ███████░░░░░ 62%    The file is over
                     10 MB
@@ -427,7 +428,7 @@ harbours.csv  ×     ✘ notes.pdf  ×
 
 ```text
 Callouts (40x8, 0-based):
-1. r0-r3 c0-c15 Type -- an outline in `border` in place of the fill
+1. r0-r3 c0-c8 Type -- the same page: it has no fill to lose
 ```
 
 ASCII:
@@ -452,10 +453,10 @@ Callouts (40x10, 0-based):
 ```
 
 ```wireframe 40x8 id=ascii-tiles-40
-+--------------+    +--------------+
-|     CSV      |    |     PDF      |
-|              |    |              |
-+--------------+    +--------------+
++----+--+           +----+--+
+|    +--|           |    +--|
+| CSV   |           | PDF   |
++-------+           +-------+
 harbours.csv  x     [!!] not~.pdf  x
 #######..... 62%    The file is over
                     10 MB

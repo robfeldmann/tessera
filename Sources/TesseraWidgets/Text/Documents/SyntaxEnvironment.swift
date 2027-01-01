@@ -59,7 +59,7 @@ extension View {
     environment(\.codeTabWidth, CodeTabWidth(cells))
   }
 
-  /// Colours the code of this view with `highlighter`.
+  /// Colors the code of this view with `highlighter`.
   ///
   /// Code that names no language, and code under no highlighter, stays plain.
   public func syntaxHighlighter(_ highlighter: some SyntaxHighlighter) -> some View {

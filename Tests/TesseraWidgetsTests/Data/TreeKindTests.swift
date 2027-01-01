@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -63,7 +63,6 @@ private let previewNodes = [
 @MainActor
 private final class TreeApp: @MainActor Application {
   let nodes: [TreeNode]
-  let looks: KindLooks
   let owned: String?
   let isInert: Bool
   var toggles: [String] = []
@@ -73,17 +72,15 @@ private final class TreeApp: @MainActor Application {
     tree.onToggle { id, collapsed in
       self.toggles.append("\(id) \(collapsed)")
     }
-    .environment(\.kindLooks, looks)
     .inert(isInert)
   }
 
   /// The program, with the tree inert when `isInert` so that it never has focus.
   init(
-    _ nodes: [TreeNode] = defaultNodes, looks: KindLooks = KindLooks(),
+    _ nodes: [TreeNode] = defaultNodes,
     cursor: String? = nil, isInert: Bool = false
   ) {
     self.nodes = nodes
-    self.looks = looks
     self.owned = cursor
     self.isInert = isInert
   }
@@ -290,11 +287,11 @@ private final class TwoTreesApp: @MainActor Application {
 @MainActor
 private func grid(
   _ nodes: [TreeNode], columns: Int, rows: Int, profile: TerminalProfile, focused: Bool,
-  looks: KindLooks = KindLooks(), cursor: String? = nil
+  cursor: String? = nil
 ) async throws -> String {
   var registry = ApplicationRegistry()
   registry.register("tree", viewports: [.desktop]) {
-    TreeApp(nodes, looks: looks, cursor: cursor, isInert: !focused)
+    TreeApp(nodes, cursor: cursor, isInert: !focused)
   }
   let box = Box()
   try await registry.withHeadlessHost(
@@ -380,23 +377,6 @@ private func ids(_ rows: [TreeRow]) -> [String] {
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct TreeKindTests {
-  @Test
-  func
-    `the trailing-slash look ends every folder's label with a slash, an empty one too`()
-    async throws
-  {
-    var looks = KindLooks()
-    looks.treeFolders = .trailingSlash
-    let text = try await grid(
-      defaultNodes, columns: 40, rows: 6, profile: probe, focused: true, looks: looks)
-    let rows = text.split(separator: "\n").dropFirst().prefix(6).map(String.init)
-    #expect(rows[0].hasSuffix("src/"))
-    #expect(rows[1].hasSuffix("main.rs"))
-    #expect(rows[3].hasSuffix("pages/"))
-    #expect(rows[4].hasSuffix("docs/"))
-    #expect(rows[5].hasSuffix("Cargo.toml"))
-  }
-
   @Test
   func `the default state draws as its wireframes at 80 columns`() async throws {
     let text = try await grid(

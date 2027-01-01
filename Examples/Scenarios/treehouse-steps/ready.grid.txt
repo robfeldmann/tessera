@@ -2,12 +2,12 @@
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
                                            │  ▸ On the ground  ✔ 2/2
-▐Tw▌ Twig  9:47                            │  ▸ Up the tree  ✔ 3/3
+▐TW▌ Twig  9:47                            │  ▸ Up the tree  ✔ 3/3
      Walls are up. Now the roof. Watch     │  ▾ Moving in  ✔ 3/3
      this!                                 │    ✔ Carry in the biscuit tin
      [Careful 1]                           │    ✔ Paint the name
                                            │    ⊘ Move the owl out  cancelled
-▐Tw▌ Twig  9:54                            │      She was here first
+▐TW▌ Twig  9:54                            │      She was here first
      I let go of the roof to wave at the   │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      owl. It is in the next garden now.    │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                                            │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -18,7 +18,7 @@ m Talk plain   a Ask steps   s Steps list   t Trace card
      I shall look after the biscuits.      █  ░░░░░░░░░░░░░light on░░░░░░░░░░░░░
      [Welcome 1]                           █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-▐Tw▌ Twig  10:36                           █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▐TW▌ Twig  10:36                           █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      Fort Biscuit is ready. Come on up!    █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      [Hooray 2]                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      Build another                         █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -39,20 +39,19 @@ ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
 ...............B..........................BB..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .......................................BBBBA..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.EE..AAA.AAAA..BBBBB.......................A..BBBBBBBB.BBBBBBBBB.BBBB.BBBBBBBBBB
+.CC..AAA.AAAA..BBBBB.......................A..BBBBBBBB.BBBBBBBBB.BBBB.BBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .CC..AAAA..BBBBB...........................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-....EEEEEEEEEEEEEEE........................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-FBBBBBBBBBBFBBBBBBBBBBBBBBBBBFBBBBBBBBBFBBBBBBBBBBBBBBBBBFBBBBBBBBBFBBBBB
+....CCCCCCCCCCCCCCC........................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EBBBBBBBBBBEBBBBBBBBBBBBBBBBBEBBBBBBBBBEBBBBBBBBBBBBBBBBBEBBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
-C  reverse
+C  bold reverse
 D  dim strikethrough
-E  bold reverse
-F  bold dim
+E  bold dim

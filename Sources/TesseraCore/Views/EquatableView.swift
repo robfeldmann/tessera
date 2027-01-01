@@ -1,4 +1,5 @@
-/// A structural wrapper that lets reconciliation skip an unchanged equatable subtree.
+/// A wrapper around an `Equatable` view. While its content equals the last one and the
+/// environment is unchanged, reconciliation keeps the whole subtree as it was built.
 public struct EquatableView<Content: View & Equatable>: View, _EquatableView {
   public typealias Body = Never
 
@@ -34,7 +35,8 @@ public struct EquatableView<Content: View & Equatable>: View, _EquatableView {
 }
 
 extension View where Self: Equatable {
-  /// Marks this view as equatable so an equal replacement can retain its whole subtree.
+  /// Wraps this view in an ``EquatableView``, which says at the place of use that an equal
+  /// replacement keeps what it built. Tessera compares any `Equatable` view, wrapped or not.
   public func equatable() -> EquatableView<Self> {
     EquatableView(self)
   }

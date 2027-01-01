@@ -12,7 +12,9 @@ import TesseraCore
 /// }
 /// ```
 ///
-/// The panel is open from when it is in the page, and takes every key. Typing goes to its
+/// The panel is open from when it is in the page, and takes every key but those written on it
+/// with ``TesseraCore/View/keyBinding(_:_:label:priority:when:isEnabled:action:)``: the keys
+/// of the page under it do nothing. Typing goes to its
 /// search field and narrows the rows to those whose label holds the letters, in their order;
 /// the first of them is selected. The arrows and the page keys move the selection. Enter or
 /// a click on the selected row chooses it: the panel does the action of ``onActivate(_:)``

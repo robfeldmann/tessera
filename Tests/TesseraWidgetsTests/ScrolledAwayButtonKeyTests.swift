@@ -178,6 +178,29 @@ struct `Keys of buttons scrolled out of sight` {
   }
 
   @Test
+  func
+    `a button a scroll view shows in part is pressed by a click on its cells in sight`()
+    throws
+  {
+    let app = ShelfApp()
+    app.axes = .horizontal
+    app.offset = TerminalPosition(column: 6, row: 0)
+    let graph = makeGraph(for: app, columns: 8)
+    let zap = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.label == "Zap" })
+    try #require(zap.frame.origin.column + zap.frame.size.columns > 8)
+
+    // The last cell in sight, beside the ones the view cuts off.
+    let position = TerminalPosition(column: 7, row: 0)
+    for kind in [MouseEventKind.press(.left), .release(.left)] {
+      _ = press(
+        .mouse(MouseEvent(kind: kind, position: position)), on: app, in: graph)
+    }
+
+    #expect(app.zaps == 1)
+  }
+
+  @Test
   func `a button in sight that declares the same key wins over one scrolled away`() {
     let app = ShelfApp()
     app.savesOnZ = true

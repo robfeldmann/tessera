@@ -13,8 +13,8 @@ expect text 20 " │   soy sauce                        sesame                  
 key g
 key g
 key j
-expect text 17 " │ ─────────────────────────────── chopsticks ─────────────────────────────── │"
-expect text 18 " │                                                soy sauce  sesame  wasabi   │"
+expect text 18 " │ ─────────────────────────────── chopsticks ─────────────────────────────── │"
+expect text 19 " │                                                soy sauce  sesame  wasabi   │"
 
 # A narrow screen has no sauces, and spreads the pickles.
 key =

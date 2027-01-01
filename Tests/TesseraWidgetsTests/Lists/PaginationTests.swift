@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 // MARK: - The page's stacks
 
@@ -322,36 +322,6 @@ struct `Pagination kind` {
   }
 
   // MARK: The current page
-
-  @Test
-  func `the tint look draws the current page in the accent tint, not solid`() async throws
-  {
-    var looks = KindLooks()
-    looks.pagerCurrent = .tint
-    // A field above takes the focus, which would draw the current page its own way.
-    let solid = try await listScreen(
-      of: {
-        PaginationViewApp(
-          VStack(spacing: .none) {
-            Input(text: "")
-            PaginationControl(page: 13, pages: 26).paginationStyle(.pages)
-          })
-      }, columns: 40, rows: 2)
-    let tint = try await listScreen(
-      of: {
-        PaginationViewApp(
-          VStack(spacing: .none) {
-            Input(text: "")
-            PaginationControl(page: 13, pages: 26).paginationStyle(.pages)
-          }
-          .environment(\.kindLooks, looks))
-      }, columns: 40, rows: 2)
-
-    #expect(tint.textRows == solid.textRows)
-    #expect(try tint.styledGridText() != solid.styledGridText())
-    #expect(try solid.styledGridText().contains("bg=accent"))
-    #expect(try !tint.styledGridText().contains("bg=accent"))
-  }
 
   @Test
   func `a page outside the pages is drawn as the nearest one`()

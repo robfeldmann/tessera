@@ -1,0 +1,14 @@
+# The waves, the whale and the floor in ASCII without color.
+app dive
+size 80x24
+term colors=none glyphs=ascii
+
+shot first
+check
+key PageDown
+key PageDown
+shot whale
+check
+wheel down 200 20,10
+shot floor
+check

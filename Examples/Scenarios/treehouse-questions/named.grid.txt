@@ -2,7 +2,7 @@
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
                                               ▾ On the ground  0/2
-▐Tw▌ Twig  9:00                                 ⚠ Ask what you would like
+▐TW▌ Twig  9:00                                 ⚠ Ask what you would like
      I have a tree, two hundred nails and a       Twig is all ears
      free afternoon. What shall I build?        ○ Wind the spiral stairs
      [Yes! 1]                                 ▸ Up the tree  0/3
@@ -32,7 +32,7 @@ ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
 ................................................B
 ..............................................B.AA.AAA.AAAA..BBB
 ..............................................B.AAAAAA.AA..BBB
-.DD..AAA.AAAA..BBBB
+.CC..AAA.AAAA..BBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -42,16 +42,15 @@ AAAA.AA.AA.AAAAAAA............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBB.BBBBB.BBBB.BB.BBBBB.BBBBBBB
 A......................................A......BBBBBBBBBBBB.BBB.B.BBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.......B...DDDDDDDDD..........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......B...CCCCCCCCC..........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-EBBBBBBBBBBEBBBBBBBBEBBBBBB
+DBBBBBBBBBBDBBBBBBBBDBBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
-E  bold dim
+C  bold reverse
+D  bold dim

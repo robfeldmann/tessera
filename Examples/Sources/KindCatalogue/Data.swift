@@ -1190,29 +1190,17 @@ extension DataPage {
 // MARK: - Avatar and avatars
 
 extension DataPage {
-  /// The section `avatar sizes`: circles and squares at each size.
-  @ViewBuilder
-  private static func avatarSizes() -> some View {
+  /// The section `avatar sizes`: a tile at each size.
+  @ViewBuilder private static func avatarSizes() -> some View {
     HStack(alignment: .center, spacing: .sm) {
       Avatar("Ada", seed: "ada@example.com").controlSize(.xs)
       Avatar("Ada", seed: "ada@example.com").controlSize(.sm)
       Avatar("Ada", seed: "ada@example.com").controlSize(.md)
       Avatar("Ada", seed: "ada@example.com").controlSize(.lg)
     }
-    HStack(alignment: .center, spacing: .sm) {
-      square("ci", seed: "vale/ci", size: .xs)
-      square("ci", seed: "vale/ci", size: .sm)
-      square("ci", seed: "vale/ci", size: .md)
-      square("ci", seed: "vale/ci", size: .lg)
-    }
   }
 
-  private static func square(_ text: String, seed: String, size: ControlSize) -> some View
-  {
-    Avatar(text, seed: seed).square().controlSize(size).help(seed)
-  }
-
-  /// The section `avatar status`: a status dot in each tone on a circle, and on squares.
+  /// The section `avatar status`: a status dot in each tone, and on a large tile.
   @ViewBuilder
   private static func avatarStatus() -> some View {
     HStack(alignment: .center, spacing: .sm) {
@@ -1227,13 +1215,14 @@ extension DataPage {
       Avatar("Grace", seed: "grace").status(.user)
     }
     HStack(alignment: .center, spacing: .sm) {
-      Avatar("ci", seed: "vale/ci").square().status(.success).help("CI bot")
-      Avatar("k8", seed: "vale/k8").square().status(.error).controlSize(.lg)
+      Avatar("ci", seed: "vale/ci").status(.success).help("CI bot")
+      Avatar("k8", seed: "vale/k8").status(.error).controlSize(.lg)
     }
   }
 
-  /// The preview of `avatar`: circles at each size, squares, status dots, a blank avatar, a
-  /// provider's logo, and a labelled stack that counts who it leaves out.
+  /// The preview of `avatar`: a tile at each size, a bot, a cluster and a branch, status
+  /// dots, a blank avatar, a provider's logo, and a labelled stack that counts who it
+  /// leaves out.
   @ViewBuilder
   private static func avatarPreview() -> some View {
     HStack(alignment: .center, spacing: .md) {
@@ -1243,9 +1232,9 @@ extension DataPage {
       Avatar("Ivy Moe", seed: "ivy@example.com").controlSize(.lg)
     }
     HStack(alignment: .center, spacing: .md) {
-      Avatar("ci", seed: "vale/ci").square().status(.success)
-      Avatar("k8", seed: "vale/k8").square().controlSize(.lg)
-      Avatar("main", icon: .branch).square()
+      Avatar("ci", seed: "vale/ci").status(.success)
+      Avatar("k8", seed: "vale/k8").controlSize(.lg)
+      Avatar("main", icon: .branch)
     }
     HStack(alignment: .center, spacing: .md) {
       Avatar("Grace", seed: "grace").status(.success)
@@ -1275,7 +1264,7 @@ extension DataPage {
   }
 
   /// The section `avatars`: stacks of people with an overflow chip, of providers' logos, of
-  /// squares, and of pictures.
+  /// repositories.
   @ViewBuilder
   private static func avatars() -> some View {
     Avatars(
@@ -1298,11 +1287,11 @@ extension DataPage {
     ).controlSize(.lg)
     Avatars(
       items: [
-        AvatarsItem("infra", seed: "vale/infra", square: true, help: "vale/infra"),
-        AvatarsItem("web", seed: "vale/web", square: true, help: "vale/web"),
-        AvatarsItem("api", seed: "vale/api", square: true, help: "vale/api"),
-        AvatarsItem("ops", seed: "vale/ops", square: true, help: "vale/ops"),
-        AvatarsItem("ml", seed: "vale/ml", square: true, help: "vale/ml"),
+        AvatarsItem("infra", seed: "vale/infra", help: "vale/infra"),
+        AvatarsItem("web", seed: "vale/web", help: "vale/web"),
+        AvatarsItem("api", seed: "vale/api", help: "vale/api"),
+        AvatarsItem("ops", seed: "vale/ops", help: "vale/ops"),
+        AvatarsItem("ml", seed: "vale/ml", help: "vale/ml"),
       ],
       max: 3,
       label: "vale/infra - 5 repos"

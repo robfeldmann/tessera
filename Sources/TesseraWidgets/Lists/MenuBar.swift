@@ -505,8 +505,7 @@ private struct MenuBarCells: Equatable, LeafView {
     let plan = plan(region.bounds.size.columns, environment)
     plan.canvas(
       hovered: environment.hoveredPart,
-      roles: environment.styleRoles, charset: environment.charset,
-      looks: environment.kindLooks
+      roles: environment.styleRoles, charset: environment.charset
     ).render(in: &region, base: environment.defaultStyle)
   }
 

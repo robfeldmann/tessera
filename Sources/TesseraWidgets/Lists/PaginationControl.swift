@@ -4,15 +4,6 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// How a ``Pagination`` marks the current page of a page strip.
-@_spi(Looks) public enum PaginationCurrentLook: KindLook {
-  /// A solid accent fill between caps, the look of a selected segment, as the design page
-  /// draws.
-  case solid
-  /// The accent tint, quieter beside a table's selection.
-  case tint
-}
-
 /// The kind `pager`: what a ``Pagination`` draws and answers.
 package struct PaginationControl: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "pager" }
@@ -682,9 +673,8 @@ private struct PaginationLeaf: Equatable, _TickingLeaf {
     let roles = environment.styleRoles
     let charset = environment.charset
     let caps = CapShape.squared.caps(in: charset)
-    let isTint = environment.kindLooks.pagerCurrent == .tint
     let isFocused = environment.isFocused
-    let fill = isTint ? RoleFill.faint(.accent) : RoleFill.solid(.accent)
+    let fill = RoleFill.solid(.accent)
     let solid = isFocused ? roles.solid(.focus) : fill.style(in: roles)
     var quiet = solid
     quiet.attributes.remove(.bold)

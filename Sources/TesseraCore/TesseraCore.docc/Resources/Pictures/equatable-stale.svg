@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="292" height="112" viewBox="-16 -16 292 112" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="292" height="112" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="20" width="40" height="20" fill="#ced5d9"/>
+<rect x="5" y="20" width="5" height="20" fill="#ced5d9"/>
+<rect x="50" y="20" width="5" height="20" fill="#ced5d9"/>
+</g>
+<text x="0" y="15" textLength="60" fill="#312e29">Otter:</text>
+<text x="70" y="15" fill="#312e29">0</text>
+<text x="90" y="15" textLength="50" fill="#312e29">meals</text>
+<text x="10" y="35" textLength="40" fill="#312e29">Feed</text>
+<text x="0" y="75" textLength="50" fill="#312e29">Meals</text>
+<text x="60" y="75" textLength="20" fill="#312e29">in</text>
+<text x="90" y="75" textLength="30" fill="#312e29">the</text>
+<text x="130" y="75" textLength="40" fill="#312e29">log:</text>
+<text x="180" y="75" fill="#312e29">1</text>
+</svg>

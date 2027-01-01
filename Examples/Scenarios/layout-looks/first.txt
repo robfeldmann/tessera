@@ -1,5 +1,5 @@
-g Gap sm   a Align stretch   j Justify between
-
+g Gap  none  xs ▐sm▌ md    a Align  start  center  end ▐stretch▌
+j Justify  start ▐between▌ end
  ╭─ Ada's lunch  packed 07:40 ────────────────────────────────────────────────╮
  │ ╭───────────────────────────────────╮  ╭────────────────────╮  ╭─────────╮ │
  │ │ Rice                              │  │ Salmon             │  │ Egg     │ │

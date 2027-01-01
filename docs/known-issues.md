@@ -31,7 +31,6 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Search panel
 
-- **A program's own keys do nothing while the panel is open,** those with a modifier included. The panel's buttons are the only keys a program adds, so a program that is little more than a panel cannot have a key to quit.
 - **A narrow panel drops the key hints of all its buttons at once.** The keys go on working, and the key legend shows them where it has room.
 - **An empty result is one line of text.** A program cannot draw a picture there.
 

@@ -1,8 +1,9 @@
-# The counter, an answer with no cheese in it, and the board in ASCII without color.
+# The shop, an answer with no cheese in it, and the board in ASCII without color.
 app cheese
 size 80x24
 term colors=none glyphs=ascii
 
+key Ctrl+n
 shot first
 check
 type "gouda with cumin"

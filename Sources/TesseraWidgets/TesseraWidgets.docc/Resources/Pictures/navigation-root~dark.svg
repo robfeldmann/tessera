@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="132" viewBox="-16 -16 332 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="132" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="20" width="90" height="20" fill="#21343a"/>
+<rect x="10" y="40" width="110" height="20" fill="#21343a"/>
+<rect x="5" y="20" width="5" height="40" fill="#21343a"/>
+<rect x="100" y="20" width="5" height="20" fill="#21343a"/>
+<rect x="120" y="40" width="5" height="20" fill="#21343a"/>
+</g>
+<text x="0" y="15" textLength="60" fill="#d8d4cd" font-weight="bold">Rounds</text>
+<text x="10" y="35" textLength="60" fill="#d8d4cd">Aviary</text>
+<text x="90" y="35" fill="#888e8d">a</text>
+<text x="10" y="55" textLength="80" fill="#d8d4cd">Aquarium</text>
+<text x="110" y="55" fill="#888e8d">q</text>
+</svg>

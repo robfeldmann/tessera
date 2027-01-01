@@ -1,9 +1,9 @@
 ── chars ──
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo below
+╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────────────────────────── esc ╮
 │ cheddar in a tin                                                    0 of 251 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ ▐Counter 251▌ Board 3                                                        │
+│ ▐All 251▌ On your board 3                                                    │
 │ <:3 )~  No cheddar in a tin. The mouse got it.                               │
 │ ▐Ask for another▌                                                            │
 │                                                                              │
@@ -20,15 +20,15 @@ r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│                                [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  [Serve  ⏎] │
+│                                  [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  [Add  ⏎] │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-⇥ next part
+⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
 ── style ──
-A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAAA
-AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGG.A
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAAA
+AA.BBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGG.A
 A.....................................................................GGGGGGGG.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.HIIIIIIIIIIIHJJJJJJJJJ.......................................................A
+A.HIIIIIIIHJJJJJJJJJJJJJJJJJ...................................................A
 A.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG...............................A
 A.KCCCCCCCCCCCCCCCK............................................................A
 A..............................................................................A
@@ -45,9 +45,9 @@ A..............................................................................A
 A..............................................................................A
 A..............................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A................................AAAAAAAAAA......GGGGG.......GGGGG..AAAAAAAAAA.A
+A..................................AAAAAAAAAA......GGGGG.......GGGGG..AAAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.AAAA.AAAA
+A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
 ── legend ──
 .  default
 A  fg=#707070

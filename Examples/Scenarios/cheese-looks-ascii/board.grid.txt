@@ -1,6 +1,6 @@
 ── chars ──
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-
+^r Rows lines  ^g Group country  ^l Lead icon  ^s Size small  ^o Photo below
+Your board  3 cheeses
 ....................      ....................      ....................
 ....................      ....................      ....................
 ....blue cheese.....      ....hard cheese.....      .....semi-hard......
@@ -10,7 +10,7 @@ r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
 Stilton                   Comté                     Manchego
 England                   France                    Spain
 
-[Back to the counter  c]
+[Add a cheese  ctrl-n]
 
 
 
@@ -22,10 +22,10 @@ England                   France                    Spain
 
 
 
-= reset | q quit
+ctrl+t reset | ctrl+q quit
 ── style ──
-ABBBBBB.......ABBBBBBB.........ABBBBBB......ABBBBBB.......ABBBBBBB
-
+AABBBBBB.......AABBBBBBB.........AABBBBBB......AABBBBBB.......AABBBBBBB
+AAAAAAAAAABBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
 BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
 BBBBBBBB.BBBBBBBBBBB......BBBBBBBB.BBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
@@ -35,7 +35,7 @@ BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
 
 BBBBBBB...................BBBBBB....................BBBBB
 
-....................BBB
+.............BBBBBBBB
 
 
 
@@ -47,7 +47,7 @@ BBBBBBB...................BBBBBB....................BBBBB
 
 
 
-CBBBBBBBBBCBBBBB
+CCCCCCBBBBBBBBBCCCCCCBBBBB
 ── legend ──
 .  default
 A  bold

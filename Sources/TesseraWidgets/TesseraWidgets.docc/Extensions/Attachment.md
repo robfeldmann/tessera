@@ -45,9 +45,9 @@ An attachment with a button is one Tab stop. ← and → move over its buttons, 
 
 ### Show them as tiles
 
-![Two tiles that show the file type, the second still on its way.](attachment-tiles)
+![Two pages with a folded corner and the file type on them, the second still on its way.](attachment-tiles)
 
-``AttachmentStyle/tile`` is 16 cells wide, with the file's type above its name:
+``AttachmentStyle/tile`` is 16 cells wide, with a page that shows the file's type above its name:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/AttachmentViews", slice: "tiles")
 

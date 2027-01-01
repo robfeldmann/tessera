@@ -1,7 +1,7 @@
 ── chars ──
-p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    r Shape ▐round▌ square    f Facts ▐grid▌ inline
+p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    f Facts ▐grid▌ inline
 
-▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ PI ▌ℹ
 ▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
 
 ╭─ Ada Marsh  captain ─────────────────────────────────────────────────────────────────────────────────────────────────╮
@@ -9,7 +9,7 @@ p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    r Shape ▐round
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
-│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   ▐ BL ▌▐ KO ▌▐ MF ▌▐ Pi ▌  also aboard                                            │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   ▐ BL ▌▐ KO ▌▐ MF ▌▐ PI ▌  also aboard                                            │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   Watch   On the bridge                                                            │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   Home    Tromsø                                                                   │
@@ -40,9 +40,9 @@ p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    r Shape ▐round
 
 → action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit
 ── style ──
-ABBBBBBBB.CCCC..BBBB..BBBB....ABBBBBB.BB..BB..CC..BB....ABBBBBBB.CCCCC..BBBBBB....ABBBBBBB.CCCC..BBBBBB
+ABBBBBBBB.CCCC..BBBB..BBBB....ABBBBBB.BB..BB..CC..BB....ABBBBBBB.CCCC..BBBBBB
 
-.CCCC..........CCCC..........CCCC..........CCCC.B........DDDD
+.CCCC..........CCCC..........CCCC..........CCCC.B........CCCC
 .DDDDDD..........BBB...........BBB...........BBB...........BBB
 
 BB.AAAAAAAAA..BBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -50,7 +50,7 @@ B...............................................................................
 B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
 B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
 B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
-B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....CCCC..CCCC..CCCC..DDDD...BBBBBBBBBBB............................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....CCCC..CCCC..CCCC..CCCC...BBBBBBBBBBB............................................B
 B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
 B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBB............................................................................B
 B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBB.............................................................................B

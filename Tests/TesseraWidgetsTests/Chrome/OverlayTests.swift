@@ -1459,8 +1459,6 @@ struct `The page behind a modal card` {
   func `keeps the chosen tab, page, place and day told in brackets`(
     profile: PictureProfile
   ) async throws {
-    var raised = KindLooks()
-    raised.tabBarChip = .neutralRaised
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
         Picker(selection: "log") {
@@ -1474,12 +1472,6 @@ struct `The page behind a modal card` {
           Text("Logs").tag("logs")
         }
         .tabBarStyle(.filled)
-        TabBar(selection: "keys") {
-          Text("Docs").tag("docs")
-          Text("Keys").tag("keys")
-        }
-        .tabBarStyle(.filled)
-        .environment(\.kindLooks, raised)
         CalendarView(.day("2026-10-21"))
         Overlay("Sure?", size: .sm) { line("Now?") }.modal().onDismiss {}
       }, columns: 80, rows: 30, profile: profile)
@@ -1487,7 +1479,6 @@ struct `The page behind a modal card` {
     #expect(behind.contains("[Log]"))
     #expect(behind.contains("[2]"))
     #expect(behind.contains("[Home]"))
-    #expect(behind.contains("[Keys]"))
     #expect(behind.contains("[21]"))
   }
 

@@ -50,7 +50,7 @@ final class DemoShelf: @MainActor Demo {
         done(
           .failure(
             DemoLaunchFailure(
-              reason: "Not in Rex. Run: mise run dev:launch view-that-fits")))
+              reason: "Not in Rex. Run: mise run dev:launch weather")))
       }
     },
     DemoFixture("demos/test-broken") {

@@ -3,15 +3,6 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// How a ``TreeControl`` tells a folder from a file where the icon has no glyph.
-@_spi(Looks) public enum TreeFoldersLook: KindLook {
-  /// The icon slot stays blank; a folder with items reads by its chevron.
-  case blankSlot
-  /// A `/` ends the label of every folder, with or without items, so an empty folder
-  /// reads as one.
-  case trailingSlash
-}
-
 /// A tree of items that fold: files, folders, anything nested (`tree`).
 ///
 /// One row for each visible item, indented by depth, with a chevron on every item that has
@@ -298,7 +289,7 @@ package struct TreeControl: InteractiveKind, SizeAwareView, StyledView {
   package var body: some View {
     EnvironmentReader { environment in
       if let text = program?.empty, rows.shaped(viewState, model: model).rows.isEmpty {
-        ListEmptyLine(spans: text, look: environment.kindLooks.listEmpty)
+        ListEmptyLine(spans: text)
       } else {
         TreeLeaf(
           drawing: TreeDrawing(
@@ -1299,11 +1290,6 @@ struct TreeDrawing: Equatable, Sendable {
       line.append(String(repeating: " ", count: max(slot - glyph.cells, 0)))
       var label = item.label.rowLine(
         base: glyph.isNone ? tone ?? primary : primary, in: environment)
-      if environment.kindLooks.treeFolders == .trailingSlash,
-        row.isParent || item.icon == .folder || item.icon == .folderOpen
-      {
-        label.append("/", secondary)
-      }
       if let width {
         label = label.truncated(
           to: max(width - line.width, 0), mark: charset.truncationMark)

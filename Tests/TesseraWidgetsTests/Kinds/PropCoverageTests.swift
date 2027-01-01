@@ -105,6 +105,7 @@ struct `Prop coverage` {
 }
 
 private let leftOut: [String: [String: String]] = [
+  "avatar": ["variant": "every avatar has one shape"],
   "button": ["actions": "pointer actions arrive with events"],
   "card": [
     "expansion": "a card in a chips row has no full text to carry",

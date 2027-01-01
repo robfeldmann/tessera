@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let pages = [
   Text("Files").tag("files"),
@@ -47,7 +47,6 @@ private final class BarApp: @MainActor Application {
   var items: [Choice<String>]
   var selection: String?
   var picked: [String] = []
-  let looks: KindLooks
 
   var body: some View {
     TabBar(selection: selection) {
@@ -59,16 +58,13 @@ private final class BarApp: @MainActor Application {
       self.picked.append($0)
       self.selection = $0
     }
-    .environment(\.kindLooks, looks)
   }
 
   init(
-    _ items: [Choice<String>] = pages, selection: String? = "files",
-    looks: KindLooks = KindLooks()
+    _ items: [Choice<String>] = pages, selection: String? = "files"
   ) {
     self.items = items
     self.selection = selection
-    self.looks = looks
   }
 
   func apply(_ event: InputEvent) {}
@@ -294,20 +290,6 @@ struct `A tab bar of plain entries` {
       kind: .press(.left), position: TerminalPosition(column: 10, row: 0),
       size: TerminalSize(columns: 80, rows: 2), charset: .unicode)
     #expect(bar.describedEvent(for: click) == bar.declaredKeys[1].event)
-  }
-
-  // MARK: The active entry's mark
-
-  @Test
-  func `the chip look is one row with the label solid behind it`() async throws {
-    var looks = KindLooks()
-    looks.tabBarMark = .solidChip
-    let screen = try await listScreen(
-      of: { BarApp(looks: looks) }, columns: 40, rows: 1)
-    let grid = try screen.styledGridText()
-    #expect(screen.textRows[0].hasPrefix(" Files  Commits 12  Checks"))
-    #expect(grid.contains("bg=accent"))
-    #expect(!screen.textRows.joined().contains("─"))
   }
 
   // MARK: Narrow bars

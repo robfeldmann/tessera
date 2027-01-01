@@ -907,7 +907,6 @@ The `hover` fill shows under any entry and `More`, with a menu open or closed, a
 
 ## Open questions
 
-- **Active mark.** `solid(accent)` between caps when `filled` and a `━` when `underlined`. The alternatives are a neutral raised pill, which keeps `accent` for the one primary action of a screen, and a one-row chip in place of the underline, which takes no second row.
 - **More.** A bar too narrow for its entries ends in `More N ˅`. The alternatives are a row that slides along with the active entry between chevrons, which moves every label as the selection moves and never says what it hides; dropping entries without a mark; wrapping onto more rows, which moves the page with the width; and a scrolling row.
 - **An entry with a menu in More.** It is chosen whole and opens its own menu once it shows in the row. The alternative nests its rows in the `More` menu, a second level of menu for a bar that is already short of room.
 - **Digits of held entries.** A digit counts the entries in order, so an entry `More` holds keeps its digit. The alternative gives digits only to the entries drawn, so a digit's entry changes with the width.

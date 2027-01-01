@@ -1,0 +1,32 @@
+── chars ──
+b full e hard s 0 f follows p frame
+     0 m Sunlight          ▐Sink  space▌
+                          ▄████▄       █
+     █▀▀                  ▀████▀       │
+ ▄█▄▄██▄▄██▄▄ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~│
+ ▀█▀▀██▀▀██▀▀ Scroll down to dive      │
+              Arrows, wheel or space   │
+╭─ Dive log ───────────────────────────╮
+│      0 m  Hatch closed               │
+│      0 m  Cast off                   █
+╰──────────────────────────────────────╯
+⇟ scroll · [/] zone · u log · q quit
+── style ──
+A......A......A...A.........A
+.....AAA....................BBBBBBBBBBB
+.......................................A
+.......................................C
+.......................................C
+..............AAAAAAAAAAAAAAAAAAA......C
+.......................................C
+CC.AAAAAAAA.CCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.CCCCCCCC.............................C
+C.CCCCCCCC.............................A
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+DCCCCCCCCCCDDDCCCCCCCCDCCCCCCCDCCCCC
+── legend ──
+.  default
+A  bold
+B  bold reverse
+C  dim
+D  bold dim

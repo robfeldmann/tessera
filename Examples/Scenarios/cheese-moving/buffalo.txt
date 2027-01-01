@@ -1,8 +1,8 @@
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo side
-╭─ Cheese counter  ◣◣◣ ─────────────────────────────────────────────────────────────────────────────────────────── esc ╮
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo side
+╭─ Cheese shop  ◣◣◣ ────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
 │ Which cheese?                                                                                                      1 │
 ├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
-│  Any milk       251 │ ▐Counter 251▌ Board 3                          │         ████                                  │
+│  Any milk       251 │ ▐All 251▌ On your board 3                      │         ████                                  │
 │  Cow            174 │  Italy 1             Kind       Milk     Smell │     ▄▄████████▄▄                              │
 │  Sheep           34 │▌ ∿ Mozzarella di B…  stretched  buffalo  ≈     │   ████████████▀▀▀▀                            │
 │  Goat            20 │                                                │   ████▀▀▀▀████████                            │
@@ -35,6 +35,6 @@ r Rows lines  g Group country  l Lead icon  s Size large  o Photo side
 │                     │                                                │                                               │
 │                     │                                                │                                               │
 ├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
-│                                                                        ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+│                                                                          ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-↑↓ scope · ⇥ next part
+↑↓ scope · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit

@@ -1,6 +1,6 @@
 ── chars ──
-g Gap md   a Align stretch   j Justify between
-
+g Gap  none  xs  sm ▐md▌   a Align  start  center  end ▐stretch▌
+j Justify  start ▐between▌ end
  ╭─ Ada's lunch  packed 07:40 ────────────────────────────────────────────────╮
  │ ╭──────────────────────────────────╮   ╭───────────────────╮   ╭─────────╮ │
  │ │ Rice                             │   │ Salmon            │   │ Egg     │ │
@@ -24,8 +24,8 @@ g Gap md   a Align stretch   j Justify between
 
 < box · space pack · e eat · p plum · = reset · q quit
 ── style ──
-ABBBBB.....ABBBBBBB..........ABBBBBBBBB
-
+ABBBBB.BBBB..BB..BB..CC....ABBBBBBB.BBBBB..BBBBBB..BBB..CCCCCCC
+ABBBBBBBBB.BBBBB..CCCCCCC..BBB
 .BB.AAAAAAAAAAA..BBBBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBB.B
 .B.B.AAAA.............................B...B.AAAAAA............B...B.AAA.....B.B

@@ -180,7 +180,7 @@ struct WordingTests {
   }
 
   @Test
-  func `a tile cuts a word for its file that is wider than its frame`() async throws {
+  func `a tile cuts a word for its file that is wider than its page`() async throws {
     var words = Wording()
     words.attachment.file = "Unbekannte Datei"
     let screen = try await screen(
@@ -188,7 +188,7 @@ struct WordingTests {
         Attachment("notes").attachmentStyle(.tile).wording(words)
       }, columns: 20, rows: 6)
 
-    #expect(screen.textRows.contains { $0.contains("Unbekannte Da…") })
+    #expect(screen.textRows.contains { $0.contains("│Unbeka…│") })
   }
 
   @Test

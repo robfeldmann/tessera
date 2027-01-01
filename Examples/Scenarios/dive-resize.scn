@@ -1,0 +1,21 @@
+# Another size lays the page out anew, and the boat stays as deep as it was. A log with room
+# for all its lines has no bar.
+app dive
+size 80x24
+term colors=none
+
+key ]
+key ]
+expect text "1,000 m"
+resize 40x20
+expect text "1,000 m"
+resize 120x40
+expect text "1,000 m"
+resize 40x12
+expect text "1,000 m"
+resize 80x24
+expect text "1,000 m"
+resize 120x40
+key =
+shot all-lines
+check

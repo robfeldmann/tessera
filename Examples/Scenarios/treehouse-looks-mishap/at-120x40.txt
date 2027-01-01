@@ -1,7 +1,7 @@
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
                                                                                       ▾ On the ground  0/2
-▐Tw▌ Twig  9:00                                                                         ✘ Ask what you would like
+▐TW▌ Twig  9:00                                                                         ✘ Ask what you would like
      I have a tree, two hundred nails and a free afternoon. What shall I build?           failed
      [Yes! 1]                                                                           ○ Make a way up
                                                                                       ▸ Up the tree  0/3
@@ -9,7 +9,7 @@ m Talk plain   a Ask steps   s Steps list   t Trace card
      Not in my tree, I hope.
      [Sorry! 1] [Hoo 2]
                                                                                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-▐Tw▌ Twig  9:00                                                                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▐TW▌ Twig  9:00                                                                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      Sorry, I nodded off. What was the question?                                      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      Try again                                                                        ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                                                                                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░

@@ -1,9 +1,9 @@
 ── chars ──
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo side
-╭─ Cheese counter  ◣◣◣ ─────────────────────────────────────────────────────────────────────────────────────────── esc ╮
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo side
+╭─ Cheese shop  ◣◣◣ ────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
 │ Which cheese?                                                                                                      1 │
 ├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
-│  Any milk       251 │ ▐Counter 251▌ Board 3                          │         ████                                  │
+│  Any milk       251 │ ▐All 251▌ On your board 3                      │         ████                                  │
 │  Cow            174 │  Italy 1             Kind       Milk     Smell │     ▄▄████████▄▄                              │
 │  Sheep           34 │▌ ∿ Mozzarella di B…  stretched  buffalo  ≈     │   ████████████▀▀▀▀                            │
 │  Goat            20 │                                                │   ████▀▀▀▀████████                            │
@@ -36,15 +36,15 @@ r Rows lines  g Group country  l Lead icon  s Size large  o Photo side
 │                     │                                                │                                               │
 │                     │                                                │                                               │
 ├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
-│                                                                        ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+│                                                                          ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
-↑↓ scope · ⇥ next part
+↑↓ scope · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
 ── style ──
-A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAA
-AA.BBBBBBBBBBBBBB..CDE.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.FFF.A
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAA
+AA.BBBBBBBBBBB..CDE.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.FFF.A
 A.FFFFFFFFFFFFF......................................................................................................F.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.................FFF.A.GHHHHHHHHHHHGIIIIIIIII.........................A.........JJJJ..................................A
+A.................FFF.A.GHHHHHHHGIIIIIIIIIIIIIIIII.....................A.........JJJJ..................................A
 A.................FFF.A..FFFFFFF.............FFFF.......FFFF.....FFFFF.A.....KKKKKKKKKKKK..............................A
 A..................FF.ALMLMMMMMMMMMMMMMMMMMMMLLLLLLLLLMMLLLLLLLMMLMMMMMA...KKKKKKKKKKKKNNNN............................A
 A..................FF.A................................................A...KKKKNNNNOOOOOOOO............................A
@@ -77,9 +77,9 @@ A.....................A................................................A........
 A.....................A................................................A...............................................A
 A.....................A................................................A...............................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A........................................................................UVVVVVVVVU......FFFFF.......FFFFF..WXXXXXYYYW.A
+A..........................................................................UVVVVVVVVU......FFFFF.......FFFFF..WXXXYYYW.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA.AAAAA.A.A.AAAA.AAAA
+AA.AAAAA.A.A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
 ── legend ──
 .  default
 A  fg=#707070

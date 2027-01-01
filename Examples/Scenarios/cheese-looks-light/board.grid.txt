@@ -1,6 +1,6 @@
 ── chars ──
-r lines  g country  l icon  s large
-
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
   ▄▄▄█▀▀█▀          ▄▄▄████▀
 ▀▀▀▀▀▀▀▀█▀        ▀▀▀▀▀▀▀▀█▀
 ▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀
@@ -13,67 +13,67 @@ England           France
 Manchego
 Spain
 
-▐Back to the counter  c▌
+▐Add a cheese  ⌃ n▌
 
 
 
 
-= reset · q quit
+⌃t reset · ⌃q quit
 ── style ──
-A........A..........A.......A
+AA.......AA.........AA......AA
+AAAAAAAAAABBBBBBBBBBB
+..CCDCEECF..........GGGGGGGH
+IJIIKILMNO........PPPPPPPPQR
+STUVWXWYZa........bccdddddef
 
-..BBCBDDBE..........FFFFFFFG
-HIHHJHKLMN........OOOOOOOOPQ
-RSTUVWVXYZ........abbcccccde
-
-fffffff...........ffffff
+BBBBBBB...........BBBBBB
 
 ..ggghgggi
 jjkjjhjjlm
 nopqrqqrst
 
-fffff
+BBBBB
 
-uvvvvvvvvvvvvvvvvvvvwwwu
-
-
+uvvvvvvvvvvvvwwwwwu
 
 
-xffffffyyyxfffff
+
+
+xxBBBBBByyyxxBBBBB
 ── legend ──
 .  default
 A  bold
-B  fg=#fbf6e3
-C  fg=#3e6c93
-D  fg=#cbd3cf bg=#fbf6e3
-E  fg=#fbf6e3 bg=#b08d5b
-F  fg=#f8d589
-G  fg=#f8d589 bg=#9c5f2b
-H  fg=#fbf6e3 bg=#efe6c6
-I  fg=#9cb1bb bg=#96a9ac
-J  fg=#fbf6e3 bg=#3e6c93
-K  fg=#9cb1bb bg=#efe6c6
-L  fg=#fbf6e3 bg=#96a9ac
-M  fg=#b08d5b
-N  fg=#b08d5b bg=#8a6b42
-O  fg=#f8d589 bg=#e9b44c
-P  fg=#9c5f2b
-Q  fg=#9c5f2b bg=#74431c
-R  fg=#e1d6b2 bg=#d3c79f
-S  fg=#efe6c6 bg=#d3c79f
-T  fg=#3e6c93 bg=#d3c79f
-U  fg=#efe6c6 bg=#3e6c93
-V  fg=#efe6c6 bg=#e1d6b2
-W  fg=#96a9ac bg=#889999
-X  fg=#96a9ac bg=#e1d6b2
-Y  fg=#9d7c4e bg=#8a6b42
-Z  fg=#8a6b42
-a  fg=#d8a13e bg=#c78f31
-b  fg=#e9b44c bg=#c78f31
-c  fg=#e9b44c bg=#d8a13e
-d  fg=#885123 bg=#74431c
-e  fg=#74431c
-f  fg=#6d6d6d
+B  fg=#6d6d6d
+C  fg=#fbf6e3
+D  fg=#3e6c93
+E  fg=#cbd3cf bg=#fbf6e3
+F  fg=#fbf6e3 bg=#b08d5b
+G  fg=#f8d589
+H  fg=#f8d589 bg=#9c5f2b
+I  fg=#fbf6e3 bg=#efe6c6
+J  fg=#9cb1bb bg=#96a9ac
+K  fg=#fbf6e3 bg=#3e6c93
+L  fg=#9cb1bb bg=#efe6c6
+M  fg=#fbf6e3 bg=#96a9ac
+N  fg=#b08d5b
+O  fg=#b08d5b bg=#8a6b42
+P  fg=#f8d589 bg=#e9b44c
+Q  fg=#9c5f2b
+R  fg=#9c5f2b bg=#74431c
+S  fg=#e1d6b2 bg=#d3c79f
+T  fg=#efe6c6 bg=#d3c79f
+U  fg=#3e6c93 bg=#d3c79f
+V  fg=#efe6c6 bg=#3e6c93
+W  fg=#efe6c6 bg=#e1d6b2
+X  fg=#96a9ac bg=#889999
+Y  fg=#96a9ac bg=#e1d6b2
+Z  fg=#9d7c4e bg=#8a6b42
+a  fg=#8a6b42
+b  fg=#d8a13e bg=#c78f31
+c  fg=#e9b44c bg=#c78f31
+d  fg=#e9b44c bg=#d8a13e
+e  fg=#885123 bg=#74431c
+f  fg=#74431c
 g  fg=#ffe08a
 h  fg=#ffe08a bg=#c48a1d
 i  fg=#ffe08a bg=#d9822b

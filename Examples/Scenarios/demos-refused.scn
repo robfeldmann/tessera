@@ -4,6 +4,6 @@ size 40x30
 
 key Enter
 expect text "Not in Rex. Run: mise run dev:launch"
-expect text "view-that-fits"
+expect text "weather"
 expect text "3 to look at"
 shot refused

@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 // Its rows are told apart by their array alone, being not `Equatable`.
 private struct Animal: Identifiable {
@@ -908,7 +908,7 @@ struct TableTests {
     let widths = TableWidths()
     let environment = EnvironmentValues()
     let terms = TableWidths.Terms(
-      charset: environment.charset, buttonStyle: .automatic, looks: environment.kindLooks,
+      charset: environment.charset, buttonStyle: .automatic,
       wording: environment.wording, columns: [])
     func widest(_ cells: [Int]) -> Int {
       widths.widest(column: 0, count: 3, sight: 0..<2, terms: terms) { cells[$0] }

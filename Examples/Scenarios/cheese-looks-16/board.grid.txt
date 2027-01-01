@@ -1,0 +1,68 @@
+── chars ──
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+          ▄▄█▀▀███▄▄                ▄▄██████▄▄                ▄▄██████▄▄
+    ▄▄██████████████          ▄▄██████████████          ▄▄██████████████
+██▀▀████████▀▀██████      ████████████████████      ████████████████████
+██▀▀██████████▀▀████      ████████████████████      ████▀▀██████████████
+▀▀████████▀▀██▀▀▀▀██      ▀▀██████████████▀▀██      ▀▀██▀▀██▀▀████▀▀▀▀██
+████████▀▀▀▀▀▀▀▀██        ██████▀▀▀▀▀▀▀▀▀▀██        ██████▀▀▀▀▀▀▀▀▀▀██
+Stilton                   Comté                     Manchego
+England                   France                    Spain
+
+▐Add a cheese  ⌃ n▌
+
+
+
+
+
+
+
+
+
+
+
+⌃t reset · ⌃q quit
+── style ──
+AABBBBBB.......AABBBBBBB.........AABBBBBB......AABBBBBB.......AABBBBBBB
+AAAAAAAAAABBBBBBBBBBB
+..........CCCDDCCCCC................CCCCCCCCCC................CCCCCCCCCC
+....CCCCEECCCCCCCCEE..........CCCCCCCCCCCCCCEE..........CCCCCCFFCCCCCCFF
+CCDDCCCCCCCCGGCCEEEE......CCCCCCCCCCCCCCCCEEEE......CCCCCCCCCCCCCCCCFFFF
+CCGGCCCCEECCCCDDEEEE......FFFFFFFFFFFFFFFFEEHH......FFFFIIFFFFFFFFFFFFHH
+JJCCEECCCCDDCCGGKKEE......IIFFFFFFFFFFFFFFLLHH......IIFFIIFFIIFFFFIIMMHH
+CCCCCCEEJJGGJJJJEE........FFFFFFIIIIIIIIIIHH........FFFFFFIIIIIIIIIIHH
+
+BBBBBBB...................BBBBBB....................BBBBB
+
+ENNNNNNNNNNNNOOOOOE
+
+
+
+
+
+
+
+
+
+
+
+PPBBBBBBBBBPPBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=indexed(7)
+D  fg=indexed(7) bg=indexed(8)
+E  fg=indexed(8)
+F  fg=indexed(3)
+G  fg=indexed(8) bg=indexed(7)
+H  fg=indexed(1)
+I  fg=indexed(3) bg=indexed(3)
+J  fg=indexed(7) bg=indexed(7)
+K  fg=indexed(8) bg=indexed(8)
+L  fg=indexed(8) bg=indexed(1)
+M  fg=indexed(3) bg=indexed(1)
+N  bg=indexed(8)
+O  bg=indexed(8) dim
+P  bold dim

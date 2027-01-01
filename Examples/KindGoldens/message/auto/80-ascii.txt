@@ -2,7 +2,7 @@
                                           |Why does the deploy fail on staging?|
                                                                       Read 14:02
 
-[om] omp  14:02
+[OM] omp  14:02
      The rollout needs the staging secret.
      kubectl get secret -n staging
      [♥ 2]

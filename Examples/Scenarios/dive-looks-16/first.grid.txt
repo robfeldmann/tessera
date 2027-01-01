@@ -1,0 +1,79 @@
+── chars ──
+b Bar ▐full▌ thin  dots  bare  off   e Edge ▐hard▌ fade   s Log gap ▐0▌ 1
+f Log ▐follows▌ stays   p Log bar ▐frame▌ inside
+     0 m ▐Sunlight▌ Twilight  Midnight  Abyss  Trench              ▐Sink  space▌
+                                                                  ▄████▄       █
+     █▀▀                                                          ▀████▀       │
+ ▄█▄▄██▄▄██▄▄ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ │
+ ▀█▀▀██▀▀██▀▀ Scroll down to dive                                              │
+              with the arrow keys, the wheel, or space to sink.                │
+                                                                               │
+               ▄▄  ▄▄▓▄▄▓▓▓▄▄       5 m  Clownfish                             │
+                ▓▓▓██▓▓██▓▓▓▄▀▓▓▄   It lives among stinging arms, which do     │
+               ▄▓▀▀▀▀▓▄█▀▓▓▓▄▀▀▀    not hurt it.                               │
+                 ▄  ▄▀▀▄▀▀▄  ▄                                                 │
+               ▀▄▓▀▄▓▀▄▀▓▄▀▓▄▓▀▄▀                                              │
+                ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │
+                                                                               │
+                                                                               │
+╭─ Dive log ───────────────────────────────────────────────────────────────────╮
+│      0 m  Lamp works                                                         │
+│      0 m  Sandwiches on board                                                █
+│      0 m  Hatch closed                                                       █
+│      0 m  Cast off                                                           █
+╰──────────────────────────────────────────────────────────────────────────────╯
+⇟ scroll · [/] zone · u log · = reset · q quit
+── style ──
+ABBBBB.CCCC..BBBB..BBBB..BBBB..BBB...ABBBBBB.CCCC..BBBB...ABBBBBBBBB.C..B
+ABBBBB.CCCCCCC..BBBBB...ABBBBBBBBB.CCCCC..BBBBBB
+.....AAA.DEEEEEEEEDFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.............DEEEEGGGGGGGD
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIJJJJIHHHHHHHD
+HHHHHJIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIJJJJIHHHHHHHB
+KLJMMJJMMJJLNKNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNB
+KLJMMJJMMJJLNKOOOOOOOOOOOOOOOOOOOKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKB
+KKKKKKKKKKKKKKNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNKKKKKKKKKKKKKKKKB
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKB
+PPPPPPPPPPPPPPPQQPPQQRSSRRRQTPPPPPPPUUUUUUUUUUUUUUPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB
+PPPPPPPPPPPPPPPPRRRVVRRVVRRRSWRRQPPPTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTPPPPPB
+PPPPPPPPPPPPPPPQRQQSSRSVSRRRSTQQPPPPTTTTTTTTTTTTPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB
+PPPPPPPPPPPPPPPPPTPPTQQSQQSPPTPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB
+PPPPPPPPPPPPPPPXTYXTYXTXYTXYTYXTXPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB
+PPPPPPPPPPPPPPPPZZZZZZZZZZZZZZZZPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB
+PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB
+PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPB
+BB.AAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BBBBBBBB.....................................................................B
+B.BBBBBBBB.....................................................................D
+B.BBBBBBBB.....................................................................D
+B.BBBBBBBB.....................................................................D
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+aBBBBBBBBBBaaaBBBBBBBBaBBBBBBBaBBBBBBBBBaBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  fg=indexed(14)
+E  fg=indexed(14) bold reverse
+F  bg=indexed(8)
+G  fg=indexed(14) reverse
+H  fg=indexed(6) bg=indexed(6)
+I  fg=indexed(11) bg=indexed(6)
+J  fg=indexed(11) bg=indexed(11)
+K  fg=indexed(12) bg=indexed(12)
+L  fg=indexed(11) bg=indexed(12)
+M  fg=indexed(7) bg=indexed(11)
+N  fg=indexed(7) bg=indexed(12)
+O  fg=indexed(15) bg=indexed(12) bold
+P  fg=indexed(4) bg=indexed(4)
+Q  fg=indexed(3) bg=indexed(4)
+R  fg=indexed(3) bg=indexed(3)
+S  fg=indexed(7) bg=indexed(3)
+T  fg=indexed(7) bg=indexed(4)
+U  fg=indexed(15) bg=indexed(4) bold
+V  fg=indexed(15) bg=indexed(7)
+W  fg=indexed(7) bg=indexed(0)
+X  fg=indexed(7) bg=indexed(8)
+Y  fg=indexed(8) bg=indexed(8)
+Z  fg=indexed(8) bg=indexed(4)
+a  bold dim

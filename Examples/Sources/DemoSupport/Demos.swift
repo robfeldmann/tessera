@@ -1,5 +1,4 @@
 import Foundation
-import LiveLog
 import SecondDraft
 import TesseraHarness
 import _KindCatalogue
@@ -18,13 +17,11 @@ public enum Demos {
     CrewDemo.self,
     DashboardDemo.self,
     DinosaursDemo.self,
+    DiveDemo.self,
     DollhouseDemo.self,
     ElementsDemo.self,
     LayoutDemo.self,
-    LiveLogApp.self,
-    LooksDemo.self,
     QueueDemo.self,
-    ScrollDemo.self,
     SecondDraftApp.self,
     SettingsDemo.self,
     SnowmanDemo.self,
@@ -33,9 +30,8 @@ public enum Demos {
     TaleDemo.self,
     TextDemo.self,
     TreehouseDemo.self,
-    ViewThatFitsDemo.self, WeatherDemo.self,
+    WeatherDemo.self,
     WorldsDemo.self,
-    ZStackDemo.self,
   ]
 
   /// A registry holding every demo and every fixture of every demo.

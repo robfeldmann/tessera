@@ -569,16 +569,18 @@ private func states() throws -> [State] {
       Wireframe.fence("docs/design/kinds/select.md", "menu-chosen-40")
     ) { chosenForm() },
     State(
-      Wireframe.fence("docs/design/kinds/select.md", "search-80"), keys: type("son"),
+      Wireframe.fence("docs/design/kinds/select.md", "search-80"),
+      keys: [enter] + type("son"),
       caret: (25, 2)
     ) { modelSearch() },
     State(
-      Wireframe.fence("docs/design/kinds/select.md", "search-40"), keys: type("son"),
+      Wireframe.fence("docs/design/kinds/select.md", "search-40"),
+      keys: [enter] + type("son"),
       caret: (25, 2)
     ) { modelSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "ascii-search-40"),
-      keys: type("son"), profile: listProbeASCII, caret: (29, 2)
+      keys: [enter] + type("son"), profile: listProbeASCII, caret: (29, 2)
     ) {
       modelSearch()
     },
@@ -600,11 +602,11 @@ private func states() throws -> [State] {
     ) { projectSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "search-none-80"),
-      keys: type("gpt-9"), caret: (27, 2)
+      keys: [enter] + type("gpt-9"), caret: (27, 2)
     ) { noMatchSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "search-none-40"),
-      keys: type("gpt-9"), caret: (27, 2)
+      keys: [enter] + type("gpt-9"), caret: (27, 2)
     ) { noMatchSearch() },
     State(
       Wireframe.fence("docs/design/kinds/select.md", "states-80")

@@ -51,22 +51,14 @@ private func wrappingBadges() -> some View {
   .wrap()
 }
 
-/// A circle at each size and a square at each size, centred on the middle row.
+/// A tile at each size, centred on the middle row.
 @MainActor
 private func avatarsAtEverySize() -> some View {
-  VStack(alignment: .leading, spacing: 0) {
-    HStack(alignment: .center, spacing: .sm) {
-      Avatar("Ada").controlSize(.xs)
-      Avatar("Ada").controlSize(.sm)
-      Avatar("Ada").controlSize(.md)
-      Avatar("Ada").controlSize(.lg)
-    }
-    HStack(alignment: .center, spacing: .sm) {
-      Avatar("ci").square().controlSize(.xs)
-      Avatar("ci").square().controlSize(.sm)
-      Avatar("ci").square().controlSize(.md)
-      Avatar("ci").square().controlSize(.lg)
-    }
+  HStack(alignment: .center, spacing: .sm) {
+    Avatar("Ada").controlSize(.xs)
+    Avatar("Ada").controlSize(.sm)
+    Avatar("Ada").controlSize(.md)
+    Avatar("Ada").controlSize(.lg)
   }
 }
 
@@ -83,7 +75,7 @@ private func avatarsWithStatus() -> some View {
     Avatar("Grace").status(.pending)
     Avatar("Grace").status(.muted)
     Avatar("Grace").status(.user)
-    Avatar("k8").square().controlSize(.lg).status(.error)
+    Avatar("k8").controlSize(.lg).status(.error)
   }
 }
 
@@ -246,32 +238,25 @@ struct `Badge kind` {
 @Suite
 struct `Avatar kind` {
   @Test
-  func `each size draws its tile and the circle's initials are upper-case and bold`()
+  func `each size draws its tile and its initials are upper-case and bold`()
     async throws
   {
     let screen = try await screen(
-      of: avatarsAtEverySize, columns: 40, rows: 6, profile: probe)
+      of: avatarsAtEverySize, columns: 40, rows: 3, profile: probe)
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
       """
       ── chars ──
                         ▗▄▄▄▄▖
       AD  ▐AD▌  ▐ AD ▌  ▐ AD ▌
                         ▝▀▀▀▀▘
-                        ▗▄▄▄▄▖
-      ci  ▐ci▌  ▐ ci ▌  ▐ ci ▌
-                        ▝▀▀▀▀▘
       ── style ──
       ..................AAAAAA
       BB..ABBA..ABBBBA..ABBBBA
-      ..................AAAAAA
-      ..................AAAAAA
-      CC..ACCA..ACCCCA..ACCCCA
       ..................AAAAAA
       ── legend ──
       .  default
       A  fg=faint(secondary)
       B  fg=primary bg=faint(secondary) bold
-      C  fg=primary bg=faint(secondary)
 
       """
     }
@@ -279,30 +264,23 @@ struct `Avatar kind` {
 
   @Test
   func
-    `without colour a tile keeps its caps and its initials are reversed, bold for a circle`()
+    `without colour a tile keeps its caps and its initials are reversed and bold`()
     async throws
   {
     let screen = try await screen(
-      of: avatarsAtEverySize, columns: 40, rows: 6, profile: mono)
+      of: avatarsAtEverySize, columns: 40, rows: 3, profile: mono)
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
       """
       ── chars ──
                         ▗▄▄▄▄▖
       AD  ▐AD▌  ▐ AD ▌  ▐ AD ▌
                         ▝▀▀▀▀▘
-                        ▗▄▄▄▄▖
-      ci  ▐ci▌  ▐ ci ▌  ▐ ci ▌
-                        ▝▀▀▀▀▘
       ── style ──
 
       AA...AA....AAAA....AAAA
-
-
-      BB...BB....BBBB....BBBB
       ── legend ──
       .  default
       A  bold reverse
-      B  reverse
 
       """
     }
@@ -311,8 +289,8 @@ struct `Avatar kind` {
   @Test
   func `in ASCII a tile is its initials in brackets at every size`() async throws {
     let screen = try await screen(
-      of: avatarsAtEverySize, columns: 40, rows: 2, profile: ascii)
-    #expect(screen.textRows == ["[AD]  [AD]  [AD]  [AD]", "[ci]  [ci]  [ci]  [ci]"])
+      of: avatarsAtEverySize, columns: 40, rows: 1, profile: ascii)
+    #expect(screen.textRows == ["[AD]  [AD]  [AD]  [AD]"])
   }
 
   @Test
@@ -354,7 +332,7 @@ struct `Avatar kind` {
     let unicode = try await screen(
       of: {
         HStack(spacing: .sm) {
-          Avatar("main", icon: .branch).square()
+          Avatar("main", icon: .branch)
           Avatar()
           Avatar(icon: .provider("anthropic")).controlSize(.sm)
         }
@@ -365,10 +343,10 @@ struct `Avatar kind` {
         HStack(spacing: .sm) {
           Avatar()
           Avatar(icon: .provider("anthropic")).controlSize(.lg)
-          Avatar(icon: .branch).square()
+          Avatar(icon: .branch)
         }
       }, columns: 30, rows: 1, profile: ascii)
-    #expect(ascii.textRows == ["[@ ]  [AN]  [br]"])
+    #expect(ascii.textRows == ["[@ ]  [AN]  [BR]"])
   }
 
   @Test
@@ -397,14 +375,14 @@ struct `Avatar kind` {
         HStack(spacing: .sm) {
           Avatar(icon: .code)
           Avatar(icon: .check)
-          Avatar(icon: .braces).square().controlSize(.lg)
+          Avatar(icon: .braces).controlSize(.lg)
         }
       }, columns: 30, rows: 1, profile: ascii)
     #expect(screen.textRows == ["[<>]  [CH]  [{}]"])
   }
 
   @Test(arguments: [("ßa", "▐ ßA ▌"), ("ﬁx", "▐ ﬁX ▌"), ("ab", "▐ AB ▌")])
-  func `a circle's upper-case initials stay two characters`(
+  func `upper-case initials stay two characters`(
     text: String, expected: String
   )
     async throws
@@ -434,11 +412,11 @@ struct `Avatar kind` {
       """
       ── chars ──
                                                                                        ▗▄▄▄▄▖
-      ▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌◌  ▐ GR ▌◆  ▐ k8 ▌
+      ▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌◌  ▐ GR ▌◆  ▐ K8 ▌
                                                                                        ▝▀▀▀▀▘✘
       ── style ──
       .................................................................................AAAAAA
-      ABBBBAC..ABBBBAD..ABBBBAE..ABBBBAF..ABBBBAG..ABBBBAH..ABBBBAI..ABBBBAJ..ABBBBAK..ALLLLA
+      ABBBBAC..ABBBBAD..ABBBBAE..ABBBBAF..ABBBBAG..ABBBBAH..ABBBBAI..ABBBBAJ..ABBBBAK..ABBBBA
       .................................................................................AAAAAAH
       ── legend ──
       .  default
@@ -453,7 +431,6 @@ struct `Avatar kind` {
       I  fg=pending
       J  fg=secondary
       K  fg=user
-      L  fg=primary bg=faint(secondary)
 
       """
     }
@@ -479,7 +456,7 @@ struct `Avatar kind` {
       of: avatarsWithStatus, columns: 100, rows: 1, profile: ascii)
     #expect(
       screen.textRows == [
-        "[GR]o  [GR]*  [GR](i)  [GR][ok]  [GR][!]  [GR][!!]  [GR][*]  [GR].  [GR]#  [k8][!!]"
+        "[GR]o  [GR]*  [GR](i)  [GR][ok]  [GR][!]  [GR][!!]  [GR][*]  [GR].  [GR]#  [K8][!!]"
       ])
     #expect(isPrintableASCII(screen.textRows))
   }
@@ -607,7 +584,7 @@ struct `Avatars kind` {
 
   @Test
   func
-    `without colour the chip is reversed like a square's initials and the circles' are bold`()
+    `without colour the chip is reversed, and only the initials are bold`()
     async throws
   {
     let screen = try await screen(

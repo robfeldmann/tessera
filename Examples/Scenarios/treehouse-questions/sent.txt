@@ -1,7 +1,7 @@
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
                                               ▾ On the ground  1/2
-▐Tw▌ Twig  9:00                                 ✔ Ask what you would like
+▐TW▌ Twig  9:00                                 ✔ Ask what you would like
      I have a tree, two hundred nails and a     ◐ Wind the spiral stairs
      free afternoon. What shall I build?      ▸ Up the tree  0/3
      [Yes! 1]                                 ▸ Moving in  0/3

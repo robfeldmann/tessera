@@ -1,53 +1,53 @@
 ── chars ──
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
-│ Which cheese?                                                            251 │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ ▐Counter 251▌ Board 3                                                        │
-│  France 50                                         Kind       Milk     Smell │
-│  ☾ Brie de Melun ▐PDO▌  Île-de-France              bloomy     cow      ≈≈≈≈  │
-│  ☾ Brillat-Savarin  Burgundy                       bloomy     cow      ≈≈    █
-│  ✦ Brocciu ▐PDO▌  Corsica                          fresh      mixed    ≈     │
-│  ☾ Cabécou  Occitania                              bloomy     goat     ≈≈    │
-│▌ ☾ Camembert de Normandie [PDO]  Normandy          bloomy     cow      ≈≈≈≈  │
-│  ≋ Cantal ▐PDO▌  Auvergne                          semi-hard  cow      ≈≈≈   │
-│  ☾ Chabichou du Poitou ▐PDO▌  Poitou               bloomy     goat     ≈≈    │
-│  ☾ Chaource ▐PDO▌  Champagne                       bloomy     cow      ≈≈    │
-│  ☾ Charolais ▐PDO▌  Burgundy                       bloomy     goat     ≈≈    │
-│  ☾ Chavignol ▐PDO▌  Berry                          bloomy     goat     ≈≈≈   │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  ▄██████▄   Camembert de Normandie  Normandy, France                         │
-│ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.                                  │
-│ ▀████▀▀▀▀▀                                                                   │
-├──────────────────────────────────────────────────────────────────────────────┤
-│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
-╰──────────────────────────────────────────────────────────────────────────────╯
-↑↓ move · ⇥ next part
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+          ╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮▄▄
+    ▄▄████│ Which cheese?                                        251 │██
+██▀▀██████├──────────────────────────────────────────────────────────┤██
+██▀▀██████│ ▐All 251▌ On your board 3                                │██
+▀▀████████│  France 50                     Kind       Milk     Smell │██
+████████▀▀│  ☾ Brie de Melun ▐PDO▌         bloomy     cow      ≈≈≈≈  │
+Stilton   │  ☾ Brillat-Savarin  Burgundy   bloomy     cow      ≈≈    █
+England   │  ✦ Brocciu ▐PDO▌  Corsica      fresh      mixed    ≈     │
+          │  ☾ Cabécou  Occitania          bloomy     goat     ≈≈    │
+          │▌ ☾ Camembert de Normandie      bloomy     cow      ≈≈≈≈  │
+          │  ≋ Cantal ▐PDO▌  Auvergne      semi-hard  cow      ≈≈≈   │
+          │  ☾ Chabichou du Poitou ▐PDO▌   bloomy     goat     ≈≈    │
+          │  ☾ Chaource ▐PDO▌  Champagne   bloomy     cow      ≈≈    │
+          │  ☾ Charolais ▐PDO▌  Burgundy   bloomy     goat     ≈≈    │
+          ├──────────────────────────────────────────────────────────┤
+          │  ▄██████▄   Camembert de Normandie  Normandy, France     │
+          │ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.              │
+          │ ▀████▀▀▀▀▀                                               │
+          ├──────────────────────────────────────────────────────────┤
+          │              ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+          ╰──────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
 ── style ──
-A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAAA
-AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC..DEE.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
-A.AAAAAAAAAAAAA............................................................AAA.A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..FFFFFFFFFFF.CCCCCCCCC.......................................................A
-A..AAAAAAAAA.........................................AAAA.......AAAA.....AAAAA.A
-A..G...............HIIIH..AAAAAAAAAAAAA..............AAAAAA.....AAA......JJJJ..A
-A..G..................AAAAAAAA.......................AAAAAA.....AAA......AA....G
-A..G.........HIIIH..AAAAAAA..........................AAAAA......AAAAA....A.....A
-A..G..........AAAAAAAAA..............................AAAAAA.....AAAA.....AA....A
-AGKLKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKMMMMMMMMKKKKKKKKKKMMMMMMKKKKKMMMKKKKKKNNNNKKA
-A..G........HIIIH..AAAAAAAA..........................AAAAAAAAA..AAA......AAA...A
-A..G.....................HIIIH..AAAAAA...............AAAAAA.....AAAA.....AA....A
-A..G..........HIIIH..AAAAAAAAA.......................AAAAAA.....AAA......AA....A
-A..G...........HIIIH..AAAAAAAA.......................AAAAAA.....AAAA.....AA....A
-A..G...........HIIIH..AAAAA..........................AAAAAA.....AAAA.....AAA...A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..OOOOOOOO...BBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAA.........................A
-A.PPPPPPPPPP...................................................................A
-A.OOOOOQQQRO...................................................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A................................HSSSSSSSSH......AAAAA.......AAAAA..GTTTTTLLLG.A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA.AAAA.A.A.AAAA.AAAA
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAAA
+AAAA.AAAAA..A.AAAAAAA
+..........AA.BBBBBBBBBBB..CCCCCCCCCCCC..DEE.AAAAAAAAAAAAAAAAAAAA.AAA.AFF
+....FFFFGGA.AAAAAAAAAAAAA........................................AAA.AHH
+FFIIFFFFFFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHH
+FFJJFFFFGGA..KKKKKKK.CCCCCCCCCCCCCCCCC...............................ALL
+MMFFGGFFFFA..AAAAAAAAA.....................AAAA.......AAAA.....AAAAA.ALL
+FFFFFFGGMMA..N...............GOOOG.........AAAAAA.....AAA......PPPP..A
+AAAAAAA...A..N..................AAAAAAAA...AAAAAA.....AAA......AA....N
+AAAAAAA...A..N.........GOOOG..AAAAAAA......AAAAA......AAAAA....A.....A
+..........A..N..........AAAAAAAAA..........AAAAAA.....AAAA.....AA....A
+..........ANQRQQQQQQQQQQQQQQQQQQQQQQQQQQQQQSSSSSSQQQQQSSSQQQQQQTTTTQQA
+..........A..N........GOOOG..AAAAAAAA......AAAAAAAAA..AAA......AAA...A
+..........A..N.....................GOOOG...AAAAAA.....AAAA.....AA....A
+..........A..N..........GOOOG..AAAAAAAAA...AAAAAA.....AAA......AA....A
+..........A..N...........GOOOG..AAAAAAAA...AAAAAA.....AAAA.....AA....A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..FFFFFFFF...BBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAA.....A
+..........A.MMMMMMMMMM...............................................A
+..........A.FFFFFUUUHF...............................................A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..............GVVVVVVVVG......AAAAA.......AAAAA..NWWWRRRN.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
 ── legend ──
 .  default
 A  dim
@@ -55,18 +55,21 @@ B  bold
 C  bg=indexed(8)
 D  fg=indexed(7) dim
 E  fg=indexed(3) dim
-F  bold reverse
-G  fg=indexed(14)
-H  fg=indexed(8)
-I  bg=indexed(8) dim
-J  fg=indexed(11)
-K  reverse
-L  fg=indexed(14) reverse
-M  dim reverse
-N  fg=indexed(11) reverse
-O  fg=indexed(7)
-P  fg=indexed(7) bg=indexed(7)
-Q  fg=indexed(7) bg=indexed(3)
-R  fg=indexed(3)
-S  fg=indexed(9) bg=indexed(8)
-T  fg=indexed(14) bold reverse
+F  fg=indexed(7)
+G  fg=indexed(8)
+H  fg=indexed(3)
+I  fg=indexed(7) bg=indexed(8)
+J  fg=indexed(8) bg=indexed(7)
+K  bold reverse
+L  fg=indexed(1)
+M  fg=indexed(7) bg=indexed(7)
+N  fg=indexed(14)
+O  bg=indexed(8) dim
+P  fg=indexed(11)
+Q  reverse
+R  fg=indexed(14) reverse
+S  dim reverse
+T  fg=indexed(11) reverse
+U  fg=indexed(7) bg=indexed(3)
+V  fg=indexed(9) bg=indexed(8)
+W  fg=indexed(14) bold reverse

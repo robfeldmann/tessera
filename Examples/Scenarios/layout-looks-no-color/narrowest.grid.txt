@@ -1,6 +1,6 @@
 ── chars ──
-g Gap  none  xs ▐sm▌ md    j Justify  start ▐between▌ end
-
+g Gap  none  xs ▐sm▌ md    a Align  start  center  end ▐stretch▌
+j Justify  start ▐between▌ end
 
 
 
@@ -24,8 +24,8 @@ g Gap  none  xs ▐sm▌ md    j Justify  start ▐between▌ end
 
 > box · space pack · e eat · p plum · = reset · q quit
 ── style ──
-ABBBBB.BBBB..BB..CC..BB....ABBBBBBBBB.BBBBB..CCCCCCC..BBB
-
+ABBBBB.BBBB..BB..CC..BB....DBBBBBBBBBBBBBBBBBBBBBBBBBBBBEEEEEEEB
+ABBBBBBBBB.BBBBB..CCCCCCC..BBB
 
 
 
@@ -38,8 +38,8 @@ ABBBBB.BBBB..BB..CC..BB....ABBBBBBBBB.BBBBB..CCCCCCC..BBB
 ......................B.B.BBBBBBBBBBBB.B..B............B.B
 ......................B.BBBBBBBBBBBBBBBB..BBBBBBBBBBBBBB.B
 ......................B..................................B
-......................B..DDDDDDDD.....DDDDDD.....DDDDDD..B
-......................B..DDDDDD....DDDDDDDDDD....DDDDDD..B
+......................B..FFFFFFFF.....FFFFFF.....FFFFFF..B
+......................B..FFFFFF....FFFFFFFFFF....FFFFFF..B
 ......................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
@@ -47,11 +47,12 @@ ABBBBB.BBBB..BB..CC..BB....ABBBBBBBBB.BBBBB..CCCCCCC..BBB
 
 
 
-EBBBBBBBEEEEEBBBBBBBBEBBBBBBBEBBBBBBBBEBBBBBBBBBEBBBBB
+DBBBBBBBDDDDDBBBBBBBBDBBBBBBBDBBBBBBBBDBBBBBBBBBDBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
 C  bold reverse
-D  reverse
-E  bold dim
+D  bold dim
+E  bold dim reverse
+F  reverse

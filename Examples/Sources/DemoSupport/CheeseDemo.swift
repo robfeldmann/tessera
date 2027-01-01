@@ -1,23 +1,24 @@
 import Tessera
 import TesseraHarness
 
-/// `cheese`: a counter of some two hundred cheeses, and a board to fill from it.
+/// `cheese`: a cheese board, and a shop of some 250 cheeses to fill it from.
 ///
-/// Typing finds a cheese, and `Enter` puts it on the board or takes it off. `Ctrl-X` eats it
-/// for good, which is asked about first; `Ctrl-P` finds one nobody asked for, and `Ctrl-B`
-/// leaves only the blue ones.
+/// The board is the page, and `Ctrl-N` opens the shop, a search panel over it. Typing there
+/// finds a cheese, and `Enter` puts it on the board or takes it off. `Ctrl-X` eats it for good,
+/// which is asked about first; `Ctrl-P` finds one nobody asked for, and `Ctrl-B` leaves only
+/// the blue ones. `Escape` or `Ctrl-N` goes back to the board.
 ///
-/// The counter takes every letter as text, so `Escape` leaves it for the board, where the
-/// letters are the demo's: `c` goes back, and each setting in the head shows itself on the
-/// counter. `R` is how the rows look, `G` what groups them, `L` what leads them, `S` the size
-/// of the panel, and `O` where the photo stands. `=` puts everything back and `q` quits.
+/// The shop takes every letter as text, so the settings in the head are keys with Ctrl, which
+/// work in both places: `R` is how the rows look, `G` what groups them, `L` what leads them,
+/// `S` the size of the panel, and `O` where the photo stands. `Ctrl-T` puts everything back and
+/// `Ctrl-Q` quits.
 final class CheeseDemo: Demo {
   private enum Rows: String, CaseIterable { case lines, cards, tree }
   private enum Groups: String, CaseIterable { case country, kind, none }
-  private enum Lead: String, CaseIterable { case icon, dot, initials }
+  private enum Lead: String, CaseIterable { case icon, dot, letters }
   private enum Size: String, CaseIterable { case small, large, screen }
   private enum Photo: String, CaseIterable { case side, below, none }
-  private enum Shelf { case counter, board }
+  private enum Shelf { case shop, board }
 
   /// A row of the panel: a cheese, or the branch of a country or kind.
   private enum Row: Hashable {
@@ -30,7 +31,7 @@ final class CheeseDemo: Demo {
     var rows = Rows.lines
     var groups = Groups.country
     var lead = Lead.icon
-    var shelf = Shelf.counter
+    var shelf = Shelf.shop
     var milk: CheeseMilk?
     var isBlueOnly = false
     /// The cheeses that are left, in the order of ``Cheese/all``.
@@ -42,24 +43,24 @@ final class CheeseDemo: Demo {
       one.rows == other.rows && one.groups == other.groups && one.lead == other.lead
         && one.shelf == other.shelf && one.milk == other.milk
         && one.isBlueOnly == other.isBlueOnly && one.stock.count == other.stock.count
-        && (one.shelf == .counter || one.board == other.board)
+        && (one.shelf == .shop || one.board == other.board)
     }
   }
 
-  /// What a person can change, all of which `=` puts back.
+  /// What a person can change, all of which Ctrl-T puts back.
   private struct Setup {
     var choice = Choice()
-    var size = Size.large
+    var size = Size.small
     var photo = Photo.side
     var query = ""
     var selection: Row? = CheeseDemo.firstRow
     /// The open branches of the tree.
     var branches: Set<Row> = []
-    var isOpen = true
+    var isOpen = false
   }
 
   static let name = "cheese"
-  static let summary = "A counter of cheeses to search"
+  static let summary = "A cheese board and the shop over it"
   static let views = ["SearchPanel"]
   static let sources = [
     "DemoSupport/CheeseDemo.swift", "DemoSupport/Cheeses.swift",
@@ -81,7 +82,7 @@ final class CheeseDemo: Demo {
       "<:3 )~  No \(query). The mouse got it."
     }
     wording.searchPanel.clearSearch = "Ask for another"
-    wording.legend.close = "to the board"
+    wording.legend.close = "back to your board"
     wording.searchPanel.keep = "Save it"
     return wording
   }()
@@ -100,30 +101,31 @@ final class CheeseDemo: Demo {
   // MARK: Body
 
   var body: some View {
+    keyed(page).wording(Self.wording)
+  }
+
+  private var page: some View {
     VStack(alignment: .leading, spacing: 0) {
       ViewThatFits(in: .horizontal) {
         settings(.choices)
         settings(.current)
         settings(.short)
       }
-      Text("")
+      heading
       board
       Spacer()
       KeyLegend()
       if setup.isOpen {
-        panel.id(resets)
+        keyed(panel).id(resets)
       }
     }
-    .wording(Self.wording)
-    .keyBinding("=", label: "reset", priority: 510) { self.reset() }
-    .keyBinding("q", label: "quit", priority: 560) { self.quitRequested = true }
   }
 
-  // MARK: The counter
+  // MARK: The shop
 
   private var panel: some View {
     SearchPanel(items: items, selection: bind(\.selection)) { preview }
-      .title("Cheese counter")
+      .title("Cheese shop")
       .icon(.search)
       .subtitle(pieces)
       .placeholder("Which cheese?")
@@ -140,21 +142,22 @@ final class CheeseDemo: Demo {
       .tabs(
         selection: bind(\.choice.shelf),
         items: [
-          SearchPanelTab("Counter", value: .counter).count(choice.stock.count),
-          SearchPanelTab("Board", value: .board).count(choice.board.count),
+          SearchPanelTab("All", value: .shop).count(choice.stock.count),
+          SearchPanelTab("On your board", value: .board).count(choice.board.count),
         ]
       )
       .scopes(selection: bind(\.choice.milk), items: scopes)
       .empty(
         choice.shelf == .board && choice.board.isEmpty
-          ? "A bare board. The counter is one tab away." : "Nothing here but crumbs."
+          ? "Nothing on your board yet. All the cheeses are one tab away."
+          : "Nothing here but crumbs."
       )
       .size(setup.size == .small ? .md : setup.size == .large ? .lg : .screen)
       .preview(photoPlace == .side ? .side : photoPlace == .below ? .below : .none)
       .actions(actions)
-      .onClose {
-        self.setup.isOpen = false
-        self.setup.query = ""
+      .onClose { self.leaveShop() }
+      .keyBinding("ctrl", "n", label: "back to your board", priority: .high) {
+        self.leaveShop()
       }
   }
 
@@ -162,7 +165,7 @@ final class CheeseDemo: Demo {
     let isOnBoard =
       setup.selection.map { !cheeses(of: $0).contains { !isServed($0) } } ?? false
     return [
-      SearchPanelAction(isOnBoard ? "Put back" : "Serve", role: .primary) {
+      SearchPanelAction(isOnBoard ? "Take off" : "Add", role: .primary) {
         self.serve($0, isOnBoard: !isOnBoard)
       }
       .keyboardShortcut("enter"),
@@ -174,9 +177,23 @@ final class CheeseDemo: Demo {
       SearchPanelAction("Blue") { self.setup.choice.isBlueOnly.toggle() }
         .keyboardShortcut("ctrl", "b")
         .pressed(choice.isBlueOnly),
-      SearchPanelAction("Lucky") { self.surprise() }
-        .keyboardShortcut("ctrl", "p")
-        .trailing(),
+    ] + (setup.size == .screen ? wholeScreenActions : [lucky])
+  }
+
+  private var lucky: SearchPanelAction<Row> {
+    SearchPanelAction("Lucky") { self.surprise() }
+      .keyboardShortcut("ctrl", "p")
+      .trailing()
+  }
+
+  /// A panel over the whole screen hides the head and the key legend, so its bar has the
+  /// ways out. A narrow one has no room for Lucky beside them.
+  private var wholeScreenActions: [SearchPanelAction<Row>] {
+    (size.columns >= 60 ? [lucky] : []) + [
+      SearchPanelAction("Resize") { self.setup.size = self.setup.size.next }
+        .keyboardShortcut("ctrl", "s"),
+      SearchPanelAction("Board") { self.leaveShop() }
+        .keyboardShortcut("ctrl", "n"),
     ]
   }
 
@@ -232,6 +249,9 @@ final class CheeseDemo: Demo {
       ? .below : setup.photo
   }
 
+  /// A narrow panel has no room for the photo.
+  private var hasPhotoSetting: Bool { size.columns >= 64 }
+
   @ViewBuilder private var preview: some View {
     switch setup.selection {
     case .cheese(let id):
@@ -265,6 +285,14 @@ final class CheeseDemo: Demo {
 
   // MARK: The board
 
+  private var heading: some View {
+    let count = choice.board.count
+    return Text([
+      TextSpan("Your board", tokens: [.strong]),
+      TextSpan(count == 1 ? "  1 cheese" : "  \(count) cheeses", tokens: [.muted]),
+    ])
+  }
+
   private var board: some View {
     let isRoomy = size.columns >= 80 && size.rows >= 20
     let columns = isRoomy ? 24 : 16
@@ -288,8 +316,8 @@ final class CheeseDemo: Demo {
       .wrap()
       if !setup.isOpen {
         HStack(spacing: 2) {
-          Button("Back to the counter") { self.setup.isOpen = true }
-            .keyboardShortcut("c")
+          Button("Add a cheese") { self.setup.isOpen = true }
+            .keyboardShortcut("ctrl", "n")
           if choice.board.count > room {
             Text([TextSpan("and \(choice.board.count - room) more", tokens: [.muted])])
           }
@@ -337,10 +365,10 @@ final class CheeseDemo: Demo {
     switch choice.lead {
     case .icon: item = item.icon(cheese.kind.icon)
     case .dot: item = item.dot(cheese.kind.tone)
-    case .initials: item = item.mark(SearchPanelMark(cheese.name))
+    case .letters: item = item.mark(SearchPanelMark(cheese.name))
     }
     return cheese.name == Cheese.forbidden
-      ? item.disabled(reason: "Not for sale: it has live maggots") : item
+      ? item.disabled(reason: "Live maggots") : item
   }
 
   private func smell(_ cheese: Cheese) -> TextSpan {
@@ -363,44 +391,60 @@ final class CheeseDemo: Demo {
   // MARK: Settings
 
   private func settings(_ form: DemoSettingForm) -> some View {
-    HStack(spacing: 2) {
-      DemoSetting("Rows", key: "r", choice: choice.rows, form: form)
-      DemoSetting("Group", key: "g", choice: choice.groups, form: form)
-      DemoSetting("Lead", key: "l", choice: choice.lead, form: form)
-      DemoSetting("Size", key: "s", choice: setup.size, form: form)
-      // A narrow panel has no room for the photo.
-      if size.columns >= 64 {
-        DemoSetting("Photo", key: "o", choice: photoPlace, form: form)
+    HStack(spacing: form == .short ? 1 : 2) {
+      DemoSetting("Rows", key: "r", control: true, choice: choice.rows, form: form)
+      DemoSetting("Group", key: "g", control: true, choice: choice.groups, form: form)
+      DemoSetting("Lead", key: "l", control: true, choice: choice.lead, form: form)
+      DemoSetting("Size", key: "s", control: true, choice: setup.size, form: form)
+      if hasPhotoSetting {
+        DemoSetting("Photo", key: "o", control: true, choice: photoPlace, form: form)
       }
     }
   }
 
   // MARK: Changes
 
-  /// The head shows the keys of the settings, so they are read here: a key binding would list
-  /// them in the legend again. Only the board hands letters on, and a changed setting opens the
-  /// counter to show itself.
   func apply(_ event: InputEvent) {
-    switch event {
-    case .resize(let size): self.size = size
-    case .key(let key) where key.kind != .release && key.modifiers.isEmpty:
-      switch key.code {
-      case .character("r"):
-        setup.choice.rows = choice.rows.next
-        if choice.lead == .initials { setup.choice.lead = .icon }
-      case .character("g"): setup.choice.groups = choice.groups.next
-      case .character("l"):
-        setup.choice.lead = choice.lead.next
-        // Only a card has room for initials.
-        if choice.lead == .initials { setup.choice.rows = .cards }
-      case .character("s"): setup.size = setup.size.next
-      case .character("o") where size.columns >= 64: setup.photo = photoPlace.next
-      default: return
-      }
-      openBranch()
-      setup.isOpen = true
-    default: break
+    if case .resize(let size) = event {
+      self.size = size
     }
+  }
+
+  /// `view` with the keys that work in the shop and on the board alike. The page's keys do
+  /// nothing under an open search panel, so the panel has them too.
+  private func keyed(_ view: some View) -> some View {
+    // The head shows the keys of the settings. Without a label the legend leaves them out.
+    view
+      .keyBinding("ctrl", "r", label: "") { self.changeRows() }
+      .keyBinding("ctrl", "g", label: "") {
+        self.setup.choice.groups = self.choice.groups.next
+        self.openBranch()
+      }
+      .keyBinding("ctrl", "l", label: "") { self.changeLead() }
+      .keyBinding("ctrl", "s", label: "") { self.setup.size = self.setup.size.next }
+      .keyBinding("ctrl", "o", label: "", isEnabled: hasPhotoSetting) {
+        self.setup.photo = self.photoPlace.next
+      }
+      .keyBinding("ctrl", "t", label: "reset", priority: 510) { self.reset() }
+      .keyBinding("ctrl", "q", label: "quit", priority: 560) { self.quitRequested = true }
+  }
+
+  private func changeRows() {
+    setup.choice.rows = choice.rows.next
+    if choice.lead == .letters { setup.choice.lead = .icon }
+    openBranch()
+  }
+
+  private func changeLead() {
+    setup.choice.lead = choice.lead.next
+    // Only a card has room for letters.
+    if choice.lead == .letters { setup.choice.rows = .cards }
+    openBranch()
+  }
+
+  private func leaveShop() {
+    setup.isOpen = false
+    setup.query = ""
   }
 
   /// Opens only the branch that holds the selected cheese.
@@ -455,7 +499,9 @@ final class CheeseDemo: Demo {
 
   private func reset() {
     resets += 1
+    let isOpen = setup.isOpen
     setup = Setup()
+    setup.isOpen = isOpen
   }
 
   private func bind<Value>(_ path: WritableKeyPath<Setup, Value>) -> Binding<Value> {

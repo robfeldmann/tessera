@@ -55,8 +55,8 @@ public struct Avatars: KindView {
     self.init(
       items: avatars.map { avatar in
         AvatarsItem(
-          avatar.text, seed: avatar.seed, icon: avatar.icon, blob: avatar.blob,
-          square: avatar.isSquare, status: avatar.status)
+          avatar.text, seed: avatar.seed, icon: avatar.icon,
+          blob: avatar.blob, status: avatar.status)
       }, max: max, label: label)
   }
 
@@ -97,14 +97,11 @@ public struct Avatars: KindView {
     let size = controlSize ?? .md
     let hidden = Swift.max(items.count - Swift.max(max ?? items.count, 0), 0)
     var tiles = items.prefix(items.count - (hidden > 1 ? hidden : 0)).map { item in
-      AvatarTile(
-        face: .person(text: item.text, icon: item.icon),
-        variant: item.isSquare ? .square : .circle,
-        size: size)
+      AvatarTile(face: .person(text: item.text, icon: item.icon), size: size)
     }
     if hidden > 1 {
       let more = environment.wording.avatars.more(hidden)
-      tiles.append(AvatarTile(face: .overflow(more), variant: .square, size: size))
+      tiles.append(AvatarTile(face: .overflow(more), size: size))
     }
     return tiles
   }

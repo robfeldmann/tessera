@@ -19,7 +19,7 @@
 │ 24.4 a minute coming out           │  │ ╌╌╌╌╌╌╌╌╌╌╌     │  ╌╌╌╌╌╌╌╌╌╌╌       │
 ╰────────────────────────────────────╯  ╰──────────────────────────────────────╯
 
-[Spinner dots  s] [Skeleton wire  k] [Sign classic  g] [Motion on  m]
+[Spinner dots  s] [Skeleton wire  k] [Shimmer classic  g] [Motion on  m]
 [Times short  f] [Speed 1x  v] [Pause  space] [Bake again  r]
 = reset · q quit
 ── style ──
@@ -43,7 +43,7 @@ A.BBB.AAAAAAAAAAAAAAAAAAAAAAAAAAA....A..A.AAAAA...........A..AAAAA.............A
 A......A.AAAAAA.AAAAAAAAAA...........A..A.AAAAAAAAAAA.....A..AAAAAAAAAAA.......A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-.............AAA................AAA...............AAA............AAA
+.............AAA................AAA..................AAA............AAA
 ............AAA...........AAA........AAAAAAA.............AAA
 CAAAAAAAAACAAAAA
 ── legend ──

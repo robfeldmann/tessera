@@ -18,6 +18,6 @@
 │ 24.4 a minute coming out           │  │ ░░░░░░░░░░░     │  ░░░░░░░░░░░       │
 ╰────────────────────────────────────╯  ╰──────────────────────────────────────╯
 
-[Spinner braille  s] [Skeleton shimmer  k] [Sign classic  g] [Motion on  m]
+[Spinner braille  s] [Skeleton shimmer  k] [Shimmer classic  g] [Motion on  m]
 [Times short  f] [Speed 1x  v] [Pause  space] [Bake again  r]
 = reset · q quit

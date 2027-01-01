@@ -151,8 +151,8 @@ enum AttachmentInk: Equatable, Sendable {
   case program(ButtonLook, AttachmentButtonPart)
   case quiet
   case success
-  case tileBorder
-  case tileFill
+  case tilePage
+  case tileType
   case track
 }
 
@@ -634,25 +634,17 @@ extension AttachmentFigures {
 
   private func tile(charset: Charset, brackets: Bool) -> AttachmentPlan {
     var plan = AttachmentPlan()
-    let ascii = charset == .ascii
-    if brackets {
-      let edge = String(repeating: ascii ? "-" : "─", count: 14)
-      let side = ascii ? "|" : "│"
-      plan.write(
-        (ascii ? "+" : "╭") + edge + (ascii ? "+" : "╮"), .tileBorder, column: 0, row: 0)
-      for row in 1...2 {
-        plan.write(side, .tileBorder, column: 0, row: row)
-        plan.write(side, .tileBorder, column: 15, row: row)
-      }
-      plan.write(
-        (ascii ? "+" : "╰") + edge + (ascii ? "+" : "╯"), .tileBorder, column: 0, row: 3)
-    } else {
-      for row in 0..<4 {
-        plan.write(String(repeating: " ", count: 16), .tileFill, column: 0, row: row)
-      }
+    // A page with its corner folded over, the type on it.
+    let page =
+      charset == .ascii
+      ? ["+----+--+", "|    +--|", "|       |", "+-------+"]
+      : ["╭────┬──╮", "│    ╰──┤", "│       │", "╰───────╯"]
+    for (row, line) in page.enumerated() {
+      plan.write(line, .tilePage, column: 0, row: row)
     }
-    let type = CellText.cut(type, to: 14, mark: charset.cutMark)
-    plan.write(type, .badge, column: (16 - cellWidth(of: type)) / 2, row: 1)
+    // A long word takes the blank at the page's edge too.
+    let mark = CellText.cut(type, to: 7, mark: charset.cutMark)
+    plan.write(mark, .tileType, column: cellWidth(of: mark) > 6 ? 1 : 2, row: 2)
 
     // The name row: a mark for how the file ended, the name, the ×.
     var x = 0
@@ -881,8 +873,8 @@ private struct AttachmentStyles {
     case .pillSuccess: return roles[.success].merging(surface)
     case .quiet: return roles[.secondary]
     case .success: return roles[.success]
-    case .tileBorder: return roles[.border]
-    case .tileFill: return surface
+    case .tilePage: return roles[.border]
+    case .tileType: return roles[.primary].merging(Style(attributes: .bold))
     case .track: return roles[.border]
     }
   }

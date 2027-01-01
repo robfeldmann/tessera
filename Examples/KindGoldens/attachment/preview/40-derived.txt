@@ -12,40 +12,40 @@
        ✘ Upload halted: the laptop went
          to sleep
        ▐Retry▌  ×
-
-      CSV                 KEY
-
-
+╭────┬──╮           ╭────┬──╮
+│    ╰──┤           │    ╰──┤
+│ CSV   │           │ KEY   │
+╰───────╯           ╰───────╯
 tides.csv           Harbour-…-v3.key
 
 
-
-      PDF
-
-
+╭────┬──╮
+│    ╰──┤
+│ PDF   │
+╰───────╯
 ✘ spec.pdf  ×
 Upload failed
 ▐Retry▌
-  █▄        ▄
-  ██ ▄█▄ ▄▄ ██▄           ZIP
-▄███▄██████▄▀██
-▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+  █▄        ▄       ╭────┬──╮
+  ██ ▄█▄ ▄▄ ██▄     │    ╰──┤
+▄███▄██████▄▀██     │ ZIP   │
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄     ╰───────╯
 harbour.png  ×      sketches.zip
                     ████░░░░░░░░ 40%
 
 
-                      █▄        ▄
-      ZIP             ██ ▄█▄ ▄▄ ██▄
-                    ▄███▄██████▄▀██
-                    ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+╭────┬──╮             █▄        ▄
+│    ╰──┤             ██ ▄█▄ ▄▄ ██▄
+│ ZIP   │           ▄███▄██████▄▀██
+╰───────╯           ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
 proofs.zip          frame.png
 ⠋ Uploading         ⠋ Processing
 
 
-
-       PY
-
-
+╭────┬──╮
+│    ╰──┤
+│ PY    │
+╰───────╯
 ✔ draw.py
 ▐report.pdf  ×▌
 ▐harbour-lig…e-blurb.pdf▌

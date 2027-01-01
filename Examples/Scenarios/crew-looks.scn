@@ -36,7 +36,6 @@ shot tiles
 check
 
 key s
-key r
 key f
-shot square-large-inline
+shot large-inline
 check

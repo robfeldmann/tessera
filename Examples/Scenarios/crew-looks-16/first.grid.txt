@@ -1,11 +1,11 @@
 ── chars ──
-p Papers chip   s Size md   r Shape round   f Facts grid
+p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    f Facts ▐grid▌ inline
 
-▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ PI ▌ℹ
 ▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
 
 ╭─ Ada Marsh  captain ─────────────────────────────────────────────────────────╮
-│                     ▐ BL ▌▐ KO ▌▐ MF ▌▐ Pi ▌  also aboard                    │
+│                     ▐ BL ▌▐ KO ▌▐ MF ▌▐ PI ▌  also aboard                    │
 │   ▄▄██▀▀▀▀▀▀██▄▄                                                             │
 │  ▄██████▀▀██████▄   Watch   On the bridge                                    │
 │  ███▀▀▀▀▀▀▀▀▀▀███   Home    Tromsø                                           │
@@ -24,27 +24,27 @@ p Papers chip   s Size md   r Shape round   f Facts grid
 
 → action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit
 ── style ──
-ABBBBBBBB.......ABBBBBB.....ABBBBBBB........ABBBBBBB
+ABBBBBBBB.CCCC..BBBB..BBBB....ABBBBBB.BB..BB..CC..BB....ABBBBBBB.CCCC..BBBBBB
 
-CDDDDCE.......CDDDDCE.......CDDDDCF.......CDDDDCB.......CGGGGCH
-CIIIIIIC.........BBB...........BBB...........BBB...........BBB
+DEEEEDF.......DEEEEDF.......DEEEEDG.......DEEEEDB.......DEEEEDH
+DIIIIIID.........BBB...........BBB...........BBB...........BBB
 
 BB.AAAAAAAAA..BBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-B.....................CDDDDCCDDDDCCDDDDCCGGGGC..BBBBBBBBBBB....................B
-B...CCCCJJJJJJCCCC.............................................................B
-B..CCCCKKKLLKKKCCCC...BBBBB...EEEEEEEEEEEEE....................................B
-B..CCCMNNNNNNNNMCCC...BBBB.....................................................B
-B..CCCCKOKKKKOKCCCC...BBBBBB...................................................B
-B..CCCCPKKMMKKPCCCC...BBBB.....................................................B
-B..CCCMCCPPPPCCMCCC............................................................B
-B..CCQMCPPRRPPCMQCC...BBBBBBB.........B..BBBBBBBBB.......B..BBBBBBB............B
-B...CCCCCCSSCCCCCC....AA..............B..AAAAAA..........B..A..................B
+B.....................DEEEEDDEEEEDDEEEEDDEEEED..BBBBBBBBBBB....................B
+B...DDDDJJJJJJDDDD.............................................................B
+B..DDDDKKKLLKKKDDDD...BBBBB...FFFFFFFFFFFFF....................................B
+B..DDDMNNNNNNNNMDDD...BBBB.....................................................B
+B..DDDDKOKKKKOKDDDD...BBBBBB...................................................B
+B..DDDDPKKMMKKPDDDD...BBBB.....................................................B
+B..DDDMDDPPPPDDMDDD............................................................B
+B..DDQMDPPRRPPDMQDD...BBBBBBB.........B..BBBBBBBBB.......B..BBBBBBB............B
+B...DDDDDDSSDDDDDD....AA..............B..AAAAAA..........B..A..................B
 B.....................BBBBBBBBBBB.....B..BBBBBBBBBB......B..BBBBBBBBBBBB.......B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
-GGGGG............BBB.BB..CGGGGTTC..B
-GGGGG...........BBBBBBBBB.B.BBB..UUUUBBBBBBBB..B
-GGGGG............V.VVVV.VVVV...WWWWW...B
+TTTTT............BBB.BB..DTTTTUUD..B
+TTTTT...........BBBBBBBBB.B.BBB..VVVVBBBBBBBB..B
+TTTTT............W.WWWW.WWWW...CCCCC...B
 
 
 XBBBBBBBBBBXBBBBBBBBBXBBBBBBBBBBXBBBBBBBBBBBBXBBBBBBBBXBBBBBBBBBXBBBBB
@@ -52,11 +52,11 @@ XBBBBBBBBBBXBBBBBBBBBXBBBBBBBBBBXBBBBBBBBBBBBXBBBBBBBBXBBBBBBBBBXBBBBB
 .  default
 A  bold
 B  dim
-C  fg=indexed(8)
-D  bg=indexed(8) bold
-E  fg=indexed(10)
-F  fg=indexed(11)
-G  bg=indexed(8)
+C  bold reverse
+D  fg=indexed(8)
+E  bg=indexed(8) bold
+F  fg=indexed(10)
+G  fg=indexed(11)
 H  fg=indexed(12)
 I  fg=indexed(14) bg=indexed(8)
 J  fg=indexed(8) bg=indexed(7)
@@ -69,8 +69,8 @@ P  fg=indexed(7) bg=indexed(8)
 Q  fg=indexed(8) bg=indexed(3)
 R  fg=indexed(7) bg=indexed(7)
 S  fg=indexed(3)
-T  bg=indexed(8) dim
-U  fg=indexed(14)
-V  fg=indexed(9)
-W  bold reverse
+T  bg=indexed(8)
+U  bg=indexed(8) dim
+V  fg=indexed(14)
+W  fg=indexed(9)
 X  bold dim

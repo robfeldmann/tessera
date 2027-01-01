@@ -75,7 +75,7 @@ A program that loads its rows a page at a time still pages them with a [Paginati
 | text               | the text or its spans; first a `dot` (`●` in its tone) and an `icon`, each followed by a blank                                                                                                                                                                     |
 | text with a `tone` | the icon and the text in the tone's role; the `tone` of a [tree](tree.md) row and of a [kv](kv.md) fact colours the icon alone, or the text when there is no icon                                                                                                  |
 | `badge`            | a solid [`Badge`](badge.md) chip in its tone                                                                                                                                                                                                                       |
-| `button`           | a small [`Button`](button.md) with its variant, icon and key                                                                                                                                                                                                       |
+| `button`           | a small [`Button`](button.md) with its variant, icon and key: on solid `accent` when primary, faint `destructive` when danger, bare when quiet, and otherwise on faint `accent`, which tells it from the row; a disabled one draws as a disabled `Button`          |
 | `spark`            | one bar of `▁`…`█` per value, the [chart glyphs](../tokens.md#chart-glyphs) of a [`Chart`](chart.md) sparkline, scaled between `min` and `max` (the values' own range when unset), in its tone or `accent`                                                         |
 | `meter`            | a small [`Gauge`](meter.md) bar: fill, hatched parts, level mark and unknown track as the gauge page draws them; a program writes `.gauge(_:in:thresholds:tone:)`, a level and thresholds in a range of its own, which is sent as fractions of it and has no parts |
 
@@ -92,7 +92,7 @@ The reference sizes columns from pixels and gives the table no width props; the 
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). Buttons, badges and keycaps draw as their own pages draw them. A table that takes focus is drawn focused, except the two previews, which draw the unfocused selection.
+The catalogue's states, drawn at 80 and at 40 columns at their natural height. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog). Badges and keycaps draw as their own pages draw them. A table that takes focus is drawn focused, except the two previews, which draw the unfocused selection.
 
 ### pods
 

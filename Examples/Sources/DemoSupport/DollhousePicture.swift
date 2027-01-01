@@ -44,51 +44,19 @@ private struct Brush {
 ///
 /// The things are measured in units from the middle of their foot, up and to the right.
 private struct Canvas {
-  private struct Dot: Equatable {
-    var color = RGB()
-    /// Whether it is a wall or a sky, which only a terminal with color shows.
-    var isBack = true
-  }
-
-  private let columns: Int
-  private let rows: Int
   private let isNight: Bool
-  private var dots: [Dot]
+  private var dots: Dots
   private var pen = Brush(x: 0, floor: 0, unit: 1)
+
+  private var columns: Int { dots.columns }
+  private var rows: Int { dots.rows }
 
   /// The rows of dots over the floor.
   private var floor: Double { (Double(rows) * 0.84).rounded() }
 
   init(size: TerminalSize, isNight: Bool) {
-    columns = max(size.columns, 0)
-    rows = max(size.rows, 0) * 2
     self.isNight = isNight
-    dots = Array(repeating: Dot(), count: columns * rows)
-  }
-
-  private static func span(_ top: Dot, _ bottom: Dot, _ count: Int) -> TextSpan {
-    var (mark, ascii) = (" ", " ")
-    var (ink, paper) = (top.color, bottom.color)
-    if top == bottom, !top.isBack {
-      // In true color the mark is as good as the color behind it.
-      let shades = [("░", ":"), ("▒", "+"), ("▓", "%"), ("█", "#")]
-      (mark, ascii) = shades[min(Int(top.color.brightness / 64), 3)]
-      ink *= 1.02
-    } else if top != bottom, !(top.isBack && bottom.isBack) {
-      if bottom.isBack || !top.isBack && top.color.brightness >= bottom.color.brightness {
-        (mark, ascii) = ("▀", "\"")
-      } else {
-        (mark, ascii) = ("▄", "_")
-        (ink, paper) = (paper, ink)
-      }
-    } else {
-      paper = top.color
-    }
-    var span = TextSpan(
-      String(repeating: mark, count: count), ascii: String(repeating: ascii, count: count)
-    )
-    span.style = Style(foreground: ink.color, background: paper.color)
-    return span
+    dots = Dots(size: size)
   }
 
   func brush(_ across: Double, in place: Place) -> Brush {
@@ -99,25 +67,7 @@ private struct Canvas {
       unit: min(Double(rows) / 34, Double(columns) / span))
   }
 
-  /// One row of cells. Cells alike are one span.
-  func spans(_ row: Int) -> [TextSpan] {
-    var spans: [TextSpan] = []
-    var last: [Dot] = []
-    var count = 0
-    for column in 0..<columns {
-      let cell = [
-        dots[row * 2 * columns + column], dots[(row * 2 + 1) * columns + column],
-      ]
-      if cell != last, count > 0 {
-        spans.append(Self.span(last[0], last[1], count))
-        count = 0
-      }
-      last = cell
-      count += 1
-    }
-    if count > 0 { spans.append(Self.span(last[0], last[1], count)) }
-    return spans
-  }
+  func spans(_ row: Int) -> [TextSpan] { dots.spans(row) }
 
   // MARK: Shapes
 
@@ -131,11 +81,11 @@ private struct Canvas {
     isBack: Bool = false,
     where holds: (Double, Double) -> Bool = { _, _ in true }
   ) {
-    let dot = Dot(color: shaded(hex, isLit: isLit), isBack: isBack)
+    let dot = Dots.Dot(color: shaded(hex, isLit: isLit), isBack: isBack)
     for row in rows.clamped(to: 0..<self.rows) {
       for column in columns.clamped(to: 0..<self.columns)
       where holds(Double(column) + 0.5, Double(row) + 0.5) {
-        dots[row * self.columns + column] = dot
+        dots[column, row] = dot
       }
     }
   }

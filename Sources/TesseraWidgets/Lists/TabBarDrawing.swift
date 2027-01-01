@@ -47,8 +47,6 @@ struct TabBarPlan {
   }
 
   private let isFilled: Bool
-  private let mark: TabBarMark
-  private let chip: TabBarChip
   private(set) var entries: [Entry] = []
   /// The indices of the entries with no cells, in order, which `More` counts, or would if
   /// it had room; empty when every entry shows.
@@ -57,11 +55,9 @@ struct TabBarPlan {
 
   init(
     _ contents: TabBarContents, state: OwnedMenuState, width proposed: Int?,
-    mark: TabBarMark, chip: TabBarChip = .drawn, charset: Charset, wording: Wording
+    charset: Charset, wording: Wording
   ) {
     isFilled = contents.isFilled
-    self.mark = mark
-    self.chip = chip
     let openGroup = contents.menu.openGroup(state)
     let isMoreOpen = openGroup?.isMore == true
     let openID = isMoreOpen ? nil : openGroup?.id
@@ -134,7 +130,7 @@ struct TabBarPlan {
           isMenuOpen: isMoreOpen))
     }
     let width = isFilled ? min(content, proposed ?? content) : proposed ?? content
-    size = TerminalSize(columns: width, rows: contents.rows(marked: mark))
+    size = TerminalSize(columns: width, rows: contents.rows)
   }
 
   /// The width of each of the entries `shown`, in order, and the column `More` starts at,
@@ -297,9 +293,6 @@ extension TabBarPlan {
       let isHovered = hovered.map { $0 == entry.index } ?? false
       switch (isFilled, entry.isActive) {
       case (true, true): drawChip(entry, in: &canvas, roles: roles, charset: charset)
-      case (false, true) where mark == .solidChip:
-        let fill = RoleFill.solid(.accent).style(in: roles)
-        draw(entry, blank: fill, in: &canvas) { _ in fill }
       case (true, false), (false, _):
         drawPlain(entry, isHovered: isHovered, in: &canvas, roles: roles)
       }
@@ -312,13 +305,7 @@ extension TabBarPlan {
   private func drawChip(
     _ entry: Entry, in canvas: inout CellCanvas, roles: StyleRoles, charset: Charset
   ) {
-    let fill: Style
-    switch chip {
-    case .solidAccent:
-      fill = RoleFill.solid(.accent).style(in: roles)
-    case .neutralRaised:
-      fill = roles[.primary].merging(roles[.hover]).merging(Style(attributes: .bold))
-    }
+    let fill = RoleFill.solid(.accent).style(in: roles)
     draw(entry, blank: fill, in: &canvas) { _ in fill }
     let caps = CapShape.squared.caps(in: charset)
     let capStyle = fill.chipCaps

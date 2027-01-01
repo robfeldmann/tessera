@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="80" y="100" width="40" height="20" fill="#21343a"/>
+<rect x="75" y="100" width="5" height="20" fill="#21343a"/>
+<rect x="120" y="100" width="5" height="20" fill="#21343a"/>
+</g>
+<text x="70" y="95" textLength="60" fill="#d8d4cd">Otter:</text>
+<text x="140" y="95" fill="#d8d4cd">2</text>
+<text x="160" y="95" textLength="50" fill="#d8d4cd">meals</text>
+<text x="80" y="115" textLength="40" fill="#d8d4cd">Feed</text>
+</svg>

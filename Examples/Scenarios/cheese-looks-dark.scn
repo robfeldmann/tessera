@@ -1,10 +1,14 @@
-# The first screen in the colors of a dark terminal, and beside its photo when there is room.
+# The board, and the shop over it, in the colors of a dark terminal, with the photo beside the rows when there is room.
 app cheese
 size 80x24
 term colors=true theme=dark
 
+shot board
+check
+key Ctrl+n
 shot first
 check
 resize 120x40
+key Ctrl+s
 shot at-120x40
 check

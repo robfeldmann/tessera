@@ -1,0 +1,48 @@
+── chars ──
+b Bar ▐full▌ thin  dots  bare  off
+e Edge ▐hard▌ fade   s Log gap ▐0▌ 1
+f Log ▐follows▌ stays
+p Log bar ▐frame▌ inside
+     0 m                   ▐Sink  space▌
+▐Sunlight▌ Twilight  Midnight  More 2 ˅
+                          ▄████▄       █
+     █▀▀                  ▀████▀       │
+ ▄█▄▄██▄▄██▄▄ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~│
+ ▀█▀▀██▀▀██▀▀ Scroll down to dive      │
+              Arrows, wheel or space   │
+                                       │
+              ▄▄  ▄▄▓▄▄▓▓▓▄▄           │
+               ▓▓▓██▓▓██▓▓▓▄▀▓▓▄       │
+╭─ Dive log ───────────────────────────╮
+│      0 m  Sandwiches on board        │
+│      0 m  Hatch closed               │
+│      0 m  Cast off                   █
+╰──────────────────────────────────────╯
+⇟ scroll · [/] zone · u log · q quit
+── style ──
+ABBBBB.CCCC..BBBB..BBBB..BBBB..BBB
+ABBBBBB.CCCC..BBBB...ABBBBBBBBB.C..B
+ABBBBB.CCCCCCC..BBBBB
+ABBBBBBBBB.CCCCC..BBBBBB
+.....AAA....................CCCCCCCCCCC
+.CCCCCCCC..........................BB
+.......................................A
+.......................................B
+.......................................B
+..............AAAAAAAAAAAAAAAAAAA......B
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+BB.AAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BBBBBBBB.............................B
+B.BBBBBBBB.............................B
+B.BBBBBBBB.............................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DBBBBBBBBBBDDDBBBBBBBBDBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

@@ -1,0 +1,27 @@
+# A zone is one key or one press away, round from the last to the first.
+app dive
+size 80x24
+term colors=none
+
+key ]
+expect text "200 m"
+key ]
+expect text "1,000 m"
+key [
+expect text "200 m"
+key [
+expect text "0 m"
+key [
+expect text "6,000 m"
+key ]
+expect text "0 m"
+click label=Abyss
+expect text "4,000 m"
+check
+
+# A narrow screen has the zones on a row of their own.
+resize 40x20
+expect text "4,000 m"
+click label=Twilight
+expect text "200 m"
+check

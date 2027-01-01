@@ -2,7 +2,7 @@
 m Talk flat   a Ask inline   s Steps reminder   t Trace card
 
                                               ▸ ⚠ 8 steps still open
-▐Tw▌ Twig  9:00                                   Then it is yours
+▐TW▌ Twig  9:00                                   Then it is yours
      I have a tree, two hundred nails and a
      free afternoon. What shall I build?
      [Yes! 1]
@@ -32,12 +32,12 @@ ABBBBBB.......ABBBBB.........ABBBBBBB...........ABBBBBBB
 
 
 
-.DD..AAA.AAAA..BBBB
+.CC..AAA.AAAA..BBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAA.AAA.AAA....B.BB.B.......................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.....B.EEEEEEEEEEE............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.....B.DDDDDDDDDDD............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .....B........................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .....B........................................BBBBBB.BBBBB.BBBB.BB.BBBBB.BBBBBBB
 BBBBB...B..B.BB.B.BBBBB.BBB...................BBBBBBBBBBBB.BBB.B.BBBBBBBBBBBBBBB
@@ -47,12 +47,11 @@ BBBBB...B..B.BB.B.BBBBB.BBB...................BBBBBBBBBBBB.BBB.B.BBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-FFFFFFFFFBBBBBBBBBBFBBBBBBBBBFBBBBBBBBBBBBBFBBBBBBBBBFBBBBB
+EEEEEEEEEBBBBBBBBBBEBBBBBBBBBEBBBBBBBBBBBBBEBBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
-E  bold underline
-F  bold dim
+C  bold reverse
+D  bold underline
+E  bold dim

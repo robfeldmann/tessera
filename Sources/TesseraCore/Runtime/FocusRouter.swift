@@ -87,6 +87,16 @@ final class FocusRouter {
     /// The root of the page, which Ctrl-C goes on to from a layer that takes the keys;
     /// `nil` when there is none, and the page is among the surfaces above.
     var page: RuntimeNode?
+    /// The views around the owner of the layer that takes the keys that hold those the
+    /// program put on that owner, innermost first. They are offered a key once the views of
+    /// the surfaces above and the owner left it.
+    var attached: [RuntimeNode] = []
+    /// The same views of every layer that takes the keys, the topmost layer's first. Ctrl-C
+    /// goes to them before the page.
+    var attachedToAny: [RuntimeNode] = []
+    /// The views of the page with program keys that hold the owners of those layers. A page
+    /// that shows nothing but a search panel takes no room, and Ctrl-C reaches it still.
+    var aroundOwners: [RuntimeNode] = []
     /// What took the press that the key routed repeats, `nil` for a new press. Of the
     /// scroll views, of the views off the focus chain and of the last resorts only that one
     /// is offered the key, so that a held key stops where the view that has it ends. A
@@ -1395,10 +1405,10 @@ extension FocusRouter {
         return true
       }
       // The owner does what a view of its layer asked for, as often as that view says.
-      if let key, let view = pending.node.view as? any DescribedView,
-        Self.declaration(of: view, for: key)?.actsOnce == true
-      {
-        specialTaker = .once
+      // The view that asked is the one that repeats are offered to.
+      if let key, let view = pending.node.view as? any DescribedView {
+        let actsOnce = Self.declaration(of: view, for: key)?.actsOnce == true
+        specialTaker = actsOnce ? .once : .view(pending.node.identity)
       }
       taken = DispatchRecord(
         event: event, disposition: .handled, handler: owner.identity, stage: .layer,
@@ -1594,6 +1604,15 @@ extension FocusRouter {
     }
     for root in reach.others {
       appendDeclarations(in: root, chain: chain, to: &result)
+    }
+    for (node, _, keys) in offered(programs(of: reach.attached), scrollsAway: false) {
+      for declaration in keys
+      where !isAnsweredBeforeProgram(declaration.key, chain: chain) {
+        result.append(
+          DeclaredKey(
+            node: node.identity, declaration: declaration, stage: .program,
+            requiresFocus: false))
+      }
     }
     result += groupKeys(in: reach)
     if let tab = tabStopKey(in: reach) {
@@ -1902,9 +1921,10 @@ extension FocusRouter {
   /// This is the one order ``route(_:key:in:receive:handDown:)`` and ``keyOffers(for:in:)``
   /// both follow: each view on the focus chain, the focused view first, with the event it has for
   /// `event` or for the `key` it declares; the views of the surface with focus that
-  /// ``forEachCandidateOffChain(of:chain:root:scrollsAway:taker:beforeFallback:_:)`` visits; the
+  /// ``forEachCandidateOffChain(of:chain:root:asked:holders:scrollsAway:taker:beforeFallback:_:)`` visits; the
   /// owner of that surface, when it is a shared layer that `key` closes; and then those
-  /// of each other surface. Last comes the focused view again, when it has a fallback for
+  /// of each other surface, and the keys the program put on the layer's owner. Last comes the
+  /// focused view again, when it has a fallback for
   /// the `key` (``KeyDeclaration/isFallback``), unless `key` repeats a press it did not
   /// take by that fallback.
   /// A view on the chain that is out of sight has no event for a key that would scroll it:
@@ -1995,13 +2015,28 @@ extension FocusRouter {
         return
       }
     }
+    let isInterrupt = reach.page != nil && Self.isReservedFromCapture(key)
+    let attached = programs(of: isInterrupt ? reach.attachedToAny : reach.attached)
+    for (node, view, keys) in offered(attached, for: key, scrollsAway: false) {
+      // A key that acts once a press does nothing for a repeat of it.
+      guard let declared = keys.first, reach.taker == nil || !declared.actsOnce else {
+        continue
+      }
+      guard body(node, view, declared.event, .program) else {
+        if declared.actsOnce {
+          specialTaker = .once
+        }
+        return
+      }
+    }
     guard moveByLetter() else {
       return
     }
-    if let page = reach.page, Self.isReservedFromCapture(key) {
+    if let page = reach.page, isInterrupt {
       guard
         forEachCandidateOffChain(
-          of: key, chain: chain, root: page, taker: reach.taker, body)
+          of: key, chain: chain, root: page, asked: reach.attachedToAny,
+          holders: reach.aroundOwners, taker: reach.taker, body)
       else {
         return
       }
@@ -2031,12 +2066,16 @@ extension FocusRouter {
   /// are offered it as ``mayTake(_:_:repeatsPressOf:)`` says, and of the scroll views only
   /// its `taker` is, or each when nobody took the press. A scroll view among them whose key
   /// `body` takes is marked as moved by the user.
+  /// The program's keys on the `asked` views were offered already and are left out; those
+  /// on the `holders` are offered though they are out of sight.
   /// `beforeFallback` is asked before each fallback among them that declares `key`, and
   /// ends the order when it answers `false`.
   private func forEachCandidateOffChain(
     of key: Key,
     chain: [(node: RuntimeNode, view: any DescribedView)],
     root: RuntimeNode,
+    asked: [RuntimeNode] = [],
+    holders: [RuntimeNode] = [],
     scrollsAway: Bool = false,
     taker: HeldKeys.Taker?,
     beforeFallback: () -> Bool = { true },
@@ -2059,7 +2098,11 @@ extension FocusRouter {
     var scrolledAway: [(node: RuntimeNode, view: any DescribedView)] = []
     let reached = forEachVisibleDescribedNode(
       in: root,
-      program: { node, view in programs.append((node, view)) },
+      program: { node, view in
+        if !asked.contains(where: { $0 === node }) {
+          programs.append((node, view))
+        }
+      },
       scrolledAway: { node, view in scrolledAway.append((node, view)) },
       { node, view in
         guard !view.isFocusable, !chain.contains(where: { $0.node === node }),
@@ -2072,6 +2115,12 @@ extension FocusRouter {
       })
     guard reached else {
       return false
+    }
+    for (node, view) in self.programs(of: holders)
+    where !(asked + programs.map(\.node)).contains(where: { $0 === node }) {
+      // Before the views that hold it: the innermost is offered the key first.
+      let place = programs.firstIndex { node.isWithin($0.node) } ?? programs.endIndex
+      programs.insert((node, view), at: place)
     }
     for (node, view) in Self.shownHoldersFirst(scrolledAway) {
       guard let declared = Self.declaration(of: view, for: key),
@@ -2274,6 +2323,12 @@ extension FocusRouter {
       }
     }
     return result
+  }
+
+  private func programs(of holders: [RuntimeNode]) -> [ProgramKeyNode] {
+    holders.compactMap { node in
+      (node.view as? any _ProgramKeyView).map { (node, $0) }
+    }
   }
 
   /// Whether the graph answers `key` before any program's key is offered: Tab and Shift-Tab

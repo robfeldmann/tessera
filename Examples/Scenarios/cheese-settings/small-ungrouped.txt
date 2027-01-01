@@ -1,15 +1,13 @@
-r Rows lines  g Group none  l Lead icon  s Size small  o Photo none
-
-          ╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────── esc ╮▄▄
+⌃r Rows lines  ⌃g Group none  ⌃l Lead icon  ⌃s Size small  ⌃o Photo none
+Your board  3 cheeses
+          ╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮▄▄
     ▄▄████│ Which cheese?                                        251 │██
 ██▀▀██████├──────────────────────────────────────────────────────────┤██
-██▀▀██████│ ▐Counter 251▌ Board 3                                    │██
+██▀▀██████│ ▐All 251▌ On your board 3                                │██
 ▀▀████████│                                Kind       Milk     Smell │██
-████████▀▀│  ☐ Cabra Transmontano ▐PDO▌    hard       goat     ≈≈≈   │
-Stilton   │  ϟ Cabrales ▐PDO▌  Spain       blue       mixed    ≈≈≈≈≈ █
-England   │  ☾ Cabécou  France             bloomy     goat     ≈≈    │
-          │  ∿ Caciocavallo Silano ▐PDO▌   stretched  cow      ≈≈≈   │
-          │  ≋ Caerphilly  Wales           semi-hard  cow      ≈     │
+████████▀▀│  ☾ Cabécou  France             bloomy     goat     ≈≈    │
+Stilton   │  ∿ Caciocavallo Silano ▐PDO▌   stretched  cow      ≈≈≈   █
+England   │  ≋ Caerphilly  Wales           semi-hard  cow      ≈     │
           │  ϟ Cambozola  Germany          blue       cow      ≈≈    │
           │▌ ☾ Camembert de Normandie      bloomy     cow      ≈≈≈≈  │
           │  ☐ Canestrato Pugliese ▐PDO▌   hard       sheep    ≈≈≈   │
@@ -18,7 +16,9 @@ England   │  ☾ Cabécou  France             bloomy     goat     ≈≈    �
           │  ≋ Casciotta d'Urbino ▐PDO▌    semi-hard  mixed    ≈     │
           │  ϟ Cashel Blue  Ireland        blue       cow      ≈≈≈   │
           │  ϟ Castelmagno ▐PDO▌  Italy    blue       cow      ≈≈≈   │
+          │  ♨ Castelo Branco ▐PDO▌        washed     sheep    ≈≈≈≈  │
+          │  ≋ Casu martzu  Live maggots   semi-hard  sheep    ≈≈≈≈≈ │
           ├──────────────────────────────────────────────────────────┤
-          │            ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+          │              ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
           ╰──────────────────────────────────────────────────────────╯
-↑↓ move · ⇥ next part
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit

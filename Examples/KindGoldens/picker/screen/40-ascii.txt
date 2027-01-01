@@ -1,11 +1,11 @@
 +- Providers --------------------------+
 | q                             3 of 6 |
 +--------------------------------------+
-|> [Ti] Tidewater                      |
+|> [TI] Tidewater                      |
 |>      API key set, 3 models          |
-|  [Qu] Quartz                         |
+|  [QU] Quartz                         |
 |       No key yet                     |
-|  [He] Hearth                         |
+|  [HE] Hearth                         |
 |       hearth is not running          |
 |                                      |
 |                                      |

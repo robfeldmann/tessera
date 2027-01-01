@@ -371,10 +371,8 @@ Callouts (40x5, 0-based):
 - **Beyond the reference.** The reference's keys are display only and the program binds them; here the button binds the key it shows and sends `click`, because in a terminal a button without focus is reachable by keyboard only through its key.
 - **Busy width.** Proposed: a button with neither an icon nor a key grows by two cells while busy. The alternative keeps its width by drawing the spinner over the leading cap (`⠋Save▌`), which looks broken without colour. (owner to weigh)
 - **Buttons with no key.** Proposed: a keyless button is pointer-only and `tessera check` reports it. The alternatives: a hint mode, one key that labels every visible keyless button with a letter for one keypress (as browser link-hint tools do), so every button is reachable without the app's help; or keys assigned by the legend (`1` to `9`) and drawn on the buttons. Both draw a key the app did not choose. (owner to weigh)
-- **Danger without colour.** Proposed: as `default`, the verb carries it. The alternative adds the `warn` mark before the label, one more cell, on every danger button. (owner to weigh)
 - **A held look.** Proposed: a button that is held draws as it does at rest. The alternative draws it pressed for as long as the pointer stays over it, in the `on` look, and at rest while the pointer is dragged off, so the user sees when letting go acts. (owner to weigh)
 - **Keys in the legend.** Whether the legend leaves out a key a visible button shows is the [key legend's](../widgets/key-legend.md#open-questions) open question; this page follows its proposal.
-- **Size.** `sm` and `md` draw alike. The alternative pads `md` with one cell inside each cap (`▐ Deploy ▌`), which would widen every button the status page draws. (owner to weigh)
 - **Too narrow.** Proposed: a button never narrows and a row clips it. The alternative truncates the label with `…` inside the caps, as a [badge](badge.md) does; a cut verb (`Pub…`) is a weaker action than a clipped row that a screen fixes with `Buttons`. (owner to weigh)
 
 ### If a button took focus

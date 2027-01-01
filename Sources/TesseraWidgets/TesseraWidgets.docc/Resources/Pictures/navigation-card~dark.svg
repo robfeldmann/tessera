@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<text x="50" y="75" textLength="60" fill="#d8d4cd" font-weight="bold">Aviary</text>
+<text x="50" y="95" textLength="30" fill="#d8d4cd">All</text>
+<text x="90" y="95" textLength="80" fill="#d8d4cd">present,</text>
+<text x="180" y="95" textLength="30" fill="#d8d4cd">one</text>
+<text x="220" y="95" textLength="70" fill="#d8d4cd">asleep.</text>
+<text x="50" y="155" textLength="30" fill="#888e8d" font-weight="bold">esc</text>
+<text x="90" y="155" textLength="40" fill="#888e8d">back</text>
+</svg>

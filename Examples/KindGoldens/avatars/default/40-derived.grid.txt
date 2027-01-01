@@ -3,19 +3,18 @@
 ▗▄▄▄▄▖▗▄▄▄▄▖▗▄▄▄▄▖
 ▐ AN ▌▐ OP ▌▐ LL ▌
 ▝▀▀▀▀▘▝▀▀▀▀▘▝▀▀▀▀▘
-▐in▌▐we▌▐ap▌▐+2▌  vale/infra - 5 repos
+▐IN▌▐WE▌▐AP▌▐+2▌  vale/infra - 5 repos
 AD EV +2  9 watching
 ── style ──
 ABBBBAABBBBAABBBBAABBBBAABBBBA..CCCCCCCC
 AAAAAAAAAAAAAAAAAA
 ABBBBAABBBBAABBBBA
 AAAAAAAAAAAAAAAAAA
-ADDAADDAADDAAEEA..CCCCCCCCCCCCCCCCCCCC
-BB.BB.EE..CCCCCCCCCC
+ABBAABBAABBAADDA..CCCCCCCCCCCCCCCCCCCC
+BB.BB.DD..CCCCCCCCCC
 ── legend ──
 .  default
 A  fg=#2f2f2f
 B  bg=#2f2f2f bold
 C  fg=#8b8b8b
-D  bg=#2f2f2f
-E  fg=#8b8b8b bg=#2f2f2f
+D  fg=#8b8b8b bg=#2f2f2f

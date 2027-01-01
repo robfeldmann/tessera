@@ -7,17 +7,17 @@
 [JSON]  events.json  | Processing, 35%  ####........
 [MD]   launch-notes.md  [ok] 9.4 kB
 [ZIP]  proofs.zip  [!!] Upload halted: the laptop went to sleep  [Retry]  x
-+--------------+    +--------------+    +--------------+
-|     CSV      |    |     KEY      |    |     PDF      |
-|              |    |              |    |              |
-+--------------+    +--------------+    +--------------+
++----+--+           +----+--+           +----+--+
+|    +--|           |    +--|           |    +--|
+| CSV   |           | KEY   |           | PDF   |
++-------+           +-------+           +-------+
 tides.csv           Harbour-~-v3.key    [!!] spec.pdf  x
                                         Upload failed
                                         [Retry]
-+--------------+    +--------------+    +--------------+    +--------------+    +--------------+
-|     PNG      |    |     ZIP      |    |     ZIP      |    |     PNG      |    |      PY      |
-|              |    |              |    |              |    |              |    |              |
-+--------------+    +--------------+    +--------------+    +--------------+    +--------------+
++----+--+           +----+--+           +----+--+           +----+--+           +----+--+
+|    +--|           |    +--|           |    +--|           |    +--|           |    +--|
+| PNG   |           | ZIP   |           | ZIP   |           | PNG   |           | PY    |
++-------+           +-------+           +-------+           +-------+           +-------+
 harbour.png  x      sketches.zip        proofs.zip          frame.png           [ok] draw.py
                     ####........ 40%    | Uploading         | Processing
 [report.pdf  x] [harbour-lig~e-blurb.pdf] [| foghorn.mov]

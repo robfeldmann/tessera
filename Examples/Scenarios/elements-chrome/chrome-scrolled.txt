@@ -1,0 +1,24 @@
+ Layout  Text  Data  Lists  Motion  Input ▐Chrome▌ Work
+────────────────────────────────────────────────────────────────────────────────
+Covers the screen: kinds/toast/default-step-1                                  │
+                                                                               │
+toast/default-step-2                                                           │
+Covers the screen: kinds/toast/default-step-2                                  █
+                                                                               █
+toast/default-step-3                                                           █
+Covers the screen: kinds/toast/default-step-3                                  │
+                                                                               │
+toast/default-step-4                                                           │
+Covers the screen: kinds/toast/default-step-4                                  │
+                                                                               │
+overlay/center                                                                 │
+Covers the screen: kinds/overlay/center                                        │
+                                                                               │
+overlay/size                                                                   │
+Covers the screen: kinds/overlay/size                                          │
+                                                                               │
+overlay/size-step-1                                                            │
+Covers the screen: kinds/overlay/size-step-1                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+[/] view · ⇟ scroll · q quit

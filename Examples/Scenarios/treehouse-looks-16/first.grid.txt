@@ -2,7 +2,7 @@
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
                                               ▾ On the ground  0/2
-▐Tw▌ Twig  9:00                                 ⚠ Ask what you would like
+▐TW▌ Twig  9:00                                 ⚠ Ask what you would like
      I have a tree, two hundred nails and a       Twig is all ears
      free afternoon. What shall I build?        ○ Make a way up
      ▐Yes! 1▌                                 ▸ Up the tree  0/3
@@ -30,19 +30,19 @@ ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
 CDDC.AAAA..BBBB.................................E
 ..................................................EEEE.EE.EEE.EEEE
 ................................................B
-.....CDDDDDDC.................................B.AA.AAA.AAAA..BBB
+.....CFFFFFFC.................................B.AA.AAA.AAAA..BBB
 ..............................................B.AAAAAA.AA..BBB
-CFFC.AAA.AAAA..BBBB
+CDDC.AAA.AAAA..BBBB
 ..............................................GGGGGGGGGHGIIICCCCCCCIIIIJGGGGGGGG
-.....CDDDDDDDDC.CDDDDDC.......................IIHKKHIIICCCCCCCCCCCCCCCCCCCIHIIII
+.....CFFFFFFFFC.CFFFFFC.......................IIHKKHIIICCCCCCCCCCCCCCCCCCCIHIIII
 ..............................................CCJKKJCCCCLCCCCCCCCCCCCCLCCCCCCCCC
 MMMMMM.BBBBBB.BBBBBB..B.BB.B..................CNCCLCCCCCCCCCLLLLLLLCCCCCCCCLLCCC
 ..............................................LLOLLOLCCCCCCCCCCCLCCCCCCCLLCCCLNL
 AAAAA.AAA.AAA.P...............................CCCQQCCCCLLLLLLLCCCCCCCCCCCCCLCCCC
 ..............................................CLLJJLLLLCCCCCCCCCCCCCCCCCLLCCCCCC
-DDD..B.RRRRRRRRRRR......BBBB.BB.BB.BBBBB.BBB..LLLLLLLLLLLLLLLLLLSSLLLLLLLLLLLLLL
-DDD..B..................BBBB.BB.BBB.BBBBB.....CCCTCCCCCCCCCCCCCCGGCCCCCCCCCCCCCC
-DDD..B..................BBBBB.B.BBBBBB.BBB....CCUKUKCCCCCCCCCCCCGGCCCCCCCCCCCCCC
+FFF..B.RRRRRRRRRRR......BBBB.BB.BB.BBBBB.BBB..LLLLLLLLLLLLLLLLLLSSLLLLLLLLLLLLLL
+FFF..B..................BBBB.BB.BBB.BBBBB.....CCCTCCCCCCCCCCCCCCGGCCCCCCCCCCCCCC
+FFF..B..................BBBBB.B.BBBBBB.BBB....CCUKUKCCCCCCCCCCCCGGCCCCCCCCCCCCCC
 ..............................................LLJJJJLLLLLLLLCCCCGGLLLLLLLLLLLLLL
 .BBBB......BBBB...............................CCNLLNCCCCCCCCCCCCGGCCCCCCCCCCCCCC
 ..............................................LLLLLLLLLLLLLIIIIIIIILLLLLLLLLLLLL
@@ -53,9 +53,9 @@ VVVVVVVVVBBBBBBBBBBVBBBBBBBBBVBBBBBBBBBBBBBVBBBBBBBBBVBBBBB
 A  bold
 B  dim
 C  fg=indexed(8)
-D  bg=indexed(8)
+D  bg=indexed(8) bold
 E  fg=indexed(11)
-F  bg=indexed(8) bold
+F  bg=indexed(8)
 G  fg=indexed(0)
 H  fg=indexed(0) bg=indexed(7)
 I  fg=indexed(0) bg=indexed(8)

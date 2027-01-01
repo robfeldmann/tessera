@@ -1,24 +1,24 @@
-elements · Layout · page 1 of 8
-[Layout] Text Data Lists Motion Input Chrome Work
+▐Layout▌ Text  Data  Lists  Motion  Input  Chrome  Work
 ────────────────────────────────────────────────────────────────────────────────
-col/default
-none            xs              sm              md              lg
-another line    another line
-                                another line    another line
-                                                                another line
-
-start   main.rs   2 files
-        lib.rs
-
-center   main.rs   2 files
-         lib.rs
-
-      main.rs
-end   lib.rs    2 files
-
-baseline   main.rs   2 files
-           lib.rs
-
-stretch   main.rs   2 files
+col/default                                                                    █
+none            xs              sm              md              lg             │
+another line    another line                                                   │
+                                another line    another line                   │
+                                                                another line   │
+                                                                               │
+start   main.rs   2 files                                                      │
+        lib.rs                                                                 │
+                                                                               │
+center   main.rs   2 files                                                     │
+         lib.rs                                                                │
+                                                                               │
+      main.rs                                                                  │
+end   lib.rs    2 files                                                        │
+                                                                               │
+baseline   main.rs   2 files                                                   │
+           lib.rs                                                              │
+                                                                               │
+stretch   main.rs   2 files                                                    │
+          lib.rs                                                               │
 ────────────────────────────────────────────────────────────────────────────────
-[ ] page  ↑↓ jk state  Home top  q quit
+[/] view · ⇟ scroll · q quit

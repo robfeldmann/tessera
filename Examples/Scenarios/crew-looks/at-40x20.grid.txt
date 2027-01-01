@@ -1,6 +1,6 @@
 ── chars ──
-p chip  s md  r round  f grid
-▐ AM ▌✔ ▐ BL ▌✔ ▐ KO ▌⚠ ▐ MF ▌◌ ▐ Pi ▌ℹ
+p Papers chip   s Size md   f Facts grid
+▐ AM ▌✔ ▐ BL ▌✔ ▐ KO ▌⚠ ▐ MF ▌◌ ▐ PI ▌ℹ
 ▐Ada  1▌ Bo  2  Kit  3   Mo  4  Pip  5
 
 ░░░░░░░░░░░░░░░░  Ada Marsh · captain
@@ -20,30 +20,30 @@ since 2019      │  and one seal
 [PDF]  cert.pdf  ✘ Link lost  [Retry]  ×
 ⏎ retry · [ previous · ] next · q quit
 ── style ──
-A.......A.....A........A
-.BBBB....BBBB....BBBB....BBBB.C..DDDD
-.DDDDDD....CCC.....CCC.....CCC.....CCC
+ABBBBBBBB.......ABBBBBB.....ABBBBBBB
+.CCCC....CCCC....CCCC....CCCC.B..CCCC
+.DDDDDD....BBB.....BBB.....BBB.....BBB
 
-CCCCCCCCCCCCCCCC..AAAAAAAAACCCCCCCCCC
-CCCCCCCCCCCCCCCC...BBBB..BBBB..DDDD
-CCCCCCCCCCCCCCCC
-CCCCCC.CCCCCCCCC..CCCCC
-CCCCCCCCCCCCCCCC..CCCC
-CCCCCCCCCCCCCCCC..CCCCCC
-CCCCCCCCCCCCCCCC..CCCC
-CCCCCCCCCCCCCCCC
-CCCCCCCCC.......C..CCCCCCC
-AAAAAA..........C..A
-CCCCCCCCCC......C..CCCCCCCCCCCC
+BBBBBBBBBBBBBBBB..AAAAAAAAABBBBBBBBBB
+BBBBBBBBBBBBBBBB...CCCC..CCCC..DDDD
+BBBBBBBBBBBBBBBB
+BBBBBB.BBBBBBBBB..BBBBB
+BBBBBBBBBBBBBBBB..BBBB
+BBBBBBBBBBBBBBBB..BBBBBB
+BBBBBBBBBBBBBBBB..BBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBB.......B..BBBBBBB
+AAAAAA..........B..A
+BBBBBBBBBB......B..BBBBBBBBBBBB
 
-.................CCC.CC.......CC...C
-................CCCCCCCCC.C.CCC..ACCC..C
-..............................BBBBBBB..C
-ECCCCCCCCCECCCCCCCCCCCCECCCCCCCCECCCCC
+.................BBB.BB.......BB...B
+................BBBBBBBBB.B.BBB..ABBB..B
+..............................CCCCCCC..B
+EBBBBBBBBBEBBBBBBBBBBBBEBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold
-B  bold reverse
-C  dim
+B  dim
+C  bold reverse
 D  reverse
 E  bold dim

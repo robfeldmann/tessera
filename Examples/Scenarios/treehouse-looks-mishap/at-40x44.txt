@@ -16,7 +16,7 @@ m plain  a steps  s capsule  t card
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 
 
-▐Tw▌ Twig  9:00
+▐TW▌ Twig  9:00
      I have a tree, two hundred nails
      and a free afternoon. What shall I
      build?
@@ -26,7 +26,7 @@ m plain  a steps  s capsule  t card
      Not in my tree, I hope.
      [Sorry! 1] [Hoo 2]
 
-▐Tw▌ Twig  9:00
+▐TW▌ Twig  9:00
      Sorry, I nodded off. What was the
      question?
      Try again

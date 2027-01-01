@@ -74,7 +74,6 @@ package struct TabBarControl: SizeAwareView, StyledView {
 
   /// The words of the environment the view sits in.
   private var wording = Wording()
-  private var mark = TabBarMark.drawn
 
   /// Where the bar was last laid out, which tells the keys the entries `More` holds, and
   /// whether the open menu's entry is in it.
@@ -252,7 +251,6 @@ package struct TabBarControl: SizeAwareView, StyledView {
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     wording = environment.wording
-    mark = environment.kindLooks.tabBarMark
   }
 
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
@@ -396,7 +394,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
     of group: OwnedMenuModel.Group, dismiss: DescribedEvent
   ) -> MenuPopover {
     let label = entryLabel(of: group)
-    let rowsOver = anchorPart(label) == nil ? 0 : contents.rows(marked: mark) - 1
+    let rowsOver = anchorPart(label) == nil ? 0 : contents.rows - 1
     let rows = contents.menuRows(of: group)
     let lines = rows.map { row in
       MenuLine(
@@ -417,7 +415,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
 
   private func hitPlan(width: Int, charset: Charset) -> TabBarPlan {
     TabBarPlan(
-      contents, state: viewState.menu, width: width, mark: mark, charset: charset,
+      contents, state: viewState.menu, width: width, charset: charset,
       wording: wording)
   }
 }
@@ -449,8 +447,7 @@ private struct TabBarCells: Equatable, LeafView {
 
   private func plan(_ width: Int?, _ environment: EnvironmentValues) -> TabBarPlan {
     TabBarPlan(
-      contents, state: state, width: width, mark: environment.kindLooks.tabBarMark,
-      chip: environment.kindLooks.tabBarChip, charset: environment.charset,
+      contents, state: state, width: width, charset: environment.charset,
       wording: environment.wording)
   }
 }

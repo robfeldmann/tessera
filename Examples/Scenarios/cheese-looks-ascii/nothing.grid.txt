@@ -1,53 +1,53 @@
 ── chars ──
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-+- Cheese counter   Any milk v   <<< ------------------------------------- esc +
-| gouda with cumin                                                    0 of 251 |
-+------------------------------------------------------------------------------+
-| [Counter 251] Board 3                                                        |
-| <:3 )~  No gouda with cumin. The mouse got it.                               |
-| [Ask for another]                                                            |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-+------------------------------------------------------------------------------+
-|                                                                              |
-|                                                                              |
-|                                                                              |
-+------------------------------------------------------------------------------+
-|                   [Eat  ctrl-x]  Blue  ctrl-b  Lucky  ctrl-p  [Serve  enter] |
-+------------------------------------------------------------------------------+
-tab next part
+^r Rows lines  ^g Group country  ^l Lead icon  ^s Size small  ^o Photo below
+Your board  3 cheeses
+..........+- Cheese shop   Any milk v   <<< -------------------- esc +..
+..........| gouda with cumin                                0 of 251 |..
+....blue c+----------------------------------------------------------+..
+..........| [All 251] On your board 3                                |..
+..........| <:3 )~  No gouda with cumin. The mouse got it.           |..
+..........| [Ask for another]                                        |..
+Stilton   |                                                          |
+England   |                                                          |
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          +----------------------------------------------------------+
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          +----------------------------------------------------------+
+          | [Eat  ctrl-x]  Blue  ctrl-b  Lucky  ctrl-p  [Add  enter] |
+          +----------------------------------------------------------+
+tab next part | ctrl+n back to your board | ctrl+t reset | ctrl+q quit
 ── style ──
-A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAAA
-AA.BBBBBBBBBBBBBB................AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
-A.....................................................................AAAAAAAA.A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.BBBBBBBBBBBBB................................................................A
-A.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...............................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..............................................................................A
-A..............................................................................A
-A..............................................................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A...................AAAAAAAAAAAAA......AAAAAAAA.......AAAAAAAA..AAAAAAAAAAAAAA.A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAA.AAAA.AAAA
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAAA
+AAAA.AAAAA..A.AAAAAAA
+AAAAAAAAAAAA.BBBBBBBBBBB................AAA.AAAAAAAAAAAAAAAAAAAA.AAA.AAA
+AAAAAAAAAAA.................................................AAAAAAAA.AAA
+AAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAA.BBBBBBBBB................................................AAA
+AAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...........AAA
+AAAAAAAAAAA..........................................................AAA
+AAAAAAA...A..........................................................A
+AAAAAAA...A..........................................................A
+..........A..........................................................A
+..........A..........................................................A
+..........A..........................................................A
+..........A..........................................................A
+..........A..........................................................A
+..........A..........................................................A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..........................................................A
+..........A..........................................................A
+..........A..........................................................A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A.AAAAAAAAAAAAA......AAAAAAAA.......AAAAAAAA..AAAAAAAAAAAA.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAA.AAAA.AAAA.A.AAAAAA.AAAA.AA.AAAA.AAAAA.A.AAAAAA.AAAAA.A.AAAAAA.AAAA
 ── legend ──
 .  default
 A  dim

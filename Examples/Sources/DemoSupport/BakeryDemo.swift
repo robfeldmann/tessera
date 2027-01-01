@@ -119,7 +119,7 @@ final class BakeryDemo: Demo {
       control(isRoomy ? "Skeleton" : "Bones", setup.skeletons.rawValue, key: "k") {
         self.setup.skeletons = self.setup.skeletons.next
       }
-      control("Sign", setup.shimmer.rawValue, key: "g") {
+      control("Shimmer", setup.shimmer.rawValue, key: "g") {
         self.setup.shimmer = self.setup.shimmer.next
       }
       control("Motion", setup.motion.rawValue, key: "m") {

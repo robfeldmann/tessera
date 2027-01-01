@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="130" y="100" width="80" height="20" fill="#312e29"/>
+<rect x="330" y="120" width="10" height="20" fill="#005657"/>
+<rect x="125" y="100" width="5" height="20" fill="#312e29"/>
+<rect x="210" y="100" width="5" height="20" fill="#312e29"/>
+<rect x="325" y="120" width="5" height="20" fill="#005657"/>
+<rect x="340" y="120" width="5" height="20" fill="#005657"/>
+</g>
+<rect x="120" y="137" width="30" height="1" fill="#312e29"/>
+<text x="50" y="95" textLength="30" fill="#312e29">Owl</text>
+<text x="120" y="95" textLength="60" fill="#312e29">Asleep</text>
+<text x="190" y="95" textLength="50" fill="#312e29">until</text>
+<text x="250" y="95" textLength="40" fill="#312e29">dusk</text>
+<text x="50" y="115" textLength="50" fill="#312e29">Otter</text>
+<text x="130" y="115" textLength="80" fill="#dce4e8" font-weight="bold">Splashes</text>
+<text x="50" y="135" textLength="40" fill="#312e29">Newt</text>
+<text x="120" y="135" textLength="30" fill="#312e29" font-weight="bold">Fed</text>
+<text x="330" y="135" fill="#dce4e8" font-weight="bold">✓</text>
+</svg>

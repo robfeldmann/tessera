@@ -1,11 +1,11 @@
 ── chars ──
-p Papers chip   s Size md   r Shape round   f Facts grid
+p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    f Facts ▐grid▌ inline
 
-▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ PI ▌ℹ
 Ada  1         Bo  2        Kit  3        ▐Mo  4▌       Pip  5
 
 ╭─ Mo Ferreira  navigator ─────────────────────────────────────────────────────╮
-│                     ▐ AM ▌▐ BL ▌▐ KO ▌▐ Pi ▌  also aboard                    │
+│                     ▐ AM ▌▐ BL ▌▐ KO ▌▐ PI ▌  also aboard                    │
 │   ▄▄███▀▀▀▀███▄▄                                                             │
 │  ▄██▀████████▀██▄   Watch   Asleep till 4                                    │
 │  ███▀▀▀▀▀▀▀▀▀▀███   Home    Porto                                            │
@@ -24,13 +24,13 @@ Ada  1         Bo  2        Kit  3        ▐Mo  4▌       Pip  5
 
 → action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit
 ── style ──
-ABBBBBBBB.......ABBBBBB.....ABBBBBBB........ABBBBBBB
+ABBBBBBBB.CCCC..BBBB..BBBB....ABBBBBB.BB..BB..CC..BB....ABBBBBBB.CCCC..BBBBBB
 
-CDDDDCE.......CDDDDCE.......CDDDDCF.......CDDDDCB.......CGGGGCH
+DEEEEDF.......DEEEEDF.......DEEEEDG.......DEEEEDB.......DEEEEDH
 ...BBB...........BBB...........BBB........IJJJJJI..........BBB
 
 KK.AAAAAAAAAAA..BBBBBBBBB.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-K.....................CDDDDCCDDDDCCDDDDCCGGGGC..BBBBBBBBBBB....................K
+K.....................DEEEEDDEEEEDDEEEEDDEEEED..BBBBBBBBBBB....................K
 K...LLLLLMMMMLLLLL.............................................................K
 K..LLLMNNNNNNNNMLLL...BBBBB...BBBBBBBBBBBBB....................................K
 K..LLLOPPPPPPPPOLLL...BBBB.....................................................K
@@ -44,19 +44,19 @@ KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 
 aaaaa..............BB.BB..baaaaccb..B
 aaaaa.............BBBBBBBBB.B.BBB..dddddddddKKK..B
-aaaaa............e.eeeeeee...fffff...B
+aaaaa............e.eeeeeee...CCCCC...B
 
 
-gBBBBBBBKKKgBBBBBBKKKgBBBBBBBKKKgBBBBBBBBBKKKgBBBBBKKKgBBBBBBKKKgBBBBB
+fBBBBBBBKKKfBBBBBBKKKfBBBBBBBKKKfBBBBBBBBBKKKfBBBBBKKKfBBBBBBKKKfBBBBB
 ── legend ──
 .  default
 A  bold
 B  fg=#8b8b8b
-C  fg=#2f2f2f
-D  bg=#2f2f2f bold
-E  fg=indexed(10)
-F  fg=indexed(11)
-G  bg=#2f2f2f
+C  bold reverse
+D  fg=#2f2f2f
+E  bg=#2f2f2f bold
+F  fg=indexed(10)
+G  fg=indexed(11)
 H  fg=#9d9dff
 I  fg=#194242
 J  fg=indexed(14) bg=#194242
@@ -81,5 +81,4 @@ b  fg=#2d2d2d
 c  fg=#8b8b8b bg=#2d2d2d
 d  fg=indexed(14)
 e  fg=#ff8080
-f  bold reverse
-g  fg=#8b8b8b bold
+f  fg=#8b8b8b bold

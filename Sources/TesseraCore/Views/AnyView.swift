@@ -1,7 +1,9 @@
 /// Type-erases a view while retaining its wrapped dynamic type for reconciliation.
 ///
 /// Descendant identity is preserved while the wrapped dynamic type remains the same. When
-/// that type changes, the graph replaces the erased descendant subtree.
+/// that type changes, the graph replaces the erased descendant subtree. A list cannot tell
+/// from the type how many rows an `AnyView` is, so it builds every element of a `ForEach`
+/// that returns one.
 public struct AnyView: View, _StructuralView, _AnyViewIdentityBarrier {
   public typealias Body = Never
 

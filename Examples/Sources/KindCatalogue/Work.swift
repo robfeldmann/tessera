@@ -541,7 +541,7 @@ extension WorkPage {
         MarkdownView("The rollout needs the **staging** secret.")
         Code("kubectl get secret -n staging").language("bash")
       } avatar: {
-        Avatar("omp").controlSize(.sm).square()
+        Avatar("omp").controlSize(.sm)
       }
       .reactions(heard([MessageReaction("♥", count: 2, isOn: true)]))
       .actions(visibility: .visible) {
@@ -552,7 +552,7 @@ extension WorkPage {
       Message("omp", time: "14:03") {
         Text("Then re-run the apply.")
       } avatar: {
-        Avatar("omp").controlSize(.sm).square()
+        Avatar("omp").controlSize(.sm)
       }
       .continued()
       .actions { Button("More", icon: .more) {} }
@@ -612,7 +612,7 @@ extension WorkPage {
         MarkdownView("Regenerated `pnpm-lock.yaml`.")
         Code("pnpm install --lockfile-only").language("bash")
       } avatar: {
-        Avatar("omp", icon: .app("tern")).square().controlSize(.lg)
+        Avatar("omp", icon: .app("tern")).controlSize(.lg)
       }
       .reactions(
         heard([

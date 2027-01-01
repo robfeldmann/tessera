@@ -2,7 +2,7 @@
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
                                               ▾ On the ground  0/2
-▐Tw▌ Twig  9:00                                 ⚠ Ask what you would like
+▐TW▌ Twig  9:00                                 ⚠ Ask what you would like
      I have a tree, two hundred nails and a       Twig is all ears
      free afternoon. What shall I build?        ○ Make a way up
      [Yes! 1]                                 ▸ Up the tree  0/3
@@ -32,7 +32,7 @@ ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
 ................................................B
 ..............................................B.AA.AAA.AAAA..BBB
 ..............................................B.AAAAAA.AA..BBB
-.DD..AAA.AAAA..BBBB
+.CC..AAA.AAAA..BBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -40,19 +40,18 @@ AAAAAA.BBBBBB.BBBBBB..B.BB.B..................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAA.AAA.AAA.................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBB.BBBBB.BBBB.BB.BBBBB.BBBBBBB
-.....B.EEEEEEEEEEE......BBBB.BB.BB.BBBBB.BBB..BBBBBBBBBBBB.BBB.B.BBBBBBBBBBBBBBB
+.....B.DDDDDDDDDDD......BBBB.BB.BB.BBBBB.BBB..BBBBBBBBBBBB.BBB.B.BBBBBBBBBBBBBBB
 .....B..................BBBB.BB.BBB.BBBBB.....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .....B..................BBBBB.B.BBBBBB.BBB....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBB...B.BBBBB...B...........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-FFFFFFFFFBBBBBBBBBBFBBBBBBBBBFBBBBBBBBBBBBBFBBBBBBBBBFBBBBB
+EEEEEEEEEBBBBBBBBBBEBBBBBBBBBEBBBBBBBBBBBBBEBBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
-E  bold underline
-F  bold dim
+C  bold reverse
+D  bold underline
+E  bold dim

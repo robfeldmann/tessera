@@ -70,7 +70,7 @@ struct PublicControlsTests {
   @Test
   func `every public form of an avatar and a group of them compiles`() {
     let keepers = [
-      Avatar("Ada Lovelace"), Avatar("feeder").square(), Avatar(icon: .branch),
+      Avatar("Ada Lovelace"), Avatar("feeder"), Avatar(icon: .branch),
       Avatar(), Avatar("Ben", icon: .check).status(.success).controlSize(.xs),
     ]
     let groups = [

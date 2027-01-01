@@ -8,7 +8,8 @@ import TesseraHarness
 /// row that has room left: the sauces, or the pickles in a box too small for sauces. `<` and
 /// `>`, or the left and right arrows, make the box narrower and wider: the rice takes two
 /// columns for each one the salmon takes, the egg keeps its width, and the pickles go on to
-/// another line. In a narrow box the compartments of a row are equally high, and `a` is gone.
+/// another line. In a narrow box the compartments of a row are equally high, so `a` does nothing
+/// and is dimmed.
 ///
 /// `space` packs one more thing, `e` eats the last one packed, and `p` moves the plum to the
 /// next of nine places on the rice. `=` puts everything back, and `q` quits.
@@ -94,7 +95,7 @@ final class LayoutDemo: Demo {
 
   static let name = "layout"
   static let summary = "Rows and columns packing a lunch"
-  static let views = ["HStack", "VStack", "Spacer", "Rule", "Card"]
+  static let views = ["HStack", "VStack", "ViewThatFits", "Spacer", "Rule", "Card"]
   static let sources = ["DemoSupport/LayoutDemo.swift"]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]
@@ -142,8 +143,8 @@ final class LayoutDemo: Demo {
     VStack(spacing: 0) {
       settings
       lunch
-        .frame(width: columns, height: size.rows - 2, alignment: .center)
-        .frame(width: size.columns, height: size.rows - 2, alignment: .center)
+        .frame(width: columns, alignment: .center)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
       KeyLegend()
     }
     .keyBinding("<", label: "box", priority: 570, isEnabled: narrowed < mostNarrowed) {
@@ -165,11 +166,16 @@ final class LayoutDemo: Demo {
     .keyBinding("q", label: "quit", priority: 560) { self.quitRequested = true }
   }
 
-  private var settings: some View {
-    ViewThatFits(in: .horizontal) {
-      settings(.choices)
-      settings(.current)
-      settings(.short)
+  /// Every choice of every setting, on more rows than one where the screen is high enough.
+  @ViewBuilder private var settings: some View {
+    if size.rows >= 20 {
+      settings(.choices, wraps: true)
+    } else {
+      ViewThatFits(in: .horizontal) {
+        settings(.choices)
+        settings(.current)
+        settings(.short)
+      }
     }
   }
 
@@ -250,14 +256,17 @@ final class LayoutDemo: Demo {
     (narrowed, packed, place) = (0, Self.beforeCake, 0)
   }
 
-  private func settings(_ form: DemoSettingForm) -> some View {
-    HStack(spacing: 3) {
-      DemoSetting("Gap", key: "g", choice: gap, form: form)
-      if !isNarrow {
-        DemoSetting("Align", key: "a", choice: align, form: form)
-      }
+  private func settings(_ form: DemoSettingForm, wraps: Bool = false) -> some View {
+    // The room between two settings is theirs, so the lines of a wrapped row touch.
+    let gapAfter = EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 3)
+    return HStack(spacing: 0) {
+      DemoSetting("Gap", key: "g", choice: gap, form: form).padding(gapAfter)
+      DemoSetting("Align", key: "a", choice: align, form: form)
+        .style(Style(attributes: isNarrow ? [.dim] : []))
+        .padding(gapAfter)
       DemoSetting("Justify", key: "j", choice: justify, form: form)
     }
+    .wrap(wraps)
   }
 
   // MARK: The compartments

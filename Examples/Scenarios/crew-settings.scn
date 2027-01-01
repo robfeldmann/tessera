@@ -4,18 +4,15 @@ size 80x24
 term colors=true theme=dark
 
 key p
-expect text "p Papers pill"
+expect text "▐pill▌"
 key s
-expect text "s Size lg"
-key r
-expect text "r Shape square"
+expect text "▐lg▌"
 key f
-expect text "f Facts inline"
+expect text "▐inline▌"
 shot changed
 check
 
 key =
-expect text "p Papers chip"
-expect text "s Size md"
-expect text "r Shape round"
-expect text "f Facts grid"
+expect text "▐chip▌"
+expect text "▐md▌"
+expect text "▐grid▌"

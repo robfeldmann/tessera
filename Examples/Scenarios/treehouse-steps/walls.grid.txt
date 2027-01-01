@@ -2,7 +2,7 @@
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
                                               ▸ On the ground  ✔ 2/2
-▐Tw▌ Twig  9:00                               ▾ Up the tree  1/3
+▐TW▌ Twig  9:00                               ▾ Up the tree  1/3
      I have a tree, two hundred nails and a     ✔ Lay the floor
      free afternoon. What shall I build?        ◐ Raise the walls
      [Yes! 1]                                   ○ Nail down the roof
@@ -16,7 +16,7 @@ m Talk plain   a Ask steps   s Steps list   t Trace card
                 │Biscuit.                  │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                                         9:05  ░░░░░Twig hammering up in the░░░░░
                                               ░░░░░░░░░░░░░░░tree░░░░░░░░░░░░░░░
-▐Tw▌ Twig  9:19                               ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▐TW▌ Twig  9:19                               ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      That holds. I tested it with me.         ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                                               ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 ▐MH▌ Mrs Hoot  9:33                           ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -27,7 +27,7 @@ m Talk plain   a Ask steps   s Steps list   t Trace card
 ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
 
 ..............................................CDEEEEEEEEEEEEEDDDDCCCDDDDDDDDDDDD
-.DD..AAAA..BBBB...............................B.AA.AAA.AAAA..BBB
+.EE..AAAA..BBBB...............................B.AA.AAA.AAAA..BBB
 ..................................................FFFFFFFFFFFFF
 ................................................A.AAAAA.AAA.AAAAA
 ................................................B
@@ -41,7 +41,7 @@ ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
 ................B..........................B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ........................................BBBB..BBBBBBBBB.BBBBBBBBB.BB.BB.BBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.DD..AAAA..BBBB...............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.EE..AAAA..BBBB...............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .EE..AAA.AAAA..BBBB...........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

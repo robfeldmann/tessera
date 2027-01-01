@@ -3,7 +3,7 @@ m plain  a steps  s capsule  t card
 
      ▐Sorry! 1▌ ▐Hoo 2▌                │
                                        │
-▐Tw▌ Twig  9:00                        │
+▐TW▌ Twig  9:00                        │
      Sorry, I nodded off. What was the │
      question?                         █
      Try again                         █
@@ -47,7 +47,7 @@ B  fg=#2d2d2d
 C  bg=#2d2d2d
 D  fg=#707070
 E  fg=#2f2f2f
-F  bg=#2f2f2f
+F  bg=#2f2f2f bold
 G  fg=#8b8b8b
 H  fg=indexed(14)
 I  fg=#ff8080 bold

@@ -1,0 +1,56 @@
+── chars ──
+b Bar ▐full▌ thin  dots  bare  off   e Edge ▐hard▌ fade   s Log gap ▐0▌ 1
+f Log ▐follows▌ stays   p Log bar ▐frame▌ inside
+   171 m ▐Sunlight▌ Twilight  Midnight  Abyss  Trench              ▐Sink  space▌
+              ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▀▀▀▀▀                        │
+              ▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▓▓▓▀▀▀▀▀                                  │
+              ▓▓▓▓▓▓▓▓▓▓▓▓▓▀▀▀▀▀▀                                              █
+     █▀▀      ▀▀▀▀▀                                                            │
+ ▄█▄▄██▄▄██▄▄                                                                  │
+ ▀█▀▀██▀▀██▀▀ , each as long as a finger      The tail, 7 m across             │
+              ─────────────────────────────────━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+                                                                               │
+              -- Twilight zone --  too dark for plants to grow                 │
+                                                                               │
+                      ▓         330 m  Eiffel Tower                            │
+                     ▄▓▄        Standing here, it would just reach the         │
+                     ▓▄▓        air.                                           │
+                    ▄▓▄▓▄                                                      │
+╭─ Dive log ───────────────────────────────────────────────────────────────────╮
+│      0 m  Cast off                                                           │
+│      5 m  A clownfish, safe at home                                          │
+│     18 m  Waved to a diver                                                   █
+│    100 m  A blue whale, end to end                                           █
+╰──────────────────────────────────────────────────────────────────────────────╯
+t to the top · ←/⇟ scroll · [/] zone · u log · = reset · q quit
+── style ──
+ABBBBB.CCCC..BBBB..BBBB..BBBB..BBB...ABBBBBB.CCCC..BBBB...ABBBBBBBBB.C..B
+ABBBBB.CCCCCCC..BBBBB...ABBBBBBBBB.CCCCC..BBBBBB
+...AAAAA..CCCCCCCC..................................................CCCCCCCCCCC
+...............................................................................B
+...............................................................................B
+...............................................................................A
+...............................................................................B
+...............................................................................B
+...............................................................................B
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB
+...............................................................................B
+..............AAAAAAAAAAAAAAAAAAA..............................................B
+...............................................................................B
+................................AAAAAAAAAAAAAAAAAAA............................B
+...............................................................................B
+...............................................................................B
+...............................................................................B
+BB.AAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BBBBBBBB.....................................................................B
+B.BBBBBBBB.....................................................................B
+B.BBBBBBBB.....................................................................A
+B.BBBBBBBB.....................................................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DBBBBBBBBBBBBBBDDDBBBBBBBBBBDDDBBBBBBBBDBBBBBBBDBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

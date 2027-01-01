@@ -1,0 +1,37 @@
+# The log follows its last line. Scrolled up, it stays where it is and its button counts what
+# came in since; the button, `d` down to the end, and `f` each take it back.
+app dive
+size 80x24
+term colors=none
+
+expect text "▐follows▌"
+wheel down 20 20,10
+expect text "Waved to a diver"
+wheel up 1 id=log
+expect text "▐stays▌"
+key ]
+expect text "Waved to a diver"
+expect text "1 new line"
+shot stays
+click type=ScrollTagButton
+expect text "▐follows▌"
+expect text "The twilight zone"
+
+key u
+key u
+expect text "▐stays▌"
+key d
+key d
+expect text "▐follows▌"
+
+key f
+expect text "▐stays▌"
+key ]
+expect text "4 new lines"
+key f
+expect text "The midnight zone"
+check
+
+# A wheel turn at the end of the log is not the page's.
+wheel down 3 id=log
+expect text "1,000 m"

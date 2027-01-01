@@ -93,6 +93,25 @@ final class Rounds: Application {
 }
 // snippet.end
 
+// snippet.keys
+final class Desk: Application {
+  var isWide = false
+  var quitRequested = false
+
+  var isFinished: Bool { quitRequested }
+
+  var body: some View {
+    SearchPanel(items: residents.map { SearchPanelItem($0.name, value: $0.name) })
+      .title("Front desk")
+      .size(isWide ? .screen : .md)
+      .keyBinding("ctrl", "o", label: "widen") { self.isWide.toggle() }
+      .keyBinding("ctrl", "q", label: "quit") { self.quitRequested = true }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+// snippet.end
+
 // snippet.matched
 final class Archive: Application {
   var query = ""

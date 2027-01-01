@@ -1,9 +1,9 @@
 ── chars ──
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-╭─ Cheese counter  ┃Goat ▾┃  ◣◣◣◣ ──────────────────────────────────────── esc ╮
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo below
+╭─ Cheese shop  ┃Goat ▾┃  ◣◣◣◣ ─────────────────────────────────────────── esc ╮
 │ Which cheese?                                                             20 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ ▐Counter 251▌ Board 4                                                        │
+│ ▐All 251▌ On your board 4                                                    │
 │  Italy 1                                              Kind       Milk  Smell │
 │  Norway 1                                                                    │
 │  ≋ Geitost                                            semi-hard  goat  ≈     │
@@ -20,15 +20,15 @@ r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
 │ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.                                  │
 │ ▀████▀▀▀▀▀                                                                   │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+│                                  ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-⇥ next part
+⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
 ── style ──
-A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAAA
-AA.BBBBBBBBBBBBBB..CDDDDDDC..EFGG.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.HHH.A
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAAA
+AA.BBBBBBBBBBB..CDDDDDDC..EFGG.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.HHH.A
 A.HHHHHHHHHHHHH.............................................................HH.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.IJJJJJJJJJJJIKKKKKKKKK.......................................................A
+A.IJJJJJJJIKKKKKKKKKKKKKKKKK...................................................A
 A..HHHHHHH..............................................HHHH.......HHHH..HHHHH.A
 A..HHHHHHHH....................................................................A
 A..L....................................................HHHHHHHHH..HHHH..H.....A
@@ -45,9 +45,9 @@ A..QQQQQQQQ...BBBBBBBBBBBBHHHHHHHHHHHHHHHHHHHHHHHHHHH..........................A
 A.RSSSTUTVVW...................................................................A
 A.XXXXYZZabX...................................................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A................................cddddddddc......HHHHH.......HHHHH..LeeeeefffL.A
+A..................................cddddddddc......HHHHH.......HHHHH..LeeefffL.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.AAAA.AAAA
+A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
 ── legend ──
 .  default
 A  fg=#707070

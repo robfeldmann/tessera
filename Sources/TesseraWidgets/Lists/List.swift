@@ -99,7 +99,7 @@ public struct List<Value: Hashable, Content: View>: InteractiveKind,
     EnvironmentReader { environment in
       ListBox(
         rows: rows, selection: selection, takesChoices: takesChoices, filter: filter,
-        empty: empty, emptyLook: environment.kindLooks.listEmpty, cap: cap,
+        empty: empty, cap: cap,
         offset: viewState.scroll.offset, inView: visibleRows,
         built: built(isDescribed: environment.surfaceKind == .described),
         fitsRoom: environment.surfaceKind != .described)

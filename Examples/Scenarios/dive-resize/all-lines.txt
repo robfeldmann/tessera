@@ -1,0 +1,40 @@
+b Bar ▐full▌ thin  dots  bare  off   e Edge ▐hard▌ fade   s Log gap ▐0▌ 1   f Log ▐follows▌ stays
+p Log bar ▐frame▌ inside
+     0 m ▐Sunlight▌ Twilight  Midnight  Abyss  Trench                                                      ▐Sink  space▌
+                                                                                                          ▄████▄       █
+     █▀▀                                                                                                  ▀████▀       █
+ ▄█▄▄██▄▄██▄▄ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~█
+ ▀█▀▀██▀▀██▀▀ Scroll down to dive                                                                                      █
+              with the arrow keys, the wheel, or space to sink.                                                        █
+                                                                                                                       │
+                         ▄▄  ▄▄▓▄▄▓▓▓▄▄       5 m  Clownfish                                                           │
+                          ▓▓▓██▓▓██▓▓▓▄▀▓▓▄   It lives among stinging arms, which do                                   │
+                         ▄▓▀▀▀▀▓▄█▀▓▓▓▄▀▀▀    not hurt it.                                                             │
+                           ▄  ▄▀▀▄▀▀▄  ▄                                                                               │
+                         ▀▄▓▀▄▓▀▄▀▓▄▀▓▄▓▀▄▀                                                                            │
+                          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                                             │
+                                                                                                                       │
+                                                                                                                       │
+                                            18 m  Scuba diver                                ▄▄▄▄▄ ▀▀                  │
+                                            The first diving course ends at this     ▀▒▄▄▄▄▄▀▀▀▀▀▀▀▄▓▓▄▄               │
+                                            depth.                                   ▄▄ ▒▒▒▀▀▀▀▀▒▒▀▀▀▀▀                │
+                                                                                      ▀▀▀        ▀▀▄▄                  │
+                                                                                                                       │
+                                                                                                                       │
+              100 m  Blue whale                                                                                        │
+              Go along it with Left and Right, or with the wheel sideways.                                             │
+              It is 30 m long. No animal was ever larger.                 The heart may beat only twice a minute here  │
+                                                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                             │
+                                   ▄▄▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▄▄▄▄▄▄▄ ▒▒▄▄│
+                        ▄▄▄▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒│
+                 ▄▄▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒│
+╭─ Dive log ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│      0 m  Batteries full                                                                                             │
+│      0 m  Lamp works                                                                                                 │
+│      0 m  Sandwiches on board                                                                                        │
+│      0 m  Hatch closed                                                                                               │
+│      0 m  Cast off                                                                                                   │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+→/⇟ scroll · [/] zone · = reset · q quit

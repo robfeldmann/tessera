@@ -858,6 +858,5 @@ F  fg=contrast bg=focus bold -- the focused chip or arrow
 
 ## Open questions
 
-- **Current page.** `solid(accent)`, the look of a selected segment. The alternative is `faint(accent)`, quieter beside a table's selection.
 - **Keys.** The keys work only while the pager has focus, so a table above it keeps its own. The alternative also declares `[` and `]`, which a TabBar already declares.
 - **The more chip.** It reads as a [Button](button.md) on `surface`. The alternative draws it as a link with no fill.
