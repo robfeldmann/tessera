@@ -51,6 +51,13 @@ extension Unicode.Scalar {
   }
 }
 
+extension UInt8 {
+  /// Whether this byte of UTF-8 is a printable ASCII character, which takes one cell.
+  @inlinable package var isPrintableASCII: Bool {
+    (0x20..<0x7F).contains(self)
+  }
+}
+
 /// The cells `grapheme` takes in a buffer, one or two; `nil` for a control grapheme or a
 /// grapheme of no width, which no cell stores.
 package func storedCellWidth(of grapheme: String) -> Int? {
@@ -67,7 +74,7 @@ package func isSupportedStoredGrapheme(_ grapheme: String) -> Bool {
 private func commonGlyphWidth(of grapheme: String) -> Int? {
   switch grapheme.utf8.count {
   case 1:
-    return grapheme.utf8.first.map { (0x20..<0x7F).contains($0) ? 1 : 0 }
+    return grapheme.utf8.first.map { $0.isPrintableASCII ? 1 : 0 }
   case 3:
     guard let scalar = grapheme.unicodeScalars.first,
       (0x2500...0x259F).contains(scalar.value)

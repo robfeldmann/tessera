@@ -26,7 +26,7 @@ package struct CharacterSteps: IteratorProtocol, Sequence {
       return nil
     }
     let byte = utf8[start]
-    if (0x20..<0x7F).contains(byte) {
+    if byte.isPrintableASCII {
       let after = utf8.index(after: start)
       if after == utf8.endIndex || utf8[after] < 0x80 {
         index = after

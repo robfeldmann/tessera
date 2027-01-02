@@ -50,7 +50,7 @@ package struct TextRows: Equatable, LeafView {
   /// cut, so such a text is measured and drawn without looking at its characters.
   private var plainCells: Int? {
     let isPlain = content.utf8.withContiguousStorageIfAvailable { bytes in
-      bytes.allSatisfy { (0x20..<0x7F).contains($0) }
+      bytes.allSatisfy(\.isPrintableASCII)
     }
     return isPlain == true ? content.utf8.count : nil
   }
