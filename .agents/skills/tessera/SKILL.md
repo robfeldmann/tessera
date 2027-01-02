@@ -44,6 +44,8 @@ let package = Package(
 )
 ```
 
+A test target that uses the virtual terminal of `TesseraTerminalSnapshotSupport` on Linux or Windows also links the product `IssueReportingTestSupport` of `https://github.com/pointfreeco/xctest-dynamic-overlay`. Without it, a problem the virtual terminal reports there is printed and the test passes.
+
 ```swift
 // Sources/MyApp/Counter.swift
 import Tessera

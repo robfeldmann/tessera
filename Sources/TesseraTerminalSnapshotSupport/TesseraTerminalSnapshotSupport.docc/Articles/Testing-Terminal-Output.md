@@ -38,4 +38,6 @@ let screen = terminal.snapshot()
 
 ``VirtualTerminal/ghosttyOrUnavailable(cols:rows:)`` uses that factory when it is compiled in and otherwise returns ``VirtualTerminal/ghosttyUnavailable``. The unavailable factory deliberately fails loudly when its terminal operations are used, so a test does not silently pass without terminal-state inspection. Check ``VirtualTerminal/isGhosttyUnavailable`` only when a test needs to recognize that build configuration explicitly.
 
+On Linux and Windows, a problem that ``VirtualTerminal`` reports fails a Swift Testing test only when the test target links `IssueReportingTestSupport`; without it the message is printed and the test passes. Add `https://github.com/pointfreeco/xctest-dynamic-overlay` to the package's dependencies and `.product(name: "IssueReportingTestSupport", package: "xctest-dynamic-overlay")` to the test target's.
+
 Ghostty support is present whenever `CGhosttyVT` is compiled, which is the case on every supported platform (macOS, Linux, and Windows). Without it, ``VirtualTerminal/ghosttyOrUnavailable(cols:rows:)`` returns the loudly unavailable factory.

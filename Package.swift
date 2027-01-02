@@ -87,6 +87,13 @@ let IssueReporting: Target.Dependency = .product(
   package: "xctest-dynamic-overlay"
 )
 
+// For the test targets alone: see Issue Reporting in Tests below.
+let IssueReportingTestSupport: Target.Dependency = .product(
+  name: "IssueReportingTestSupport",
+  package: "xctest-dynamic-overlay",
+  condition: .when(platforms: [.linux, .windows])
+)
+
 // MARK: SnapshotTesting
 
 package.dependencies.append(
@@ -304,7 +311,7 @@ package.targets.append(
 // MARK: TesseraArchitectureTests
 
 package.targets.append(
-  .testTarget(name: "TesseraArchitectureTests")
+  .testTarget(name: "TesseraArchitectureTests", dependencies: [CustomDump])
 )
 
 // MARK: TesseraCore
@@ -878,6 +885,16 @@ for target in package.targets {
     .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
   ])
   target.swiftSettings = settings
+}
+
+// MARK: - 🧪 Issue Reporting in Tests
+
+// On Linux and Windows, `reportIssue`, and so `expectNoDifference` and the other
+// CustomDump assertions, fails a Swift Testing test only when the test bundle links
+// IssueReportingTestSupport. Without it the issue is printed and the test passes. macOS
+// needs no link in a debug build, and linking there draws deployment target warnings.
+for target in package.targets where target.type == .test {
+  target.dependencies.append(IssueReportingTestSupport)
 }
 
 // MARK: - 🚨 Warnings as Errors
