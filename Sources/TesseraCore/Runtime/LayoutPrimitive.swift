@@ -46,25 +46,10 @@ struct _LayoutElementPlace {
 package struct _LayoutSubviewProxy {
   package let id: _LayoutSubviewID
   package let measure: (ProposedSize) -> TerminalSize
-  package let place: (TerminalPosition, ProposedSize) -> Void
-  package let placeClipped: (TerminalPosition, ProposedSize, Rect) -> Void
   package let value: (ObjectIdentifier) -> Any?
+  private let placeInClip: (TerminalPosition, ProposedSize, Rect?) -> Void
 
-  package init(
-    id: _LayoutSubviewID,
-    measure: @escaping (ProposedSize) -> TerminalSize,
-    place: @escaping (TerminalPosition, ProposedSize) -> Void,
-    value: @escaping (ObjectIdentifier) -> Any?
-  ) {
-    self.id = id
-    self.measure = measure
-    self.place = place
-    placeClipped = { origin, proposal, _ in
-      place(origin, proposal)
-    }
-    self.value = value
-  }
-
+  /// A subview placed by `place`, which is given the clip the layout asks for, if any.
   package init(
     id: _LayoutSubviewID,
     measure: @escaping (ProposedSize) -> TerminalSize,
@@ -73,13 +58,26 @@ package struct _LayoutSubviewProxy {
   ) {
     self.id = id
     self.measure = measure
-    self.place = { origin, proposal in
-      place(origin, proposal, nil)
-    }
-    placeClipped = { origin, proposal, clip in
-      place(origin, proposal, clip)
-    }
     self.value = value
+    placeInClip = place
+  }
+
+  /// A subview placed as `inner` is, and measured by `measure`.
+  package init(
+    _ inner: Self, measure: @escaping (ProposedSize) -> TerminalSize
+  ) {
+    self.init(
+      id: inner.id, measure: measure, place: inner.placeInClip, value: inner.value)
+  }
+
+  package func place(_ origin: TerminalPosition, _ proposal: ProposedSize) {
+    placeInClip(origin, proposal, nil)
+  }
+
+  package func placeClipped(
+    _ origin: TerminalPosition, _ proposal: ProposedSize, _ clip: Rect
+  ) {
+    placeInClip(origin, proposal, clip)
   }
 }
 

@@ -150,13 +150,11 @@ public struct Subviews: RandomAccessCollection {
       _LayoutSubviewsProxy(
         subviews.map { inner in
           _LayoutSubviewProxy(
-            id: inner.id,
-            measure: {
-              offered(inner.id, $0)
-              return inner.measure($0)
-            },
-            place: inner.place,
-            value: inner.value)
+            inner
+          ) {
+            offered(inner.id, $0)
+            return inner.measure($0)
+          }
         }))
   }
 
