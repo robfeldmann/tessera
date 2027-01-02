@@ -162,6 +162,8 @@ private func commonGlyphWidth(of grapheme: String) -> Int? {
     0x4E00...0x9FFF,  // CJK ideographs
     0xAC00...0xD7A3:  // Hangul syllables
     2
+  case 0x1F300...0x1FAFF where scalar.properties.isEmojiPresentation:
+    2
   default:
     nil
   }

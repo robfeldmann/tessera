@@ -469,15 +469,13 @@ package struct Renderer {
   }
 
   private func terminalText(for grapheme: String) -> String {
-    // Foundation composes these two Hangul jamo, which Unicode does not, into a wrong
-    // syllable or into U+FFFD.
-    guard grapheme.unicodeScalars.count > 1,
-      !grapheme.unicodeScalars.contains(where: { $0 == "\u{1113}" || $0 == "\u{1176}" })
-    else {
+    guard grapheme.unicodeScalars.count > 1 else {
       return grapheme
     }
-
-    return grapheme.precomposedStringWithCanonicalMapping
+    // Foundation composes some code points into a character that is not canonically the
+    // same, such as a letter past U+FFFF into a Latin one; those are sent as they are.
+    let composed = grapheme.precomposedStringWithCanonicalMapping
+    return composed == grapheme ? composed : grapheme
   }
 }
 

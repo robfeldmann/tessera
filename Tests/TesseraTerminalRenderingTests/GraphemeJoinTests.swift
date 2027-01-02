@@ -122,6 +122,31 @@ private func `neighbouring cells keep their own clusters`(
   }
 }
 
+@Test(arguments: ["ಕನ್ನಡ", "ကန်မက"])
+func `letters after a virama that joins nothing are sent in one stretch`(
+  text: String
+) throws {
+  var current = Buffer(size: TerminalSize(columns: 10, rows: 1))
+  current.write(text, at: TerminalPosition(column: 0, row: 0))
+
+  let sent = try #require(
+    String(validating: bytes(previous: nil, current: current), as: UTF8.self))
+
+  #expect(sent.unicodeScalars.contains(text.unicodeScalars))
+}
+
+// A letter past U+FFFF, and two old Korean jamo: Foundation composes both wrongly.
+@Test(arguments: ["\u{10041}\u{301}", "\u{1113}\u{1176}", "\u{1100}\u{1176}"])
+func `no grapheme is sent as a different character`(grapheme: String) throws {
+  var current = Buffer(size: TerminalSize(columns: 4, rows: 1))
+  current.write(grapheme, at: TerminalPosition(column: 0, row: 0))
+
+  let sent = try #require(
+    String(validating: bytes(previous: nil, current: current), as: UTF8.self))
+
+  #expect(sent.unicodeScalars.contains(grapheme.unicodeScalars))
+}
+
 @Test
 func `a cell that could join the first of a group is kept apart after it`() {
   // The syllable does not join the consonant after it, but the first consonant would.
@@ -401,10 +426,10 @@ private struct ModelTerminal {
     if let target, cells[target.line][target.column] != Self.empty {
       var joined = cells[target.line][target.column]
       joined.unicodeScalars.append(scalar)
-      // Terminals that follow Unicode 16 or later also join a letter to a virama.
+      // Terminals that follow Unicode 16 or later also join a letter to the Khmer coeng.
       let stacks =
-        cells[target.line][target.column].unicodeScalars.last?.properties
-        .canonicalCombiningClass == .virama && scalar.properties.isAlphabetic
+        cells[target.line][target.column].unicodeScalars.last == "\u{17D2}"
+        && scalar.properties.isAlphabetic
       if joined.count == 1 || stacks {
         cells[target.line][target.column] = joined
         return

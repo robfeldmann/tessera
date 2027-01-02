@@ -157,3 +157,15 @@ func `a spacing mark that is a character of its own is stored`() {
   }
   #expect(Array(stored.unicodeScalars) == Array(text.unicodeScalars))
 }
+
+@Test
+func `a lone emoji takes the cells the full lookup gives it`() {
+  // A mark of no width after it leaves the shortcut for a lone character.
+  for value in UInt32(0x1F300)...0x1FAFF {
+    guard let scalar = Unicode.Scalar(value) else { continue }
+    let text = String(scalar)
+    #expect(
+      terminalCellWidth(of: text) == terminalCellWidth(of: text + "\u{200B}"),
+      "U+\(String(value, radix: 16, uppercase: true))")
+  }
+}

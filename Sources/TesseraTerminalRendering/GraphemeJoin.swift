@@ -35,15 +35,14 @@ func graphemesMayJoin(_ left: String, _ right: String) -> Bool {
   return (left + String(after)).count == 1
 }
 
-/// Whether `text` ends in a virama or a prepended mark, or in one and the marks and joiners
-/// after it.
+/// Whether `text` ends in a joining virama or a prepended mark, or in one and the marks and
+/// joiners after it.
 private func endsStacking(_ text: String) -> Bool {
   for scalar in text.unicodeScalars.reversed() {
-    let properties = scalar.properties
-    if properties.canonicalCombiningClass == .virama || scalar.isPrependedMark {
+    if scalar.isJoiningVirama || scalar.isPrependedMark {
       return true
     }
-    switch properties.generalCategory {
+    switch scalar.properties.generalCategory {
     case .nonspacingMark, .spacingMark, .format:
       continue
     default:
@@ -67,6 +66,12 @@ func uncertainAdvance(of grapheme: String, width: Int) -> Int? {
   // `U+2E3A` and `U+2E3B` are the only such characters of three bytes.
   let count = utf8.count
   if count < 3 || count == 3 && (utf8.first != 0xE2 || utf8.dropFirst().first != 0xB8) {
+    return nil
+  }
+  // Nor do terminals differ on one pictograph.
+  if count == 4, let scalar = grapheme.unicodeScalars.first,
+    (0x1F000...0x1FAFF).contains(scalar.value)
+  {
     return nil
   }
   return measuredUncertainAdvance(of: grapheme, width: width)
@@ -121,6 +126,21 @@ private func measuredUncertainAdvance(of grapheme: String, width: Int) -> Int? {
 }
 
 extension Unicode.Scalar {
+  /// The viramas with the Unicode property `Indic_Conjunct_Break=Linker`, which join the
+  /// letter after them. The canonical combining class of a virama also matches those that
+  /// never do, such as the Burmese asat and the Tamil pulli, after which each letter would
+  /// be sent apart for nothing.
+  fileprivate var isJoiningVirama: Bool {
+    switch value {
+    case 0x094D, 0x09CD, 0x0ACD, 0x0B4D, 0x0C4D, 0x0D4D, 0x1039, 0x17D2, 0x1A60, 0x1B44,
+      0x1BAB,
+      0xA9C0, 0xAAF6, 0x10A3F, 0x11133, 0x113D0, 0x1193E, 0x11A47, 0x11A99, 0x11F42:
+      true
+    default:
+      false
+    }
+  }
+
   /// Whether UAX #29 joins this to the character after it, as Arabic number signs.
   fileprivate var isPrependedMark: Bool {
     switch value {
