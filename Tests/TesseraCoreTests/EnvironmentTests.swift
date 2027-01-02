@@ -25,6 +25,83 @@ private final class EnvironmentModel {
   var number = 1
 }
 
+private final class ComparisonCount {
+  var value = 0
+}
+
+/// A value that counts the times it is compared.
+private struct CountedLevel: Equatable {
+  let level: Int
+  let comparisons: ComparisonCount
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.comparisons.value += 1
+    return lhs.level == rhs.level
+  }
+}
+
+private enum CountedLevelKey: EnvironmentKey {
+  static var defaultValue: CountedLevel? { nil }
+}
+
+extension EnvironmentValues {
+  fileprivate var countedLevel: CountedLevel? {
+    get { self[CountedLevelKey.self] }
+    set { self[CountedLevelKey.self] = newValue }
+  }
+}
+
+/// A row with no views inside it, whose environment is therefore its siblings' alone.
+private struct CountedRow: LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: 1, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {}
+}
+
+/// The comparisons of an environment value that one update of `rows` siblings makes, when
+/// the value is set again at `level`.
+@MainActor
+private func comparisons(rows: Int, settingAgainAt level: Int) -> Int {
+  let model = EnvironmentModel()
+  let count = ComparisonCount()
+  let graph = ViewGraph(
+    root: {
+      // Without a builder around each row, the rows are one another's siblings.
+      ForEach(data: 0..<rows, keyPath: \.self) { _ in CountedRow() }
+        .environment(
+          \.countedLevel,
+          CountedLevel(level: model.number, comparisons: count))
+    },
+    size: TerminalSize(columns: 4, rows: rows))
+  graph.layoutIfNeeded()
+
+  count.value = 0
+  model.number = level
+  graph.update()
+  return count.value
+}
+
+@MainActor
+@Test(arguments: [1, 2])
+func `siblings that share an environment have it compared once between them`(
+  level: Int
+) {
+  let two = comparisons(rows: 2, settingAgainAt: level)
+
+  #expect(two > 0)
+  #expect(comparisons(rows: 20, settingAgainAt: level) == two)
+}
+
 private struct EnvironmentFixture: View {
   let model: EnvironmentModel
 
