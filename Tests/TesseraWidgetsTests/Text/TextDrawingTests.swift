@@ -3,6 +3,8 @@ import InlineSnapshotTesting
 import TesseraCore
 import TesseraLayout
 import TesseraTerminalANSI
+import TesseraTerminalBuffer
+import TesseraTerminalCore
 import Testing
 
 @testable import TesseraWidgets
@@ -63,6 +65,31 @@ struct `Text drawing` {
       expectNoDifference(drawnText(stack, columns: 8, rows: 3), "l1\nl2…\nfoot")
       expectNoDifference(drawnText(text, columns: 8, rows: 3), "l1\nl2\nl3…")
     }
+  }
+
+  /// A text of several kept lines draws its lines one by one, apart from a single block.
+  @Test(arguments: ["ab", "ab\ncd"])
+  func `a primary style set by the app reaches every kept line`(words: String) {
+    let primary = Style(foreground: .ansi(.red), attributes: [.italic])
+    var environment = EnvironmentValues()
+    environment.styleRoles.override(.primary, with: primary)
+    let size = TerminalSize(columns: 4, rows: 2)
+    var buffer = Buffer(size: size)
+    var cursorPosition: TerminalPosition?
+    var state: Void = ()
+    withUnsafeMutablePointer(to: &buffer) { bufferStorage in
+      withUnsafeMutablePointer(to: &cursorPosition) { cursorStorage in
+        Frame(buffer: bufferStorage, cursorPosition: cursorStorage)
+          .withRenderRegion(
+            in: Rect(column: 0, row: 0, columns: size.columns, rows: size.rows)
+          ) { region in
+            Text(words).wrap(.none)
+              .render(in: &region, state: &state, environment: environment)
+          }
+      }
+    }
+
+    #expect(buffer[0, 0].style == primary)
   }
 
   @Test
