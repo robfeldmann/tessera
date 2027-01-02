@@ -53,7 +53,7 @@ class Page:
 
 PAGES = (
     Page("README.md", "## Requirements and supported platforms", checks=False),
-    Page("Sources/Tessera/Tessera.docc/Tessera.md", "### Supported versions", checks=False),
+    Page("Sources/TesseraDocs/TesseraDocs.docc/TesseraDocs.md", "### Supported versions", checks=False),
     Page("CONTRIBUTING.md", "## Toolchains", checks=True),
     Page("docs/project-status.md", "## Supported Today", checks=True),
 )

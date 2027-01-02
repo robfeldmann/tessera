@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "buffer-icon", alt: "Honeybee icon.")
     @PageImage(purpose: card, source: "buffer-card", alt: "Mosaic of a honeybee on a comb of filled and empty cells.")
+    @PageColor(blue)
 }
 
 Build width-aware terminal output from a rectangular grid of cells.

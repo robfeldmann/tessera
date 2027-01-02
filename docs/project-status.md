@@ -73,7 +73,7 @@ The first public source release will follow the release gate. The complete desig
 ## Documentation Boundaries
 
 - The root [README](../README.md) is the starting point for installation, product choice, and project maturity.
-- The package's DocC catalogs describe source APIs. The combined site is hosted at [robfeldmann.com/tessera](https://robfeldmann.com/tessera/documentation/) and rebuilt from `main`; Swift Package Index publication is deferred. Generate it locally with `mise run docs:build`.
+- The package's DocC catalogs describe source APIs. The combined site is hosted at [robfeldmann.com/tessera](https://robfeldmann.com/tessera/documentation/) and rebuilt from `main`; its front page is that of the `TesseraDocs` target, and each page has a Markdown copy for agents under `data/`, as in `https://robfeldmann.com/tessera/data/documentation/tesserawidgets/section.md`. `.spi.yml` is set up for Swift Package Index, where the package is not listed yet. Generate it locally with `mise run docs:build`.
 - The [spec](spec.md) and the [design catalog](design.md) are design and architecture references, not a supported API contract.
 - [CONTRIBUTING.md](../CONTRIBUTING.md) and the [guides](guides.md) are for contributors and local development; [plans](plans.md), [research](research.md), and [architecture decisions](architecture.md) are the project's working memory, mapped by [`docs/index.md`](index.md).
 

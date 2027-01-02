@@ -108,6 +108,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Made `tabStopName(_:)` public: name the views Tab moves focus between, and `KeyLegend` lists Tab under the name of the next one, as `⇥ supper`.
 - Added `KeyLegendPriority`, how long `KeyLegend` keeps a key as its row narrows, as the `priority` of `keyBinding` and `MenuItem.keyLegend(_:priority:)`: a scale from 0 to 1000 with the levels `.required`, `.high`, `.standard` (the default) and `.low`, written as a level or as any number. The keys of Tessera's views rank from 490 to 550, so a program can place its own above, below, or between them; the hint of a scroll view without the focus still has only the room the other keys leave.
 - Added `mise run dev:demos`, a list of the demos to read about, open, and approve.
+- Added a front page to the documentation site, in place of the list of modules that DocC makes, with a button to the repository; a header in the colour of its layer on the front page of each module; one page for all overloads of a name; and a Markdown copy of every page for agents. Set up `.spi.yml` so that Swift Package Index builds the same pages for every module, with working links between them.
 
 ### Changed
 - Changed what a press that chooses, opens or does something does: it does it once, whatever takes the place of what it acted on, so the rest of a double click and the repeats of a held key reach nothing more. Where Enter arrives as a plain press, as the main Enter does in most terminals, a held one can act a second time.

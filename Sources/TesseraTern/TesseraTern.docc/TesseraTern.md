@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "tern-icon", alt: "Tern icon.")
     @PageImage(purpose: card, source: "tern-card", alt: "Mosaic of a tern flying over water.")
+    @PageColor(purple)
 }
 
 Sends a Tessera application to a terminal that speaks the Tern Surface Protocol (TSP).

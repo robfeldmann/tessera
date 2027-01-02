@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "harness-icon", alt: "Horse in harness icon.")
     @PageImage(purpose: card, source: "harness-card", alt: "Mosaic of a trotting horse in an orange harness.")
+    @PageColor(green)
 }
 
 Register, launch, drive, and check Tessera applications from test and development targets.

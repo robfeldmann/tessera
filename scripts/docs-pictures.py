@@ -65,7 +65,8 @@ class Screen:
 
 # The pictures of whole apps, by the module whose catalog shows them.
 APPS = {
-    "Tessera": [
+    "Tessera": [Screen("marking-desk", "second-draft", "100x30", ("key ]",))],
+    "TesseraDocs": [
         Screen("marking-desk", "second-draft", "100x30", ("key ]",)),
         Screen("deploy-dashboard", "deploy-dashboard", "92x24"),
         Screen("marking-desk-narrow", "second-draft", "40x22", ("key ]",)),

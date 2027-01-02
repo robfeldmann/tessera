@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "test-icon", alt: "Canary icon.")
     @PageImage(purpose: card, source: "test-card", alt: "Mosaic of a yellow canary on a branch.")
+    @PageColor(green)
 }
 
 Test what a program writes to the terminal, without a real terminal.

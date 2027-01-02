@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "in-memory-icon", alt: "Elephant icon.")
     @PageImage(purpose: card, source: "in-memory-card", alt: "Mosaic of an elephant wearing a cloth of coloured cells.")
+    @PageColor(blue)
 }
 
 Run terminal-owning code against a terminal that lives in memory, and read back what it did.

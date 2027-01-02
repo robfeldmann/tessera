@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "snapshot-icon", alt: "Barn owl icon.")
     @PageImage(purpose: card, source: "snapshot-card", alt: "Mosaic of a barn owl on a branch.")
+    @PageColor(green)
 }
 
 Feed terminal output into a virtual terminal in a test, and read back the screen it makes.

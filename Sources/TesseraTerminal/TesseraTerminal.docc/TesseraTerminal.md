@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "terminal-icon", alt: "Turtle icon.")
     @PageImage(purpose: card, source: "terminal-card", alt: "Mosaic of a sea turtle seen from above.")
+    @PageColor(blue)
 }
 
 Draw to a terminal and read its input, without views.

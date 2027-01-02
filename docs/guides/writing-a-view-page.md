@@ -93,7 +93,7 @@ It draws text with the fonts of the machine. On a Linux machine without them it 
 
 The script draws a second picture only when a page names it, and stops when it looks the same as the first.
 
-**Pictures of whole apps** come from the apps in `Examples`, by a line in `APPS` in `scripts/docs-pictures.py`: the picture, the app, its size, and the steps to take before it is drawn. They belong on Tessera's front page and not on the page of a view.
+**Pictures of whole apps** come from the apps in `Examples`, by a line in `APPS` in `scripts/docs-pictures.py`: the picture, the app, its size, and the steps to take before it is drawn. They belong on the front page of the documentation, [`TesseraDocs`](../../Sources/TesseraDocs/TesseraDocs.docc/TesseraDocs.md), and not on the page of a view.
 
 ### A state that takes input
 
@@ -180,7 +180,7 @@ Topics cannot form a loop. If `HStack` lists `Spacer`, then `Spacer` cannot list
 A page links to the names of its own module. A view or a modifier of another module is a broken link there, so write its name as code, as the `Box` page does for `scrollIndicatorPlacement(.border)`. There are two exceptions:
 
 - A modifier that the module itself adds to `View` links as ``` ``TesseraCore/View/border(_:_:)`` ```, because `View` is declared in `TesseraCore`.
-- Tessera's own pages, the front page and the gallery, link to every module: ``` ``/TesseraWidgets/KeyLegend`` ```.
+- The front page, the gallery, and the front page of `Tessera` link to other modules: ``` ``/TesseraWidgets/KeyLegend`` ```. On Swift Package Index such a link works only when the target depends on the module, so what links to a module that `Tessera` does not depend on, such as `TesseraHarness`, belongs on the front page.
 
 ### Put it on the other pages
 

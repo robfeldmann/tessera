@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "rendering-icon", alt: "Snake icon.")
     @PageImage(purpose: card, source: "rendering-card", alt: "Mosaic of a green snake with a few stretches of bright new scales.")
+    @PageColor(blue)
 }
 
 Terminal rendering and damage tracking implementation details.

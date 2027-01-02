@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "ansi-icon", alt: "Chameleon icon.")
     @PageImage(purpose: card, source: "ansi-card", alt: "Mosaic of a chameleon whose colours fade to grey along its body.")
+    @PageColor(blue)
 }
 
 ANSI/VT control sequence encoding.

@@ -26,6 +26,8 @@ scripts/docc.sh merge \
   .build/doccarchives/targets/TesseraTerminalTestSupport.doccarchive \
   .build/doccarchives/targets/TesseraWidgets.doccarchive \
   .build/doccarchives/targets/Tessera.doccarchive \
+  .build/doccarchives/targets/TesseraDocs.doccarchive \
   --output-path .build/doccarchives/tessera.doccarchive \
   --synthesized-landing-page-kind "Swift Package" \
   --synthesized-landing-page-name Tessera
+python3 scripts/docs-front-page.py .build/doccarchives/tessera.doccarchive

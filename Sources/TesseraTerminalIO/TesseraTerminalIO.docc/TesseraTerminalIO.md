@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "io-icon", alt: "Dolphin icon.")
     @PageImage(purpose: card, source: "io-card", alt: "Mosaic of a dolphin leaping over waves.")
+    @PageColor(blue)
 }
 
 Platform-specific terminal I/O, mode coordination, and diagnostics.

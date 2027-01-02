@@ -3,6 +3,7 @@
 @Metadata {
     @PageImage(purpose: icon, source: "terminal-core-icon", alt: "Starfish icon.")
     @PageImage(purpose: card, source: "terminal-core-card", alt: "Mosaic of a five-armed starfish.")
+    @PageColor(blue)
 }
 
 Value types shared across terminal encoding, buffers, input, I/O, and rendering.
