@@ -9,6 +9,9 @@ package struct Renderer {
   private var currentHyperlink: Hyperlink?
   private var eraseBeforeNextRepaint = false
   private var believedCursorPosition: TerminalPosition?
+  /// The column after those that a terminal may have drawn over in the run being encoded.
+  /// What is written before it may join what covers it, and leave the cursor in place.
+  private var unsureBeforeColumn = 0
   /// The images sent since the last frame, which lost their placements with the old data.
   private var imagesSentAnew: Set<KittyImageID> = []
   private var sentImages: SentImages
@@ -105,7 +108,8 @@ package struct Renderer {
       terminalClustersGraphemes: terminalClustersGraphemes
     )
     for run in BufferDiff.damageRuns(previous: damagePrevious, current: current) {
-      encode(run: run, from: current, encoding: encoding, into: &bytes)
+      encode(
+        run: run, from: current, over: damagePrevious, encoding: encoding, into: &bytes)
     }
     encodePlacedImages(
       previous: damagePrevious?.placedImages ?? [], current: current.placedImages,
@@ -190,14 +194,31 @@ package struct Renderer {
   private mutating func encode(
     run: RowDamageRun,
     from buffer: Buffer,
+    over previousBuffer: Buffer?,
     encoding: CellEncoding,
     into bytes: inout [UInt8]
   ) {
     var column = run.columns.lowerBound
     var end = run.columns.upperBound
+    unsureBeforeColumn = 0
+    // A terminal may draw a grapheme past its cells, over those to its right. The run
+    // starts at one that reaches into it, and covers what one drawn before it reached.
+    if let left = (max(0, column - 5)..<column).first(where: {
+      buffer.reach(row: run.row, column: $0) > run.columns.lowerBound
+    }) {
+      column = left
+    }
+    if let previousBuffer {
+      for left in max(0, end - 5)..<run.columns.upperBound {
+        end = max(
+          end, min(previousBuffer.reach(row: run.row, column: left), buffer.size.columns))
+      }
+    }
     // The cell written last, if a grapheme after it might join it.
     var previous: WrittenGrapheme?
-    var isFirst = true
+    // Whether the cell written last holds ASCII or box drawing, which take no box drawing
+    // after them into their cluster.
+    var isAfterPlain = false
     while column < end {
       let current = column
       column += 1
@@ -209,21 +230,21 @@ package struct Renderer {
         break
       }
 
-      if let grapheme = cell.joinableGrapheme {
+      if let grapheme = cell.joinableGrapheme, !(isAfterPlain && grapheme.isBoxDrawing) {
+        isAfterPlain = grapheme.isBoxDrawing
         if let next = encodeGroup(
-          grapheme, at: current, isFirst: isFirst, after: &previous, row: run.row,
+          grapheme, at: current, after: &previous, row: run.row,
           from: buffer,
           end: &end, encoding: encoding, into: &bytes)
         {
           column = next
-          isFirst = false
           continue
         }
       } else {
         previous = nil
+        isAfterPlain = !cell.isRaw
       }
 
-      isFirst = false
       encode(
         cell: cell, at: TerminalPosition(column: current, row: run.row),
         columnCount: buffer.size.columns, end: &end, encoding: encoding, into: &bytes)
@@ -240,7 +261,6 @@ package struct Renderer {
   private mutating func encodeGroup(
     _ grapheme: String,
     at current: Int,
-    isFirst: Bool,
     after previous: inout WrittenGrapheme?,
     row: Int,
     from buffer: Buffer,
@@ -249,16 +269,20 @@ package struct Renderer {
     into bytes: inout [UInt8]
   ) -> Int? {
     var first = current
-    if let previous, encoding.mayJoin(previous.grapheme, grapheme),
-      previous.column + terminalCellWidth(of: previous.grapheme) == current
-    {
-      first = previous.column
-      bytes.removeSubrange(previous.byteCount...)
-      currentStyle = previous.style
-      currentHyperlink = previous.hyperlink
-      believedCursorPosition = previous.cursorPosition
-    } else if isFirst {
-      // The cells left of the first one written are on the screen.
+    if let previous {
+      // The cell before this one is the one written last.
+      if encoding.mayJoin(previous.grapheme, grapheme),
+        previous.column + terminalCellWidth(of: previous.grapheme) == current
+      {
+        first = previous.column
+        bytes.removeSubrange(previous.byteCount...)
+        currentStyle = previous.style
+        currentHyperlink = previous.hyperlink
+        believedCursorPosition = previous.cursorPosition
+      }
+    } else {
+      // The cells left of this one are on the screen, written by an earlier frame or by this
+      // run.
       while let left = buffer.leadingColumn(before: first, row: row),
         encoding.mayJoin(buffer, row: row, left, first),
         left + buffer[row, left].width == first
@@ -383,19 +407,36 @@ package struct Renderer {
       ControlSequence.raw(payload).encode(into: &bytes)
       believedCursorPosition = TerminalPosition(column: current + cell.width, row: row)
     case .grapheme(let grapheme):
+      // Most of a screen is text that every terminal draws alike.
+      if grapheme.utf8.count < 3 || grapheme.isBoxDrawing {
+        ControlSequence.text(grapheme).encode(into: &bytes)
+        believedCursorPosition =
+          current < unsureBeforeColumn
+          ? nil : TerminalPosition(column: current + cell.width, row: row)
+        return
+      }
       let text = terminalText(for: grapheme)
-      if encoding.terminalClustersGraphemes || text.unicodeScalars.count < 2 {
+      let uncertain = uncertainAdvance(of: text, width: cell.width)
+      if let uncertain, uncertain > cell.width {
+        unsureBeforeColumn = max(unsureBeforeColumn, current + uncertain)
+      }
+      let isPerCodePoint =
+        !encoding.terminalClustersGraphemes && text.unicodeScalars.count > 1
+      if uncertain == nil, !isPerCodePoint {
         ControlSequence.text(text).encode(into: &bytes)
-        believedCursorPosition = TerminalPosition(column: current + cell.width, row: row)
+        believedCursorPosition =
+          current < unsureBeforeColumn
+          ? nil : TerminalPosition(column: current + cell.width, row: row)
         return
       }
       // A terminal that does not cluster advances by the width of each code point, not of
-      // the grapheme. A grapheme that would carry it past the right margin is drawn as
-      // blanks, so the row neither wraps nor scrolls the screen. Any other is drawn over
-      // blanks of its own cells, in case its first code point is narrower than the cells
-      // the width table gives it, and the cells to its right that its code points can
-      // reach are redrawn from the buffer whether they changed or not.
-      let advance = unclusteredAdvance(of: text)
+      // the grapheme, and terminals that do differ on a few graphemes. One that would carry
+      // the cursor past the right margin is drawn as blanks, so the row neither wraps nor
+      // scrolls the screen. Any other is drawn over blanks of its own cells, in case the
+      // terminal draws it narrower than the buffer counts it, and the cells to its right
+      // that it can reach are redrawn from the buffer whether they changed or not. The
+      // cursor is then placed again.
+      let advance = max(uncertain ?? 0, isPerCodePoint ? unclusteredAdvance(of: text) : 0)
       let blanks = ControlSequence.text(String(repeating: " ", count: cell.width))
       blanks.encode(into: &bytes)
       if current + advance > columnCount {
@@ -431,8 +472,10 @@ package struct Renderer {
     guard grapheme.unicodeScalars.count > 1 else {
       return grapheme
     }
-
-    return grapheme.precomposedStringWithCanonicalMapping
+    // Foundation composes some code points into a character that is not canonically the
+    // same, such as a letter past U+FFFF into a Latin one; those are sent as they are.
+    let composed = grapheme.precomposedStringWithCanonicalMapping
+    return composed == grapheme ? composed : grapheme
   }
 }
 
@@ -448,10 +491,14 @@ private struct CellEncoding {
   func mayJoin(_ left: String, _ right: String) -> Bool {
     // A terminal that does not cluster draws a grapheme of several code points over the
     // cells after it, which are written after it, so it cannot be written after them.
-    graphemesMayJoin(left, right)
+    guard graphemesMayJoin(left, right) else {
+      return false
+    }
+    let width = terminalCellWidth(of: left)
+    return (uncertainAdvance(of: left, width: width) ?? width) <= width
       && (terminalClustersGraphemes
         || left.unicodeScalars.count < 2
-        || unclusteredAdvance(of: left) <= terminalCellWidth(of: left))
+        || unclusteredAdvance(of: left) <= width)
   }
 
   /// Whether the terminal would join the cells of `row` at the columns `left` and `right`,
@@ -460,7 +507,8 @@ private struct CellEncoding {
     let first = buffer[row, left]
     let second = buffer[row, right]
     guard first.diffPolicy != .opaque, second.diffPolicy != .opaque,
-      case .grapheme(let firstGrapheme) = first.content,
+      // A blank cell is written as a space, which takes a mark.
+      let firstGrapheme = first.writtenGrapheme,
       case .grapheme(let secondGrapheme) = second.content
     else {
       return false
@@ -483,11 +531,22 @@ private struct WrittenGrapheme {
 /// code point moves the cursor by its own width.
 private func unclusteredAdvance(of text: String) -> Int {
   text.unicodeScalars.reduce(0) { total, scalar in
-    total + terminalCellWidth(of: String(scalar))
+    total + terminalAdvance(of: scalar)
   }
 }
 
 extension Buffer {
+  /// The column after the last one that a terminal may draw the grapheme at `column` in,
+  /// when terminals differ on it, or 0.
+  fileprivate func reach(row: Int, column: Int) -> Int {
+    guard case .grapheme(let grapheme) = self[row, column].content,
+      let advance = uncertainAdvance(of: grapheme, width: self[row, column].width)
+    else {
+      return 0
+    }
+    return column + advance
+  }
+
   /// The column of the cell left of `column` that holds content of its own.
   fileprivate func leadingColumn(before column: Int, row: Int) -> Int? {
     var previous = column - 1
@@ -522,6 +581,18 @@ extension Cell {
       return nil
     }
     return grapheme
+  }
+
+  /// The text the renderer writes for this cell, `nil` for a raw or covered one.
+  fileprivate var writtenGrapheme: String? {
+    switch content {
+    case .blank:
+      " "
+    case .grapheme(let grapheme):
+      grapheme
+    case .continuation, .raw:
+      nil
+    }
   }
 
   fileprivate var isRaw: Bool {

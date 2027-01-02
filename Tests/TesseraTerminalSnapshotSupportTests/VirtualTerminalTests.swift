@@ -573,3 +573,20 @@ func `resize rejects zero and out of range dimensions`() {
     #expect(didThrow)
   }
 }
+
+@Test(
+  .disabled(
+    if: VirtualTerminal.isGhosttyUnavailable,
+    "Ghostty virtual terminal support is unavailable in this build."
+  )
+)
+func `a cell that holds two characters keeps its text`() {
+  let terminal = VirtualTerminal.ghosttyOrUnavailable(cols: 3, rows: 1)
+
+  // Without clustering, Ghostty keeps a zero width space in the cell of the letter before it.
+  terminal.feed("\u{1B}[?2027la\u{200B}")
+
+  #expect(terminal.text(row: 0) == "a\u{200B}  ")
+  #expect(terminal.cell(row: 0, column: 0).text == "a\u{200B}")
+  #expect(terminal.snapshot().cells[0][0].character == "a")
+}

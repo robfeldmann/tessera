@@ -26,6 +26,22 @@ func `cell width handles non text content`() {
 }
 
 @Test
+func `a cluster takes the cells of the characters a terminal draws in it`() {
+  // A katakana with its sound mark, a Hindi letter with a spacing vowel sign, a conjunct, a
+  // Thai vowel written after its letter, and a skin tone on a hand drawn as text.
+  for text in ["ｶﾞ", "कि", "क्ष", "กำ", "☝🏽"] {
+    #expect(text.count == 1)
+    #expect(terminalCellWidth(of: text) == 2, "\(text) is drawn in two cells")
+  }
+  // Marks that add no cell, a variation selector on a letter, and one on a pictograph that
+  // has no text form.
+  for text in ["ก็", "a\u{FE0F}", "❤\u{200D}\u{301}"] {
+    #expect(terminalCellWidth(of: text) == 1, "\(text) is drawn in one cell")
+  }
+  #expect(terminalCellWidth(of: "😀\u{FE0E}") == 2)
+}
+
+@Test
 func `terminal width helper preserves halfwidth katakana sound marks`() {
   #expect(terminalCellWidth(of: "\u{FF9E}") == 1)
   #expect(terminalCellWidth(of: "\u{FF9F}") == 1)
@@ -45,12 +61,34 @@ func `terminal width helper rejects isolated zero width and controls`() {
 }
 
 @Test
+func `a character that a terminal draws as nothing takes no cell`() {
+  // A Hangul vowel and final consonant by themselves, a filler, a tag, and an invisible
+  // operator.
+  for text in ["\u{1161}", "\u{11A8}", "\u{3164}", "\u{E0067}", "\u{2062}"] {
+    #expect(terminalCellWidth(of: text) == 0, "\(text.debugDescription)")
+  }
+  #expect(terminalCellWidth(of: "\u{1100}\u{1161}") == 2)
+  #expect(terminalCellWidth(of: "\u{AD}") == 1)
+}
+
+@Test
 func `symbols with text presentation measure one cell and emoji presentation two`() {
   for text in ["✓", "✗", "✔", "✘", "★", "☆", "☐", "☑", "✦", "❯", "☀", "❤", "✂"] {
     #expect(terminalCellWidth(of: text) == 1, "\(text) is drawn in one cell")
   }
   for emoji in ["✅", "❌", "⚡", "☔", "✨", "❗", "⭐", "☕", "✊", "❓"] {
     #expect(terminalCellWidth(of: emoji) == 2, "\(emoji) is drawn in two cells")
+  }
+}
+
+@Test
+func `a pictograph without emoji presentation measures one cell`() {
+  for text in ["🕵", "🖐", "🏋", "🏌", "🕴", "🌧", "🀀"] {
+    #expect(terminalCellWidth(of: text) == 1, "\(text) is drawn in one cell")
+  }
+  #expect(terminalCellWidth(of: "🕵\u{FE0F}") == 2)
+  for wide in ["😀", "🀄", "🇺", "🈚", "🈂"] {
+    #expect(terminalCellWidth(of: wide) == 2, "\(wide) is drawn in two cells")
   }
 }
 
@@ -103,4 +141,31 @@ func `a row closes up over what a terminal would obey and keeps every cluster wh
     return glyph
   }
   #expect(drawn == ["👨\u{200D}👩", "क्\u{200D}ष", "م", "ی\u{200C}", "e\u{301}", "z"])
+}
+
+@Test
+func `a spacing mark that is a character of its own is stored`() {
+  // The Burmese vowel sign and the tone marks of this word are Characters by themselves.
+  let text = "မြန်မာ"
+  var buffer = Buffer(size: TerminalSize(columns: 10, rows: 1))
+  buffer.write(text, at: TerminalPosition(column: 0, row: 0))
+
+  let stored = (0..<buffer.size.columns).reduce(into: "") { stored, column in
+    if case .grapheme(let grapheme) = buffer[0, column].content {
+      stored += grapheme
+    }
+  }
+  #expect(Array(stored.unicodeScalars) == Array(text.unicodeScalars))
+}
+
+@Test
+func `a lone emoji takes the cells the full lookup gives it`() {
+  // A mark of no width after it leaves the shortcut for a lone character.
+  for value in UInt32(0x1F300)...0x1FAFF {
+    guard let scalar = Unicode.Scalar(value) else { continue }
+    let text = String(scalar)
+    #expect(
+      terminalCellWidth(of: text) == terminalCellWidth(of: text + "\u{200B}"),
+      "U+\(String(value, radix: 16, uppercase: true))")
+  }
 }

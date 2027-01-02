@@ -166,7 +166,7 @@
         }
         var text = ""
         while ghostty_render_state_row_cells_next(cells) {
-          text.append(handles.currentCellCharacter())
+          text.append(handles.currentCellText())
         }
         return text
       }
@@ -610,7 +610,7 @@
         )
       }
       return RenderedCell(
-        character: self.currentCellCharacter(),
+        text: self.currentCellText(),
         foreground: RenderedColor(style.fg_color),
         background: RenderedColor(style.bg_color),
         bold: style.flags & (1 << 0) != 0,
@@ -671,7 +671,7 @@
       return String(validating: bytes, as: UTF8.self)
     }
 
-    func currentCellCharacter() -> Character {
+    func currentCellText() -> String {
       var length: UInt32 = 0
       withUnsafeMutablePointer(to: &length) { pointer in
         self.getCellData(
@@ -701,7 +701,7 @@
       guard !scalars.isEmpty else {
         return " "
       }
-      return Character(String(String.UnicodeScalarView(scalars)))
+      return String(String.UnicodeScalarView(scalars))
     }
 
     func getRenderStateData(
