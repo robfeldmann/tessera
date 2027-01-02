@@ -9,6 +9,11 @@ package final class RuntimeNode {
   /// nested stacks ask one node, and a clean node whose parent proposes a new size on each
   /// pass, beside a sibling that grows, holds at most this many and one pass's more.
   private static let keptMeasurements = 64
+  /// The most kept sizes a changed leaf is asked for again. A node keeps those of earlier
+  /// layouts until it is marked for layout, so beside a sibling that keeps changing its
+  /// width they add up, and a wrapping text would be wrapped once for each at every change,
+  /// none of it counted in the statistics. Above this, laying out costs less and drops them.
+  private static let askedAgainMeasurements = 8
 
   package let identity: NodeIdentity
   package let slot: _ViewSlot?
@@ -63,9 +68,6 @@ package final class RuntimeNode {
   /// measures what it held: its view, its environment, its state, and everything below it
   /// are what they were.
   private var measurements: [(proposal: ProposedSize, size: TerminalSize, pass: Int)] = []
-  /// Whether a measurement was dropped since the node was last marked for layout, so a size
-  /// kept above it may rest on one the node no longer knows.
-  private var hasDroppedMeasurement = false
   package var frame = Rect(column: 0, row: 0, columns: 0, rows: 0)
   package var clip = Rect(column: 0, row: 0, columns: 0, rows: 0)
   /// The clip the layout that placed the node asked for, or `nil` when it asked for none
@@ -352,14 +354,21 @@ package final class RuntimeNode {
       let stale = measurements.firstIndex(where: { $0.pass != pass })
     {
       measurements.remove(at: stale)
-      hasDroppedMeasurement = true
     }
     measurements.append((proposal, size, pass))
   }
 
+  /// Whether `size`, asked again for every proposal the node was measured at, answers what
+  /// it did, so nothing laid out around the node can move. A node that keeps more than it
+  /// is asked again, and so any that has dropped one, answers `false` unasked.
+  func keepsMeasurements(_ size: (ProposedSize) -> TerminalSize) -> Bool {
+    !needsLayout && !measurements.isEmpty
+      && measurements.count <= Self.askedAgainMeasurements
+      && measurements.allSatisfy { size($0.proposal) == $0.size }
+  }
+
   package func forgetMeasurements() {
     measurements.removeAll(keepingCapacity: true)
-    hasDroppedMeasurement = false
     takesRows = nil
     hasFraction = nil
     filledAxes = nil
@@ -401,13 +410,6 @@ extension RuntimeNode {
     var lines: [String] = []
     appendMarkedText(isMarked: false, to: &lines)
     return lines.joined(separator: "\n")
-  }
-
-  /// Whether `size`, asked again for every proposal the node was measured at, answers what
-  /// it did, so nothing laid out around the node can move.
-  func keepsMeasurements(_ size: (ProposedSize) -> TerminalSize) -> Bool {
-    !needsLayout && !hasDroppedMeasurement && !measurements.isEmpty
-      && measurements.allSatisfy { size($0.proposal) == $0.size }
   }
 
   /// Whether ``markedText`` has words, found without building it: the walk ends at the
