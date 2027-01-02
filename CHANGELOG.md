@@ -188,6 +188,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Fixed a key that arrives after 4,095 bytes of an unfinished Kitty graphics response: its Escape byte was lost, so an arrow key was read as typed characters.
 - Fixed a character that arrives after another one, or an escape sequence, was cut off partway: its first byte was taken for part of what came before, and the character was lost.
 - Fixed Alt with a character beyond ASCII, such as Alt-é, in a terminal without the Kitty keyboard protocol: it arrived as unknown input, and is now that key with Alt.
+- Fixed a layout reading a `LayoutValueKey` with an optional value to get the key's `defaultValue`, not `nil`, for a child that sets no value.
 - Fixed the input reader on macOS and Linux to read through a descriptor of its own, which it closes as it ends. The reader ends a moment after its stream does, and a program that had closed the terminal's descriptor by then could have the next file it opened under that number read from, or switched to blocking.
 - Fixed a screen of a `NavigationStack` to give its column the height it takes, so a view with `grow` in it takes the spare rows.
 - Fixed the key legend of a `Code` to name Enter on its preview row show or hide, as an `ANSIText` does.

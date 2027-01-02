@@ -809,7 +809,7 @@ extension FocusRouter {
     let isFocused = targets.keptFocus == nil && node.identity == identity
     let isReturnable = mayReturn(to: node.identity)
     guard isFocused || isReturnable || isScrolledAway,
-      (node.view as? any DescribedView)?.isFocusable == true
+      node.describedView?.isFocusable == true
     else {
       return
     }

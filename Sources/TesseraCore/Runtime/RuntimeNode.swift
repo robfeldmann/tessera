@@ -34,6 +34,8 @@ package final class RuntimeNode {
       }
     }
   }
+  /// What the type of the node's view says of it.
+  package let traits: ViewTraits
   package var viewType: ObjectIdentifier
   package var viewTypeName: String
   package var children: [RuntimeNode] = [] {
@@ -255,6 +257,17 @@ package final class RuntimeNode {
     measurements.count
   }
 
+  /// The node's view where it is a ``DescribedView``, found without a search for the
+  /// conformance.
+  package var describedView: (any DescribedView)? {
+    traits.describedView?(view)
+  }
+
+  /// The node's view where it is a ``_LayoutView``, found as ``describedView`` is.
+  package var layoutView: (any _LayoutView)? {
+    traits.layoutView?(view)
+  }
+
   /// Whether the node's view is an ``_EdgeHost`` that has its edge now.
   package var hasEdge: Bool {
     (view as? any _EdgeHost)?.hasEdge == true
@@ -267,60 +280,60 @@ package final class RuntimeNode {
     parent: RuntimeNode?,
     view: Content,
     environment: EnvironmentValues,
-    environmentOverrides: [EnvironmentOverride]
+    environmentOverrides: [EnvironmentOverride],
+    traits: ViewTraits? = nil
   ) {
     self.identity = identity
     self.serial = serial
     self.slot = slot
     self.parent = parent
-    let isOptional = Content.self is any _OptionalView.Type
-    self.view = isOptional ? EmptyView?.none : view
-    optional = isOptional ? view : nil
+    let traits = traits ?? ViewTraits(of: Content.self)
+    self.traits = traits
+    self.view = traits.isOptional ? EmptyView?.none : view
+    optional = traits.isOptional ? view : nil
     viewType = ObjectIdentifier(Content.self)
-    viewTypeName = reportedName(of: Content.self)
-    holdsViewState = Content.self is any StatefulView.Type
-    takesStyle = Content.self is any StyledView.Type
-    readsLaidOutSize = Content.self is any SizeAwareView.Type
-    isSightAware = Content.self is any SightAwareView.Type
-    claimsBySight = Content.self is any SightClaimingView.Type
-    holdsScrollPort = Content.self is any _ScrollPortView.Type
-    ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
-    barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
-    isDescribed = Content.self is any DescribedView.Type
-    keepsRows = isDescribed && !(Content.self is any _ArrangingView.Type)
-    isStructural = Content.self is any _StructuralView.Type
-    isLayout = Content.self is any _LayoutView.Type
-    isViewList = Content.self is any _ViewList.Type
-    givesLayoutValues = Content.self is any _LayoutValueProvider.Type
-    takesRowsItself = Content.self is any _RowTakingView.Type
-    resolvesFractions = Content.self is any _FractionView.Type
-    resolvesFilledAxes = Content.self is any _FillingView.Type
-    relaysLayoutValues = Content.self is any _LayoutValueRelay.Type
-    isLayoutMark = Content.self is any _LayoutMark.Type
-    holdsProgramKeys = Content.self is any _ProgramKeyView.Type
-    isPaneStack = Content.self is any _PaneStackView.Type
-    isPane = parent?.isPaneStack == true && Content.self is any _PaneView.Type
-    isScreenStack = Content.self is any _ScreenStackView.Type
-    ranksDefaultFocus = Content.self is any _DefaultFocusPreferring.Type
-    isFocusGroup = Content.self is any _FocusGroupView.Type
-    readsFocusWithin = Content.self is any _FocusWithinView.Type
-    canHostFocusRing = Content.self is any _FocusRingHost.Type
-    drawsRingPart = Content.self is any _FocusRingPart.Type
-    readsDeclaredKeys = Content.self is any _DeclaredKeysReading.Type
-    isComparable =
-      Content.self is any _EquatableView.Type || Content.self is any Equatable.Type
-    erasesContentType = Content.self is any _AnyViewIdentityBarrier.Type
-    setsEnvironment = Content.self is any _EquatableEnvironmentModifier.Type
-    guidesDescription = Content.self is any _DescriptionWalkable.Type
-    opensLayer = Content.self is any _LayerView.Type
-    canBeInert = Content.self is any _InertView.Type
-    namesFocus = Content.self is any _FocusNaming.Type
-    isLayerMark = Content.self is any _LayerMark.Type
-    scrollEdgeHosting =
-      Content.self is any _ScrollEdgeHost.Type ? ScrollEdgeHosting() : nil
+    viewTypeName = traits.viewTypeName
+    holdsViewState = traits.holdsViewState
+    takesStyle = traits.takesStyle
+    readsLaidOutSize = traits.readsLaidOutSize
+    isSightAware = traits.isSightAware
+    claimsBySight = traits.claimsBySight
+    holdsScrollPort = traits.holdsScrollPort
+    ridesScrollEdge = traits.ridesScrollEdge
+    barsScrollEdge = traits.barsScrollEdge
+    isDescribed = traits.isDescribed
+    keepsRows = traits.keepsRows
+    isStructural = traits.isStructural
+    isLayout = traits.isLayout
+    isViewList = traits.isViewList
+    givesLayoutValues = traits.givesLayoutValues
+    takesRowsItself = traits.takesRowsItself
+    resolvesFractions = traits.resolvesFractions
+    resolvesFilledAxes = traits.resolvesFilledAxes
+    relaysLayoutValues = traits.relaysLayoutValues
+    isLayoutMark = traits.isLayoutMark
+    holdsProgramKeys = traits.holdsProgramKeys
+    isPaneStack = traits.isPaneStack
+    isScreenStack = traits.isScreenStack
+    ranksDefaultFocus = traits.ranksDefaultFocus
+    isFocusGroup = traits.isFocusGroup
+    readsFocusWithin = traits.readsFocusWithin
+    canHostFocusRing = traits.canHostFocusRing
+    drawsRingPart = traits.drawsRingPart
+    readsDeclaredKeys = traits.readsDeclaredKeys
+    isComparable = traits.isComparable
+    erasesContentType = traits.erasesContentType
+    setsEnvironment = traits.setsEnvironment
+    guidesDescription = traits.guidesDescription
+    opensLayer = traits.opensLayer
+    canBeInert = traits.canBeInert
+    namesFocus = traits.namesFocus
+    isLayerMark = traits.isLayerMark
+    isPane = parent?.isPaneStack == true && traits.isPaneView
+    scrollEdgeHosting = traits.hostsScrollEdge ? ScrollEdgeHosting() : nil
     self.environment = environment
     self.environmentOverrides = environmentOverrides
-    leafStorage = isOptional ? nil : _makeLeafStorageIfNeeded(view)
+    leafStorage = traits.makeLeafStorage?(view)
     scrollEdgeHosting?.host = self
   }
 
@@ -472,7 +485,7 @@ package protocol _LeafStorage: AnyObject {
   ) -> TickRequirement
 }
 
-private class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
+class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
   fileprivate final var leaf: Leaf
   fileprivate final var state: Leaf.NodeState
 
@@ -512,7 +525,7 @@ private class ConcreteLeafStorage<Leaf: LeafView>: _LeafStorage {
 
 /// The storage of a leaf that asks for ticks, apart so that no other leaf is cast to find
 /// out.
-private final class TickingLeafStorage<Leaf: _TickingLeaf>: ConcreteLeafStorage<Leaf> {
+final class TickingLeafStorage<Leaf: _TickingLeaf>: ConcreteLeafStorage<Leaf> {
   override func tickRequirement(
     size: TerminalSize, in environment: EnvironmentValues
   ) -> TickRequirement {
@@ -534,7 +547,7 @@ package protocol _LineLeafStorage: _LeafStorage {
   )
 }
 
-private final class ConcreteLineLeafStorage<Leaf: _LineLeaf>:
+final class ConcreteLineLeafStorage<Leaf: _LineLeaf>:
   ConcreteLeafStorage<Leaf>, _LineLeafStorage
 {
   override var lineStorage: (any _LineLeafStorage)? { self }
@@ -553,35 +566,6 @@ private final class ConcreteLineLeafStorage<Leaf: _LineLeaf>:
   ) {
     leaf.render(in: &region, environment: environment, at: origin, around: around)
   }
-}
-
-private func _makeLeafStorageIfNeeded<Content: View>(
-  _ view: Content
-) -> (any _LeafStorage)? {
-  guard let leaf = view as? any LeafView else {
-    return nil
-  }
-  if let leaf = leaf as? any _TickingLeaf {
-    return _openTickingLeafStorage(leaf)
-  }
-  if let leaf = leaf as? any _LineLeaf {
-    return _openLineLeafStorage(leaf)
-  }
-  return _openLeafStorage(leaf)
-}
-
-private func _openTickingLeafStorage<Leaf: _TickingLeaf>(
-  _ leaf: Leaf
-) -> any _LeafStorage {
-  TickingLeafStorage(leaf)
-}
-
-private func _openLineLeafStorage<Leaf: _LineLeaf>(_ leaf: Leaf) -> any _LeafStorage {
-  ConcreteLineLeafStorage(leaf)
-}
-
-private func _openLeafStorage<Leaf: LeafView>(_ leaf: Leaf) -> any _LeafStorage {
-  ConcreteLeafStorage(leaf)
 }
 
 /// What a node whose view is a ``_ScrollEdgeHost`` keeps of the rider each layout gives
@@ -604,15 +588,4 @@ package final class ScrollEdgeHosting {
       rider: view, rows: top..<(top + rider.frame.size.rows),
       environment: rider.environment)
   }
-}
-
-/// The name `type` goes by in what the graph reports.
-private func reportedName(of type: any View.Type) -> String {
-  func original<List: _StandInList>(of list: List.Type) -> any View.Type {
-    List.Original.self
-  }
-  guard let list = type as? any _StandInList.Type else {
-    return String(reflecting: type)
-  }
-  return reportedName(of: original(of: list))
 }

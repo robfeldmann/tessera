@@ -91,15 +91,20 @@ package struct FieldRows<Content: View>: View, _StandInList {
       }
       // Only a structural view holds others or is hidden.
       let isRow: Bool
-      if child.view is any _StructuralView {
+      let traits = RowTraits.of(child.view)
+      if traits.contains(.structural) {
         let held = unwrapped(child)
-        guard (held.view as? any _HideableView)?._isHidden != true else {
+        let heldTraits = RowTraits.of(held.view)
+        guard
+          !heldTraits.contains(.hideable)
+            || (held.view as? any _HideableView)?._isHidden != true
+        else {
           visit(child)
           return
         }
         // The children of a `ForEach` or a condition stand in the column like any other.
-        if let list = held.view as? any _ViewList, !(held.view is any _SlotMarker) {
-          if (list as? any FixedBlock)?.isInert == true {
+        if heldTraits.contains(.list), let list = held.view as? any _ViewList {
+          if heldTraits.contains(.plainBlock) {
             plain = type
             above = .nothing
             visit(child)
@@ -115,7 +120,7 @@ package struct FieldRows<Content: View>: View, _StandInList {
           return
         }
         isRow = isLoneRowField(held.view, in: held.environment)
-      } else if let field = child.view as? any FieldRow {
+      } else if traits.contains(.field), let field = child.view as? any FieldRow {
         isRow = field.isRow(in: child.environment)
       } else {
         plain = type
@@ -133,7 +138,7 @@ package struct FieldRows<Content: View>: View, _StandInList {
 }
 
 /// A block of a view builder, whose type fixes the views it holds.
-private protocol FixedBlock: _ViewList {}
+protocol FixedBlock: _ViewList {}
 
 extension TupleView: FixedBlock {}
 
@@ -190,7 +195,9 @@ private enum RowAbove {
 /// give it.
 private func unwrapped(_ child: _ViewChild) -> _ViewChild {
   var held = child
-  while let modifier = held.view as? any _ContentReplacingModifier {
+  while RowTraits.of(held.view).contains(.modifier),
+    let modifier = held.view as? any _ContentReplacingModifier
+  {
     modifier._visitChildren(in: held.environment, environmentOverrides: []) { held = $0 }
   }
   return held
@@ -198,21 +205,21 @@ private func unwrapped(_ child: _ViewChild) -> _ViewChild {
 
 /// Whether `view` is a `row` field in `environment`, under any modifiers that hold it alone.
 private func isLoneRowField(_ view: any View, in environment: EnvironmentValues) -> Bool {
-  if let structural = view as? any _StructuralView {
+  let traits = RowTraits.of(view)
+  if traits.contains(.structural), let structural = view as? any _StructuralView {
+    guard traits.isDisjoint(with: [.arranging, .list]) else {
+      return false
+    }
     return holdsLoneRowField(structural, in: environment)
   }
-  return (view as? any FieldRow)?.isRow(in: environment) == true
+  return traits.contains(.field)
+    && (view as? any FieldRow)?.isRow(in: environment) == true
 }
 
-/// Whether `modifier` holds a `row` field and nothing else, and arranges no views itself.
+/// Whether `modifier`, which arranges no views itself, holds a `row` field and nothing else.
 private func holdsLoneRowField(
   _ modifier: any _StructuralView, in environment: EnvironmentValues
 ) -> Bool {
-  guard !(modifier is any _ViewList),
-    (modifier as? any _LayoutView)?._modifiesEachSubview != false
-  else {
-    return false
-  }
   var held: [_ViewChild] = []
   modifier._visitChildren(in: environment, environmentOverrides: []) { held.append($0) }
   return held.count == 1 && isLoneRowField(held[0].view, in: held[0].environment)
