@@ -1,7 +1,8 @@
 name: Version upkeep
 
 # Once a week, and on demand: opens an issue when a move to a newer release is due, keeps it
-# current, and closes it when nothing is. The run fails when a source cannot be read.
+# current, and closes it when nothing is. The run fails when a source cannot be read, or when
+# the Benchmarks package, which no pull request builds, no longer compiles.
 on:
   schedule:
     - cron: "41 6 * * 1"
@@ -33,3 +34,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: python3 scripts/version_upkeep.py
+
+  benchmarks:
+    name: benchmarks build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Swift
+        uses: ./.github/actions/setup-swift
+
+      - name: Install mise tools
+        uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+
+      - name: Build the benchmarks
+        run: mise run core:benchmarks
