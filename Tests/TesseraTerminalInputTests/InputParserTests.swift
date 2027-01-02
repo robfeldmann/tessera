@@ -367,6 +367,22 @@ let malformedMouseReportCases: [ParserCase] = [
     "\u{1B}[<;1;1M",
     .unknown([0x1B, 0x5B, 0x3C, 0x3B, 0x31, 0x3B, 0x31, 0x4D])
   ),
+  ParserCase(
+    "\u{1B}[<0;1;1;1M",
+    .unknown(Array("\u{1B}[<0;1;1;1M".utf8))
+  ),
+  ParserCase(
+    "\u{1B}[<0;+1;1M",
+    .unknown(Array("\u{1B}[<0;+1;1M".utf8))
+  ),
+  ParserCase(
+    "\u{1B}[<-0;1;1M",
+    .unknown(Array("\u{1B}[<-0;1;1M".utf8))
+  ),
+  ParserCase(
+    "\u{1B}[<0;1;99999999999999999999M",
+    .unknown(Array("\u{1B}[<0;1;99999999999999999999M".utf8))
+  ),
 ]
 
 let malformedKittyGraphicsAPCCases: [ParserCase] = [

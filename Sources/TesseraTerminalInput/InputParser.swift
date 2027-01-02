@@ -647,6 +647,13 @@ public struct InputParser: Sendable {
       state = .ground
       csiBuffer.append(byte)
       let sequence = csiBuffer
+      if byte == 0x4D || byte == 0x6D {
+        let parameters = sequence.dropFirst(2).dropLast()
+        guard let event = mouseEvent(finalByte: byte, parameters: parameters) else {
+          return [.unknown(sequence)]
+        }
+        return [.mouse(event)]
+      }
       let parameterBytes = Array(sequence.dropFirst(2).dropLast())
       guard let params = String(validating: parameterBytes, as: UTF8.self) else {
         return [.unknown(sequence)]
@@ -662,12 +669,6 @@ public struct InputParser: Sendable {
       }
       if byte == 0x4F, params.isEmpty {
         return [.focusLost]
-      }
-      if byte == 0x4D || byte == 0x6D {
-        guard let event = mouseEvent(finalByte: byte, params: params) else {
-          return [.unknown(sequence)]
-        }
-        return [.mouse(event)]
       }
       if byte == 0x6E, let event = colorSchemeNotificationEvent(params) {
         return [event]
@@ -1054,19 +1055,15 @@ public struct InputParser: Sendable {
     }
   }
 
-  private func mouseEvent(finalByte: UInt8, params: String) -> MouseEvent? {
-    guard params.first == "<" else {
-      return nil
-    }
-
-    let values = mouseParameterValues(String(params.dropFirst()))
+  private func mouseEvent(
+    finalByte: UInt8, parameters: ArraySlice<UInt8>
+  ) -> MouseEvent? {
     guard
-      values.count == 3,
-      let buttonParameter = values.first,
-      buttonParameter >= 0,
+      parameters.first == 0x3C,
+      let (buttonParameter, column, row) = mouseParameters(parameters.dropFirst()),
       buttonParameter <= 127,
-      values[1] > 0,
-      values[2] > 0
+      column > 0,
+      row > 0
     else {
       return nil
     }
@@ -1075,7 +1072,7 @@ public struct InputParser: Sendable {
     let hasMotionBit = buttonParameter & 32 != 0
     let hasWheelBit = buttonParameter & 64 != 0
     let lowButtonCode = buttonParameter & 3
-    let position = TerminalPosition(column: values[1] - 1, row: values[2] - 1)
+    let position = TerminalPosition(column: column - 1, row: row - 1)
     let modifiers = mouseModifiers(encodedAs: buttonParameter)
 
     if finalIsRelease {
@@ -1413,15 +1410,33 @@ private func csiParameterValues(_ params: String) -> [Int] {
   params.split(separator: ";").compactMap { Int($0) }
 }
 
-private func mouseParameterValues(_ params: String) -> [Int] {
-  let fields = params.split(separator: ";", omittingEmptySubsequences: false)
-  var values: [Int] = []
-  values.reserveCapacity(fields.count)
-  for field in fields {
-    guard let value = Int(field) else {
-      return []
+/// The button code, column and row of a mouse report: three numbers in decimal digits with a
+/// `;` between them, or `nil` when `bytes` hold anything else.
+private func mouseParameters(
+  _ bytes: ArraySlice<UInt8>
+) -> (button: Int, column: Int, row: Int)? {
+  var rest = bytes
+
+  func number() -> Int? {
+    var value: Int?
+    while let byte = rest.first, (0x30...0x39).contains(byte) {
+      let (shifted, shiftOverflow) = (value ?? 0).multipliedReportingOverflow(by: 10)
+      let (sum, sumOverflow) = shifted.addingReportingOverflow(Int(byte - 0x30))
+      guard !shiftOverflow, !sumOverflow else {
+        return nil
+      }
+      value = sum
+      rest.removeFirst()
     }
-    values.append(value)
+    return value
   }
-  return values
+
+  guard
+    let button = number(), rest.popFirst() == 0x3B,
+    let column = number(), rest.popFirst() == 0x3B,
+    let row = number(), rest.isEmpty
+  else {
+    return nil
+  }
+  return (button, column, row)
 }
