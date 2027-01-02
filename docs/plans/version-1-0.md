@@ -64,7 +64,7 @@ The check `focus-indicated` is designed and not built, because the recorded scre
 
 ### The speed the spec promises is measured, and holds
 
-The [performance posture](../spec/phase-4/performance-posture.md) promises 200 nodes at 200x50 well within one frame at 60 Hz, and nothing measures that size. One known cost: when a scroll changes which buttons are in sight, the whole tree is placed twice, though it is measured once.
+The [performance posture](../spec/phase-4/performance-posture.md) promises 200 nodes at 200x50 well within one frame at 60 Hz. [A first measurement](../research/measuring-performance.md) took 2.9 ms of the 16.7 on a Mac, and [the performance plan](performance-baseline.md) repeats it on each system. One known cost: when a scroll changes which buttons are in sight, the whole tree is placed twice, though it is measured once.
 
 ### `TesseraTern` is a package of its own
 

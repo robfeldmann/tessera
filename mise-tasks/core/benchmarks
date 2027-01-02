@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Build the Benchmarks package"
+set -euo pipefail
+
+cd "$MISE_PROJECT_ROOT"
+swift build --only-use-versions-from-resolved-file --package-path Benchmarks
