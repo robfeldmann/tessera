@@ -86,15 +86,15 @@ private func isHalfwidthKatakanaSoundMark(_ grapheme: String) -> Bool {
       || grapheme.unicodeScalars.first == "\u{FF9F}")
 }
 
-/// The width of a lone symbol of Miscellaneous Symbols, Dingbats, or the stars of Miscellaneous
-/// Symbols and Arrows, with an optional variation selector; nil for anything else.
+/// The width of a lone symbol or pictograph, with an optional variation selector; nil for
+/// anything else.
 ///
-/// The width table counts every scalar of these blocks as two cells, where a terminal draws one
+/// The width table counts every scalar of the symbol and pictograph blocks as two cells, where a terminal draws one
 /// cell for a symbol with text presentation (`✓`, `✗`, `★`) and two for one with emoji
 /// presentation (`✅`, `⚡`). Emoji presentation is the Unicode property `Emoji_Presentation`;
 /// `U+FE0F` after a symbol that has an emoji form selects it, and `U+FE0E` selects the text form.
-/// A symbol whose East Asian Width is wide (the trigrams, monograms, and digrams) is two cells
-/// whatever follows it, so the table answers for those.
+/// A symbol whose East Asian Width is wide (the trigrams, monograms, digrams, and enclosed
+/// ideographs) is two cells without emoji presentation, so the table answers for those.
 private func symbolWidth(of grapheme: String) -> Int? {
   var scalars = grapheme.unicodeScalars.makeIterator()
   guard let symbol = scalars.next(), isTextDefaultSymbolBlock(symbol),
@@ -118,11 +118,22 @@ private func symbolWidth(of grapheme: String) -> Int? {
 }
 
 private func isTextDefaultSymbolBlock(_ scalar: Unicode.Scalar) -> Bool {
-  (0x2600...0x27BF).contains(scalar.value) || (0x2B50...0x2B59).contains(scalar.value)
+  switch scalar.value {
+  case 0x2600...0x27BF, 0x2B50...0x2B59, 0x1F000...0x1FAFF:
+    // A newer terminal draws the pictographs this Unicode version does not know yet.
+    scalar.properties.generalCategory != .unassigned
+  default:
+    false
+  }
 }
 
-/// The symbols of the blocks that have East Asian Width wide without emoji presentation: the
-/// eight trigrams and the six monogram and digram symbols.
+/// The characters of the symbol blocks that have East Asian Width wide without emoji
+/// presentation: the trigrams, monograms, and digrams, and the enclosed ideographs.
 private func isWideSymbol(_ scalar: Unicode.Scalar) -> Bool {
-  (0x2630...0x2637).contains(scalar.value) || (0x268A...0x268F).contains(scalar.value)
+  switch scalar.value {
+  case 0x2630...0x2637, 0x268A...0x268F, 0x1F200...0x1F2FF:
+    true
+  default:
+    false
+  }
 }

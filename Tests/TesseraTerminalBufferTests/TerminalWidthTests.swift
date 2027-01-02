@@ -55,6 +55,17 @@ func `symbols with text presentation measure one cell and emoji presentation two
 }
 
 @Test
+func `a pictograph without emoji presentation measures one cell`() {
+  for text in ["🕵", "🖐", "🏋", "🏌", "🕴", "🌧", "🀀"] {
+    #expect(terminalCellWidth(of: text) == 1, "\(text) is drawn in one cell")
+  }
+  #expect(terminalCellWidth(of: "🕵\u{FE0F}") == 2)
+  for wide in ["😀", "🀄", "🇺", "🈚", "🈂"] {
+    #expect(terminalCellWidth(of: wide) == 2, "\(wide) is drawn in two cells")
+  }
+}
+
+@Test
 func `a variation selector picks the presentation of a symbol that has both`() {
   #expect(terminalCellWidth(of: "❤\u{FE0F}") == 2)
   #expect(terminalCellWidth(of: "✔\u{FE0F}") == 2)
