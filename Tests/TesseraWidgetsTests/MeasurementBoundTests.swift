@@ -253,7 +253,62 @@ struct `A change that keeps its size` {
     graph.update()
     graph.layoutIfNeeded()
 
-    #expect(count.asked <= 8)
+    #expect(count.asked <= 16)
+  }
+
+  @Test
+  func `measures and places nothing for a text changed in a page of rows`() {
+    let model = GrowthModel()
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(0..<3, id: \.self) { row in
+            HStack(spacing: 1) {
+              Text("service-\(row)")
+              Text("restarts \(row == 1 ? model.letter : "0")")
+              Text("cpu \(row * 7)%")
+              Text("the quick brown fox jumps over the lazy dog")
+            }
+          }
+        }
+      },
+      size: TerminalSize(columns: 200, rows: 50))
+    graph.layoutIfNeeded()
+
+    model.letter = "b"
+    graph.update()
+
+    #expect(graph.needsRender)
+    graph.layoutIfNeeded()
+    #expect(graph.statistics.measurements == 0)
+    #expect(graph.statistics.placements == 0)
+  }
+
+  @Test
+  func `measures and places nothing for a button's label changed in a page of rows`() {
+    let model = GrowthModel()
+    let graph = ViewGraph(
+      root: {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(0..<3, id: \.self) { row in
+            HStack(spacing: 1) {
+              Button("Restart service-\(row) \(row == 1 ? model.letter : "0")")
+              Button("Show the log of service-\(row)")
+              Text("exit 0")
+            }
+          }
+        }
+      },
+      size: TerminalSize(columns: 200, rows: 50))
+    graph.layoutIfNeeded()
+
+    model.letter = "b"
+    graph.update()
+
+    #expect(graph.needsRender)
+    graph.layoutIfNeeded()
+    #expect(graph.statistics.measurements == 0)
+    #expect(graph.statistics.placements == 0)
   }
 
   @Test

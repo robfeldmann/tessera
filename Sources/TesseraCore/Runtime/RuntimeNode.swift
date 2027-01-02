@@ -9,11 +9,13 @@ package final class RuntimeNode {
   /// nested stacks ask one node, and a clean node whose parent proposes a new size on each
   /// pass, beside a sibling that grows, holds at most this many and one pass's more.
   private static let keptMeasurements = 64
-  /// The most kept sizes a changed leaf is asked for again. A node keeps those of earlier
-  /// layouts until it is marked for layout, so beside a sibling that keeps changing its
-  /// width they add up, and a wrapping text would be wrapped once for each at every change,
-  /// none of it counted in the statistics. Above this, laying out costs less and drops them.
-  private static let askedAgainMeasurements = 8
+  /// The most kept sizes a changed leaf is asked for again. One layout leaves a text in
+  /// rows of stacks about nine, and stacks nested deeper about a dozen, so this covers an
+  /// ordinary page with room to spare. A node also keeps those of earlier layouts until it
+  /// is marked for layout, so beside a sibling that keeps changing its width they add up,
+  /// and a wrapping text would be wrapped once for each at every change, none of it counted
+  /// in the statistics. Above this the page is laid out, which drops them.
+  private static let askedAgainMeasurements = 16
 
   package let identity: NodeIdentity
   package let slot: _ViewSlot?
