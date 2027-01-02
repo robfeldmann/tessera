@@ -376,6 +376,10 @@ let malformedMouseReportCases: [ParserCase] = [
     .unknown(Array("\u{1B}[<0;+1;1M".utf8))
   ),
   ParserCase(
+    "\u{1B}[<-0;1;1M",
+    .unknown(Array("\u{1B}[<-0;1;1M".utf8))
+  ),
+  ParserCase(
     "\u{1B}[<0;1;99999999999999999999M",
     .unknown(Array("\u{1B}[<0;1;99999999999999999999M".utf8))
   ),
