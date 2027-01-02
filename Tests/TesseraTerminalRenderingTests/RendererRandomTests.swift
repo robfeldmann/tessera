@@ -66,6 +66,11 @@ private func problem(with frames: [ScreenChange], clusters: Bool) -> String? {
     for write in change.writes {
       buffer.write(write.text, at: write.position, style: write.style)
     }
+    // A terminal that draws the first wide has the second in a cell the first covers, and
+    // joins the two there, which nothing in the buffer describes.
+    if buffer.coversJoiningText {
+      return nil
+    }
     if size != buffer.size {
       size = buffer.size
       try? terminal.resize(to: size)
@@ -96,8 +101,9 @@ private func problem(with frames: [ScreenChange], clusters: Bool) -> String? {
             \(describe(expected[row][column]))
             """
         }
-        // A terminal that does not cluster draws a grapheme of several code points apart.
-        guard clusters else {
+        // A terminal that does not cluster draws a grapheme of several code points apart,
+        // and Ghostty attaches no mark to a character in a screen of one column.
+        guard clusters, size.columns > 1, buffer.isShownWhole(column, row: row) else {
           continue
         }
         let written: String =
@@ -106,7 +112,7 @@ private func problem(with frames: [ScreenChange], clusters: Bool) -> String? {
           } else {
             " "
           }
-        if String(expected[row][column].character) != written {
+        if expected[row][column].text != written {
           return """
             frame \(number), row \(row), column \(column): a full repaint draws \
             \(describe(expected[row][column])) for \(hex(written))
@@ -193,6 +199,7 @@ private struct RandomScreens: RandomNumberGenerator {
     "a", "b", " ", "│", "你", "🙂", "👨\u{200D}👩\u{200D}👧", "🇺🇸", "e\u{301}", "é", "ก็",
     "กำ", "ｶﾞ", "कि", "क्ष", "क", "ष", "क\u{94D}", "한", "ᄀ", "❤\u{FE0F}", "❤", "🕵", "☝🏽",
     "👍", "🏽", "🇺", "🇸", "👩\u{200D}", "\u{FF9E}", "\u{E33}", "\u{600}", "\u{D4E}",
+    "ខ្មែរ", "ꦲꦏ꧀ꦱꦫ", "ᬓ᭄ᬱ", "☝️🏽", "👍\u{FE0E}", "⸺", "⸻", "မြန်မာ", "a🏽",
   ]
 
   private var state: UInt64
@@ -234,17 +241,13 @@ private struct RandomScreens: RandomNumberGenerator {
   }
 
   private mutating func size() -> TerminalSize {
-    // Ghostty joins nothing to a character in the first column, so one column is too few.
-    TerminalSize(columns: number(2...10), rows: number(1...3))
+    TerminalSize(columns: number(1...10), rows: number(1...3))
   }
 
   private mutating func write(in size: TerminalSize) -> Write {
-    var text: String
-    repeat {
-      text = (0..<(chance(3) ? number(2...6) : 1)).map { _ in pick(Self.texts) }.joined()
-    } while !text.allSatisfy(isDrawnAsOne)
+    let text = (0..<(chance(3) ? number(2...6) : 1)).map { _ in pick(Self.texts) }
     return Write(
-      text: text,
+      text: text.joined(),
       position: TerminalPosition(
         column: number(0...size.columns - 1), row: number(0...size.rows - 1)),
       style: chance(2) ? Style() : style())
@@ -274,22 +277,48 @@ private struct RandomScreens: RandomNumberGenerator {
   }
 }
 
-/// Whether a terminal keeps `character` in the cells the buffer gives it. It does not for a
-/// skin tone after a character that takes none, or for a mark that joins what follows it.
-private func isDrawnAsOne(_ character: Character) -> Bool {
-  var previous: Unicode.Scalar?
-  for scalar in character.unicodeScalars {
-    if let previous {
-      if scalar.properties.isEmojiModifier, !previous.properties.isEmojiModifierBase {
-        return false
-      }
-      if previous == "\u{600}" || previous == "\u{D4E}" {
-        return false
+extension Buffer {
+  /// Whether some terminals draw a grapheme over a later one of its row that joins it.
+  fileprivate var coversJoiningText: Bool {
+    (0..<size.rows).contains { row in
+      (0..<size.columns).contains { column in
+        guard case .grapheme(let wide) = self[row, column].content,
+          let reach = uncertainAdvance(of: wide, width: self[row, column].width)
+        else {
+          return false
+        }
+        return (column + self[row, column].width..<min(column + reach, size.columns))
+          .contains { covered in
+            guard case .grapheme(let grapheme) = self[row, covered].content else {
+              return false
+            }
+            return graphemesMayJoin(wide, grapheme)
+          }
       }
     }
-    previous = scalar
   }
-  return true
+
+  /// Whether the terminal shows in one cell what the buffer holds at `column`. It draws
+  /// apart a prepended mark and the character after it, which a terminal that keeps to
+  /// UAX #29 does not. Terminals differ on the graphemes of `uncertainAdvance(of:width:)`,
+  /// and one that draws such a grapheme wide covers the cells after it.
+  fileprivate func isShownWhole(_ column: Int, row: Int) -> Bool {
+    let leading =
+      column > 0 && self[row, column].content == .continuation ? column - 1 : column
+    return (0...leading).allSatisfy { other in
+      guard case .grapheme(let grapheme) = self[row, other].content else {
+        return true
+      }
+      let uncertain = uncertainAdvance(of: grapheme, width: self[row, other].width)
+      guard other == leading else {
+        return uncertain.map { other + $0 <= leading } ?? true
+      }
+      let scalars = grapheme.unicodeScalars
+      let isPrepended =
+        scalars.count > 1 && (scalars.first == "\u{600}" || scalars.first == "\u{D4E}")
+      return !isPrepended && uncertain == nil
+    }
+  }
 }
 
 private func describe(_ cell: RenderedCell) -> String {

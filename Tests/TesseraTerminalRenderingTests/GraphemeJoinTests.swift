@@ -20,6 +20,8 @@ private struct Neighbours: CustomTestStringConvertible, Sendable {
     Self(testDescription: "halfwidth sound mark", graphemes: ["ｶ", "\u{FF9E}"]),
     Self(testDescription: "vowel sign after ASCII", graphemes: ["a", "\u{0E33}"]),
     Self(testDescription: "sound mark after a blank", graphemes: [" ", "\u{FF9E}"]),
+    Self(testDescription: "Khmer stacked consonant", graphemes: ["ខ្", "ម"]),
+    Self(testDescription: "sound mark after box drawing", graphemes: ["─", "\u{FF9E}"]),
   ]
 
   var testDescription: String
@@ -399,7 +401,11 @@ private struct ModelTerminal {
     if let target, cells[target.line][target.column] != Self.empty {
       var joined = cells[target.line][target.column]
       joined.unicodeScalars.append(scalar)
-      if joined.count == 1 {
+      // Terminals that follow Unicode 16 or later also join a letter to a virama.
+      let stacks =
+        cells[target.line][target.column].unicodeScalars.last?.properties
+        .canonicalCombiningClass == .virama && scalar.properties.isAlphabetic
+      if joined.count == 1 || stacks {
         cells[target.line][target.column] = joined
         return
       }

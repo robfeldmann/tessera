@@ -6,24 +6,36 @@ private let displayWidth = DisplayWidth()
 ///
 /// A cluster takes the cells of its code points together, so `कि`, `क्ष`, and `ｶﾞ` take two,
 /// while a mark or a joiner adds none. A skin tone, and `U+FE0F` after a character that has an
-/// emoji form, make it two cells, and `U+FE0E` one. A cluster that starts with a mark has no
-/// character to stand on and takes no cell, so no cell stores it.
+/// emoji form, make it two cells, and `U+FE0E` one. A cluster that starts with a mark that
+/// belongs to the character before it takes no cell, so no cell stores it.
 package func terminalCellWidth(of grapheme: String) -> Int {
-  if let width = commonGlyphWidth(of: grapheme) {
-    return width
-  }
+  commonGlyphWidth(of: grapheme) ?? measuredCellWidth(of: grapheme)
+}
 
+/// Apart from its caller, so that the text a screen mostly holds pays for none of this.
+@inline(never)
+private func measuredCellWidth(of grapheme: String) -> Int {
   if isControlGrapheme(grapheme) {
     // The width table counts a bidirectional control and a line separator as one cell.
     return 0
   }
 
   var scalars = grapheme.unicodeScalars.makeIterator()
-  guard let first = scalars.next(), !first.isMark else {
+  guard let first = scalars.next(), !first.extendsPrevious else {
     return 0
   }
   var width = terminalAdvance(of: first)
   var next = scalars.next()
+  // A letter and a mark that compose are sent as the one letter.
+  switch (first.value, next?.value) {
+  case (0x0B92, 0x0BD7), (0x1B05, 0x1B35), (0x1B07, 0x1B35), (0x1B09, 0x1B35),
+    (0x1B0B, 0x1B35),
+    (0x1B0D, 0x1B35), (0x1B11, 0x1B35), (0x11382, 0x113C9), (0x1138B, 0x113C2),
+    (0x11390, 0x113C9):
+    next = scalars.next()
+  default:
+    break
+  }
   switch next?.value {
   case 0xFE0E where first.properties.isEmoji:
     // Past U+1F000 few pictographs with emoji presentation have a text form, and terminals
@@ -88,10 +100,14 @@ package func isControlGrapheme(_ grapheme: String) -> Bool {
 }
 
 extension Unicode.Scalar {
-  fileprivate var isMark: Bool {
+  /// Whether this is a mark that is drawn on the character before it. Some spacing marks,
+  /// such as the Burmese vowel `ာ`, are characters of their own.
+  fileprivate var extendsPrevious: Bool {
     switch properties.generalCategory {
-    case .enclosingMark, .nonspacingMark, .spacingMark:
+    case .enclosingMark, .nonspacingMark:
       true
+    case .spacingMark:
+      "a\(self)".count == 1
     default:
       false
     }
@@ -126,21 +142,28 @@ package func isSupportedStoredGrapheme(_ grapheme: String) -> Bool {
   storedCellWidth(of: grapheme) != nil
 }
 
-/// The width of a lone ASCII character, box drawing line, or block element, which need no
-/// search of the width tables; nil for anything else.
+/// The width of a lone character of the blocks that most text on a screen comes from, which
+/// needs no search of the width tables; nil for anything else.
 private func commonGlyphWidth(of grapheme: String) -> Int? {
-  switch grapheme.utf8.count {
-  case 1:
-    return grapheme.utf8.first.map { (0x20..<0x7F).contains($0) ? 1 : 0 }
-  case 3:
-    guard let scalar = grapheme.unicodeScalars.first,
-      (0x2500...0x259F).contains(scalar.value)
-    else {
-      return nil
-    }
-    return 1
-  default:
+  var scalars = grapheme.unicodeScalars.makeIterator()
+  guard let scalar = scalars.next(), scalars.next() == nil else {
     return nil
+  }
+  return switch scalar.value {
+  case 0x20..<0x7F,
+    0xA1...0x02FF,  // Latin
+    0x0391...0x03A1, 0x03A3...0x03C9,  // Greek
+    0x0400...0x0482, 0x048A...0x052F,  // Cyrillic
+    0x2010...0x2027,  // Dashes, quotation marks, bullets, and the ellipsis
+    0x2190...0x21FF,  // Arrows
+    0x2500...0x259F:  // Box drawing and block elements
+    1
+  case 0x3041...0x3096, 0x30A1...0x30FA,  // Kana
+    0x4E00...0x9FFF,  // CJK ideographs
+    0xAC00...0xD7A3:  // Hangul syllables
+    2
+  default:
+    nil
   }
 }
 

@@ -142,3 +142,18 @@ func `a row closes up over what a terminal would obey and keeps every cluster wh
   }
   #expect(drawn == ["👨\u{200D}👩", "क्\u{200D}ष", "م", "ی\u{200C}", "e\u{301}", "z"])
 }
+
+@Test
+func `a spacing mark that is a character of its own is stored`() {
+  // The Burmese vowel sign and the tone marks of this word are Characters by themselves.
+  let text = "မြန်မာ"
+  var buffer = Buffer(size: TerminalSize(columns: 10, rows: 1))
+  buffer.write(text, at: TerminalPosition(column: 0, row: 0))
+
+  let stored = (0..<buffer.size.columns).reduce(into: "") { stored, column in
+    if case .grapheme(let grapheme) = buffer[0, column].content {
+      stored += grapheme
+    }
+  }
+  #expect(Array(stored.unicodeScalars) == Array(text.unicodeScalars))
+}
