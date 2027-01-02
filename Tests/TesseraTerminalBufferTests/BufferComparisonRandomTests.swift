@@ -80,37 +80,40 @@ struct BufferComparisonRandomTests {
     }
   }
 
-  /// Fails if the quick comparison stops passing over rows that did not change, which
-  /// nothing on the screen would show.
-  @Test func `buffers drawn apart but alike have the same bytes`() {
-    let size = TerminalSize(columns: 80, rows: 25)
+  #if DEBUG
+    /// Fails if the quick comparison stops passing over rows that did not change, which
+    /// nothing on the screen would show. Only an unoptimized build leaves the bytes between a
+    /// cell's fields as they were zeroed.
+    @Test func `buffers drawn apart but alike have the same bytes`() {
+      let size = TerminalSize(columns: 80, rows: 25)
 
-    // A buffer drawn in memory that held `junk` before: memory that is used again keeps
-    // what it held, and two buffers seldom find the same there.
-    func drawn(over junk: UInt8) -> Buffer {
-      let count = size.columns * size.rows * MemoryLayout<Cell>.stride + 64
-      // Several times, since an allocator may map the first block of a size anew.
-      for _ in 0..<4 {
-        let memory = UnsafeMutableRawPointer.allocate(byteCount: count, alignment: 16)
-        memory.initializeMemory(as: UInt8.self, repeating: junk, count: count)
-        memory.deallocate()
+      // A buffer drawn in memory that held `junk` before: memory that is used again keeps
+      // what it held, and two buffers seldom find the same there.
+      func drawn(over junk: UInt8) -> Buffer {
+        let count = size.columns * size.rows * MemoryLayout<Cell>.stride + 64
+        // Several times, since an allocator may map the first block of a size anew.
+        for _ in 0..<4 {
+          let memory = UnsafeMutableRawPointer.allocate(byteCount: count, alignment: 16)
+          memory.initializeMemory(as: UInt8.self, repeating: junk, count: count)
+          memory.deallocate()
+        }
+        var buffer = Buffer(size: size)
+        // Text short enough to be held in the cell: a longer string has storage of its own.
+        let style = Style(foreground: .ansi(.red), attributes: [.bold])
+        buffer.write("plain 漢字", at: TerminalPosition(column: 1, row: 1), style: style)
+        return buffer
       }
-      var buffer = Buffer(size: size)
-      // Text short enough to be held in the cell: a longer string has storage of its own.
-      let style = Style(foreground: .ansi(.red), attributes: [.bold])
-      buffer.write("plain 漢字", at: TerminalPosition(column: 1, row: 1), style: style)
-      return buffer
-    }
 
-    let first = drawn(over: 0xA5)
-    let second = drawn(over: 0x5A)
+      let first = drawn(over: 0xA5)
+      let second = drawn(over: 0x5A)
 
-    first.cells.withUnsafeBytes { lhs in
-      second.cells.withUnsafeBytes { rhs in
-        #expect(haveSameBytes(0..<(size.columns * size.rows), lhs, rhs))
+      first.cells.withUnsafeBytes { lhs in
+        second.cells.withUnsafeBytes { rhs in
+          #expect(haveSameBytes(0..<(size.columns * size.rows), lhs, rhs))
+        }
       }
     }
-  }
+  #endif
 
   private func buffer(_ size: TerminalSize, _ drawings: [UInt64]) -> Buffer {
     var buffer = Buffer(size: size)

@@ -67,9 +67,11 @@ public struct Buffer: Equatable, Sendable {
 
   /// `count` copies of `cell` in memory that was zero before.
   ///
-  /// The bytes between a cell's fields keep what the memory held, so without this two equal
-  /// cells may not have the same bytes, which is how ``changedColumns(inRow:since:)``
-  /// passes over an unchanged row.
+  /// The bytes between a cell's fields keep what the memory held. Zeroing them first makes
+  /// it likely that two equal cells have the same bytes, which is how
+  /// ``changedColumns(inRow:since:)`` passes over an unchanged row. It is no promise: an
+  /// optimized build may copy what the stack held into those bytes, and such a row is then
+  /// compared field by field.
   private static func cells(repeating cell: Cell, count: Int) -> [Cell] {
     Array(unsafeUninitializedCapacity: count) { cells, initializedCount in
       // Through the raw memory, so that each step binds it to the type it writes.
