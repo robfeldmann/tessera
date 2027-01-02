@@ -375,16 +375,18 @@ def select(all_lanes: Sequence[Lane], only: Sequence[str]) -> list[Lane]:
 
 
 def process_table() -> dict[int, int]:
-    """Each process's parent."""
+    """Each running process's parent. One that ended stays listed until its parent collects
+    it, which takes a moment on some machines, and is left out."""
     # In a session of its own, so that a Ctrl-C does not end `ps` too.
     listing = subprocess.run(
-        ["ps", "-axo", "pid=,ppid="],
+        ["ps", "-axo", "pid=,ppid=,stat="],
         capture_output=True,
         text=True,
         check=True,
         start_new_session=True,
     ).stdout
-    return {int(pid): int(parent) for pid, parent in map(str.split, listing.splitlines())}
+    rows = (line.split(maxsplit=2) for line in listing.splitlines())
+    return {int(pid): int(parent) for pid, parent, state in rows if state[0] != "Z"}
 
 
 def in_sessions(leaders: set[int], pids: Iterable[int]) -> set[int]:

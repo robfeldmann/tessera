@@ -358,6 +358,19 @@ class SwiftBuildTests(unittest.TestCase):
         self.assertEqual(list(self.scratch.iterdir()), [])
 
 
+class ProcessTableTests(unittest.TestCase):
+    def test_a_process_that_ended_is_not_in_the_table(self) -> None:
+        # Nothing waits for the child before the end, so it stays listed as ended.
+        child = subprocess.Popen(["/bin/sleep", "60"])
+        self.addCleanup(child.wait)
+        self.assertIn(child.pid, gate.process_table())
+        child.kill()
+        deadline = time.monotonic() + 5
+        while child.pid in gate.process_table() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertNotIn(child.pid, gate.process_table())
+
+
 class StopTests(unittest.TestCase):
     # A lane whose child leads a session of its own and ignores the polite signal.
     CHILD = "import os, signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(60)"
