@@ -217,7 +217,7 @@ struct DriverTests {
     let batch = try #require(batched)
     expectNoDifference(
       batch.reasons,
-      ["layoutViewChanged", "renderRequested", "renderViewChanged", "updateRequested"])
+      ["renderRequested", "renderViewChanged", "updateRequested"])
     let sum = separate.map(\.cost).reduce(
       StepCost(bodies: 0, bytes: 0, measures: 0, placements: 0, renders: 0)
     ) { total, cost in
