@@ -132,7 +132,7 @@ public struct Text: Equatable, KindView, LeafView {
   }
 
   private static func width(of text: String) -> Int {
-    text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
+    cellWidth(of: text)
   }
 
   /// `spans` with a line break wherever a row of `width` cells fills: breaking anywhere, a

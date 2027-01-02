@@ -222,9 +222,8 @@ public struct FrameRegion: ~Copyable, ~Escapable {
     }
 
     var column = position.column
-    for character in string {
-      let grapheme = String(character)
-      guard let width = storedCellWidth(of: grapheme) else {
+    for step in CharacterSteps(string) {
+      guard let (grapheme, width) = string.storedGrapheme(at: step) else {
         continue
       }
 

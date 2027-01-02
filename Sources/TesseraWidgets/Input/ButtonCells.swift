@@ -198,7 +198,7 @@ struct ButtonRun: Equatable {
 
   /// The cells the text takes.
   var width: Int {
-    text.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
+    cellWidth(of: text)
   }
 }
 

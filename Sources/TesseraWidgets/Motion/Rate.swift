@@ -222,7 +222,7 @@ private struct RateText: Equatable, _TickingLeaf {
 
   /// The cells of the unit and the blank before it.
   private var unitCells: Int {
-    unit.map { 1 + $0.reduce(0) { $0 + terminalCellWidth(of: String($1)) } } ?? 0
+    unit.map { 1 + cellWidth(of: $0) } ?? 0
   }
 
   func sizeThatFits(
