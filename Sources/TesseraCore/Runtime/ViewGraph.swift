@@ -1449,11 +1449,16 @@ extension ViewGraph {
   /// a copy of it in the frame until the levels below are done. Casts belong in functions
   /// that return before the next level, or a deep tree overflows the one megabyte Windows
   /// gives the main thread.
+  ///
+  /// `knownSameEnvironment` is whether `environment` equals the node's, from a caller that
+  /// has already compared the two; `nil` compares them here.
   private func reconcile<Content: View>(
     node: RuntimeNode,
     view: Content,
     environment: EnvironmentValues,
-    environmentOverrides: [EnvironmentOverride]
+    environmentOverrides: [EnvironmentOverride],
+    // swiftlint:disable:next discouraged_optional_boolean
+    sameEnvironment knownSameEnvironment: Bool? = nil
   ) -> RuntimeNode {
     let sameType = node.viewType == ObjectIdentifier(Content.self)
     var view = view
@@ -1469,7 +1474,8 @@ extension ViewGraph {
     if sameType, let hosting = node.scrollEdgeHosting {
       view = lendingScrollEdge(view, reader: hosting.reader)
     }
-    let sameEnvironment = node.environment._hasEqualValues(as: environment)
+    let sameEnvironment =
+      knownSameEnvironment ?? node.environment._hasEqualValues(as: environment)
     let erasedContentTypeChanged =
       sameType && node.erasesContentType
       && hasChangedErasedContentType(old: node.value, new: view)
@@ -2052,14 +2058,27 @@ extension ViewGraph {
       remaining.removeAll(keepingCapacity: true)
     }
 
+    // Most siblings hold one environment, so the answer for the first of them holds for
+    // the others.
+    var settled: (old: EnvironmentValues, new: EnvironmentValues, same: Bool)?
     for child in newChildren {
       if let existingIndex = remaining.firstIndex(where: { $0.slot == child.slot }) {
         let existing = remaining.remove(at: existingIndex)
+        let sameEnvironment: Bool
+        if let settled, child.environment.isIdentical(to: settled.new),
+          existing.environment.isIdentical(to: settled.old)
+        {
+          sameEnvironment = settled.same
+        } else {
+          sameEnvironment = existing.environment._hasEqualValues(as: child.environment)
+          settled = (existing.environment, child.environment, sameEnvironment)
+        }
         let updated = reconcile(
           node: existing,
           view: child.view,
           environment: child.environment,
-          environmentOverrides: child.environmentOverrides
+          environmentOverrides: child.environmentOverrides,
+          sameEnvironment: sameEnvironment
         )
         updated.parent = node
         reconciled.append(updated)

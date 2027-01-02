@@ -82,6 +82,19 @@ private struct WrappingToggleStyle: Equatable, ToggleStyle {
   }
 }
 
+/// A style equal to any other of its kind, whatever its caption says.
+private struct CaptionToggleStyle: Equatable, ToggleStyle {
+  let caption: String
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    true
+  }
+
+  func makeBody(configuration: Configuration) -> some View {
+    TextRows(caption)
+  }
+}
+
 /// A style that is a toggle the style itself disables.
 private struct LockedToggleStyle: Equatable, ToggleStyle {
   func makeBody(configuration: Configuration) -> some View {
@@ -582,6 +595,25 @@ struct `Toggle styles` {
     #expect(graph.focusedIdentity == nil)
     #expect(app.applied.contains(space))
     #expect(app.told.isEmpty)
+  }
+
+  @Test
+  func `a style draws what it holds now, though it says it equals the one before`() {
+    var count = 0
+    let graph = ViewGraph(
+      root: {
+        Toggle("Sync", isOn: true)
+          .toggleStyle(CaptionToggleStyle(caption: "count \(count)"))
+      },
+      size: TerminalSize(columns: 12, rows: 1))
+    graph.layoutIfNeeded()
+    #expect(drawnText(of: graph, columns: 12, rows: 1) == "count 0")
+
+    count = 1
+    graph.update()
+    graph.layoutIfNeeded()
+
+    #expect(drawnText(of: graph, columns: 12, rows: 1) == "count 1")
   }
 
   // MARK: A field's label
