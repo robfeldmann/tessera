@@ -170,6 +170,17 @@
         }
       }
 
+      /// Makes a sleeping reader ask about its descriptor again, which nothing else does for
+      /// input that a change of terminal mode made readable. Returns once the reader has
+      /// stopped to do so, or at once when it has ended. A paste under way goes on, since no
+      /// input is lost. Not for the time of a ``withReaderParked(after:_:)`` call.
+      package func pollAgain() async {
+        guard await park() else {
+          return
+        }
+        letGo(leaving: .none)
+      }
+
       /// Waits until the reader has stopped reading, and answers whether it still runs.
       private func park() async -> Bool {
         await withCheckedContinuation { continuation in
@@ -268,7 +279,16 @@
         _ = system.read(wakeReadDescriptor, &byte, 1)
         caller.resume(returning: true)
         isLetGo.wait()
-        guard case .letGo(let work) = exchangeHandover(for: .none) else {
+        // A caller that left no work can be followed by the next request before this runs,
+        // so only the work is taken out.
+        let work = handover.withLock { state -> Work? in
+          guard case .letGo(let work) = state else {
+            return nil
+          }
+          state = .none
+          return work
+        }
+        guard let work else {
           return false
         }
         if originalFlags != -1 {
