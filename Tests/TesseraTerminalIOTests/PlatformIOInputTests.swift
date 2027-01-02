@@ -4,6 +4,20 @@ import Testing
 @testable import TesseraTerminalIO
 
 #if os(macOS) || os(Linux)
+  extension AsyncStream<[UInt8]>.Iterator {
+    // The next chunk that holds input, or nil at the end of the stream. The reader sends
+    // an empty chunk after each poll timeout, so a slow machine can see one at any time.
+    // swiftlint:disable:next discouraged_optional_collection
+    fileprivate mutating func nextInput() async -> [UInt8]? {
+      while let chunk = await next() {
+        if !chunk.isEmpty {
+          return chunk
+        }
+      }
+      return nil
+    }
+  }
+
   @Test
   func `posix input loop yields bytes written to descriptor as a chunk`() async throws {
     let pipe = try FileDescriptorPipe()
@@ -14,7 +28,7 @@ import Testing
 
     try pipe.write([0x61, 0x62])
 
-    let chunk = await iterator.next()
+    let chunk = await iterator.nextInput()
 
     expectNoDifference(chunk, [0x61, 0x62])
   }
@@ -29,7 +43,7 @@ import Testing
 
     pipe.closeWriteDescriptor()
 
-    let end = await iterator.next()
+    let end = await iterator.nextInput()
 
     expectNoDifference(end, nil)
   }
@@ -45,8 +59,8 @@ import Testing
     let stream = POSIXInputLoop.bytes(fileDescriptor: pipe.readDescriptor)
     var iterator = stream.makeAsyncIterator()
 
-    let chunk = await iterator.next()
-    let end = await iterator.next()
+    let chunk = await iterator.nextInput()
+    let end = await iterator.nextInput()
 
     expectNoDifference(chunk, [0x71])
     expectNoDifference(end, nil)
@@ -306,7 +320,7 @@ import Testing
       var iterator = reader.bytes.makeAsyncIterator()
 
       input.closeWriteDescriptor()
-      let end = await iterator.next()
+      let end = await iterator.nextInput()
       reader.source.cancel()
 
       expectNoDifference(end, nil)
@@ -333,7 +347,7 @@ import Testing
 
       reader.source.cancel()
       reader.source.cancel()
-      let end = await iterator.next()
+      let end = await iterator.nextInput()
 
       expectNoDifference(end, nil)
       expectNoDifference(writes.value, 1)
@@ -453,10 +467,7 @@ import Testing
       // The reader reads on.
       try input.write([0x62])
       var iterator = reader.bytes.makeAsyncIterator()
-      var chunk = await iterator.next()
-      while chunk?.isEmpty == true {
-        chunk = await iterator.next()
-      }
+      let chunk = await iterator.nextInput()
       expectNoDifference(chunk, [0x62])
     }
 
@@ -509,10 +520,7 @@ import Testing
       expectNoDifference(works.value, 0)
       try input.write([0x62])
       var iterator = reader.bytes.makeAsyncIterator()
-      var chunk = await iterator.next()
-      while chunk?.isEmpty == true {
-        chunk = await iterator.next()
-      }
+      let chunk = await iterator.nextInput()
       expectNoDifference(chunk, [0x62])
     }
 
@@ -542,7 +550,7 @@ import Testing
       var iterator = reader.bytes.makeAsyncIterator()
 
       input.closeWriteDescriptor()
-      let end = await iterator.next()
+      let end = await iterator.nextInput()
       expectNoDifference(end, nil)
       try await reader.source.withReaderParked { works.increment() }
 
@@ -571,10 +579,7 @@ import Testing
 
       try input.write([0x62])
       var iterator = reader.bytes.makeAsyncIterator()
-      var chunk = await iterator.next()
-      while chunk?.isEmpty == true {
-        chunk = await iterator.next()
-      }
+      let chunk = await iterator.nextInput()
       expectNoDifference(chunk, [0x62])
     }
 
@@ -642,12 +647,7 @@ import Testing
       await POSIXSystem.$override.withValue(system) {
         let stream = POSIXInputLoop.bytes(fileDescriptor: 0)
         var iterator = stream.makeAsyncIterator()
-        while let value = await iterator.next() {
-          if !value.isEmpty {
-            return value
-          }
-        }
-        return nil
+        return await iterator.nextInput()
       }
     }
 
