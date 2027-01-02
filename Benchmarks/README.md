@@ -29,7 +29,7 @@ BENCHMARK_DISABLE_MALLOC_INTERPOSER=1 swift package --scratch-path .build/times 
 
 A check exits non-zero when a number moves past its limit in `Benchmarks.swift`, in **either** direction. The last lines say which: the new run is `WORSE` than the saved one, or `BETTER`. A gain you meant is not a failure: save the run again, so that the next check holds it.
 
-Allocations and bytes written repeat exactly, and instructions nearly: the system places a program's memory anew in each process, and the work of finding things by their address moves with it. So a long scroll lets 8% of instructions pass, and a smaller slowdown of it shows in its allocations or not at all. Time is judged by the fastest run of each benchmark and lets 20% pass. It still fails unchanged code while something else keeps the machine busy, such as a build: check times on a quiet one, and read a failure of time alone, with instructions within their limits, as a reason to run it again.
+Allocations and bytes written repeat exactly, and instructions nearly: the system places a program's memory anew in each process, and the work of finding things by their address moves with it. So a long scroll lets 8% of instructions pass, a frame 3%, and parsing 1%, and a smaller slowdown shows in its allocations or not at all. Time is judged by the fastest run of each benchmark and lets 20% pass. It still fails unchanged code while something else keeps the machine busy, such as a build: check times on a quiet one, and read a failure of time alone, with instructions within their limits, as a reason to run it again.
 
 ## Linux: counts for a virtual machine
 

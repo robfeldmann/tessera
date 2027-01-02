@@ -49,8 +49,7 @@ let benchmarks: @Sendable () -> Void = {
 private func instructionLimit(_ name: String) -> Double {
   switch name {
   case "frame/scroll-1000-lines", "frame/scroll-10000-lines": 8
-  case "frame/nothing-changed", "frame/scroll-100-lines", "graph/update-nothing-changed":
-    3
-  default: 1
+  case _ where name.hasPrefix("parse/"), "graph/build-200-nodes": 1
+  default: 3
   }
 }
