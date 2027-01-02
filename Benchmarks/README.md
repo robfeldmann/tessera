@@ -2,7 +2,7 @@
 
 What Tessera costs, measured through its public API with [`ordo-one/benchmark`](https://github.com/ordo-one/benchmark). [Measuring Tessera's performance](../docs/research/measuring-performance.md) has the first results and says which numbers to trust, and [the plan](../docs/plans/performance-baseline.md) what comes next.
 
-Run these in this folder. The checkout's folder cannot itself be called `benchmarks`: SwiftPM names a package after its folder, and the two would clash. The library builds in release by itself. Swift is the one of `mise`'s environment: in a shell without it, write `mise exec --` before each command.
+Run these in this folder. The checkout's folder cannot itself be called `benchmark` or `benchmarks`: SwiftPM names a package after its folder, and that name would clash with the library or with this package. The library builds in release by itself. Swift is the one of `mise`'s environment: in a shell without it, write `mise exec --` before each command.
 
 Counting allocations slows every one of them, so the benchmarks run twice: once with the library's allocation counter, for allocations and bytes written, and once built without it, for time, instructions, and bytes. The second build needs its own folder.
 
@@ -28,6 +28,8 @@ BENCHMARK_DISABLE_MALLOC_INTERPOSER=1 swift package --scratch-path .build/times 
 ```
 
 A check exits non-zero when a number moves past its limit in `Benchmarks.swift`, in **either** direction. The last lines say which: the new run is `WORSE` than the saved one, or `BETTER`. A gain you meant is not a failure: save the run again, so that the next check holds it.
+
+Check `before` with the counter and `before-times` without it. The wrong pair passes while it compares almost nothing, and says so only in its lines "not found in both baselines, skipping it".
 
 Allocations and bytes written repeat exactly, and instructions nearly: the system places a program's memory anew in each process, and the work of finding things by their address moves with it. So a long scroll lets 8% of instructions pass, a frame 3%, and parsing 1%, and a smaller slowdown shows in its allocations or not at all. Time is judged by the fastest run of each benchmark and lets 20% pass. It still fails unchanged code while something else keeps the machine busy, such as a build: check times on a quiet one, and read a failure of time alone, with instructions within their limits, as a reason to run it again.
 

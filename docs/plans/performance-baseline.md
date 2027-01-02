@@ -47,15 +47,16 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 
 [Measuring Tessera's performance](../research/measuring-performance.md) has the baseline, the reasons, and what each system offers. [`Benchmarks`](../../Benchmarks/README.md) holds the benchmarks, in a package of its own so that no app resolves it. `swift package benchmark` runs them, saves a run as a baseline, and checks another against it. `measure.py count` counts the instructions and allocations of each on any Linux machine, and `measure.py live` watches a running app, which is where idle wakeups show.
 
-Each kind of number has its limit, set from how much it moves between runs of one commit:
+Each kind of number has its limit, set from how much it moves between runs of one commit. Those of instructions and time are in `Benchmarks.swift`:
 
-| Number                | A change is named when it                 |
-| --------------------- | ----------------------------------------- |
-| Allocations           | adds more than 0.1%                       |
-| Instructions          | adds more than the limit of its benchmark |
-| Bytes written         | adds any, where the picture is equal      |
-| Idle wakeups          | passes two a second                       |
-| Time, memory, compile | adds more than 10%, twice in a row        |
+| Number          | A change is named when it                 |
+| --------------- | ----------------------------------------- |
+| Allocations     | adds more than 0.1%                       |
+| Instructions    | adds more than the limit of its benchmark |
+| Bytes written   | adds any, where the picture is equal      |
+| Idle wakeups    | passes two a second                       |
+| Time            | adds more than the limit of its benchmark |
+| Memory, compile | adds more than 10%, twice in a row        |
 
 The base and the change are built and measured on the same machine in one job, because hosted machines differ. Hosted machines are virtual and probably count no instructions, so there allocations and bytes decide, and instructions are checked on the owner's Mac.
 
@@ -65,7 +66,7 @@ An agent repeats one small experiment: change, measure, keep or undo. It is only
 
 1. One target, named by the owner, such as the instructions of `parse/paste-100kB`.
 2. The scorer is a copy outside the checkout the agent edits. It gives no score when a test, golden, scenario, or benchmark changed or went missing.
-3. An experiment is kept when the target falls by 1% or more, no other benchmark passes its limit, and the tests of the targets it touched pass. Otherwise it is undone.
+3. An experiment is kept when the target falls by more than its benchmark's limit (1% where valgrind counts it on Linux), no other benchmark passes its limit, and the tests of the targets it touched pass. Otherwise it is undone.
 4. Each experiment adds a line to a log: the idea, the numbers, kept or not. The agent reads it before the next one.
 5. It stops after eight experiments in a row that gained nothing, or at the limit the owner set.
 6. At the end the whole gate passes, time confirms the gain on the owner's Mac, and the scenario corpus, which the agent was not told to improve, has not got slower. A person reads the change, for code that is fast and no longer clear.
