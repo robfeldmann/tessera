@@ -13,9 +13,9 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Speed and power
 
-- **A program that shows nothing new still wakes the processor 80 times a second.** The thread that reads input looks for it every 25 ms. It draws nothing and takes under one percent of a core ([measured](research/measuring-performance.md)).
-- **Scrolling a very long `ScrollView` is slow when the program keeps its offset.** A notch of the wheel took 2 ms over 100 lines, 9 ms over 1,000, and 117 ms over 10,000 on a slow machine.
-- **A paste takes more time and memory than it should.** Each pasted byte is allocated on its own, about 3 ms for 100 KB.
+- **A program that shows nothing new still wakes the processor.** The thread that reads input looks for it every 25 ms. It draws nothing and takes little processor time ([measured](research/measuring-performance.md)).
+- **Every update of a very long list is slow, a scroll included.** A `ScrollView` of a `ForEach` builds and places all its lines each time the root view is built again, so a log of 10,000 lines takes longer than a frame however few are in sight.
+- **A paste takes more time and memory than it should.** Each pasted byte is allocated on its own.
 
 ## Layers
 

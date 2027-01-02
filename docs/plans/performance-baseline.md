@@ -12,7 +12,7 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 
 ## Steps
 
-- [x] A first measurement, on Linux, and a trial of one climb
+- [x] A first measurement, on Linux and macOS, and a trial of one climb
 - [ ] An idle app sleeps, and a test keeps it so
 - [x] The benchmarks run on `ordo-one/benchmark`, whose check fails a seeded regression
 - [ ] One command, `mise run perf`, prints every number and compares it with a saved run
@@ -31,7 +31,7 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 
 ## Done when
 
-- `counter` left alone for 10 seconds wakes at most twice a second and writes nothing, on macOS and Linux. Dispatch itself wakes once a second on Linux.
+- `counter` left alone for 10 seconds writes nothing and wakes at most twice a second, counted as interrupt wakeups on macOS and as switches to wait on Linux. Dispatch itself wakes once a second on Linux.
 - `mise run perf` on an unchanged commit reports no difference, three times in a row.
 - A seeded fault, one more allocation for each cell, is named by the check on a pull request.
 - Every speedup of the first climb is merged or refused.
@@ -49,13 +49,13 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 
 Each kind of number has its limit, set from how much it moves between runs of one commit:
 
-| Number                | A change is named when it            |
-| --------------------- | ------------------------------------ |
-| Allocations           | adds more than 0.1%                  |
-| Instructions          | adds more than 1%                    |
-| Bytes written         | adds any, where the picture is equal |
-| Idle wakeups          | passes two a second                  |
-| Time, memory, compile | adds more than 10%, twice in a row   |
+| Number                | A change is named when it                 |
+| --------------------- | ----------------------------------------- |
+| Allocations           | adds more than 0.1%                       |
+| Instructions          | adds more than the limit of its benchmark |
+| Bytes written         | adds any, where the picture is equal      |
+| Idle wakeups          | passes two a second                       |
+| Time, memory, compile | adds more than 10%, twice in a row        |
 
 The base and the change are built and measured on the same machine in one job, because hosted machines differ. Hosted machines are virtual and probably count no instructions, so there allocations and bytes decide, and instructions are checked on the owner's Mac.
 
@@ -76,20 +76,20 @@ The first climb takes the input, the frame, and the building of the tree togethe
 
 | Target                     | Today                                    | Kind of work                               |
 | -------------------------- | ---------------------------------------- | ------------------------------------------ |
-| A scroll over 10,000 lines | 117 ms, and it grows with the log        | A design first: only what is in sight      |
+| A scroll over 10,000 lines | Grows with the log                       | A design first: only what is in sight      |
 | Building `TesseraWidgets`  | 102,000 lines in one module, on one core | A design first: where the module can split |
 
 ### Slow paths to leave early
 
 A slow path is often not needed, and a cheap look at the start can tell. Five places where Tessera paid the full price each time, in the order to take them:
 
-| Place                         | The look that avoids it                                                      | State                                  |
-| ----------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- |
-| Writing a cell's style        | Is it the style of the cell before? Then resolve no colors                   | Measured, in a pull request of its own |
-| Counting the cells of a label | Is it all plain ASCII? Then its bytes are its cells                          | Measured, in a pull request of its own |
-| Layout                        | Does the changed view take the cells it did? Then nothing around it can move | Measured, in a pull request of its own |
-| Finding what changed          | Is a whole row equal to what it was? Then look at nothing in it              | Not tried                              |
-| Painting                      | Did anything under these cells change? If not, keep them                     | Not tried, and the riskiest            |
+| Place                         | The look that avoids it                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| Writing a cell's style        | Is it the style of the cell before? Then resolve no colors                   |
+| Counting the cells of a label | Is it all plain ASCII? Then its bytes are its cells                          |
+| Layout                        | Does the changed view take the cells it did? Then nothing around it can move |
+| Finding what changed          | Is a whole row equal to what it was? Then look at nothing in it              |
+| Painting                      | Did anything under these cells change? If not, keep them                     |
 
 - **Finding what changed** is about a third of a frame. A `Text` can be compared and an `HStack` or `VStack` cannot, so a change anywhere walks every row. A row that holds a closure, as a button does, can never be compared.
 - **Painting** and the blank screen it starts from are about a third of a frame too. Views that overlap make it easy to leave old characters behind, so it needs the full repaint beside it as a check.
@@ -102,7 +102,7 @@ The reader in `Sources/TesseraTerminalIO/POSIXInputLoop.swift` waits without a l
 
 ### One command, `mise run perf`, prints every number and compares it with a saved run
 
-It builds in release, runs `swift package benchmark baseline check` against a saved run, then `measure.py` with `live` and `latency`. The limits for instructions, allocations, bytes, and time are in `Benchmarks.swift`; those for wakeups and memory are still to add. Neither part has run on macOS.
+It builds in release, runs `swift package benchmark baseline check` against a saved run, then `measure.py` with `live` and `latency`. The limits for instructions, allocations, bytes, and time are in `Benchmarks.swift`; those for wakeups and memory are still to add.
 
 ### Floods, long data, and hours of running have a measurement
 
