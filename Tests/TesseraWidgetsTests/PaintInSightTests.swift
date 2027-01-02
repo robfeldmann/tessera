@@ -236,6 +236,7 @@ private final class Program: @MainActor Application {
   private var offsets: [Int: TerminalPosition] = [:]
   private var openLayers: Set<Int> = []
   private var panes: [Int: [SplitViewPane]] = [:]
+  private var tallies: [Int: Int] = [:]
   private var texts: [Int: String] = [:]
 
   var body: some View { view(of: nest) }
@@ -257,6 +258,14 @@ private final class Program: @MainActor Application {
         panes[name]?[0].sizing.ideal = first
         panes[name]?[1].isCollapsed.toggle()
       }
+    }
+  }
+
+  /// Changes only what texts say: a tally of as many digits as the last keeps a text's
+  /// width, and another does not.
+  func retally(names: Int, using generator: inout Generator) {
+    for name in 1...names where Bool.random(using: &generator) {
+      tallies[name] = Int.random(in: 0..<25, using: &generator)
     }
   }
 
@@ -369,7 +378,7 @@ private final class Program: @MainActor Application {
           ForEach(contents.indices, id: \.self) { self.view(of: contents[$0]) }
         })
     case .text(let name):
-      return AnyView(Text("text \(name) of some words"))
+      return AnyView(Text("text \(name) of some words \(tallies[name] ?? 0)"))
     case .timed(let content):
       return AnyView(
         TimelineView(.every(.seconds(1))) { context in
@@ -402,7 +411,8 @@ private final class Host {
     var buffer: Buffer
     var cursor: TerminalPosition?
     var described: [DescribedNode]
-    /// The tree with every frame, and how many leaves were drawn.
+    /// The tree with every frame, and how many leaves were drawn, without how many views
+    /// were measured and placed, which is what skipping a layout saves.
     var dump: String
     var isClean: Bool
     var nextTick: Duration?
@@ -413,11 +423,15 @@ private final class Host {
   let program: Program
   private var size: TerminalSize
 
-  init(_ nest: Nest, size: TerminalSize, paintsEverything: Bool) {
+  init(
+    _ nest: Nest, size: TerminalSize, laysOutEveryChange: Bool = false,
+    paintsEverything: Bool
+  ) {
     let program = Program(nest)
     self.program = program
     self.size = size
     graph = ViewGraph(root: { program.body }, size: size)
+    graph.laysOutEveryChange = laysOutEveryChange
     graph.paintsEverything = paintsEverything
   }
 
@@ -432,25 +446,30 @@ private final class Host {
     let (buffer, cursor) = drawn(graph, size: size)
     return Shown(
       buffer: buffer, cursor: cursor, described: graph.describedNodes(),
-      dump: graph.dump(),
+      dump: graph.dump().replacing(#/measurements=\d+ placements=\d+ /#, with: ""),
       isClean: !graph.needsRender
         && !graph.diagnostics.nodes.contains(where: \.needsRender),
       nextTick: graph.nextTick, ticks: graph.tickRequirements)
   }
 }
 
-/// What the paint pass leaves out: the views with nothing in sight.
+/// What a frame leaves out: the paint of the views with nothing in sight, and the layout
+/// after changes that kept their size.
 @MainActor
 @Suite(.timeLimit(.minutes(2)))
 struct PaintInSightTests {
   @Test(arguments: 0..<12)
-  func `random pages look as they do when every view is visited`(seed: UInt64) {
+  func
+    `random pages look as they do when every change is laid out and every view visited`(
+      seed: UInt64
+    )
+  {
     var generator = Generator(state: seed)
     var names = 0
     let nest = Nest.random(depth: 4, names: &names, using: &generator)
     var size = TerminalSize(columns: 50, rows: 16)
     let cut = Host(nest, size: size, paintsEverything: false)
-    let whole = Host(nest, size: size, paintsEverything: true)
+    let whole = Host(nest, size: size, laysOutEveryChange: true, paintsEverything: true)
     let hosts = [cut, whole]
     var time = Duration.zero
 
@@ -458,7 +477,7 @@ struct PaintInSightTests {
       let position = TerminalPosition(
         column: Int.random(in: 0..<max(size.columns, 1), using: &generator),
         row: Int.random(in: 0..<max(size.rows, 1), using: &generator))
-      let action = Int.random(in: 0..<8, using: &generator)
+      let action = Int.random(in: 0..<12, using: &generator)
       switch action {
       case 0:
         size = TerminalSize(
@@ -484,6 +503,13 @@ struct PaintInSightTests {
         for host in hosts {
           generator = numbers
           host.program.change(names: names, using: &generator)
+          host.send(.key(Key(code: .character("x"))))
+        }
+      case 6...9:
+        let numbers = generator
+        for host in hosts {
+          generator = numbers
+          host.program.retally(names: names, using: &generator)
           host.send(.key(Key(code: .character("x"))))
         }
       default:

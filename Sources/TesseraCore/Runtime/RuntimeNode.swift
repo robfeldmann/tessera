@@ -9,6 +9,13 @@ package final class RuntimeNode {
   /// nested stacks ask one node, and a clean node whose parent proposes a new size on each
   /// pass, beside a sibling that grows, holds at most this many and one pass's more.
   private static let keptMeasurements = 64
+  /// The most kept sizes a changed leaf is asked for again. One layout leaves a text in
+  /// rows of stacks about nine, and stacks nested deeper about a dozen, so this covers an
+  /// ordinary page with room to spare. A node also keeps those of earlier layouts until it
+  /// is marked for layout, so beside a sibling that keeps changing its width they add up,
+  /// and a wrapping text would be wrapped once for each at every change, none of it counted
+  /// in the statistics. Above this the page is laid out, which drops them.
+  private static let askedAgainMeasurements = 16
 
   package let identity: NodeIdentity
   package let slot: _ViewSlot?
@@ -351,6 +358,15 @@ package final class RuntimeNode {
       measurements.remove(at: stale)
     }
     measurements.append((proposal, size, pass))
+  }
+
+  /// Whether `size`, asked again for every proposal the node was measured at, answers what
+  /// it did, so nothing laid out around the node can move. A node that keeps more than it
+  /// is asked again, and so any that has dropped one, answers `false` unasked.
+  func keepsMeasurements(_ size: (ProposedSize) -> TerminalSize) -> Bool {
+    !needsLayout && !measurements.isEmpty
+      && measurements.count <= Self.askedAgainMeasurements
+      && measurements.allSatisfy { size($0.proposal) == $0.size }
   }
 
   package func forgetMeasurements() {

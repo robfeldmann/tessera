@@ -231,8 +231,8 @@ struct TraceTests {
           StepCost(
             bodies: 1,
             bytes: 17,
-            measures: 4,
-            placements: 4,
+            measures: 0,
+            placements: 0,
             renders: 1
           ),
           [
@@ -244,10 +244,9 @@ struct TraceTests {
             removed: []
           ),
           [
-            [0]: "layoutViewChanged",
-            [1]: "renderRequested",
-            [2]: "renderViewChanged",
-            [3]: "updateRequested"
+            [0]: "renderRequested",
+            [1]: "renderViewChanged",
+            [2]: "updateRequested"
           ]
         ),
         [3]: (
