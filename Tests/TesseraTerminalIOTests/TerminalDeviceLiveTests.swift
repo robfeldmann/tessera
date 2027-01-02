@@ -20,7 +20,7 @@ import Testing
       cleanupRegistry: .disabled)
   }
 
-  @Suite(.serialized)
+  @Suite(.serialized, .timeLimit(.minutes(1)))
   struct TerminalDeviceLiveTests {
     /// The key as the Kitty protocol sends it, which the device raises nothing for.
     private static let quitKey = "\u{1B}[92;5u"
@@ -104,7 +104,7 @@ import Testing
       expectNoDifference(try pty.attributes, before)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `control backslash sent as a key ends a session that reads the interrupt keys`()
       async throws
     {
@@ -129,7 +129,7 @@ import Testing
     /// The key is pressed again and again, so that one press falls after the second the
     /// reader gives the paste, however long the child takes to start. The presses are
     /// further apart than that second.
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `control backslash ends a session whose terminal lost the end of a paste`()
       async throws
     {
@@ -158,7 +158,7 @@ import Testing
       #expect(hasEnded)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `control backslash sent as a key stays a key in any other session`() async throws
     {
       let pty = try PTYFixture()
@@ -177,6 +177,40 @@ import Testing
         }
       }
       #expect(hasEnded)
+    }
+
+    /// The first wait of the reader is the one macOS shows: it does not end when raw mode
+    /// makes the keys typed before it readable. Nothing here depends on how fast either
+    /// side is.
+    @Test
+    func `keys typed before raw mode arrive once it is set`() async throws {
+      let pty = try PTYFixture()
+      defer { pty.closeAll() }
+      try pty.send(Array("abc".utf8))
+      let (sleeping, continuation) = AsyncStream.makeStream(of: Void.self)
+      let waits = SyscallCallCounter()
+      var system = POSIXSystem.live
+      system.poll = { descriptors, count, timeout in
+        guard waits.increment() == 0 else {
+          return poll(descriptors, count, timeout)
+        }
+        continuation.yield()
+        // The second descriptor is the pipe that wakes the reader: no input ends this.
+        return poll(descriptors.map { $0 + 1 }, 1, -1)
+      }
+      let io = POSIXSystem.$override.withValue(system) { pty.io() }
+      var reader = sleeping.makeAsyncIterator()
+      _ = await reader.next()
+
+      try await io.enableRawMode()
+      var events = io.events.makeAsyncIterator()
+      var keys: [InputEvent?] = []
+      for _ in 0..<3 {
+        keys.append(await events.next())
+      }
+      try await io.disableRawMode()
+
+      expectNoDifference(keys, "abc".map { .key(Key(code: .character($0))) })
     }
 
     @Test

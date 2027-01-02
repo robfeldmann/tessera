@@ -1,10 +1,11 @@
 import CustomDump
+import TesseraTerminalInput
 import Testing
 
 @testable import TesseraTerminalIO
 
 #if os(macOS) || os(Linux)
-  @Test
+  @Test(.timeLimit(.minutes(1)))
   func `posix input loop yields bytes written to descriptor as a chunk`() async throws {
     let pipe = try FileDescriptorPipe()
     defer { pipe.closeAll() }
@@ -19,7 +20,7 @@ import Testing
     expectNoDifference(chunk, [0x61, 0x62])
   }
 
-  @Test
+  @Test(.timeLimit(.minutes(1)))
   func `posix input loop finishes on eof`() async throws {
     let pipe = try FileDescriptorPipe()
     defer { pipe.closeAll() }
@@ -52,7 +53,21 @@ import Testing
     expectNoDifference(end, nil)
   }
 
+  @Suite(.timeLimit(.minutes(1)))
   struct POSIXInputLoopSeamTests {
+    /// The real calls, with the timeout of each `poll` as it starts.
+    private static func recordingPollTimeouts()
+      -> (system: POSIXSystem, timeouts: AsyncStream<CInt>)
+    {
+      let (timeouts, continuation) = AsyncStream.makeStream(of: CInt.self)
+      var system = POSIXSystem.live
+      system.poll = { descriptors, count, timeout in
+        continuation.yield(timeout)
+        return poll(descriptors, count, timeout)
+      }
+      return (system, timeouts)
+    }
+
     @Test
     func `input loop finishes when cancellation pipe setup fails`() async {
       let duplicate: CInt = 42
@@ -80,11 +95,134 @@ import Testing
       expectNoDifference(value, nil)
     }
 
+    /// Counts the waits, so that a reader that wakes while nothing happens shows at once.
     @Test
-    func `input loop yields empty chunks on poll timeout`() async {
-      let value = await nextValue(with: .pollStub { _, _, _ in 0 })
+    func `input loop says once that the input went idle and then sleeps`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let (system, timeouts) = Self.recordingPollTimeouts()
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(
+          fileDescriptor: input.readDescriptor, system: system))
+      defer { reader.source.cancel() }
+      var chunks = reader.bytes.makeAsyncIterator()
+      var waits = timeouts.makeAsyncIterator()
 
-      expectNoDifference(value, [])
+      // Nothing was typed yet, so there is no Escape to wait for.
+      #expect(await waits.next() == -1)
+
+      for _ in 0..<2 {
+        try input.write([0x1B])
+        #expect(await chunks.next() == [0x1B])
+        #expect(await waits.next() == 25)
+        #expect(await chunks.next()?.isEmpty == true)
+        #expect(await waits.next() == -1)
+      }
+    }
+
+    @Test
+    func `input loop sleeps once an unfinished paste counts as over`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let (system, timeouts) = Self.recordingPollTimeouts()
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(
+          fileDescriptor: input.readDescriptor, pollTimeoutMilliseconds: 1,
+          system: system))
+      defer { reader.source.cancel() }
+      var waits = timeouts.makeAsyncIterator()
+      #expect(await waits.next() == -1)
+
+      let paste = Array("\u{1B}[200~cut".utf8)
+      try input.write(paste)
+
+      var count = 0
+      while await waits.next() == 1 {
+        count += 1
+      }
+      expectNoDifference(count, 40)
+
+      // The empty chunks the reader sends are enough for the parser to let Ctrl-C through.
+      try input.write([0x03])
+      var chunks = reader.bytes.makeAsyncIterator()
+      var events: [InputEvent] = []
+      var parser = InputParser()
+      for _ in 0..<(1 + 40 + 1 + 1) {
+        let chunk = try #require(await chunks.next())
+        events +=
+          chunk.isEmpty ? parser.flushPendingEscape() : parser.feed(contentsOf: chunk)
+      }
+      expectNoDifference(
+        events,
+        [.unknown(paste), .key(Key(code: .character("c"), modifiers: .control))])
+    }
+
+    @Test
+    func `a request to park wakes a sleeping reader once`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let (system, timeouts) = Self.recordingPollTimeouts()
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(
+          fileDescriptor: input.readDescriptor, system: system))
+      var waits = timeouts.makeAsyncIterator()
+      #expect(await waits.next() == -1)
+
+      for _ in 0..<3 {
+        try await reader.source.withReaderParked {}
+        // The one wait after the work: a byte left in the pipe would end it at once.
+        #expect(await waits.next() == -1)
+      }
+      try input.write([0x62])
+      var chunks = reader.bytes.makeAsyncIterator()
+      #expect(await chunks.next() == [0x62])
+      #expect(await waits.next() == 25)
+      reader.source.cancel()
+    }
+
+    @Test
+    func `a reader asked to poll again goes on with the paste under way`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      defer { reader.source.cancel() }
+      var chunks = reader.bytes.makeAsyncIterator()
+      let start = Array("\u{1B}[200~a".utf8)
+      try input.write(start)
+      #expect(await chunks.next() == start)
+
+      await reader.source.pollAgain()
+      try input.write([0x62])
+
+      // A reader that drops what came in ends the paste with a chunk of its own first.
+      var chunk = await chunks.next()
+      while chunk?.isEmpty == true {
+        chunk = await chunks.next()
+      }
+      expectNoDifference(chunk, [0x62])
+    }
+
+    /// Each request follows the last at once, often before the reader has woken from it.
+    @Test
+    func `no request that follows a request to poll again is lost`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+      defer { reader.source.cancel() }
+
+      // A lost request never returns and no time limit can end it, so it is waited for
+      // through a stream, which the limit does end.
+      let (done, continuation) = AsyncStream.makeStream(of: Void.self)
+      Task {
+        for _ in 0..<2_000 {
+          await reader.source.pollAgain()
+        }
+        continuation.yield()
+      }
+      var finished = done.makeAsyncIterator()
+      #expect(await finished.next() != nil)
     }
 
     @Test
@@ -138,7 +276,7 @@ import Testing
       expectNoDifference(value, nil)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `input loop finishes when a hung up descriptor would block`() async {
       let value = await nextValue(
         with: .stub(
@@ -157,10 +295,10 @@ import Testing
     }
 
     @Test
-    func `input loop finishes when cancellation pipe wakes poll`() async {
+    func `input loop finishes when the pipe that wakes it fails`() async {
       let value = await nextValue(
         with: .pollStub { descriptors, _, _ in
-          descriptors?[1].revents = Int16(POLLIN)
+          descriptors?[1].revents = Int16(POLLERR)
           return 1
         }
       )
@@ -206,7 +344,7 @@ import Testing
       expectNoDifference(value, nil)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `input loop restores descriptor flags on termination`() async {
       // The flag-restoring path reports each `fcntl(F_SETFL)` through this stream.
       let (flagChanges, flagChangeContinuation) = AsyncStream.makeStream(of: CInt.self)
@@ -216,8 +354,7 @@ import Testing
           fcntlSet: { _, _, flags in
             flagChangeContinuation.yield(flags)
             return 0
-          },
-          poll: { _, _, _ in 0 }
+          }
         )
       ) {
         var stream: AsyncStream<[UInt8]>? = POSIXInputLoop.bytes(fileDescriptor: 0)
@@ -235,7 +372,7 @@ import Testing
       expectNoDifference(restored, 0x04)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `input loop cancel wakes a blocked poll before its timeout`() async throws {
       let input = try FileDescriptorPipe()
       defer { input.closeAll() }
@@ -274,11 +411,28 @@ import Testing
     func `input loop paces idle chunks when poll returns immediately`() async {
       let clock = ContinuousClock()
       let start = clock.now
-      await POSIXSystem.$override.withValue(.pollStub { _, _, _ in 0 }) {
+      let polls = SyscallCallCounter()
+      // An unfinished paste makes every wait after it an idle one.
+      let paste = Array("\u{1B}[200~".utf8)
+      let system = POSIXSystem.stub(
+        poll: { descriptors, _, _ in
+          guard polls.increment() == 0 else {
+            return 0
+          }
+          descriptors?[0].revents = Int16(POLLIN)
+          return 1
+        },
+        read: { _, buffer, _ in
+          buffer?.copyMemory(from: paste, byteCount: paste.count)
+          return paste.count
+        }
+      )
+      await POSIXSystem.$override.withValue(system) {
         let stream = POSIXInputLoop.bytes(fileDescriptor: 0, pollTimeoutMilliseconds: 20)
         var iterator = stream.makeAsyncIterator()
+        #expect(await iterator.next() == paste)
         for _ in 0..<3 {
-          _ = await iterator.next()
+          #expect(await iterator.next()?.isEmpty == true)
         }
       }
 
@@ -339,7 +493,7 @@ import Testing
       expectNoDifference(writes.value, 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `input loop closes its cancel pipe when the source is released`() async throws {
       let input = try FileDescriptorPipe()
       defer { input.closeAll() }
@@ -379,7 +533,7 @@ import Testing
       expectNoDifference(closes.value, 3)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `a source that outlives its stream holds no file open`() async throws {
       let input = try FileDescriptorPipe()
       defer { input.closeAll() }
@@ -405,7 +559,7 @@ import Testing
       }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `a reader that outlives its descriptor leaves the next file alone`()
       async throws
     {
@@ -431,7 +585,7 @@ import Testing
       #expect(read(input.readDescriptor, &byte, 1) == 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `a parked reader leaves the descriptor as it found it to the work`() async throws
     {
       let input = try FileDescriptorPipe()
@@ -460,7 +614,7 @@ import Testing
       expectNoDifference(chunk, [0x62])
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `a parked reader reads nothing from before the preparation to the work`()
       async throws
     {
@@ -491,7 +645,7 @@ import Testing
       expectNoDifference(whileParked, 0x61)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `an error of the preparation skips the work and the reader reads on`()
       async throws
     {
@@ -516,7 +670,7 @@ import Testing
       expectNoDifference(chunk, [0x62])
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `an error of the work reaches the caller and the reader reads on`() async throws
     {
       let input = try FileDescriptorPipe()
@@ -532,7 +686,7 @@ import Testing
         fcntl(input.readDescriptor, F_GETFL) & O_NONBLOCK, O_NONBLOCK)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `parking a reader that has ended returns without doing the work`() async throws {
       let input = try FileDescriptorPipe()
       defer { input.closeAll() }
@@ -550,7 +704,7 @@ import Testing
     }
 
     /// The limit is far longer than the test may take, so only the answers end the drop.
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `input is dropped up to the answers asked for and read from there on`()
       async throws
     {
@@ -578,7 +732,7 @@ import Testing
       expectNoDifference(chunk, [0x62])
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `dropping input for a terminal that does not answer ends at the limit`()
       async throws
     {
@@ -598,7 +752,7 @@ import Testing
       #expect(elapsed < .seconds(10))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `cancelling the reader ends a drop of input`() async throws {
       let input = try FileDescriptorPipe()
       defer { input.closeAll() }
@@ -614,7 +768,7 @@ import Testing
       #expect(start.duration(to: .now) < .seconds(10))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func
       `the reader calls quit for a control backslash key while nothing takes its input`()
       async throws

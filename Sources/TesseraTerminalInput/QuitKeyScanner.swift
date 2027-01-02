@@ -22,6 +22,14 @@ package struct QuitKeyScanner: Sendable {
   /// Longer than any way to write the key: a longer control sequence is not collected.
   private static let sequenceCap = 64
 
+  /// Whether an unfinished paste needs further empty chunks to count as over.
+  package var isCountingIdleChunks: Bool {
+    if case .paste = state {
+      return true
+    }
+    return false
+  }
+
   private var state = State.ground
 
   /// Whether a paste started whose end marker has not been read, so the parser is still in

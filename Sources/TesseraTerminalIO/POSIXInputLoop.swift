@@ -7,8 +7,8 @@
   package enum POSIXInputLoop {
     /// The reader thread behind one input stream, and the handle that stops it.
     ///
-    /// Each source owns a private cancellation pipe. Writing a byte to it wakes the
-    /// reader out of `poll`, so cancelling never waits for a poll timeout.
+    /// Each source owns a private pipe. Writing a byte to it wakes the reader out of
+    /// `poll`, which otherwise waits for input without a limit, to end or to park.
     ///
     /// The source reads through a duplicate of the input descriptor, because the reader
     /// outlives a cancelled stream by a moment in which the caller may close its own. The
@@ -40,8 +40,6 @@
         case ended
       }
 
-      private let cancelReadDescriptor: CInt
-      private let cancelWriteDescriptor: CInt
       private let fileDescriptor: CInt
       private let handover = Mutex<Handover>(.none)
       private let isLetGo = DispatchSemaphore(value: 0)
@@ -50,22 +48,24 @@
       private let pollTimeoutMilliseconds: CInt
       private let quit: (@Sendable () -> Void)?
       private let system: POSIXSystem
+      private let wakeReadDescriptor: CInt
+      private let wakeWriteDescriptor: CInt
 
       private init(
         fileDescriptor: CInt,
-        cancelReadDescriptor: CInt,
-        cancelWriteDescriptor: CInt,
+        wakeReadDescriptor: CInt,
+        wakeWriteDescriptor: CInt,
         pollTimeoutMilliseconds: CInt,
         system: POSIXSystem,
         quit: (@Sendable () -> Void)?
       ) {
-        self.cancelReadDescriptor = cancelReadDescriptor
-        self.cancelWriteDescriptor = cancelWriteDescriptor
         self.fileDescriptor = fileDescriptor
         self.originalFlags = system.fcntlGet(fileDescriptor, F_GETFL)
         self.pollTimeoutMilliseconds = pollTimeoutMilliseconds
         self.quit = quit
         self.system = system
+        self.wakeReadDescriptor = wakeReadDescriptor
+        self.wakeWriteDescriptor = wakeWriteDescriptor
         if originalFlags != -1 {
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags | O_NONBLOCK)
         }
@@ -73,10 +73,13 @@
 
       /// Starts the reader thread for `fileDescriptor`.
       ///
+      /// Once no input has come for `pollTimeoutMilliseconds` after some did, the stream gets
+      /// an empty chunk, and the reader then sleeps until there is more.
+      ///
       /// The reader has a descriptor of its own, so closing `fileDescriptor` does not stop
       /// it: cancel the source, or cancel or release the stream. Returns `nil` when that
-      /// descriptor or the cancellation pipe cannot be created. The stream finishes when
-      /// the input ends, and cancels the source when the consumer cancels or releases it.
+      /// descriptor or the pipe that wakes the reader cannot be created. The stream finishes
+      /// when the input ends, and cancels the source when the consumer cancels or releases it.
       ///
       /// With `quit`, the reader calls it on its own thread for a Ctrl-`\` that the terminal
       /// sends as a key (``QuitKeyScanner``), before it passes the bytes on, so the key ends
@@ -91,16 +94,16 @@
         guard ownDescriptor != -1 else {
           return nil
         }
-        var cancelPipe: [CInt] = [-1, -1]
-        guard system.pipe(&cancelPipe) == 0 else {
+        var wakePipe: [CInt] = [-1, -1]
+        guard system.pipe(&wakePipe) == 0 else {
           _ = system.close(ownDescriptor)
           return nil
         }
 
         let source = InputSource(
           fileDescriptor: ownDescriptor,
-          cancelReadDescriptor: cancelPipe[0],
-          cancelWriteDescriptor: cancelPipe[1],
+          wakeReadDescriptor: wakePipe[0],
+          wakeWriteDescriptor: wakePipe[1],
           pollTimeoutMilliseconds: pollTimeoutMilliseconds,
           system: system,
           quit: quit
@@ -121,16 +124,19 @@
 
       /// Wakes the reader and tells it to stop.
       ///
-      /// Only the first call, and only while the reader is still running, writes to
-      /// the cancellation pipe.
+      /// Only the first call, and only while the reader is still running, writes to the pipe.
       package func cancel() {
         guard !isStopRequested.exchange(true, ordering: .acquiringAndReleasing) else {
           return
         }
+        _ = wake()
+      }
 
+      /// Writes a byte to the pipe, and returns whether that worked.
+      private func wake() -> Bool {
         var byte: UInt8 = 0
-        _ = withUnsafeBytes(of: &byte) { buffer in
-          system.write(cancelWriteDescriptor, buffer.baseAddress, 1)
+        return withUnsafeBytes(of: &byte) { buffer in
+          system.write(wakeWriteDescriptor, buffer.baseAddress, 1) == 1
         }
       }
 
@@ -138,7 +144,7 @@
       /// descriptor's original flags restored; `work` may block. The reader reads nothing
       /// from before `prepare` until `work` returns.
       ///
-      /// The reader stops within a poll timeout. An error of `prepare` skips `work`. Returns
+      /// The reader stops at once. An error of `prepare` skips `work`. Returns
       /// `nil` and runs neither when the reader has ended or ends first. One call runs at a
       /// time.
       @discardableResult
@@ -164,11 +170,23 @@
         }
       }
 
+      /// Makes a sleeping reader ask about its descriptor again, which nothing else does for
+      /// input that a change of terminal mode made readable. Returns once the reader has
+      /// stopped to do so, or at once when it has ended. A paste under way goes on, since no
+      /// input is lost. Not for the time of a ``withReaderParked(after:_:)`` call.
+      package func pollAgain() async {
+        guard await park() else {
+          return
+        }
+        letGo(leaving: .none)
+      }
+
       /// Waits until the reader has stopped reading, and answers whether it still runs.
       private func park() async -> Bool {
         await withCheckedContinuation { continuation in
           let isRefused = handover.withLock { state in
-            guard case .none = state else {
+            // Under the lock, so that a reader that finds the request finds its byte too.
+            guard case .none = state, wake() else {
               return true
             }
             state = .asked(continuation)
@@ -211,7 +229,7 @@
           }
           var descriptors = [
             pollfd(fd: fileDescriptor, events: Int16(POLLIN), revents: 0),
-            pollfd(fd: cancelReadDescriptor, events: Int16(POLLIN), revents: 0),
+            pollfd(fd: wakeReadDescriptor, events: Int16(POLLIN), revents: 0),
           ]
           let timeout = CInt((remaining / .milliseconds(1)).rounded(.up))
           let result = descriptors.withUnsafeMutableBufferPointer { pointer in
@@ -256,9 +274,21 @@
         guard let caller else {
           return false
         }
+        // The byte that came with the request. Left in the pipe, it would wake every `poll`.
+        var byte: UInt8 = 0
+        _ = system.read(wakeReadDescriptor, &byte, 1)
         caller.resume(returning: true)
         isLetGo.wait()
-        guard case .letGo(let work) = exchangeHandover(for: .none) else {
+        // A caller that left no work can be followed by the next request before this runs,
+        // so only the work is taken out.
+        let work = handover.withLock { state -> Work? in
+          guard case .letGo(let work) = state else {
+            return nil
+          }
+          state = .none
+          return work
+        }
+        guard let work else {
           return false
         }
         if originalFlags != -1 {
@@ -275,7 +305,13 @@
       private func run(_ continuation: AsyncStream<[UInt8]>.Continuation) {
         var buffer = [UInt8](repeating: 0, count: 256)
         var scanner = QuitKeyScanner()
-        while let chunk = nextChunk(into: &buffer, scanner: &scanner) {
+        var isIdleChunkDue = false
+        while let chunk = nextChunk(
+          into: &buffer, scanner: &scanner,
+          isIdleChunkDue: isIdleChunkDue || scanner.isCountingIdleChunks)
+        {
+          // One after input is enough to tell a lone Escape from the start of a sequence.
+          isIdleChunkDue = !chunk.isEmpty
           if scanner.scan(chunk) {
             quit?()
           }
@@ -295,9 +331,10 @@
         }
       }
 
-      // `nil` ends the input; an empty chunk is a timeout event.
+      // `nil` ends the input; an empty chunk says that no input came within the poll timeout,
+      // and comes only when it is due. Otherwise this sleeps until there is input.
       private func nextChunk(
-        into buffer: inout [UInt8], scanner: inout QuitKeyScanner
+        into buffer: inout [UInt8], scanner: inout QuitKeyScanner, isIdleChunkDue: Bool
           // swiftlint:disable:next discouraged_optional_collection
       ) -> [UInt8]? {
         while !isStopRequested.load(ordering: .acquiring) {
@@ -308,12 +345,13 @@
           }
           var descriptors = [
             pollfd(fd: fileDescriptor, events: Int16(POLLIN), revents: 0),
-            pollfd(fd: cancelReadDescriptor, events: Int16(POLLIN), revents: 0),
+            pollfd(fd: wakeReadDescriptor, events: Int16(POLLIN), revents: 0),
           ]
           let pollStart = ContinuousClock.now
           let result = descriptors.withUnsafeMutableBufferPointer { pointer in
             system.poll(
-              pointer.baseAddress, nfds_t(pointer.count), pollTimeoutMilliseconds)
+              pointer.baseAddress, nfds_t(pointer.count),
+              isIdleChunkDue ? pollTimeoutMilliseconds : -1)
           }
 
           if result < 0 {
@@ -323,17 +361,23 @@
             return nil
           }
           guard result > 0 else {
+            guard isIdleChunkDue else {
+              continue
+            }
             waitOutIdleTimeout(since: pollStart)
             return []
           }
           if POSIXInputLoop.hasAnyEvent(
             descriptors[1].revents,
-            POLLIN,
             POLLHUP,
             POLLERR,
             POLLNVAL
           ) {
             return nil
+          }
+          // The top of the loop finds out whether to end or to park.
+          if POSIXInputLoop.hasAnyEvent(descriptors[1].revents, POLLIN) {
+            continue
           }
           let isHungUp = POSIXInputLoop.hasAnyEvent(
             descriptors[0].revents,
@@ -382,16 +426,16 @@
       }
 
       deinit {
-        _ = system.close(cancelReadDescriptor)
-        _ = system.close(cancelWriteDescriptor)
+        _ = system.close(wakeReadDescriptor)
+        _ = system.close(wakeWriteDescriptor)
       }
     }
 
     /// Creates an input byte-chunk stream for `fileDescriptor`.
     ///
     /// A dedicated thread polls and reads the descriptor and yields chunks into the
-    /// stream, so no blocking wait occupies an actor or a cooperative-pool thread. Empty
-    /// chunks represent input-idle poll timeouts. The thread stops, and the descriptor's
+    /// stream, so no blocking wait occupies an actor or a cooperative-pool thread. An
+    /// empty chunk says that the input has gone idle. The thread stops, and the descriptor's
     /// original flags are restored, when the input ends or fails, or when the consumer
     /// cancels or releases the stream.
     package static func bytes(

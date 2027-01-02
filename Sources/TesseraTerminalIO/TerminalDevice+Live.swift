@@ -81,6 +81,9 @@ extension TerminalDevice {
         enterRawMode: {
           try await mode.enterRawMode(
             fileDescriptor: stdin, readsInterruptKeys: readsInterruptKeys)
+          // macOS does not wake a sleeping `poll` for the keys typed before raw mode,
+          // which only now are there to read.
+          await input.pollAgain()
         },
         exitAltScreen: {
           // DEC private mode 1049: leave alternate screen, `CSI ? 1049 l`.
@@ -166,6 +169,12 @@ extension TerminalDevice {
       }
       source.withLock { $0 = started.source }
       return started.bytes
+    }
+
+    /// Does what `InputSource.pollAgain()` does, or nothing before there is a reader, which
+    /// then asks about its descriptor when it starts.
+    func pollAgain() async {
+      await source.withLock(\.self)?.pollAgain()
     }
 
     /// Does what `InputSource.withReaderParked(after:_:)` does, or nothing before there is a
