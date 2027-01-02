@@ -18,6 +18,10 @@ package func terminalCellWidth(of grapheme: String) -> Int {
     return 1
   }
 
+  if isDrawnAsNothing(grapheme) {
+    return 0
+  }
+
   if let width = symbolWidth(of: grapheme) {
     return width
   }
@@ -84,6 +88,24 @@ private func isHalfwidthKatakanaSoundMark(_ grapheme: String) -> Bool {
   grapheme.unicodeScalars.count == 1
     && (grapheme.unicodeScalars.first == "\u{FF9E}"
       || grapheme.unicodeScalars.first == "\u{FF9F}")
+}
+
+/// Whether `grapheme` is one character that takes no cell though the width table counts it:
+/// a Hangul vowel or final consonant, which is drawn into the syllable its initial began, or a
+/// default ignorable character other than the soft hyphen.
+private func isDrawnAsNothing(_ grapheme: String) -> Bool {
+  var scalars = grapheme.unicodeScalars.makeIterator()
+  guard let scalar = scalars.next(), scalars.next() == nil else {
+    return false
+  }
+  switch scalar.value {
+  case 0x00AD:
+    return false
+  case 0x1160...0x11FF, 0xD7B0...0xD7FF:
+    return true
+  default:
+    return scalar.properties.isDefaultIgnorableCodePoint
+  }
 }
 
 /// The width of a lone symbol or pictograph, with an optional variation selector; nil for

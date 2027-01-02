@@ -45,6 +45,17 @@ func `terminal width helper rejects isolated zero width and controls`() {
 }
 
 @Test
+func `a character that a terminal draws as nothing takes no cell`() {
+  // A Hangul vowel and final consonant by themselves, a filler, a tag, and an invisible
+  // operator.
+  for text in ["\u{1161}", "\u{11A8}", "\u{3164}", "\u{E0067}", "\u{2062}"] {
+    #expect(terminalCellWidth(of: text) == 0, "\(text.debugDescription)")
+  }
+  #expect(terminalCellWidth(of: "\u{1100}\u{1161}") == 2)
+  #expect(terminalCellWidth(of: "\u{AD}") == 1)
+}
+
+@Test
 func `symbols with text presentation measure one cell and emoji presentation two`() {
   for text in ["✓", "✗", "✔", "✘", "★", "☆", "☐", "☑", "✦", "❯", "☀", "❤", "✂"] {
     #expect(terminalCellWidth(of: text) == 1, "\(text) is drawn in one cell")
