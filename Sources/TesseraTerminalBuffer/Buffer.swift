@@ -4,7 +4,7 @@ import TesseraTerminalCore
 /// A rectangular terminal buffer backed by flat row-major cell storage.
 public struct Buffer: Equatable, Sendable {
   public let size: TerminalSize
-  private var cells: [Cell]
+  private(set) var cells: [Cell]
   /// The pictures in the cells, in the order they were drawn.
   ///
   /// They lie beside the cells because a write replaces what a cell carries, and a view
@@ -51,11 +51,10 @@ public struct Buffer: Equatable, Sendable {
     self.size = size
     let count = size.columns * size.rows
     let width = Self.columns(of: fill.content)
+    self.cells = Self.cells(repeating: width == 1 ? fill : .blank, count: count)
     guard width != 1 else {
-      self.cells = Array(repeating: fill, count: count)
       return
     }
-    self.cells = Array(repeating: .blank, count: count)
     guard let width else {
       return
     }
@@ -63,6 +62,24 @@ public struct Buffer: Equatable, Sendable {
       for column in stride(from: 0, through: size.columns - width, by: width) {
         setClusterCell(fill, row: row, column: column)
       }
+    }
+  }
+
+  /// `count` copies of `cell` in memory that was zero before.
+  ///
+  /// The bytes between a cell's fields keep what the memory held. Zeroing them first makes
+  /// it likely that two equal cells have the same bytes, which is how
+  /// ``changedColumns(inRow:since:)`` passes over an unchanged row. It is no promise: an
+  /// optimized build may copy what the stack held into those bytes, and such a row is then
+  /// compared field by field.
+  private static func cells(repeating cell: Cell, count: Int) -> [Cell] {
+    Array(unsafeUninitializedCapacity: count) { cells, initializedCount in
+      // Through the raw memory, so that each step binds it to the type it writes.
+      let memory = UnsafeMutableRawBufferPointer(
+        UnsafeMutableBufferPointer(rebasing: cells[..<count]))
+      memory.initializeMemory(as: UInt8.self, repeating: 0)
+      memory.initializeMemory(as: Cell.self, repeating: cell)
+      initializedCount = count
     }
   }
 
@@ -429,6 +446,38 @@ public struct Buffer: Equatable, Sendable {
     return column
   }
 
+  /// The columns of `row` from the first to the last cell that differs from `previous`, a
+  /// buffer of the same size, or that is always painted again; `nil` when there is none.
+  package func changedColumns(inRow row: Int, since previous: Self) -> Range<Int>? {
+    let start = index(row: row, column: 0)
+    return cells.withUnsafeBufferPointer { new in
+      previous.cells.withUnsafeBufferPointer { old in
+        let newBytes = UnsafeRawBufferPointer(new)
+        let oldBytes = UnsafeRawBufferPointer(old)
+        let row = start..<(start + size.columns)
+        if haveSameBytes(row, oldBytes, newBytes),
+          !row.contains(where: { new[$0].diffPolicy == .alwaysRepaint })
+        {
+          return nil
+        }
+        func isChanged(_ column: Int) -> Bool {
+          let index = start + column
+          guard new[index].diffPolicy != .alwaysRepaint else {
+            return true
+          }
+          return !haveSameBytes(index..<(index + 1), oldBytes, newBytes)
+            && old[index] != new[index]
+        }
+        guard let first = (0..<size.columns).first(where: isChanged),
+          let last = (first..<size.columns).last(where: isChanged)
+        else {
+          return nil
+        }
+        return first..<(last + 1)
+      }
+    }
+  }
+
   private func index(row: Int, column: Int) -> Int {
     row * size.columns + column
   }
@@ -541,4 +590,28 @@ extension Style {
     }
     return filled
   }
+}
+
+/// Whether the cells at `indices` of two buffers of cells hold the same bytes, which makes
+/// them equal; `false` says nothing. Most cells of a frame are as they were, and comparing
+/// their fields copies them.
+func haveSameBytes(
+  _ indices: Range<Int>, _ lhs: UnsafeRawBufferPointer, _ rhs: UnsafeRawBufferPointer
+) -> Bool {
+  let cell = MemoryLayout<Cell>.stride
+  let bytes = (indices.lowerBound * cell)..<(indices.upperBound * cell)
+  let lhs = UnsafeRawBufferPointer(rebasing: lhs[bytes])
+  let rhs = UnsafeRawBufferPointer(rebasing: rhs[bytes])
+  var difference: UInt = 0
+  var offset = 0
+  // No branch and no overflow check in the loop, so that it compares many bytes at a time.
+  // A cell holds a `String`, so on every target it is aligned for a `UInt`, and its stride
+  // is a whole number of them.
+  while offset < bytes.count {
+    difference |=
+      lhs.load(fromByteOffset: offset, as: UInt.self)
+      ^ rhs.load(fromByteOffset: offset, as: UInt.self)
+    offset &+= MemoryLayout<UInt>.stride
+  }
+  return difference == 0
 }

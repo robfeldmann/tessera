@@ -19,13 +19,7 @@ package enum BufferDiff {
 
     var runs: [RowDamageRun] = []
     for row in 0..<current.size.rows {
-      guard
-        let dirtyColumns = dirtyColumns(
-          inRow: row,
-          previous: previous,
-          current: current
-        )
-      else {
+      guard let dirtyColumns = current.changedColumns(inRow: row, since: previous) else {
         continue
       }
 
@@ -45,33 +39,6 @@ package enum BufferDiff {
     (0..<buffer.size.rows).flatMap { row in
       splitAroundOpaqueCells(row: row, columns: 0..<buffer.size.columns, buffer: buffer)
     }
-  }
-
-  private static func dirtyColumns(
-    inRow row: Int,
-    previous: Buffer,
-    current: Buffer
-  ) -> Range<Int>? {
-    var firstDirtyColumn: Int?
-    var lastDirtyColumn: Int?
-
-    for column in 0..<current.size.columns {
-      let oldCell = previous[row, column]
-      let newCell = current[row, column]
-
-      guard oldCell != newCell || newCell.diffPolicy == .alwaysRepaint else {
-        continue
-      }
-
-      firstDirtyColumn = min(firstDirtyColumn ?? column, column)
-      lastDirtyColumn = max(lastDirtyColumn ?? column, column)
-    }
-
-    guard let firstDirtyColumn, let lastDirtyColumn else {
-      return nil
-    }
-
-    return firstDirtyColumn..<(lastDirtyColumn + 1)
   }
 
   private static func splitAroundOpaqueCells(
