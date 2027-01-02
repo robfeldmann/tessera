@@ -2,7 +2,7 @@
 type: plan
 stage: proposed
 created: 2027-01-01
-order: 55
+order: 56
 description: Tessera's cost is known on each system, a change that raises it is caught, and agents can lower it on their own.
 ---
 
