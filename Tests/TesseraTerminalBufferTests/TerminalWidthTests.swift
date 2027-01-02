@@ -26,6 +26,22 @@ func `cell width handles non text content`() {
 }
 
 @Test
+func `a cluster takes the cells of the characters a terminal draws in it`() {
+  // A katakana with its sound mark, a Hindi letter with a spacing vowel sign, a conjunct, a
+  // Thai vowel written after its letter, and a skin tone on a hand drawn as text.
+  for text in ["ｶﾞ", "कि", "क्ष", "กำ", "☝🏽"] {
+    #expect(text.count == 1)
+    #expect(terminalCellWidth(of: text) == 2, "\(text) is drawn in two cells")
+  }
+  // Marks that add no cell, a variation selector on a letter, and one on a pictograph that
+  // has no text form.
+  for text in ["ก็", "a\u{FE0F}", "❤\u{200D}\u{301}"] {
+    #expect(terminalCellWidth(of: text) == 1, "\(text) is drawn in one cell")
+  }
+  #expect(terminalCellWidth(of: "😀\u{FE0E}") == 2)
+}
+
+@Test
 func `terminal width helper preserves halfwidth katakana sound marks`() {
   #expect(terminalCellWidth(of: "\u{FF9E}") == 1)
   #expect(terminalCellWidth(of: "\u{FF9F}") == 1)

@@ -2,6 +2,12 @@ import DisplayWidth
 
 private let displayWidth = DisplayWidth()
 
+/// The cells a terminal that clusters graphemes moves its cursor for `grapheme`, up to two.
+///
+/// A cluster takes the cells of its code points together, so `कि`, `क्ष`, and `ｶﾞ` take two,
+/// while a mark or a joiner adds none. A skin tone, and `U+FE0F` after a character that has an
+/// emoji form, make it two cells, and `U+FE0E` one. A cluster that starts with a mark has no
+/// character to stand on and takes no cell, so no cell stores it.
 package func terminalCellWidth(of grapheme: String) -> Int {
   if let width = commonGlyphWidth(of: grapheme) {
     return width
@@ -12,21 +18,66 @@ package func terminalCellWidth(of grapheme: String) -> Int {
     return 0
   }
 
-  if isHalfwidthKatakanaSoundMark(grapheme) {
-    // Terminals render these marks as spacing halfwidth characters even when width tables
-    // vary.
-    return 1
-  }
-
-  if isDrawnAsNothing(grapheme) {
+  var scalars = grapheme.unicodeScalars.makeIterator()
+  guard let first = scalars.next(), !first.isMark else {
     return 0
   }
-
-  if let width = symbolWidth(of: grapheme) {
-    return width
+  var width = terminalAdvance(of: first)
+  var next = scalars.next()
+  switch next?.value {
+  case 0xFE0E where first.properties.isEmoji:
+    // Past U+1F000 few pictographs with emoji presentation have a text form, and terminals
+    // differ on those.
+    if first.value < 0x1F000 || !first.properties.isEmojiPresentation {
+      width = 1
+    }
+  case 0xFE0F where first.properties.isEmoji:
+    width = 2
+  default:
+    break
   }
+  while width < 2, let scalar = next {
+    if !scalar.properties.isEmojiModifier {
+      width += terminalAdvance(of: scalar)
+    } else if first.properties.isEmojiModifierBase {
+      // A skin tone colors the emoji before it, and draws it as an emoji: `☝🏽`.
+      width = 2
+    }
+    next = scalars.next()
+  }
+  return min(width, 2)
+}
 
-  return min(displayWidth(grapheme), 2)
+/// The cells a terminal moves its cursor for `scalar` when it draws it by itself, which is
+/// also what one that does not cluster graphemes moves for it inside a cluster.
+package func terminalAdvance(of scalar: Unicode.Scalar) -> Int {
+  let properties = scalar.properties
+  // The soft hyphen is the one default ignorable character that terminals draw.
+  if scalar.steersTerminal || properties.isDefaultIgnorableCodePoint && scalar != "\u{AD}"
+  {
+    return 0
+  }
+  switch scalar.value {
+  // Hangul vowels and final consonants are drawn into the syllable their initial began.
+  case 0x1160...0x11FF, 0xD7B0...0xD7FF:
+    return 0
+  // The tone marks of Hangul and the reading marks of Vietnamese are wide spacing marks.
+  case 0x302E...0x302F, 0x16FF0...0x16FF1:
+    return 2
+  // The blocks of symbols and pictographs, where the width table counts every character as
+  // two cells and a terminal draws two only for emoji presentation and East Asian Width wide.
+  case 0x2600...0x27BF, 0x2B50...0x2B59, 0x1F000...0x1FAFF:
+    if properties.generalCategory != .unassigned {
+      return properties.isEmojiPresentation || isWideSymbol(scalar) ? 2 : 1
+    }
+  default:
+    break
+  }
+  // A spacing mark takes a cell of its own, which the width table does not count.
+  if properties.generalCategory == .spacingMark {
+    return 1
+  }
+  return min(displayWidth(scalar), 2)
 }
 
 /// Whether `grapheme` holds a character that a terminal obeys instead of drawing, see
@@ -37,6 +88,15 @@ package func isControlGrapheme(_ grapheme: String) -> Bool {
 }
 
 extension Unicode.Scalar {
+  fileprivate var isMark: Bool {
+    switch properties.generalCategory {
+    case .enclosingMark, .nonspacingMark, .spacingMark:
+      true
+    default:
+      false
+    }
+  }
+
   /// Whether a terminal obeys this scalar instead of drawing it: a C0 or C1 control or
   /// delete, a bidirectional control, or the line or paragraph separator.
   package var steersTerminal: Bool {
@@ -81,71 +141,6 @@ private func commonGlyphWidth(of grapheme: String) -> Int? {
     return 1
   default:
     return nil
-  }
-}
-
-private func isHalfwidthKatakanaSoundMark(_ grapheme: String) -> Bool {
-  grapheme.unicodeScalars.count == 1
-    && (grapheme.unicodeScalars.first == "\u{FF9E}"
-      || grapheme.unicodeScalars.first == "\u{FF9F}")
-}
-
-/// Whether `grapheme` is one character that takes no cell though the width table counts it:
-/// a Hangul vowel or final consonant, which is drawn into the syllable its initial began, or a
-/// default ignorable character other than the soft hyphen.
-private func isDrawnAsNothing(_ grapheme: String) -> Bool {
-  var scalars = grapheme.unicodeScalars.makeIterator()
-  guard let scalar = scalars.next(), scalars.next() == nil else {
-    return false
-  }
-  switch scalar.value {
-  case 0x00AD:
-    return false
-  case 0x1160...0x11FF, 0xD7B0...0xD7FF:
-    return true
-  default:
-    return scalar.properties.isDefaultIgnorableCodePoint
-  }
-}
-
-/// The width of a lone symbol or pictograph, with an optional variation selector; nil for
-/// anything else.
-///
-/// The width table counts every scalar of the symbol and pictograph blocks as two cells, where a terminal draws one
-/// cell for a symbol with text presentation (`✓`, `✗`, `★`) and two for one with emoji
-/// presentation (`✅`, `⚡`). Emoji presentation is the Unicode property `Emoji_Presentation`;
-/// `U+FE0F` after a symbol that has an emoji form selects it, and `U+FE0E` selects the text form.
-/// A symbol whose East Asian Width is wide (the trigrams, monograms, digrams, and enclosed
-/// ideographs) is two cells without emoji presentation, so the table answers for those.
-private func symbolWidth(of grapheme: String) -> Int? {
-  var scalars = grapheme.unicodeScalars.makeIterator()
-  guard let symbol = scalars.next(), isTextDefaultSymbolBlock(symbol),
-    !isWideSymbol(symbol)
-  else {
-    return nil
-  }
-  switch scalars.next()?.value {
-  case nil:
-    return symbol.properties.isEmojiPresentation ? 2 : 1
-  case 0xFE0E:
-    return scalars.next() == nil ? 1 : nil
-  case 0xFE0F:
-    guard scalars.next() == nil else {
-      return nil
-    }
-    return symbol.properties.isEmoji ? 2 : 1
-  default:
-    return nil
-  }
-}
-
-private func isTextDefaultSymbolBlock(_ scalar: Unicode.Scalar) -> Bool {
-  switch scalar.value {
-  case 0x2600...0x27BF, 0x2B50...0x2B59, 0x1F000...0x1FAFF:
-    // A newer terminal draws the pictographs this Unicode version does not know yet.
-    scalar.properties.generalCategory != .unassigned
-  default:
-    false
   }
 }
 

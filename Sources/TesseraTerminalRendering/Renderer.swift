@@ -483,7 +483,7 @@ private struct WrittenGrapheme {
 /// code point moves the cursor by its own width.
 private func unclusteredAdvance(of text: String) -> Int {
   text.unicodeScalars.reduce(0) { total, scalar in
-    total + terminalCellWidth(of: String(scalar))
+    total + terminalAdvance(of: scalar)
   }
 }
 
