@@ -11,12 +11,14 @@ counts repeat to about 0.1%. The others open a pseudo-terminal and no window, an
 on Windows.
 """
 
+import ctypes
 import fcntl
 import json
 import os
 import pty
 import re
 import select
+import shutil
 import signal
 import statistics
 import struct
@@ -66,6 +68,8 @@ def names_in(binary, prefixes):
 def count(binary, *prefixes):
     """Runs each benchmark for 4 rounds and for 8 and prints the difference for one round,
     which leaves out the start of the process and the set-up."""
+    if shutil.which("valgrind") is None:
+        sys.exit("measure.py count needs valgrind, which runs on Linux.")
     names = names_in(binary, prefixes)
     with ThreadPoolExecutor(os.cpu_count()) as pool:
 
@@ -106,6 +110,34 @@ def read(terminal, seconds):
     return output
 
 
+class ProcessUsage(ctypes.Structure):
+    """The start of macOS's `rusage_info_v0`, which `proc_pid_rusage` fills."""
+
+    _fields_ = [
+        ("uuid", ctypes.c_uint8 * 16),
+        ("user_time", ctypes.c_uint64),
+        ("system_time", ctypes.c_uint64),
+        ("package_idle_wakeups", ctypes.c_uint64),
+        ("interrupt_wakeups", ctypes.c_uint64),
+        ("rest", ctypes.c_uint64 * 6),
+    ]
+
+
+def wakeups(pid):
+    """The wakeups of a running process so far, as macOS counts them: how often an
+    interrupt woke one of its threads, and how many of those woke the processor itself
+    from idle. Linux counts neither."""
+    if not MACOS:
+        return {}
+    usage = ProcessUsage()
+    if ctypes.CDLL(None, use_errno=True).proc_pid_rusage(pid, 0, ctypes.byref(usage)):
+        sys.exit(f"proc_pid_rusage failed: {os.strerror(ctypes.get_errno())}")
+    return {
+        "interrupt_wakeups": usage.interrupt_wakeups,
+        "package_idle_wakeups": usage.package_idle_wakeups,
+    }
+
+
 def stop(pid, terminal):
     os.kill(pid, signal.SIGKILL)
     _, _, usage = os.wait4(pid, 0)
@@ -122,17 +154,19 @@ def watch(binary, app, seconds):
         output = read(terminal, left)
         size += len(output)
         writes += bool(output)
+    woken = wakeups(pid)
     usage = stop(pid, terminal)
+    # Linux's measure of waking is how often a thread gave up the processor to wait.
     return {
+        **(woken if MACOS else {"voluntary_switches": usage.ru_nvcsw}),
         "cpu": usage.ru_utime + usage.ru_stime,
-        "switches": usage.ru_nvcsw,
         "bytes": size,
         "writes": writes,
         "memory": usage.ru_maxrss / (1 << 20 if MACOS else 1 << 10),
     }
 
 
-def latency(binary, starts=10, keys=100):
+def latency(binary, starts=10, keys=1_000):
     """Times `counter`, whose every `+` changes its screen."""
     first_frames = []
     answers = []
@@ -158,7 +192,8 @@ def latency(binary, starts=10, keys=100):
     result = {
         "first_frame_ms": round(statistics.median(first_frames) * 1000, 1),
         "key_median_ms": round(statistics.median(answers) * 1000, 2),
-        "key_p99_ms": round(answers[len(answers) * 99 // 100] * 1000, 2),
+        # The nearest rank: 99 in 100 keys are answered at least this fast.
+        "key_p99_ms": round(answers[(len(answers) * 99 - 1) // 100] * 1000, 2),
     }
     print(json.dumps(result))
 
@@ -174,7 +209,11 @@ def live(binary, *apps):
         result = {
             "app": app,
             "cpu_percent": round(rate("cpu") * 100, 2),
-            "wakeups_per_second": round(rate("switches"), 1),
+            **{
+                f"{key}_per_second": round(rate(key), 1)
+                for key in long
+                if key.endswith(("wakeups", "switches"))
+            },
             "bytes_per_second": round(rate("bytes")),
             "writes_per_second": round(rate("writes"), 1),
             "peak_memory_mb": round(long["memory"], 1),
