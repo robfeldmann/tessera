@@ -197,7 +197,6 @@ package struct Renderer {
     var end = run.columns.upperBound
     // The cell written last, if a grapheme after it might join it.
     var previous: WrittenGrapheme?
-    var isFirst = true
     while column < end {
       let current = column
       column += 1
@@ -211,19 +210,17 @@ package struct Renderer {
 
       if let grapheme = cell.joinableGrapheme {
         if let next = encodeGroup(
-          grapheme, at: current, isFirst: isFirst, after: &previous, row: run.row,
+          grapheme, at: current, after: &previous, row: run.row,
           from: buffer,
           end: &end, encoding: encoding, into: &bytes)
         {
           column = next
-          isFirst = false
           continue
         }
       } else {
         previous = nil
       }
 
-      isFirst = false
       encode(
         cell: cell, at: TerminalPosition(column: current, row: run.row),
         columnCount: buffer.size.columns, end: &end, encoding: encoding, into: &bytes)
@@ -240,7 +237,6 @@ package struct Renderer {
   private mutating func encodeGroup(
     _ grapheme: String,
     at current: Int,
-    isFirst: Bool,
     after previous: inout WrittenGrapheme?,
     row: Int,
     from buffer: Buffer,
@@ -257,8 +253,9 @@ package struct Renderer {
       currentStyle = previous.style
       currentHyperlink = previous.hyperlink
       believedCursorPosition = previous.cursorPosition
-    } else if isFirst {
-      // The cells left of the first one written are on the screen.
+    } else {
+      // The cells left of this one are on the screen, written by an earlier frame or by this
+      // run.
       while let left = buffer.leadingColumn(before: first, row: row),
         encoding.mayJoin(buffer, row: row, left, first),
         left + buffer[row, left].width == first
@@ -460,7 +457,8 @@ private struct CellEncoding {
     let first = buffer[row, left]
     let second = buffer[row, right]
     guard first.diffPolicy != .opaque, second.diffPolicy != .opaque,
-      case .grapheme(let firstGrapheme) = first.content,
+      // A blank cell is written as a space, which takes a mark.
+      let firstGrapheme = first.writtenGrapheme,
       case .grapheme(let secondGrapheme) = second.content
     else {
       return false
@@ -522,6 +520,18 @@ extension Cell {
       return nil
     }
     return grapheme
+  }
+
+  /// The text the renderer writes for this cell, `nil` for a raw or covered one.
+  fileprivate var writtenGrapheme: String? {
+    switch content {
+    case .blank:
+      " "
+    case .grapheme(let grapheme):
+      grapheme
+    case .continuation, .raw:
+      nil
+    }
   }
 
   fileprivate var isRaw: Bool {

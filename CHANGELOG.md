@@ -183,6 +183,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
+- Fixed characters whose width Tessera counted differently from the terminal, which shifted the rest of the row. A pictograph without emoji presentation, such as 🕵 or 🏋, now takes one cell unless an emoji variation selector follows it. A Hangul vowel or final consonant on its own, and other characters a terminal draws as nothing, take no cell. A character made of several that a terminal draws side by side, such as a half-width katakana with its sound mark, a Hindi letter with a spacing vowel sign, or a Thai syllable with sara am, now takes two.
+- Fixed a redraw that joined a half-width sound mark, or a Thai or Lao am vowel, to the ASCII letter or blank cell before it.
 - Fixed Ctrl-C to work after a paste whose end never arrived. The paste took in every key after it, and only Ctrl-`\` ended the program. Once input has been idle for a second, Ctrl-C pressed on its own now ends the paste, also after other keys or the mouse, and pressing it again and again does not put that second off.
 - Fixed Escape pressed after a color or picture reply that the terminal cut short: the next key arrived as Alt with that key, and Escape was lost. Escape is now reported as its own key, together with the next one.
 - Fixed a key that arrives after 4,095 bytes of an unfinished Kitty graphics response: its Escape byte was lost, so an arrow key was read as typed characters.

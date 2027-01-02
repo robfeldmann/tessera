@@ -18,6 +18,8 @@ private struct Neighbours: CustomTestStringConvertible, Sendable {
     Self(testDescription: "Hangul syllable", graphemes: ["ᄀ", "가"]),
     Self(testDescription: "Thai vowel", graphemes: ["ก", "\u{0E33}"]),
     Self(testDescription: "halfwidth sound mark", graphemes: ["ｶ", "\u{FF9E}"]),
+    Self(testDescription: "vowel sign after ASCII", graphemes: ["a", "\u{0E33}"]),
+    Self(testDescription: "sound mark after a blank", graphemes: [" ", "\u{FF9E}"]),
   ]
 
   var testDescription: String

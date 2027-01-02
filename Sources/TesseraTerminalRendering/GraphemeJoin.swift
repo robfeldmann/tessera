@@ -2,15 +2,16 @@
 /// after `left`, as part of `left`'s cluster: whether the two hold no grapheme cluster
 /// boundary between them.
 ///
-/// Text in which either side ends or starts in ASCII is not looked at: such a pair joins
-/// only when `right` begins with a mark or a modifier, or `left` ends in a prepended mark.
+/// A `right` that starts in ASCII is not looked at: it would join only a `left` that ends in a
+/// prepended mark. An ASCII `left` is, as a sound mark or a vowel sign joins it, though no
+/// skin tone is taken to: no ASCII character is the base of one.
 func graphemesMayJoin(_ left: String, _ right: String) -> Bool {
   guard
-    let lastByte = left.utf8.last, lastByte >= 0x80,
     let firstByte = right.utf8.first, firstByte >= 0x80,
     let before = left.unicodeScalars.last,
     let after = right.unicodeScalars.first,
-    !(before.standsAlone && after.standsAlone)
+    !(before.isASCII && after.properties.isEmojiModifier),
+    !((before.isASCII || before.standsAlone) && after.standsAlone)
   else {
     return false
   }
