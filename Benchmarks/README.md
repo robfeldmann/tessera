@@ -2,39 +2,56 @@
 
 What Tessera costs, measured through its public API with [`ordo-one/benchmark`](https://github.com/ordo-one/benchmark). [Measuring Tessera's performance](../docs/research/measuring-performance.md) has the first results and says which numbers to trust, and [the plan](../docs/plans/performance-baseline.md) what comes next.
 
-Run these in this folder. The library builds in release by itself.
+Run these in this folder. The checkout's folder cannot itself be called `benchmarks`: SwiftPM names a package after its folder, and the two would clash. The library builds in release by itself. Swift is the one of `mise`'s environment: in a shell without it, write `mise exec --` before each command.
+
+Counting allocations slows every one of them, so the benchmarks run twice: once with the library's allocation counter, for allocations and bytes written, and once built without it, for time, instructions, and bytes. The second build needs its own folder.
 
 ```sh
-swift package benchmark                                  # every benchmark
-swift package benchmark --filter "parse/.*"              # some of them
-swift package benchmark run --allocation-stacks --filter "parse/paste.*"   # where it allocates
+swift package --only-use-versions-from-resolved-file benchmark
+BENCHMARK_DISABLE_MALLOC_INTERPOSER=1 swift package --scratch-path .build/times --only-use-versions-from-resolved-file benchmark
+swift package --only-use-versions-from-resolved-file benchmark --filter "parse/.*" # some of them
+swift package --only-use-versions-from-resolved-file benchmark run --allocation-stacks --filter "parse/paste.*" # where it allocates
 ```
 
-To see whether a change costs more, save a run before it and check after it. The check fails when a number rises past the limits in `Benchmarks.swift`. A saved run holds for one machine and is not committed.
+## Before and after a change
+
+Save both runs before the change, and check both after it. A saved run holds for one machine and one compiler, and is not committed.
 
 ```sh
-swift package --allow-writing-to-package-directory benchmark baseline update before
-swift package benchmark baseline check before
+swift package --only-use-versions-from-resolved-file --allow-writing-to-package-directory benchmark baseline update before
+BENCHMARK_DISABLE_MALLOC_INTERPOSER=1 swift package --scratch-path .build/times --only-use-versions-from-resolved-file --allow-writing-to-package-directory benchmark baseline update before-times
 ```
 
-To judge a speedup on Linux, count the instructions and allocations of each benchmark, which needs valgrind. Counts repeat to about 0.2%, where time can differ by 20% between two copies of one program. Names after the program choose the benchmarks that start with them.
-
 ```sh
-swift build -c release --product tessera-count
-python3 measure.py count "$(swift build -c release --show-bin-path)/tessera-count" parse frame/n
+swift package --only-use-versions-from-resolved-file benchmark baseline check before
+BENCHMARK_DISABLE_MALLOC_INTERPOSER=1 swift package --scratch-path .build/times --only-use-versions-from-resolved-file benchmark baseline check before-times
 ```
 
-`measure.py` also watches a running app, which shows what no benchmark does, such as how often an idle one wakes:
+A check exits non-zero when a number moves past its limit in `Benchmarks.swift`, in **either** direction. The last lines say which: the new run is `WORSE` than the saved one, or `BETTER`. A gain you meant is not a failure: save the run again, so that the next check holds it.
+
+Allocations and bytes written repeat exactly, and instructions nearly: the system places a program's memory anew in each process, and the work of finding things by their address moves with it. So a long scroll lets 8% of instructions pass, and a smaller slowdown of it shows in its allocations or not at all. Time is judged by the fastest run of each benchmark and lets 20% pass. It still fails unchanged code while something else keeps the machine busy, such as a build: check times on a quiet one, and read a failure of time alone, with instructions within their limits, as a reason to run it again.
+
+## Linux: counts for a virtual machine
+
+Most virtual machines have no counter for instructions, which `swift package benchmark` then leaves out. Valgrind counts the instructions and allocations of each benchmark without one. It does not run on macOS. Names after the program choose the benchmarks that start with them.
 
 ```sh
-swift build -c release --package-path ../Examples --product tessera
-TESSERA=$(swift build -c release --package-path ../Examples --show-bin-path)/tessera
-python3 measure.py live "$TESSERA"                       # CPU, wakeups, bytes, and memory
-python3 measure.py latency "$TESSERA"                    # start to first frame, and key to screen
+swift build --only-use-versions-from-resolved-file -c release --product tessera-count
+python3 measure.py count "$(swift build --only-use-versions-from-resolved-file -c release --show-bin-path)/tessera-count" parse frame/n
+```
+
+## A running app
+
+`measure.py` also watches a running app, which shows what no benchmark does, such as how often an idle one wakes. On macOS it counts the wakeups the system charges to the process: `interrupt_wakeups`, each time an interrupt, a timer's included, woke one of its threads, and `package_idle_wakeups`, those that also woke the processor from idle. Linux has neither, so there it counts `voluntary_switches`, how often a thread gave up the processor to wait.
+
+```sh
+swift build --only-use-versions-from-resolved-file -c release --package-path ../Examples --product tessera
+TESSERA="$(swift build --only-use-versions-from-resolved-file -c release --package-path ../Examples --show-bin-path)/tessera"
+python3 measure.py live "$TESSERA" # CPU, wakeups, bytes, and memory
+python3 measure.py latency "$TESSERA" # start to first frame, and key to screen
 ```
 
 - Measure on a quiet machine, and compare a machine only with itself.
-- `swift package benchmark` leaves out instructions in most virtual machines, which have no counter for them. `measure.py count` does not need one.
 - Nothing here runs on Windows.
 
 The work itself is in `Workloads`. `Benchmarks/TesseraBenchmarks` hands it to the library, and `Tools/Count` does it a given number of times for `measure.py count`.
