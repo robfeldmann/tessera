@@ -68,6 +68,7 @@ private final class Model {
   var changed = 0
   var offset = 0
   var everyCell = 0
+  var widened = false
 }
 
 /// 40 rows of four texts: 160 leaves in 40 rows, the 200 nodes the spec's budget is for.
@@ -78,7 +79,7 @@ private struct Dashboard: View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(0..<40, id: \.self) { row in
         HStack(spacing: 1) {
-          Text("service-\(row)")
+          Text(model.widened ? "service-\(row) (degraded)" : "service-\(row)")
           Text(row == 20 ? "restarts \(model.changed)" : "restarts 0")
           Text("cpu \((row * 7 + model.everyCell) % 100)%")
           Text("the quick brown fox jumps over the lazy dog \(model.everyCell)")
@@ -167,7 +168,7 @@ private let frames =
     // A change that moves what is beside it, which no check of its size can save.
     frame(
       "every-width-changed", root: { Dashboard(model: $0) },
-      change: { $0.everyCell = $1 % 2 * 1_000 }),
+      change: { $0.widened = $1 % 2 == 1 }),
     frame(
       "buttons-changed", root: { Controls(model: $0) },
       change: { $0.everyCell = $1 % 10 }),
