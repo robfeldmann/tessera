@@ -63,7 +63,7 @@ struct PasteStall: Sendable {
   }
 
   /// Takes note of bytes of the paste.
-  mutating func receive(contentsOf bytes: [UInt8]) {
+  mutating func receive(contentsOf bytes: some Collection<UInt8>) {
     recent += bytes.prefix(Self.keyCap + 1 - recent.count)
   }
 

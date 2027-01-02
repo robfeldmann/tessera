@@ -1006,6 +1006,18 @@ func `parser ends a stalled paste at a control c that arrives a byte at a time`(
       == [.unknown(bracketedPasteStart + Array("text".utf8)), controlC])
 }
 
+/// A run of Ctrl-C longer than any key ends a stalled paste only when it is no longer than a key.
+@Test(arguments: [(64, true), (65, false)])
+func `a run of control c longer than any key does not end a stalled paste`(
+  count: Int, ends: Bool
+) {
+  var parser = stalledPaste()
+
+  #expect(parser.feed(contentsOf: [UInt8](repeating: 0x03, count: count)).isEmpty)
+
+  #expect(parser.flushPendingEscape().isEmpty == !ends)
+}
+
 @Test
 func `parser reports a second control c as a key once the first ended the paste`() {
   var parser = stalledPaste()
@@ -1728,4 +1740,21 @@ private func modifierLog(_ modifiers: Modifiers) -> String {
 
 private func hex(_ bytes: [UInt8]) -> String {
   bytes.map { String(format: "%02X", $0) }.joined(separator: " ")
+}
+
+/// A chunk takes shortcuts that a byte on its own does not.
+@Test(arguments: [
+  "typed é✓ text", "\u{1B}[200~a\u{1B}[201x\u{1B}\u{1B}[201~b", "\u{1B}[200~cut",
+  "\u{1B}[<35;10;5M\u{1B}[97;1:1u\u{1B}[12\u{1B}[A", "a\u{1B}[1;\u{3}b",
+  "\u{1B}[200~\u{1B}[201~x",
+  "\u{1B}[" + String(repeating: "1", count: 5_000) + "u",
+])
+func `a chunk parses as its bytes do one at a time`(input: String) {
+  var whole = InputParser()
+  var single = InputParser()
+
+  let events = whole.feed(contentsOf: Array(input.utf8))
+
+  expectNoDifference(events, input.utf8.flatMap { single.feed($0) })
+  expectNoDifference(whole.flush(), single.flush())
 }
