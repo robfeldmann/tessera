@@ -56,7 +56,7 @@ private func problem(with frames: [ScreenChange], clusters: Bool) -> String? {
   var renderer = Renderer()
   var previous: Buffer?
   var size = TerminalSize(columns: 1, rows: 1)
-  var terminal = screen(size: size, clusters: clusters)
+  let terminal = screen(size: size, clusters: clusters)
 
   for (number, change) in frames.enumerated() {
     var buffer = previous ?? Buffer(size: change.size)
